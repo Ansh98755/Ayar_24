@@ -1,4 +1,4 @@
-import 'package:ayar_app/presentation/features/splash/view/splash_screen.dart';
+import 'package:ayar_app/features/splash/view/splash_screen.dart';
 import 'package:flutter/material.dart';
 
 void main() {
