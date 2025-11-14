@@ -1,56 +1,65 @@
 import 'dart:math' as math;
 
+import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/utils/validators.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/flag_prefix.dart';
 import 'package:ayar_app/widgets/star_pattern_background.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class KycScreen extends StatefulWidget {
+class KycScreen extends ConsumerStatefulWidget {
   const KycScreen({super.key, required this.phoneNumber});
 
   final String phoneNumber;
 
   @override
-  State<KycScreen> createState() => _KycScreenState();
+  ConsumerState<KycScreen> createState() => _KycScreenState();
 }
 
-class _KycScreenState extends State<KycScreen> {
-  final TextEditingController _emailController = TextEditingController();
+class _KycScreenState extends ConsumerState<KycScreen> {
+  late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
-  bool _sendingEmail = false;
 
   @override
   void initState() {
     super.initState();
-    _phoneController = TextEditingController(text: '+965 ${widget.phoneNumber}');
+    final initialEmail = ref.read(kycControllerProvider).email;
+    _emailController = TextEditingController(text: initialEmail)
+      ..addListener(_onEmailChanged);
+    _phoneController = TextEditingController(
+      text: '+965 ${widget.phoneNumber}',
+    );
   }
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _emailController
+      ..removeListener(_onEmailChanged)
+      ..dispose();
     _phoneController.dispose();
     super.dispose();
   }
 
-  void _sendEmailOtp() {
-    if (!isValidEmail(_emailController.text)) {
+  void _onEmailChanged() {
+    ref.read(kycControllerProvider.notifier).updateEmail(_emailController.text);
+  }
+
+  Future<void> _sendEmailOtp() async {
+    final state = ref.read(kycControllerProvider);
+    if (!state.isValidEmail) {
       _showToast('Enter a valid email first');
       return;
     }
-    setState(() => _sendingEmail = true);
-    Future<void>.delayed(const Duration(milliseconds: 600), () {
-      if (!mounted) return;
-      setState(() => _sendingEmail = false);
-      _showToast('Email OTP sent');
-    });
+    final success = await ref.read(kycControllerProvider.notifier).sendOtp();
+    if (!mounted || !success) return;
+    _showToast('Email OTP sent');
   }
 
-  void _verifyEmail() {
-    if (!isValidEmail(_emailController.text)) {
+  void _verifyEmail(KycState state) {
+    if (!state.isValidEmail) {
       _shakeInvalid();
       return;
     }
@@ -61,6 +70,7 @@ class _KycScreenState extends State<KycScreen> {
         behavior: SnackBarBehavior.floating,
       ),
     );
+    ref.read(kycControllerProvider.notifier).reset();
     Navigator.of(context).pushReplacementNamed(AppRouter.main);
   }
 
@@ -86,13 +96,17 @@ class _KycScreenState extends State<KycScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final kycState = ref.watch(kycControllerProvider);
     return Scaffold(
       body: StarPatternBackground(
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
               final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-              final minHeight = math.max(constraints.maxHeight - bottomInset, 0.0);
+              final minHeight = math.max(
+                constraints.maxHeight - bottomInset,
+                0.0,
+              );
               return SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + bottomInset),
                 physics: const BouncingScrollPhysics(),
@@ -109,14 +123,19 @@ class _KycScreenState extends State<KycScreen> {
                         enabled: false,
                         prefix: const FlagPrefix(),
                         suffix: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AyarTheme.success.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             '✔',
-                            style: AyarTheme.body.copyWith(color: AyarTheme.success),
+                            style: AyarTheme.body.copyWith(
+                              color: AyarTheme.success,
+                            ),
                           ),
                         ),
                       ),
@@ -125,25 +144,32 @@ class _KycScreenState extends State<KycScreen> {
                         controller: _emailController,
                         hintText: 'Enter Email',
                         keyboardType: TextInputType.emailAddress,
-                        onChanged: (_) => setState(() {}),
                         suffix: TextButton(
-                          onPressed: _sendingEmail ? null : _sendEmailOtp,
-                          child: _sendingEmail
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Text(
-                                  'Send OTP',
-                                  style: AyarTheme.body.copyWith(color: AyarTheme.gold),
-                                ),
+                          onPressed: kycState.sending ? null : _sendEmailOtp,
+                          child:
+                              kycState.sending
+                                  ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                  : Text(
+                                    'Send OTP',
+                                    style: AyarTheme.body.copyWith(
+                                      color: AyarTheme.gold,
+                                    ),
+                                  ),
                         ),
                       ),
                       const SizedBox(height: 24),
                       AyarButton(
                         label: 'Verify',
-                        onPressed: isValidEmail(_emailController.text) ? _verifyEmail : null,
+                        onPressed:
+                            kycState.isValidEmail
+                                ? () => _verifyEmail(kycState)
+                                : null,
                       ),
                       const SizedBox(height: 32),
                       Center(
@@ -151,7 +177,10 @@ class _KycScreenState extends State<KycScreen> {
                           onPressed: () => Navigator.of(context).pop(),
                           child: Text(
                             'SKIP',
-                            style: AyarTheme.body.copyWith(color: AyarTheme.gold, letterSpacing: 2),
+                            style: AyarTheme.body.copyWith(
+                              color: AyarTheme.gold,
+                              letterSpacing: 2,
+                            ),
                           ),
                         ),
                       ),
@@ -178,23 +207,20 @@ class _ProgressBadge extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          CustomPaint(
-            size: const Size.square(160),
-            painter: _RingPainter(),
-          ),
+          CustomPaint(size: const Size.square(160), painter: _RingPainter()),
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 'OTP',
-                style: AyarTheme.body.copyWith(color: AyarTheme.gold, letterSpacing: 1.8),
+                style: AyarTheme.body.copyWith(
+                  color: AyarTheme.gold,
+                  letterSpacing: 1.8,
+                ),
               ),
-              Text(
-                'VERIFIED',
-                style: AyarTheme.title.copyWith(fontSize: 18),
-              ),
+              Text('VERIFIED', style: AyarTheme.title.copyWith(fontSize: 18)),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -204,20 +230,22 @@ class _ProgressBadge extends StatelessWidget {
 class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final base = Paint()
-      ..color = AyarTheme.surface
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 12;
+    final base =
+        Paint()
+          ..color = AyarTheme.surface
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 12;
     final rect = Offset.zero & size;
     canvas.drawArc(rect.deflate(12), 0, 2 * math.pi, false, base);
 
-    final progress = Paint()
-      ..shader = const LinearGradient(
-        colors: [AyarTheme.gold, AyarTheme.goldDim],
-      ).createShader(rect)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 12
-      ..strokeCap = StrokeCap.round;
+    final progress =
+        Paint()
+          ..shader = const LinearGradient(
+            colors: [AyarTheme.gold, AyarTheme.goldDim],
+          ).createShader(rect)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 12
+          ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect.deflate(12), -math.pi / 2, 2.8, false, progress);
   }
 

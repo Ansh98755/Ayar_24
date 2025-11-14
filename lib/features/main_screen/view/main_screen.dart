@@ -1,33 +1,25 @@
+import 'package:ayar_app/features/main_screen/controller/main_navigation_controller.dart';
 import 'package:ayar_app/features/main_screen/tabs/collection_tab.dart';
 import 'package:ayar_app/features/main_screen/tabs/home_tab.dart';
-import 'package:ayar_app/features/main_screen/tabs/me_tab.dart';
+import 'package:ayar_app/features/main_screen/tabs/profile_tab.dart';
 import 'package:ayar_app/features/main_screen/tabs/vault_tab.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MainScreen extends StatefulWidget {
+class MainScreen extends ConsumerWidget {
   const MainScreen({super.key});
 
-  @override
-  State<MainScreen> createState() => _MainScreenState();
-}
-
-class _MainScreenState extends State<MainScreen> {
-  int _index = 0;
-
-  late final List<Widget> _tabs = const [
-    HomeTab(),
-    CollectionTab(),
-    VaultTab(),
-    MeTab(),
-  ];
+  static const _tabs = [HomeTab(), CollectionTab(), VaultTab(), ProfileTab()];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final index = ref.watch(mainNavigationControllerProvider);
     final direction = Directionality.of(context);
+    final notifier = ref.read(mainNavigationControllerProvider.notifier);
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(index: index, children: _tabs),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.all(16),
         child: Material(
@@ -40,7 +32,7 @@ class _MainScreenState extends State<MainScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: List.generate(_navItems.length, (i) {
                 final item = _navItems[i];
-                final active = i == _index;
+                final active = i == index;
                 final color = active ? AyarTheme.gold : AyarTheme.textSecondary;
                 return Expanded(
                   child: Semantics(
@@ -48,7 +40,7 @@ class _MainScreenState extends State<MainScreen> {
                     label: item.label,
                     button: true,
                     child: InkWell(
-                      onTap: () => setState(() => _index = i),
+                      onTap: () => notifier.setIndex(i),
                       borderRadius: BorderRadius.circular(32),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),

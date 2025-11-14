@@ -1,9 +1,11 @@
 import 'package:ayar_app/features/home/view/home_orchestrator.dart';
-import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/utils/i18n.dart';
+import 'package:ayar_app/core/providers/app_router_provider.dart';
+import 'package:ayar_app/features/language/controller/language_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,47 +17,24 @@ void main() {
     systemNavigationBarIconBrightness: Brightness.light,
   );
   SystemChrome.setSystemUIOverlayStyle(overlay);
-  runApp(const AyarApp());
+  runApp(const ProviderScope(child: AyarApp()));
 }
 
-class AyarApp extends StatefulWidget {
+class AyarApp extends ConsumerWidget {
   const AyarApp({super.key});
 
   @override
-  State<AyarApp> createState() => _AyarAppState();
-}
-
-class _AyarAppState extends State<AyarApp> {
-  late final AppRouter _router;
-  late final LanguageController _languageController;
-
-  @override
-  void initState() {
-    super.initState();
-    _router = AppRouter();
-    _languageController = LanguageController();
-  }
-
-  @override
-  void dispose() {
-    _languageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _languageController,
-      builder: (context, _) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'Ayar',
-          theme: AyarTheme.theme,
-          home: HomeOrchestrator(
-            router: _router,
-            languageController: _languageController,
-          ),
-          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(appRouterProvider);
+    final lang = ref.watch(languageControllerProvider);
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Ayar',
+      theme: AyarTheme.theme,
+      locale: lang.locale,
+      home: HomeOrchestrator(router: router),
+      builder:
+          (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: const SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
               statusBarIconBrightness: Brightness.light,
@@ -65,8 +44,6 @@ class _AyarAppState extends State<AyarApp> {
             ),
             child: child ?? const SizedBox.shrink(),
           ),
-        );
-      },
     );
   }
 }

@@ -55,15 +55,25 @@ class _PriceSpotCardState extends State<PriceSpotCard> {
   Widget build(BuildContext context) {
     final bool isPositive = widget.trend.isPositive;
     final Color deltaColor = isPositive ? AyarTheme.success : AyarTheme.danger;
-    final borderRadius = BorderRadius.circular(AyarRadii.xl);
-
-    final deltaValue = widget.deltaValue.abs().toStringAsFixed(3);
-    final deltaPercent = widget.deltaPercent.abs().toStringAsFixed(2);
-    final priceText = widget.price.toStringAsFixed(3);
+    final Color accent = widget.iconBackground ?? AyarTheme.gold;
+    final String deltaLabel =
+        '${isPositive ? '+' : '-'}${widget.deltaValue.abs().toStringAsFixed(3)}  '
+        '${isPositive ? '+' : '-'}${widget.deltaPercent.abs().toStringAsFixed(2)}%';
+    final double targetHeight = (MediaQuery.of(context).size.height * 0.1)
+        .clamp(96.0, 136.0);
+    final Gradient cardGradient = LinearGradient(
+      colors: [
+        Colors.white,
+        Color.lerp(Colors.white, accent.withOpacity(0.4), 0.15)!,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
 
     return Semantics(
       label:
-          '${widget.title} price $priceText ${widget.currency}, ${isPositive ? 'up' : 'down'} by ${widget.deltaPercent.toStringAsFixed(2)} percent',
+          '${widget.title} price ${widget.price.toStringAsFixed(3)} ${widget.currency}, '
+          '${isPositive ? 'up' : 'down'} by ${widget.deltaPercent.abs().toStringAsFixed(2)} percent',
       child: ExcludeSemantics(
         child: GestureDetector(
           onTapDown: _handleTapDown,
@@ -72,116 +82,134 @@ class _PriceSpotCardState extends State<PriceSpotCard> {
           onTap: () => Feedback.forTap(context),
           child: AnimatedContainer(
             duration: AyarDurations.fast,
-            padding: const EdgeInsets.all(AyarSpacing.lg),
+            constraints: BoxConstraints(minHeight: targetHeight),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AyarSpacing.lg,
+              vertical: AyarSpacing.md,
+            ),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: borderRadius,
-              border:
-                  widget.highlighted
-                      ? Border.all(
-                        color: AyarTheme.gold.withOpacity(0.6),
-                        width: 1.5,
-                      )
-                      : null,
+              gradient: cardGradient,
+              borderRadius: BorderRadius.circular(AyarRadii.xl),
+              border: Border.all(
+                color:
+                    widget.highlighted
+                        ? accent.withOpacity(0.55)
+                        : Colors.black.withOpacity(0.05),
+                width: widget.highlighted ? 1.4 : 1,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(
                     _pressed
-                        ? 0.15
+                        ? 0.18
                         : widget.highlighted
-                        ? 0.25
-                        : 0.2,
+                        ? 0.22
+                        : 0.15,
                   ),
-                  blurRadius: _pressed ? 16 : 26,
+                  blurRadius: _pressed ? 14 : 20,
                   offset: Offset(0, _pressed ? 6 : 12),
                 ),
               ],
             ),
-            child: Row(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _SpotIcon(
-                  icon: widget.icon,
-                  background: widget.iconBackground ?? AyarTheme.gold,
-                ),
-                const SizedBox(width: AyarSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.title,
-                        style: AyarTheme.title.copyWith(
-                          fontSize: 16,
-                          color: AyarTheme.charcoal,
-                        ),
-                      ),
-                      const SizedBox(height: AyarSpacing.xs),
-                      Wrap(
-                        spacing: AyarSpacing.xs,
-                        runSpacing: AyarSpacing.xs,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _SpotIcon(icon: widget.icon, background: accent),
+                    const SizedBox(width: AyarSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _TagChip(label: widget.ticker),
-                          _TagChip(
-                            label: widget.vendor,
-                            icon: Icons.check_circle,
-                          ),
-                          const _VerifiedDot(),
-                        ],
-                      ),
-                      const SizedBox(height: AyarSpacing.md),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: RichText(
-                              text: TextSpan(
-                                style: AyarTheme.title.copyWith(
-                                  color: AyarTheme.charcoal,
-                                  fontSize: 22,
-                                ),
-                                children: [
-                                  TextSpan(text: priceText),
-                                  TextSpan(
-                                    text: ' ${widget.currency}',
-                                    style: AyarTheme.hint.copyWith(
-                                      color: AyarTheme.charcoal.withOpacity(
-                                        0.6,
-                                      ),
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AyarSpacing.md),
                           Row(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(widget.trend.icon, color: deltaColor),
-                              const SizedBox(width: AyarSpacing.xxs),
-                              Text(
-                                '${isPositive ? '+' : '-'}$deltaValue ${isPositive ? '+' : '-'}$deltaPercent%',
-                                style: AyarTheme.body.copyWith(
-                                  color: deltaColor,
-                                  fontWeight: FontWeight.w600,
+                              Expanded(
+                                child: Text(
+                                  widget.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AyarTheme.title.copyWith(
+                                    fontSize: 16,
+                                    color: AyarTheme.charcoal,
+                                  ),
                                 ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AyarSpacing.xs),
+                          Row(
+                            children: [
+                              Flexible(child: _MetaText(widget.ticker)),
+                              const _MetaDivider(),
+                              Flexible(child: _MetaText(widget.vendor)),
+                              const _MetaDivider(),
+                              Icon(
+                                Icons.verified,
+                                size: 16,
+                                color: AyarTheme.success,
                               ),
                             ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: AyarSpacing.xs),
-                      Text(
-                        widget.timestamp,
-                        style: AyarTheme.hint.copyWith(
-                          fontSize: 12,
-                          color: AyarTheme.charcoal.withOpacity(0.6),
+                    ),
+                  ],
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: RichText(
+                        text: TextSpan(
+                          style: AyarTheme.title.copyWith(
+                            fontSize: 24,
+                            color: AyarTheme.charcoal,
+                          ),
+                          children: [
+                            TextSpan(text: widget.price.toStringAsFixed(3)),
+                            TextSpan(
+                              text: ' ${widget.currency}',
+                              style: AyarTheme.hint.copyWith(
+                                color: AyarTheme.charcoal.withOpacity(0.65),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: AyarSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        deltaLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                        style: AyarTheme.body.copyWith(
+                          color: deltaColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.timestamp,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AyarTheme.hint.copyWith(
+                          fontSize: 11,
+                          color: AyarTheme.charcoal.withOpacity(0.55),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -201,69 +229,61 @@ class _SpotIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 48,
-      height: 48,
+      width: 54,
+      height: 54,
       decoration: BoxDecoration(
+        color: background,
         shape: BoxShape.circle,
-        color: background.withOpacity(0.15),
-        border: Border.all(color: background.withOpacity(0.4)),
-      ),
-      child: Icon(icon ?? Icons.auto_graph_rounded, color: background),
-    );
-  }
-}
-
-class _TagChip extends StatelessWidget {
-  const _TagChip({required this.label, this.icon});
-
-  final String label;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AyarSpacing.sm,
-        vertical: AyarSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: AyarTheme.gold.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(AyarRadii.sm),
-        border: Border.all(color: AyarTheme.gold.withOpacity(0.4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 12, color: AyarTheme.gold),
-            const SizedBox(width: AyarSpacing.xxs),
-          ],
-          Text(
-            label,
-            style: AyarTheme.hint.copyWith(
-              fontSize: 12,
-              color: AyarTheme.charcoal,
-              fontWeight: FontWeight.w600,
-            ),
+        boxShadow: [
+          BoxShadow(
+            color: background.withOpacity(0.35),
+            blurRadius: 18,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
+      child: Icon(
+        icon ?? Icons.auto_graph_rounded,
+        color: Colors.white,
+        size: 28,
+      ),
     );
   }
 }
 
-class _VerifiedDot extends StatelessWidget {
-  const _VerifiedDot();
+class _MetaText extends StatelessWidget {
+  const _MetaText(this.value);
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      softWrap: false,
+      style: AyarTheme.hint.copyWith(
+        fontSize: 12,
+        color: AyarTheme.charcoal.withOpacity(0.75),
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+}
+
+class _MetaDivider extends StatelessWidget {
+  const _MetaDivider();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 16,
-      height: 16,
+      width: 4,
+      height: 4,
+      margin: const EdgeInsets.symmetric(horizontal: AyarSpacing.xs),
       decoration: BoxDecoration(
-        color: AyarTheme.success,
+        color: AyarTheme.charcoal.withOpacity(0.3),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
       ),
     );
   }

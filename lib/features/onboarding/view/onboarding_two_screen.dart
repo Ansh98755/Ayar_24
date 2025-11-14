@@ -1,44 +1,43 @@
 import 'dart:math' as math;
 
+import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/star_pattern_background.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class OnboardingTwoScreen extends StatefulWidget {
+class OnboardingTwoScreen extends ConsumerWidget {
   const OnboardingTwoScreen({super.key, required this.router});
 
   final AppRouter router;
 
-  @override
-  State<OnboardingTwoScreen> createState() => _OnboardingTwoScreenState();
-}
-
-class _OnboardingTwoScreenState extends State<OnboardingTwoScreen> {
-  String? _lastPhone;
-
-  Future<void> _openLoginSheet() async {
-    final phone = await widget.router.openLoginSheet(
+  Future<void> _openLoginSheet(BuildContext context, WidgetRef ref) async {
+    final currentPhone = ref.read(authFlowControllerProvider).phoneNumber;
+    final phone = await router.openLoginSheet(
       context: context,
-      initialPhone: _lastPhone,
-      onSkip: _goToMain,
+      initialPhone: currentPhone.isEmpty ? null : currentPhone,
+      onSkip: () => _goToMain(context),
     );
-    if (!mounted || phone == null) return;
-    setState(() => _lastPhone = phone);
+    if (phone == null || !context.mounted) return;
+    ref
+        .read(authFlowControllerProvider.notifier)
+        .initializeOtpFlow(phoneNumber: phone, inlineBoxes: true);
     Navigator.of(context).pushNamed(
       AppRouter.otp,
       arguments: OtpArguments(phoneNumber: phone, inlineBoxes: true),
     );
   }
 
-  void _goToMain() {
-    if (!mounted) return;
-    Navigator.of(context).pushNamedAndRemoveUntil(AppRouter.main, (route) => false);
+  void _goToMain(BuildContext context) {
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRouter.main, (route) => false);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: StarPatternBackground(
         child: SafeArea(
@@ -129,7 +128,10 @@ class _OnboardingTwoScreenState extends State<OnboardingTwoScreen> {
                           },
                         ),
                       ),
-                      AyarButton(label: 'Next', onPressed: _openLoginSheet),
+                      AyarButton(
+                        label: 'Next',
+                        onPressed: () => _openLoginSheet(context, ref),
+                      ),
                       const SizedBox(height: 12),
                     ],
                   ),

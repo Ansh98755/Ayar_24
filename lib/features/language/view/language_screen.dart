@@ -1,23 +1,29 @@
+import 'package:ayar_app/features/language/controller/language_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/utils/i18n.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class LanguageScreen extends StatefulWidget {
-  const LanguageScreen({super.key, required this.languageController});
-
-  final LanguageController languageController;
+class LanguageScreen extends ConsumerStatefulWidget {
+  const LanguageScreen({super.key});
 
   @override
-  State<LanguageScreen> createState() => _LanguageScreenState();
+  ConsumerState<LanguageScreen> createState() => _LanguageScreenState();
 }
 
-class _LanguageScreenState extends State<LanguageScreen> {
+class _LanguageScreenState extends ConsumerState<LanguageScreen> {
   AppLang _selected = AppLang.en;
 
+  @override
+  void initState() {
+    super.initState();
+    _selected = ref.read(languageControllerProvider);
+  }
+
   void _goNext() {
-    widget.languageController.select(_selected);
+    ref.read(languageControllerProvider.notifier).select(_selected);
     Navigator.of(context).pushNamed(AppRouter.onboardingOne);
   }
 
@@ -28,13 +34,22 @@ class _LanguageScreenState extends State<LanguageScreen> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final panelWidth = (constraints.maxWidth * 0.88).clamp(320.0, 520.0);
-            final panelHeight = (constraints.maxHeight * 0.82).clamp(520.0, 700.0);
+            final panelWidth = (constraints.maxWidth * 0.88).clamp(
+              320.0,
+              520.0,
+            );
+            final panelHeight = (constraints.maxHeight * 0.82).clamp(
+              520.0,
+              700.0,
+            );
             return Center(
               child: Container(
                 width: panelWidth,
                 height: panelHeight,
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 36),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 36,
+                ),
                 decoration: AyarTheme.panelDecoration(borderRadius: 60),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -51,7 +66,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
                         const SizedBox(height: 12),
                         Text(
                           'Ayar',
-                          style: AyarTheme.display.copyWith(color: AyarTheme.gold, fontSize: 36),
+                          style: AyarTheme.display.copyWith(
+                            color: AyarTheme.gold,
+                            fontSize: 36,
+                          ),
                         ),
                         const SizedBox(height: 24),
                         Text(
@@ -99,13 +117,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
                     ),
                     Column(
                       children: [
-                        AyarButton(
-                          label: 'Next',
-                          onPressed: _goNext,
-                        ),
+                        AyarButton(label: 'Next', onPressed: _goNext),
                         const SizedBox(height: 12),
                       ],
-                    )
+                    ),
                   ],
                 ),
               ),
@@ -151,9 +166,7 @@ class _LanguageOption extends StatelessWidget {
                     width: selected ? 4 : 1.5,
                   ),
                 ),
-                child: ClipOval(
-                  child: SizedBox.expand(child: flag),
-                ),
+                child: ClipOval(child: SizedBox.expand(child: flag)),
               ),
               if (selected)
                 const Positioned(
@@ -200,34 +213,66 @@ class _UkFlagPainter extends CustomPainter {
     final blue = Paint()..color = const Color(0xFF00247D);
     canvas.drawRect(Offset.zero & size, blue);
 
-    final white = Paint()
-      ..color = Colors.white
-      ..strokeWidth = size.height * 0.2
-      ..strokeCap = StrokeCap.square;
-    final red = Paint()
-      ..color = const Color(0xFFCF142B)
-      ..strokeWidth = size.height * 0.1
-      ..strokeCap = StrokeCap.square;
+    final white =
+        Paint()
+          ..color = Colors.white
+          ..strokeWidth = size.height * 0.2
+          ..strokeCap = StrokeCap.square;
+    final red =
+        Paint()
+          ..color = const Color(0xFFCF142B)
+          ..strokeWidth = size.height * 0.1
+          ..strokeCap = StrokeCap.square;
 
     // Horizontal & vertical crosses
-    canvas.drawRect(Rect.fromLTWH(0, size.height * 0.4, size.width, size.height * 0.2), white);
-    canvas.drawRect(Rect.fromLTWH(size.width * 0.4, 0, size.width * 0.2, size.height), white);
-    canvas.drawRect(Rect.fromLTWH(0, size.height * 0.45, size.width, size.height * 0.1), red);
-    canvas.drawRect(Rect.fromLTWH(size.width * 0.45, 0, size.width * 0.1, size.height), red);
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height * 0.4, size.width, size.height * 0.2),
+      white,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(size.width * 0.4, 0, size.width * 0.2, size.height),
+      white,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height * 0.45, size.width, size.height * 0.1),
+      red,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(size.width * 0.45, 0, size.width * 0.1, size.height),
+      red,
+    );
 
-    final whiteDiagonal = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.height * 0.15;
-    final redDiagonal = Paint()
-      ..color = const Color(0xFFCF142B)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.height * 0.07;
+    final whiteDiagonal =
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size.height * 0.15;
+    final redDiagonal =
+        Paint()
+          ..color = const Color(0xFFCF142B)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size.height * 0.07;
 
-    canvas.drawLine(Offset.zero, Offset(size.width, size.height), whiteDiagonal);
-    canvas.drawLine(Offset(size.width, 0), Offset(0, size.height), whiteDiagonal);
-    canvas.drawLine(Offset(size.width * 0.05, 0), Offset(size.width, size.height * 0.95), redDiagonal);
-    canvas.drawLine(Offset(size.width * 0.95, 0), Offset(0, size.height * 0.95), redDiagonal);
+    canvas.drawLine(
+      Offset.zero,
+      Offset(size.width, size.height),
+      whiteDiagonal,
+    );
+    canvas.drawLine(
+      Offset(size.width, 0),
+      Offset(0, size.height),
+      whiteDiagonal,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.05, 0),
+      Offset(size.width, size.height * 0.95),
+      redDiagonal,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.95, 0),
+      Offset(0, size.height * 0.95),
+      redDiagonal,
+    );
   }
 
   @override
@@ -256,18 +301,25 @@ class _KuwaitFlagPainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, stripeHeight), paint);
 
     paint.color = Colors.white;
-    canvas.drawRect(Rect.fromLTWH(0, stripeHeight, size.width, stripeHeight), paint);
+    canvas.drawRect(
+      Rect.fromLTWH(0, stripeHeight, size.width, stripeHeight),
+      paint,
+    );
 
     paint.color = const Color(0xFFD21034);
-    canvas.drawRect(Rect.fromLTWH(0, stripeHeight * 2, size.width, stripeHeight), paint);
+    canvas.drawRect(
+      Rect.fromLTWH(0, stripeHeight * 2, size.width, stripeHeight),
+      paint,
+    );
 
     paint.color = Colors.black;
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width * 0.35, stripeHeight)
-      ..lineTo(size.width * 0.35, stripeHeight * 2)
-      ..lineTo(0, size.height)
-      ..close();
+    final path =
+        Path()
+          ..moveTo(0, 0)
+          ..lineTo(size.width * 0.35, stripeHeight)
+          ..lineTo(size.width * 0.35, stripeHeight * 2)
+          ..lineTo(0, size.height)
+          ..close();
     canvas.drawPath(path, paint);
   }
 

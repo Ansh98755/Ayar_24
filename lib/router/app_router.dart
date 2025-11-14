@@ -5,7 +5,6 @@ import 'package:ayar_app/features/main_screen/view/main_screen.dart';
 import 'package:ayar_app/features/language/view/language_screen.dart';
 import 'package:ayar_app/features/onboarding/view/onboarding_one_screen.dart';
 import 'package:ayar_app/features/onboarding/view/onboarding_two_screen.dart';
-import 'package:ayar_app/utils/i18n.dart';
 import 'package:flutter/material.dart';
 
 class AppRouter {
@@ -19,15 +18,12 @@ class AppRouter {
 
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-  Route<dynamic> onGenerateRoute(
-    RouteSettings settings, {
-    required LanguageController languageController,
-  }) {
+  Route<dynamic> onGenerateRoute(RouteSettings settings) {
     Widget page;
 
     switch (settings.name) {
       case language:
-        page = LanguageScreen(languageController: languageController);
+        page = const LanguageScreen();
         break;
       case onboardingOne:
         page = const OnboardingOneScreen();
@@ -57,7 +53,7 @@ class AppRouter {
         page = const MainScreen();
         break;
       default:
-        page = LanguageScreen(languageController: languageController);
+        page = const LanguageScreen();
     }
 
     return _slideRoute(page, settings);
@@ -70,8 +66,14 @@ class AppRouter {
       reverseTransitionDuration: const Duration(milliseconds: 320),
       pageBuilder: (_, animation, secondaryAnimation) => page,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final curve = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-        final offsetTween = Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero);
+        final curve = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        final offsetTween = Tween<Offset>(
+          begin: const Offset(0, 0.08),
+          end: Offset.zero,
+        );
         return FadeTransition(
           opacity: curve,
           child: SlideTransition(
@@ -102,7 +104,9 @@ class AppRouter {
         return AnimatedPadding(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOutCubic,
-          padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+          ),
           child: sheet,
         );
       },
@@ -111,10 +115,7 @@ class AppRouter {
 }
 
 class OtpArguments {
-  const OtpArguments({
-    required this.phoneNumber,
-    this.inlineBoxes = true,
-  });
+  const OtpArguments({required this.phoneNumber, this.inlineBoxes = true});
 
   final String phoneNumber;
   final bool inlineBoxes;

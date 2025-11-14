@@ -5,7 +5,6 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_line_chart.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/buy_sell_card.dart';
-import 'package:ayar_app/widgets/metal_selection_rail.dart';
 import 'package:ayar_app/widgets/price_spot_card.dart';
 import 'package:ayar_app/widgets/price_trend.dart';
 import 'package:ayar_app/widgets/segmented_pills.dart';
@@ -261,30 +260,30 @@ class _MetalStatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
       children: [
-        MetalSelectionRail(
-          selectedId: selected.name,
-          onChanged:
-              (id) => onMetalChanged(
-                MetalType.values.firstWhere((metal) => metal.name == id),
-              ),
-          items:
-              MetalType.values
-                  .map(
-                    (metal) => MetalRailItem(
-                      id: metal.name,
-                      label: metal.label,
-                      trend: _metalData[metal]!.railTrend,
-                    ),
-                  )
-                  .toList(),
-        ),
-        const SizedBox(width: AyarSpacing.lg),
-        Expanded(child: StatsRow(items: _metalData[selected]!.stats)),
+        for (final metal in MetalType.values) ...[
+          _MetalOverviewTile(
+            metal: metal,
+            trend: _metalData[metal]!.railTrend,
+            stats: _metricsFor(metal),
+            selected: metal == selected,
+            onTap: () => onMetalChanged(metal),
+          ),
+          if (metal != MetalType.values.last)
+            const SizedBox(height: AyarSpacing.md),
+        ],
       ],
     );
+  }
+
+  List<StatsItem> _metricsFor(MetalType metal) {
+    final data = _metalData[metal]!;
+    if (metal == MetalType.gold) return data.stats;
+    return [
+      StatsItem(title: data.buyQuote.label, value: data.buyQuote.value),
+      StatsItem(title: data.sellQuote.label, value: data.sellQuote.value),
+    ];
   }
 }
 
@@ -293,17 +292,128 @@ class _StatsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
       children: [
-        AyarShimmer.box(
-          width: AyarSizes.metalRailWidth,
-          height: AyarSizes.metalChipHeight * 2 + AyarSpacing.md,
-          radius: BorderRadius.circular(AyarRadii.md),
-        ),
-        const SizedBox(width: AyarSpacing.lg),
-        Expanded(child: AyarShimmer.box(height: AyarSizes.statsCardHeight)),
+        for (int index = 0; index < 2; index++) ...[
+          Row(
+            children: [
+              AyarShimmer.box(
+                width: 118,
+                height: index == 0 ? 92 : 82,
+                radius: BorderRadius.circular(AyarRadii.lg),
+              ),
+              const SizedBox(width: AyarSpacing.lg),
+              Expanded(
+                child: AyarShimmer.box(height: index == 0 ? 92 : 82),
+              ),
+            ],
+          ),
+          if (index == 0) const SizedBox(height: AyarSpacing.md),
+        ],
       ],
+    );
+  }
+}
+
+class _MetalOverviewTile extends StatelessWidget {
+  const _MetalOverviewTile({
+    required this.metal,
+    required this.trend,
+    required this.stats,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final MetalType metal;
+  final PriceTrend trend;
+  final List<StatsItem> stats;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isGold = metal == MetalType.gold;
+    final Color badgeColor =
+        isGold
+            ? const Color(0xFFF6E3A4)
+            : const Color(0xFFD6D3E5);
+    final Color badgeTextColor =
+        isGold ? AyarTheme.charcoal : AyarTheme.charcoal.withOpacity(0.85);
+    final Color indicatorColor =
+        trend.isPositive ? AyarTheme.success : AyarTheme.danger;
+    final double tileHeight = stats.length >= 4 ? 92 : 84;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            height: tileHeight,
+            width: 118,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AyarSpacing.md,
+              vertical: AyarSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: badgeColor,
+              borderRadius: BorderRadius.circular(AyarRadii.lg),
+              border: Border.all(
+                color:
+                    selected
+                        ? Colors.white.withOpacity(0.35)
+                        : Colors.transparent,
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.18),
+                  blurRadius: 16,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  metal.label,
+                  style: AyarTheme.title.copyWith(
+                    fontSize: 17,
+                    color: badgeTextColor,
+                  ),
+                ),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(isGold ? 0.45 : 0.35),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    trend.icon,
+                    color: indicatorColor,
+                    size: 26,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AyarSpacing.lg),
+          Expanded(
+            child: SizedBox(
+              height: tileHeight,
+              child: StatsRow(
+                items: stats,
+                highlight: selected,
+                compact: stats.length >= 4,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

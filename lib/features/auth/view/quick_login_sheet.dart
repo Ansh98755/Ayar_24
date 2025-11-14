@@ -1,30 +1,36 @@
 import 'dart:math' as math;
 
+import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/utils/validators.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/flag_prefix.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class QuickLoginSheet extends StatefulWidget {
+class QuickLoginSheet extends ConsumerStatefulWidget {
   const QuickLoginSheet({super.key, this.initialPhone, this.onSkip});
 
   final String? initialPhone;
   final VoidCallback? onSkip;
 
   @override
-  State<QuickLoginSheet> createState() => _QuickLoginSheetState();
+  ConsumerState<QuickLoginSheet> createState() => _QuickLoginSheetState();
 }
 
-class _QuickLoginSheetState extends State<QuickLoginSheet> {
+class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
   late final TextEditingController _phoneController;
-  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _phoneController = TextEditingController(text: widget.initialPhone ?? '');
+    final initialPhone =
+        widget.initialPhone ?? ref.read(authFlowControllerProvider).phoneNumber;
+    _phoneController = TextEditingController(text: initialPhone);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(authFlowControllerProvider.notifier).updatePhone(initialPhone);
+    });
   }
 
   @override
@@ -33,18 +39,17 @@ class _QuickLoginSheetState extends State<QuickLoginSheet> {
     super.dispose();
   }
 
-  bool get _isValid => isValidKuwaitPhone(_phoneController.text);
-
   void _verify() {
-    if (!_isValid) {
-      setState(() => _error = 'Enter 8 digit Kuwait number');
-      return;
-    }
+    final notifier = ref.read(authFlowControllerProvider.notifier);
+    notifier.updatePhone(_phoneController.text);
+    if (!notifier.validatePhone()) return;
     Navigator.of(context).pop(_phoneController.text);
   }
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authFlowControllerProvider);
+    final notifier = ref.read(authFlowControllerProvider.notifier);
     final media = MediaQuery.of(context);
     final height = media.size.height * 0.7;
     return Align(
@@ -98,13 +103,17 @@ class _QuickLoginSheetState extends State<QuickLoginSheet> {
               prefix: const FlagPrefix(),
               isPhone: true,
               maxLength: 8,
-              onChanged: (_) => setState(() => _error = null),
-              errorText: _error,
+              onChanged: (value) {
+                notifier
+                  ..updatePhone(value)
+                  ..clearError();
+              },
+              errorText: authState.errorMessage,
             ),
             const Spacer(),
             AyarButton(
               label: 'Verify',
-              onPressed: _isValid ? _verify : null,
+              onPressed: authState.isPhoneValid ? _verify : null,
             ),
             const SizedBox(height: 16),
             TextButton(
@@ -132,25 +141,29 @@ class _LockPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final lockBody = RRect.fromRectAndRadius(
-      Rect.fromLTWH(size.width * 0.2, size.height * 0.4, size.width * 0.6, size.height * 0.45),
+      Rect.fromLTWH(
+        size.width * 0.2,
+        size.height * 0.4,
+        size.width * 0.6,
+        size.height * 0.45,
+      ),
       const Radius.circular(22),
     );
-    final bodyPaint = Paint()
-      ..shader = LinearGradient(
-        colors: [
-          AyarTheme.gold,
-          AyarTheme.goldDim,
-        ],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(lockBody.outerRect);
+    final bodyPaint =
+        Paint()
+          ..shader = LinearGradient(
+            colors: [AyarTheme.gold, AyarTheme.goldDim],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ).createShader(lockBody.outerRect);
     canvas.drawRRect(lockBody, bodyPaint);
 
-    final shacklePaint = Paint()
-      ..color = Colors.white.withOpacity(0.9)
-      ..strokeWidth = size.width * 0.08
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+    final shacklePaint =
+        Paint()
+          ..color = Colors.white.withOpacity(0.9)
+          ..strokeWidth = size.width * 0.08
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round;
     final shackleRect = Rect.fromCenter(
       center: Offset(size.width / 2, size.height * 0.35),
       width: size.width * 0.4,
@@ -159,7 +172,11 @@ class _LockPainter extends CustomPainter {
     canvas.drawArc(shackleRect, math.pi, math.pi, false, shacklePaint);
 
     final keyholePaint = Paint()..color = AyarTheme.surface;
-    canvas.drawCircle(Offset(size.width / 2, size.height * 0.62), 12, keyholePaint);
+    canvas.drawCircle(
+      Offset(size.width / 2, size.height * 0.62),
+      12,
+      keyholePaint,
+    );
     canvas.drawRect(
       Rect.fromCenter(
         center: Offset(size.width / 2, size.height * 0.7),
