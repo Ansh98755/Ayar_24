@@ -5,7 +5,7 @@ import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/flag_prefix.dart';
 import 'package:ayar_app/widgets/otp_boxes.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
@@ -148,31 +148,33 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
         const SizedBox(height: 24),
         RichText(
           textAlign: TextAlign.center,
-          text: TextSpan(
-            style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
-            children: [
-              const TextSpan(text: 'We’ve shared an OTP via WhatsApp.\n'),
-              TextSpan(
-                text: '$maskedPhone  ',
-                style: AyarTheme.body.copyWith(color: AyarTheme.gold),
-              ),
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: InkWell(
-                  onTap: _editPhone,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 4),
-                    child: Text(
-                      'Edit Here',
-                      style: AyarTheme.body.copyWith(
-                        color: AyarTheme.gold,
-                        decoration: TextDecoration.underline,
+          text: context.l10n.translateSpan(
+            TextSpan(
+              style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+              children: [
+                const TextSpan(text: 'We’ve shared an OTP via WhatsApp.\n'),
+                TextSpan(
+                  text: '$maskedPhone  ',
+                  style: AyarTheme.body.copyWith(color: AyarTheme.gold),
+                ),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: InkWell(
+                    onTap: _editPhone,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Text(
+                        'Edit Here',
+                        style: AyarTheme.body.copyWith(
+                          color: AyarTheme.gold,
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 24),

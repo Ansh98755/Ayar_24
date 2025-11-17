@@ -1,9 +1,10 @@
 import 'package:ayar_app/features/profile/data/profile_static_data.dart';
+import 'package:ayar_app/features/profile/view/widgets/bank_account_bottom_sheet.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class BankAccountsScreen extends StatelessWidget {
   const BankAccountsScreen({super.key});
@@ -17,7 +18,7 @@ class BankAccountsScreen extends StatelessWidget {
         ProfileCircleButton(
           icon: Icons.add,
           tooltip: 'Add Bank Account',
-          onTap: () {},
+          onTap: () => BankAccountBottomSheet.show(context),
         ),
       ],
       child: ListView.separated(
@@ -60,7 +61,11 @@ class BankAccountsScreen extends StatelessWidget {
                     Column(
                       children: [
                         TextButton(
-                          onPressed: () {},
+                          onPressed:
+                              () => BankAccountBottomSheet.show(
+                                context,
+                                account: account,
+                              ),
                           style: TextButton.styleFrom(
                             backgroundColor: Colors.white.withOpacity(0.08),
                             foregroundColor: Colors.white,

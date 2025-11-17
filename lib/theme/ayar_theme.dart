@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
+
+export 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 export 'ayar_tokens.dart';

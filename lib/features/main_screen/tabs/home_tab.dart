@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_line_chart.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
@@ -10,7 +12,7 @@ import 'package:ayar_app/widgets/price_trend.dart';
 import 'package:ayar_app/widgets/segmented_pills.dart';
 import 'package:ayar_app/widgets/stats_row.dart';
 import 'package:ayar_app/widgets/weight_carousel.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -81,8 +83,8 @@ class _HomeTabState extends State<HomeTab> {
       slivers: [
         MainScreenAppBarSliver(
           onRefresh: _onRefresh,
-          onBellTap: () {},
-          onGoldTap: () {},
+          onBellTap: () => NotificationLauncher.open(context),
+          onGoldTap: () => GoldGptBottomSheet.show(context),
           countdownSeconds: _secondsRemaining,
         ),
         SliverToBoxAdapter(
@@ -303,9 +305,7 @@ class _StatsSkeleton extends StatelessWidget {
                 radius: BorderRadius.circular(AyarRadii.lg),
               ),
               const SizedBox(width: AyarSpacing.lg),
-              Expanded(
-                child: AyarShimmer.box(height: index == 0 ? 92 : 82),
-              ),
+              Expanded(child: AyarShimmer.box(height: index == 0 ? 92 : 82)),
             ],
           ),
           if (index == 0) const SizedBox(height: AyarSpacing.md),
@@ -334,9 +334,7 @@ class _MetalOverviewTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isGold = metal == MetalType.gold;
     final Color badgeColor =
-        isGold
-            ? const Color(0xFFF6E3A4)
-            : const Color(0xFFD6D3E5);
+        isGold ? const Color(0xFFF6E3A4) : const Color(0xFFD6D3E5);
     final Color badgeTextColor =
         isGold ? AyarTheme.charcoal : AyarTheme.charcoal.withOpacity(0.85);
     final Color indicatorColor =
@@ -392,11 +390,7 @@ class _MetalOverviewTile extends StatelessWidget {
                     color: Colors.white.withOpacity(isGold ? 0.45 : 0.35),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    trend.icon,
-                    color: indicatorColor,
-                    size: 26,
-                  ),
+                  child: Icon(trend.icon, color: indicatorColor, size: 26),
                 ),
               ],
             ),

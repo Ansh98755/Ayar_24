@@ -1,9 +1,10 @@
 import 'package:ayar_app/features/profile/data/profile_static_data.dart';
+import 'package:ayar_app/features/profile/view/widgets/address_bottom_sheet.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class AddressesScreen extends StatelessWidget {
   const AddressesScreen({super.key});
@@ -17,7 +18,7 @@ class AddressesScreen extends StatelessWidget {
         ProfileCircleButton(
           icon: Icons.add_location_alt_outlined,
           tooltip: 'Add Address',
-          onTap: () {},
+          onTap: () => AddressBottomSheet.show(context),
         ),
       ],
       child: ListView.separated(
@@ -58,7 +59,14 @@ class AddressesScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    _AddressButton(label: 'Edit', onTap: () {}),
+                    _AddressButton(
+                      label: 'Edit',
+                      onTap:
+                          () => AddressBottomSheet.show(
+                            context,
+                            address: address,
+                          ),
+                    ),
                     const Spacer(),
                     _AddressButton(
                       label: 'Remove Address',
@@ -87,18 +95,20 @@ class _AddressLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RichText(
-      text: TextSpan(
-        style: AyarTheme.body.copyWith(color: Colors.white),
-        children: [
-          TextSpan(
-            text: '$label: ',
-            style: AyarTheme.body.copyWith(
-              color: AyarTheme.textSecondary,
-              fontWeight: FontWeight.w600,
+      text: context.l10n.translateSpan(
+        TextSpan(
+          style: AyarTheme.body.copyWith(color: Colors.white),
+          children: [
+            TextSpan(
+              text: '$label: ',
+              style: AyarTheme.body.copyWith(
+                color: AyarTheme.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          TextSpan(text: value),
-        ],
+            TextSpan(text: value),
+          ],
+        ),
       ),
     );
   }

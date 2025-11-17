@@ -1,5 +1,5 @@
 import 'package:ayar_app/features/notifications/view/screens/notifications_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class NotificationLauncher {
   const NotificationLauncher._();

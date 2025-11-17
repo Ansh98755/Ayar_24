@@ -1,6 +1,6 @@
 import 'package:ayar_app/features/collection/data/collection_static_data.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class CollectionProductCard extends StatelessWidget {
   const CollectionProductCard({super.key, required this.product, this.onTap});

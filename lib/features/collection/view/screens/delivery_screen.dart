@@ -3,7 +3,7 @@ import 'package:ayar_app/features/collection/view/screens/payment_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/checkout_stepper.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class DeliveryScreen extends StatefulWidget {
   const DeliveryScreen({super.key});

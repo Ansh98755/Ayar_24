@@ -1,5 +1,5 @@
 import 'package:ayar_app/features/collection/data/collection_static_data.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class CartItem {
   CartItem({required this.product, this.quantity = 1});

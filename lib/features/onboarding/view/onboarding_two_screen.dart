@@ -5,7 +5,7 @@ import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/star_pattern_background.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class OnboardingTwoScreen extends ConsumerWidget {

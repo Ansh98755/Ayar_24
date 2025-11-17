@@ -7,7 +7,7 @@ import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/flag_prefix.dart';
 import 'package:ayar_app/widgets/star_pattern_background.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class KycScreen extends ConsumerStatefulWidget {

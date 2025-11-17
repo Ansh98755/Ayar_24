@@ -5,7 +5,7 @@ import 'package:ayar_app/features/main_screen/view/main_screen.dart';
 import 'package:ayar_app/features/language/view/language_screen.dart';
 import 'package:ayar_app/features/onboarding/view/onboarding_one_screen.dart';
 import 'package:ayar_app/features/onboarding/view/onboarding_two_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class AppRouter {
   static const language = '/language';

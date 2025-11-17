@@ -1,6 +1,7 @@
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class AyarAppBar extends StatelessWidget {
@@ -46,12 +47,8 @@ class AyarAppBar extends StatelessWidget {
               semanticLabel: 'Notifications',
               onTap: onBellTap ?? () => NotificationLauncher.open(context),
             ),
-
-            Image.asset(
-              'assets/icons/gold_gpt_icon.png',
-              height: 48,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
+            _GoldGptButton(
+              onTap: onGoldTap ?? () => GoldGptBottomSheet.show(context),
             ),
           ],
         ),
@@ -195,6 +192,37 @@ class _AppBarIconButton extends StatelessWidget {
           width: 44,
           height: 44,
           child: Center(child: SvgPicture.asset(asset, width: 28, height: 28)),
+        ),
+      ),
+    );
+  }
+}
+
+class _GoldGptButton extends StatelessWidget {
+  const _GoldGptButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Gold GPT',
+      child: InkResponse(
+        onTap: onTap,
+        radius: 30,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: Image.asset(
+              'assets/icons/gold_gpt_icon.png',
+              height: 40,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+            ),
+          ),
         ),
       ),
     );

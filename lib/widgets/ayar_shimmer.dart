@@ -1,5 +1,5 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class AyarShimmer extends StatefulWidget {
   const AyarShimmer({super.key, required this.child});

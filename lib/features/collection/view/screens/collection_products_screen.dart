@@ -3,7 +3,7 @@ import 'package:ayar_app/features/collection/view/screens/product_details_screen
 import 'package:ayar_app/features/collection/view/widgets/collection_product_card.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class CollectionProductsScreen extends StatelessWidget {
   const CollectionProductsScreen({super.key, required this.category});

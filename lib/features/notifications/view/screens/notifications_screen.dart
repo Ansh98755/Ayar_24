@@ -1,7 +1,7 @@
 import 'package:ayar_app/features/notifications/data/notification_data.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});

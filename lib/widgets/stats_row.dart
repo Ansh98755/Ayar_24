@@ -1,5 +1,5 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class StatsRow extends StatelessWidget {
   const StatsRow({

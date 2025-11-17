@@ -1,9 +1,10 @@
 import 'package:ayar_app/features/profile/data/profile_static_data.dart';
+import 'package:ayar_app/features/profile/view/widgets/delegate_bottom_sheet.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class DeliveryDelegatesScreen extends StatelessWidget {
   const DeliveryDelegatesScreen({super.key});
@@ -32,6 +33,7 @@ class DeliveryDelegatesScreen extends StatelessWidget {
           }
           final delegate = kDeliveryDelegates[index];
           return ProfileSectionCard(
+            onTap: () => _editDelegate(context, delegate),
             child: Row(
               children: [
                 Container(
@@ -63,7 +65,7 @@ class DeliveryDelegatesScreen extends StatelessWidget {
                   ),
                 ),
                 TextButton(
-                  onPressed: () {},
+                  onPressed: () => _editDelegate(context, delegate),
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.white.withOpacity(0.08),
                     foregroundColor: Colors.white,
@@ -84,6 +86,14 @@ class DeliveryDelegatesScreen extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(height: 18),
         itemCount: kDeliveryDelegates.length + 1,
       ),
+    );
+  }
+
+  void _editDelegate(BuildContext context, DeliveryDelegateInfo delegate) {
+    DelegateBottomSheet.show(
+      context,
+      name: delegate.name,
+      contact: delegate.contact,
     );
   }
 }

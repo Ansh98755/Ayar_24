@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class ChartPoint {
   const ChartPoint(this.label, this.value);

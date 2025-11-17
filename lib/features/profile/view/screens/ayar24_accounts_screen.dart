@@ -2,7 +2,7 @@ import 'package:ayar_app/features/profile/data/profile_static_data.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/services.dart';
 
 class Ayar24AccountsScreen extends StatelessWidget {

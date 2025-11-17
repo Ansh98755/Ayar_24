@@ -3,7 +3,7 @@ import 'package:ayar_app/features/vault/view/screens/screens.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/gradient_wallet_card.dart';
 import 'package:ayar_app/widgets/wallet_summary_card.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class VaultTab extends StatefulWidget {
   const VaultTab({super.key});

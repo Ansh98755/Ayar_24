@@ -2,7 +2,7 @@ import 'package:ayar_app/features/language/controller/language_controller.dart';
 import 'package:ayar_app/features/splash/view/splash_screen.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/utils/i18n.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomeOrchestrator extends ConsumerStatefulWidget {

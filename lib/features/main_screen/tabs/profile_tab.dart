@@ -2,7 +2,7 @@ import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver
 import 'package:ayar_app/features/profile/view/screens/screens.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/profile_header_card.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
@@ -26,6 +26,7 @@ class ProfileTab extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
           sliver: SliverToBoxAdapter(
             child: _ProfileMenuGrid(
+              trailingRowCount: 3,
               items: [
                 _MenuData(
                   Icons.person_outline,
@@ -67,7 +68,25 @@ class ProfileTab extends StatelessWidget {
                   'Price Calculator',
                   _builders.priceCalculator,
                 ),
-                _MenuData(Icons.info_outline, 'Info', _builders.info),
+                _MenuData(Icons.info_outline, 'About Us', _builders.aboutUs),
+                _MenuData(
+                  Icons.question_answer_outlined,
+                  'FAQs',
+                  _builders.faqs,
+                ),
+                _MenuData(
+                  Icons.description_outlined,
+                  'Terms & Conditions',
+                  _builders.terms,
+                ),
+                _MenuData(
+                  Icons.privacy_tip_outlined,
+                  'Privacy Policy',
+                  _builders.privacy,
+                ),
+                _MenuData(Icons.translate, 'Language', _builders.language),
+                _MenuData(Icons.lock_outline, 'Security', _builders.security),
+                _MenuData(Icons.devices_other, 'Devices', _builders.devices),
               ],
             ),
           ),
@@ -100,13 +119,20 @@ class _ProfileScreenBuilders {
       const DeliveryDelegatesScreen();
   Widget ayar24Accounts(BuildContext context) => const Ayar24AccountsScreen();
   Widget priceCalculator(BuildContext context) => const PriceCalculatorScreen();
-  Widget info(BuildContext context) => const InfoScreen();
+  Widget aboutUs(BuildContext context) => const AboutUsScreen();
+  Widget faqs(BuildContext context) => const FaqScreen();
+  Widget terms(BuildContext context) => const TermsScreen();
+  Widget privacy(BuildContext context) => const PrivacyPolicyScreen();
+  Widget language(BuildContext context) => const LanguageScreen();
+  Widget security(BuildContext context) => const SecurityScreen();
+  Widget devices(BuildContext context) => const DevicesScreen();
 }
 
 class _ProfileMenuGrid extends StatelessWidget {
-  const _ProfileMenuGrid({required this.items});
+  const _ProfileMenuGrid({required this.items, this.trailingRowCount = 0});
 
   final List<_MenuData> items;
+  final int trailingRowCount;
 
   @override
   Widget build(BuildContext context) {
@@ -116,31 +142,64 @@ class _ProfileMenuGrid extends StatelessWidget {
       builder: (context, constraints) {
         final double cardWidth =
             (constraints.maxWidth - spacing) / 2; // 2 columns, 1 gap
+        final int trailingCount =
+            trailingRowCount > 0 && items.length >= trailingRowCount
+                ? trailingRowCount
+                : 0;
+        final int regularLength = items.length - trailingCount;
+        final List<_MenuData> primaryItems = items.take(regularLength).toList();
+        final List<_MenuData> trailingItems =
+            trailingCount == 0
+                ? const <_MenuData>[]
+                : items.sublist(regularLength);
+        final double trailingWidth =
+            trailingItems.isEmpty
+                ? 0
+                : (constraints.maxWidth -
+                        (trailingItems.length - 1) * spacing) /
+                    trailingItems.length;
+
         return Column(
           children: [
-            for (int row = 0; row < items.length; row += 2) ...[
+            for (int row = 0; row < primaryItems.length; row += 2) ...[
               Row(
                 children: [
                   _ProfileMenuTile(
-                    data: items[row],
+                    data: primaryItems[row],
                     width: cardWidth,
                     height: tileHeight,
-                    onTap: () => _openSection(context, items[row]),
+                    onTap: () => _openSection(context, primaryItems[row]),
                   ),
                   SizedBox(width: spacing),
-                  if (row + 1 < items.length)
+                  if (row + 1 < primaryItems.length)
                     _ProfileMenuTile(
-                      data: items[row + 1],
+                      data: primaryItems[row + 1],
                       width: cardWidth,
                       height: tileHeight,
-                      onTap: () => _openSection(context, items[row + 1]),
+                      onTap: () => _openSection(context, primaryItems[row + 1]),
                     )
                   else
                     SizedBox(width: cardWidth, height: tileHeight),
                 ],
               ),
-              if (row + 2 < items.length) SizedBox(height: spacing),
+              if (row + 2 < primaryItems.length) SizedBox(height: spacing),
             ],
+            if (trailingItems.isNotEmpty && primaryItems.isNotEmpty)
+              SizedBox(height: spacing),
+            if (trailingItems.isNotEmpty)
+              Row(
+                children: [
+                  for (int i = 0; i < trailingItems.length; i++) ...[
+                    _ProfileMenuTile(
+                      data: trailingItems[i],
+                      width: trailingWidth,
+                      height: tileHeight,
+                      onTap: () => _openSection(context, trailingItems[i]),
+                    ),
+                    if (i + 1 < trailingItems.length) SizedBox(width: spacing),
+                  ],
+                ],
+              ),
           ],
         );
       },

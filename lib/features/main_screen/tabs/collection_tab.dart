@@ -1,9 +1,11 @@
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/collection/data/collection_static_data.dart';
 import 'package:ayar_app/features/collection/view/screens/collection_products_screen.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/section_header.dart'; // still fine to keep
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class CollectionTab extends StatefulWidget {
   const CollectionTab({super.key});
@@ -35,8 +37,8 @@ class _CollectionTabState extends State<CollectionTab> {
           // 🔒 Ayar app bar – unchanged
           MainScreenAppBarSliver(
             onRefresh: _refresh,
-            onGoldTap: () {},
-            onBellTap: () {},
+            onGoldTap: () => GoldGptBottomSheet.show(context),
+            onBellTap: () => NotificationLauncher.open(context),
           ),
 
           // ===== HEADER:  ── COLLECTION ──   (cart button on the right) =====

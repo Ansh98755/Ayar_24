@@ -1,8 +1,9 @@
 import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/features/collection/view/screens/order_placed_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/checkout_stepper.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});
@@ -51,7 +52,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
             label: 'Grand Total',
             value: '361.245 KWD',
             buttonLabel: 'Proceed',
-            onTap: () {},
+            onTap: () {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => const OrderPlacedScreen()),
+              );
+            },
           ),
         ],
       ),

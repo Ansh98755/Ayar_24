@@ -1,6 +1,6 @@
 import 'package:ayar_app/features/collection/data/collection_static_data.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class CollectionCategoryCard extends StatelessWidget {
   const CollectionCategoryCard({super.key, required this.category, this.onTap});

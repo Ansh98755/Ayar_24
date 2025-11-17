@@ -1,5 +1,5 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class ProfileAddress {
   const ProfileAddress({
@@ -230,6 +230,30 @@ const List<TermsSection> kTermsSections = [
     title: '3. Eligibility',
     paragraphs: [
       'You must be at least 18 years old and comply with local regulations to use our trading and purchasing services. Registered businesses must supply the required verification documents.',
+    ],
+  ),
+];
+
+const List<TermsSection> kPrivacySections = [
+  TermsSection(
+    title: 'Data Collection',
+    paragraphs: [
+      'We collect basic profile details, device identifiers, and in-app activity solely to keep your account secure and personalize your Ayar24 experience.',
+      'Payment information is tokenized and never stored on your device.',
+    ],
+  ),
+  TermsSection(
+    title: 'Usage',
+    paragraphs: [
+      'Your information is used to process orders, deliver notifications, and improve customer support.',
+      'Aggregated metrics may be used internally for product research.',
+    ],
+  ),
+  TermsSection(
+    title: 'Control',
+    paragraphs: [
+      'You can update personal data, request exports, or delete your account by contacting support@ayar24.com.',
+      'Continuing to use the app constitutes acceptance of this privacy policy.',
     ],
   ),
 ];

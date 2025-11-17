@@ -4,7 +4,7 @@ import 'package:ayar_app/features/main_screen/tabs/home_tab.dart';
 import 'package:ayar_app/features/main_screen/tabs/profile_tab.dart';
 import 'package:ayar_app/features/main_screen/tabs/vault_tab.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class MainScreen extends ConsumerWidget {

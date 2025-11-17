@@ -3,7 +3,7 @@ import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class PriceCalculatorScreen extends StatefulWidget {
   const PriceCalculatorScreen({super.key});
@@ -210,7 +210,8 @@ class _PriceGrid extends StatelessWidget {
                     48; // match screen padding
         final totalSpacing = (crossAxisCount - 1) * spacing;
         final tileWidth = (availableWidth - totalSpacing) / crossAxisCount;
-        const desiredHeight = 190.0;
+        // Tile content needs enough vertical space for the two price rows + icon.
+        const desiredHeight = 210.0;
         final aspectRatio =
             (tileWidth / desiredHeight).clamp(0.65, 0.95).toDouble();
 

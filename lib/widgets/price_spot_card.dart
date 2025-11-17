@@ -1,6 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/price_trend.dart';
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 class PriceSpotCard extends StatefulWidget {
   const PriceSpotCard({
@@ -163,21 +163,23 @@ class _PriceSpotCardState extends State<PriceSpotCard> {
                   children: [
                     Expanded(
                       child: RichText(
-                        text: TextSpan(
-                          style: AyarTheme.title.copyWith(
-                            fontSize: 24,
-                            color: AyarTheme.charcoal,
-                          ),
-                          children: [
-                            TextSpan(text: widget.price.toStringAsFixed(3)),
-                            TextSpan(
-                              text: ' ${widget.currency}',
-                              style: AyarTheme.hint.copyWith(
-                                color: AyarTheme.charcoal.withOpacity(0.65),
-                                fontWeight: FontWeight.w600,
-                              ),
+                        text: context.l10n.translateSpan(
+                          TextSpan(
+                            style: AyarTheme.title.copyWith(
+                              fontSize: 24,
+                              color: AyarTheme.charcoal,
                             ),
-                          ],
+                            children: [
+                              TextSpan(text: widget.price.toStringAsFixed(3)),
+                              TextSpan(
+                                text: ' ${widget.currency}',
+                                style: AyarTheme.hint.copyWith(
+                                  color: AyarTheme.charcoal.withOpacity(0.65),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

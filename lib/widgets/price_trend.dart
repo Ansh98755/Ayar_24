@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
 
 enum PriceTrend { up, down }
 
