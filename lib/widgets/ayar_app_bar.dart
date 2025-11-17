@@ -1,3 +1,4 @@
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -43,7 +44,7 @@ class AyarAppBar extends StatelessWidget {
             _AppBarIconButton(
               asset: 'assets/icons/notification_icon.svg',
               semanticLabel: 'Notifications',
-              onTap: onBellTap,
+              onTap: onBellTap ?? () => NotificationLauncher.open(context),
             ),
 
             Image.asset(

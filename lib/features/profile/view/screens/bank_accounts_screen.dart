@@ -1,4 +1,8 @@
+import 'package:ayar_app/features/profile/data/profile_static_data.dart';
+import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
+import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
+import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:flutter/material.dart';
 
 class BankAccountsScreen extends StatelessWidget {
@@ -6,10 +10,132 @@ class BankAccountsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ProfileSectionScaffold(
+    return ProfileSectionScaffold(
       title: 'My Bank Accounts',
-      child: ProfilePlaceholder(
-        message: 'Add or edit the bank accounts you use for settlements.',
+      icon: Icons.account_balance_outlined,
+      actions: [
+        ProfileCircleButton(
+          icon: Icons.add,
+          tooltip: 'Add Bank Account',
+          onTap: () {},
+        ),
+      ],
+      child: ListView.separated(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 32),
+        itemBuilder: (context, index) {
+          if (index == kPersonalBankAccounts.length) {
+            return const ProfileEmptyState(
+              title: 'Oops! No Bank Account Found!',
+            );
+          }
+          final account = kPersonalBankAccounts[index];
+          return ProfileSectionCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _LabeledValue(
+                            label: 'Account Holder',
+                            value: account.accountHolder,
+                          ),
+                          const SizedBox(height: 10),
+                          _LabeledValue(
+                            label: 'Account No.',
+                            value: account.accountNumber,
+                          ),
+                          const SizedBox(height: 10),
+                          _LabeledValue(label: 'Bank', value: account.bankName),
+                          const SizedBox(height: 10),
+                          _LabeledValue(label: 'IBAN', value: account.iban),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      children: [
+                        TextButton(
+                          onPressed: () {},
+                          style: TextButton.styleFrom(
+                            backgroundColor: Colors.white.withOpacity(0.08),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 10,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text('Edit'),
+                        ),
+                        const SizedBox(height: 20),
+                        _DefaultIndicator(active: account.isPrimary),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+        separatorBuilder: (_, __) => const SizedBox(height: 18),
+        itemCount: kPersonalBankAccounts.length + 1,
+      ),
+    );
+  }
+}
+
+class _LabeledValue extends StatelessWidget {
+  const _LabeledValue({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AyarTheme.hint),
+        const SizedBox(height: 4),
+        Text(value, style: AyarTheme.body.copyWith(color: Colors.white)),
+      ],
+    );
+  }
+}
+
+class _DefaultIndicator extends StatelessWidget {
+  const _DefaultIndicator({required this.active});
+
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: active ? AyarTheme.gold : Colors.white24,
+          width: 2,
+        ),
+      ),
+      alignment: Alignment.center,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: active ? AyarTheme.gold : Colors.transparent,
+        ),
       ),
     );
   }

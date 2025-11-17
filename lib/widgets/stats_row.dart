@@ -87,7 +87,7 @@ class _StatCell extends StatelessWidget {
             color: AyarTheme.textSecondary.withOpacity(0.9),
           ),
         ),
-        const SizedBox(height: AyarSpacing.xs),
+        SizedBox(height: compact ? AyarSpacing.xxs : AyarSpacing.xs * 0.5),
         Text(
           item.value,
           maxLines: 1,
@@ -95,6 +95,7 @@ class _StatCell extends StatelessWidget {
           softWrap: false,
           style: AyarTheme.title.copyWith(
             fontSize: compact ? 17 : 18,
+            height: 1.2,
             letterSpacing: 0.3,
           ),
         ),

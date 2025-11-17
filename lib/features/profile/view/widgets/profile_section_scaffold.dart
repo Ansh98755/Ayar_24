@@ -3,21 +3,27 @@ import 'package:flutter/material.dart';
 
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
 
+import 'profile_section_header.dart';
+
 class ProfileSectionScaffold extends StatelessWidget {
   const ProfileSectionScaffold({
     super.key,
     required this.title,
+    required this.icon,
     required this.child,
     this.onRefresh,
     this.refreshLabel,
     this.countdownSeconds,
+    this.actions = const <Widget>[],
   });
 
   final String title;
+  final IconData icon;
   final Widget child;
   final VoidCallback? onRefresh;
   final String? refreshLabel;
   final int? countdownSeconds;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -36,16 +42,14 @@ class ProfileSectionScaffold extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-              child: Text(
-                title,
-                style: AyarTheme.title.copyWith(
-                  fontSize: 22,
-                  color: Colors.white,
-                ),
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+              child: ProfileSectionHeader(
+                icon: icon,
+                title: title,
+                actions: actions,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -54,32 +58,6 @@ class ProfileSectionScaffold extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class ProfilePlaceholder extends StatelessWidget {
-  const ProfilePlaceholder({super.key, required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.inbox_outlined, size: 56, color: AyarTheme.gold),
-          const SizedBox(height: AyarSpacing.md),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: AyarTheme.body.copyWith(
-              color: Colors.white.withOpacity(0.85),
-            ),
-          ),
-        ],
       ),
     );
   }

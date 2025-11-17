@@ -32,10 +32,20 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
     final lang = ref.watch(languageControllerProvider);
     final navigator = Directionality(
       textDirection: lang.textDirection,
-      child: Navigator(
-        key: widget.router.navigatorKey,
-        initialRoute: AppRouter.language,
-        onGenerateRoute: widget.router.onGenerateRoute,
+      child: WillPopScope(
+        onWillPop: () async {
+          final navState = widget.router.navigatorKey.currentState;
+          if (navState != null && navState.canPop()) {
+            navState.pop();
+            return false;
+          }
+          return true;
+        },
+        child: Navigator(
+          key: widget.router.navigatorKey,
+          initialRoute: AppRouter.language,
+          onGenerateRoute: widget.router.onGenerateRoute,
+        ),
       ),
     );
 

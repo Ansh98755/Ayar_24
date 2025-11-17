@@ -1,4 +1,7 @@
+import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
+import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/widgets/flag_prefix.dart';
 import 'package:flutter/material.dart';
 
 class MyProfileScreen extends StatelessWidget {
@@ -6,10 +9,96 @@ class MyProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ProfileSectionScaffold(
+    return ProfileSectionScaffold(
       title: 'My Profile',
-      child: ProfilePlaceholder(
-        message: 'Manage your personal details and preferences.',
+      icon: Icons.person_outline,
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ProfileSectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  CircleAvatar(
+                    radius: 48,
+                    backgroundImage: const AssetImage(
+                      'assets/icons/ayar_logo.png',
+                    ),
+                    backgroundColor: Colors.white.withOpacity(0.05),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Nasser Essa Zaid AlAttar',
+                    style: AyarTheme.title.copyWith(fontSize: 20),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Tier 2 Verified',
+                    style: AyarTheme.body.copyWith(color: AyarTheme.gold),
+                  ),
+                  const SizedBox(height: 20),
+                  const ProfileDotDivider(),
+                  const SizedBox(height: 24),
+                  const ProfileInfoField(
+                    label: 'Full Name',
+                    value: 'Nasser Essa Zaid AlAttar',
+                  ),
+                  const SizedBox(height: 16),
+                  const ProfileInfoField(
+                    label: 'Phone Number',
+                    value: '+965 12345678',
+                    leading: FlagPrefix(),
+                  ),
+                  const SizedBox(height: 16),
+                  const ProfileInfoField(
+                    label: 'Contact',
+                    value: 'mhakimkwt@gmail.com',
+                  ),
+                  const SizedBox(height: 16),
+                  const ProfileInfoField(
+                    label: 'Civil ID Number',
+                    value: '1234567891234',
+                  ),
+                  const SizedBox(height: 20),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Civil ID',
+                      style: AyarTheme.hint.copyWith(color: Colors.white70),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      height: 180,
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF404040), Color(0xFF333333)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Civil ID Preview',
+                          style: AyarTheme.body.copyWith(
+                            color: Colors.white70,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
+import 'package:ayar_app/features/vault/view/screens/screens.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/gradient_wallet_card.dart';
 import 'package:ayar_app/widgets/wallet_summary_card.dart';
@@ -37,7 +38,11 @@ class _VaultTabState extends State<VaultTab> {
                 _walletPill('Total Credit', '43.500'),
                 _walletPill('Total Debit', '43.500'),
                 _walletPill('Withdrawn', '43.500'),
-                TextButton(onPressed: () {}, child: const Text('View Details')),
+                TextButton(
+                  onPressed:
+                      () => _openVaultScreen(context, const FundWalletScreen()),
+                  child: const Text('View Details'),
+                ),
               ],
             ),
           ),
@@ -51,7 +56,8 @@ class _VaultTabState extends State<VaultTab> {
                   title: 'Gold Wallet',
                   available: '0.450 Gm',
                   perOunce: '4351.221 \$',
-                  onViewDetails: () {},
+                  onViewDetails:
+                      () => _openVaultScreen(context, const GoldWalletScreen()),
                   gradient: const LinearGradient(
                     colors: [Color(0xFFF9E17A), Color(0xFFF0C94A)],
                     begin: Alignment.topLeft,
@@ -70,7 +76,9 @@ class _VaultTabState extends State<VaultTab> {
                   title: 'Silver Wallet',
                   available: '0.450 Gm',
                   perOunce: '4351.221 \$',
-                  onViewDetails: () {},
+                  onViewDetails:
+                      () =>
+                          _openVaultScreen(context, const SilverWalletScreen()),
                   gradient: const LinearGradient(
                     colors: [Color(0xFFE5E7EB), Color(0xFF9CA3AF)],
                     begin: Alignment.topLeft,
@@ -113,6 +121,10 @@ class _VaultTabState extends State<VaultTab> {
         Text(label, style: AyarTheme.hint),
       ],
     );
+  }
+
+  void _openVaultScreen(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
   }
 }
 
