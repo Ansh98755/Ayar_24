@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
@@ -119,6 +120,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
+                ref.read(appSessionControllerProvider.notifier).markLoggedIn();
                 widget.onSkip?.call();
               },
               child: Text(

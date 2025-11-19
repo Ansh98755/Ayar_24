@@ -1,4 +1,5 @@
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
@@ -131,6 +132,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
 
   void _goToMain() {
     if (!mounted) return;
+    ref.read(appSessionControllerProvider.notifier).markLoggedIn();
     Navigator.of(
       context,
     ).pushNamedAndRemoveUntil(AppRouter.main, (route) => false);

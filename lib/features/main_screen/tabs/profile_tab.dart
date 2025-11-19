@@ -1,14 +1,21 @@
+import 'package:ayar_app/core/providers/app_router_provider.dart';
+import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
 import 'package:ayar_app/features/profile/view/screens/screens.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
+import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/profile_header_card.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProfileTab extends StatelessWidget {
+class ProfileTab extends ConsumerWidget {
   const ProfileTab({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return CustomScrollView(
       key: const PageStorageKey('profile-tab'),
       slivers: [
@@ -89,6 +96,25 @@ class ProfileTab extends StatelessWidget {
                 _MenuData(Icons.devices_other, 'Devices', _builders.devices),
               ],
             ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final padding = constraints.maxWidth * 0.2;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  padding,
+                  AyarSpacing.md,
+                  padding,
+                  AyarSpacing.xl,
+                ),
+                child: AyarButton(
+                  label: 'Logout',
+                  onPressed: () => _handleLogout(context, ref),
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -209,6 +235,18 @@ class _ProfileMenuGrid extends StatelessWidget {
   void _openSection(BuildContext context, _MenuData data) {
     Navigator.of(context).push(MaterialPageRoute(builder: data.builder));
   }
+}
+
+Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
+  final router = ref.read(appRouterProvider);
+  ref.read(authFlowControllerProvider.notifier).reset();
+  ref.read(kycControllerProvider.notifier).reset();
+  await ref.read(appSessionControllerProvider.notifier).logout();
+
+  router.navigatorKey.currentState?.pushNamedAndRemoveUntil(
+    AppRouter.language,
+    (route) => false,
+  );
 }
 
 class _ProfileMenuTile extends StatelessWidget {

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
@@ -14,11 +15,14 @@ class OnboardingTwoScreen extends ConsumerWidget {
   final AppRouter router;
 
   Future<void> _openLoginSheet(BuildContext context, WidgetRef ref) async {
+    await ref
+        .read(appSessionControllerProvider.notifier)
+        .markOnboardingComplete();
     final currentPhone = ref.read(authFlowControllerProvider).phoneNumber;
     final phone = await router.openLoginSheet(
       context: context,
       initialPhone: currentPhone.isEmpty ? null : currentPhone,
-      onSkip: () => _goToMain(context),
+      onSkip: () => _handleSkip(context, ref),
     );
     if (phone == null || !context.mounted) return;
     ref
@@ -28,6 +32,11 @@ class OnboardingTwoScreen extends ConsumerWidget {
       AppRouter.otp,
       arguments: OtpArguments(phoneNumber: phone, inlineBoxes: true),
     );
+  }
+
+  Future<void> _handleSkip(BuildContext context, WidgetRef ref) async {
+    await ref.read(appSessionControllerProvider.notifier).markLoggedIn();
+    _goToMain(context);
   }
 
   void _goToMain(BuildContext context) {

@@ -1,4 +1,6 @@
+import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/features/language/controller/language_controller.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/features/splash/view/splash_screen.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/utils/i18n.dart';
@@ -16,6 +18,8 @@ class HomeOrchestrator extends ConsumerStatefulWidget {
 
 class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
   bool _showSplash = true;
+  bool _loginSheetOpen = false;
+  String? _lastDestination;
 
   @override
   void initState() {
@@ -29,6 +33,12 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<AsyncValue<AppSessionState>>(appSessionControllerProvider, (
+      previous,
+      next,
+    ) {
+      next.whenData(_handleSessionState);
+    });
     final lang = ref.watch(languageControllerProvider);
     final navigator = Directionality(
       textDirection: lang.textDirection,
@@ -62,5 +72,50 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
         ),
       ],
     );
+  }
+
+  Future<void> _handleSessionState(AppSessionState session) async {
+    final navigator = widget.router.navigatorKey.currentState;
+    if (navigator == null) return;
+
+    if (session.loggedIn) {
+      if (_lastDestination == AppRouter.main) return;
+      _lastDestination = AppRouter.main;
+      navigator.pushNamedAndRemoveUntil(AppRouter.main, (route) => false);
+      return;
+    }
+
+    if (session.onboardingComplete) {
+      if (_loginSheetOpen) return;
+      _lastDestination = 'login';
+      final context = widget.router.navigatorKey.currentContext;
+      if (context == null) return;
+      _loginSheetOpen = true;
+      final phone = await widget.router.openLoginSheet(
+        context: context,
+        onSkip: () => _handleSkipToMain(context),
+      );
+      _loginSheetOpen = false;
+      if (phone == null) return;
+      ref
+          .read(authFlowControllerProvider.notifier)
+          .initializeOtpFlow(phoneNumber: phone, inlineBoxes: true);
+      navigator.pushNamed(
+        AppRouter.otp,
+        arguments: OtpArguments(phoneNumber: phone, inlineBoxes: true),
+      );
+      return;
+    }
+
+    if (_lastDestination == AppRouter.language) return;
+    _lastDestination = AppRouter.language;
+    navigator.pushNamedAndRemoveUntil(AppRouter.language, (route) => false);
+  }
+
+  void _handleSkipToMain(BuildContext context) {
+    ref.read(appSessionControllerProvider.notifier).markLoggedIn();
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRouter.main, (route) => false);
   }
 }

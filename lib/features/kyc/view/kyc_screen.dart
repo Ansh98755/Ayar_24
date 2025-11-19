@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
@@ -71,6 +72,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
       ),
     );
     ref.read(kycControllerProvider.notifier).reset();
+    ref.read(appSessionControllerProvider.notifier).markLoggedIn();
     Navigator.of(context).pushReplacementNamed(AppRouter.main);
   }
 

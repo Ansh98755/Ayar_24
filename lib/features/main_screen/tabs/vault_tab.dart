@@ -1,8 +1,6 @@
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
 import 'package:ayar_app/features/vault/view/screens/screens.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/widgets/gradient_wallet_card.dart';
-import 'package:ayar_app/widgets/wallet_summary_card.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
 class VaultTab extends StatefulWidget {
@@ -25,100 +23,38 @@ class _VaultTabState extends State<VaultTab> {
         ),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          sliver: SliverToBoxAdapter(
-            child: WalletSummaryCard(
-              balance: _toggle ? '630.450 KD' : '625.450 KD',
-              recentActivity: _toggle ? '+ 431.425' : '+ 431.225',
-              actions: [
-                _walletAction(
-                  label: 'Add Funds',
-                  icon: Icons.camera_alt,
-                  onTap: () {},
-                ),
-                _walletPill('Total Credit', '43.500'),
-                _walletPill('Total Debit', '43.500'),
-                _walletPill('Withdrawn', '43.500'),
-                TextButton(
-                  onPressed:
-                      () => _openVaultScreen(context, const FundWalletScreen()),
-                  child: const Text('View Details'),
-                ),
-              ],
-            ),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              _FundCard(
+                balance: _toggle ? '630.450 KD' : '625.450 KD',
+                movement: _toggle ? '+ 431.425' : '+ 431.225',
+                onDetails:
+                    () => _openVaultScreen(context, const FundWalletScreen()),
+              ),
+              const SizedBox(height: 16),
+              _PreciousCard(
+                title: 'Gold Wallet',
+                asset: 'assets/images/cards/gold_wallet_card.png',
+                available: '0.450 Gm',
+                perOunce: '4351.221 \$',
+                onDetails:
+                    () => _openVaultScreen(context, const GoldWalletScreen()),
+                actionLabel: 'Add Gold',
+              ),
+              const SizedBox(height: 16),
+              _PreciousCard(
+                title: 'Silver Wallet',
+                asset: 'assets/images/cards/silver_wallet_card.png',
+                available: '0.450 Gm',
+                perOunce: '4351.221 \$',
+                onDetails:
+                    () => _openVaultScreen(context, const SilverWalletScreen()),
+                actionLabel: 'Add Silver',
+              ),
+              const SizedBox(height: 120),
+            ]),
           ),
         ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-          sliver: SliverToBoxAdapter(
-            child: Column(
-              children: [
-                GradientWalletCard(
-                  title: 'Gold Wallet',
-                  available: '0.450 Gm',
-                  perOunce: '4351.221 \$',
-                  onViewDetails:
-                      () => _openVaultScreen(context, const GoldWalletScreen()),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFF9E17A), Color(0xFFF0C94A)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  icon: Row(
-                    children: const [
-                      _InfoChip(label: 'Buy Price', value: '43.500'),
-                      SizedBox(width: 8),
-                      _InfoChip(label: 'Sell Price', value: '43.500'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                GradientWalletCard(
-                  title: 'Silver Wallet',
-                  available: '0.450 Gm',
-                  perOunce: '4351.221 \$',
-                  onViewDetails:
-                      () =>
-                          _openVaultScreen(context, const SilverWalletScreen()),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFE5E7EB), Color(0xFF9CA3AF)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  icon: Row(
-                    children: const [
-                      _InfoChip(label: 'Buy Price', value: '43.500'),
-                      SizedBox(width: 8),
-                      _InfoChip(label: 'Sell Price', value: '43.500'),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: 120)),
-      ],
-    );
-  }
-
-  Widget _walletAction({
-    required String label,
-    required IconData icon,
-    VoidCallback? onTap,
-  }) {
-    return Column(
-      children: [
-        IconButton(onPressed: onTap, icon: Icon(icon, color: AyarTheme.gold)),
-        Text(label, style: AyarTheme.hint),
-      ],
-    );
-  }
-
-  Widget _walletPill(String label, String value) {
-    return Column(
-      children: [
-        Text(value, style: AyarTheme.title.copyWith(fontSize: 16)),
-        Text(label, style: AyarTheme.hint),
       ],
     );
   }
@@ -128,31 +64,416 @@ class _VaultTabState extends State<VaultTab> {
   }
 }
 
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.label, required this.value});
-  final String label;
-  final String value;
+class _FundCard extends StatelessWidget {
+  const _FundCard({
+    required this.balance,
+    required this.movement,
+    required this.onDetails,
+  });
+
+  final String balance;
+  final String movement;
+  final VoidCallback onDetails;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.4),
-        borderRadius: BorderRadius.circular(18),
-      ),
+    return _VaultCardBackground(
+      asset: 'assets/images/cards/fund_wallet_card.png',
+      overlayColor: Colors.black.withOpacity(0.45),
+      height: 240,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Fund Wallet',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AyarTheme.title.copyWith(
+                    fontSize: 18,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    balance,
+                    style: AyarTheme.title.copyWith(
+                      fontSize: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    'Available',
+                    style: AyarTheme.body.copyWith(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           Text(
-            label,
-            style: AyarTheme.body.copyWith(color: AyarTheme.charcoal),
+            'Recent Transaction',
+            style: AyarTheme.body.copyWith(color: Colors.white70),
           ),
           Text(
-            value,
-            style: AyarTheme.title.copyWith(color: AyarTheme.charcoal),
+            movement,
+            style: AyarTheme.title.copyWith(
+              fontSize: 16,
+              color: AyarTheme.gold,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: _VaultActionCircle(
+                  label: 'Add Funds',
+                  icon: Icons.add,
+                  iconColor: AyarTheme.charcoal,
+                  circleBackground: Colors.white,
+                  size: 48,
+                  labelStyle: AyarTheme.hint.copyWith(
+                    color: Colors.white70,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _VaultStatCircle(
+                  label: 'Total Credit',
+                  value: '43.500',
+                  size: 48,
+                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _VaultStatCircle(
+                  label: 'Total Debit',
+                  value: '43.500',
+                  size: 48,
+                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _VaultStatCircle(
+                  label: 'Total Withdraw',
+                  value: '43.500',
+                  size: 48,
+                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _VaultDetailButton(onPressed: onDetails, compact: true),
+            ],
           ),
         ],
       ),
     );
+  }
+}
+
+class _PreciousCard extends StatelessWidget {
+  const _PreciousCard({
+    required this.title,
+    required this.asset,
+    required this.available,
+    required this.perOunce,
+    required this.onDetails,
+    required this.actionLabel,
+  });
+
+  final String title;
+  final String asset;
+  final String available;
+  final String perOunce;
+  final VoidCallback onDetails;
+  final String actionLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return _VaultCardBackground(
+      asset: asset,
+      overlayColor: Colors.black.withOpacity(0.15),
+      height: 260,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AyarTheme.title.copyWith(
+                    fontSize: 18,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    available,
+                    style: AyarTheme.title.copyWith(
+                      fontSize: 20,
+                      color: Colors.white,
+                    ),
+                  ),
+                  Text(
+                    'Available',
+                    style: AyarTheme.body.copyWith(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Per Ounce',
+                      style: AyarTheme.body.copyWith(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          perOunce,
+                          style: AyarTheme.title.copyWith(
+                            fontSize: 22,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(Icons.trending_up, color: AyarTheme.success),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: _VaultActionCircle(
+                  label: actionLabel,
+                  icon: Icons.add,
+                  iconColor: AyarTheme.charcoal,
+                  circleBackground: Colors.white.withOpacity(0.85),
+                  size: 48,
+                  labelStyle: AyarTheme.hint.copyWith(
+                    color: Colors.white70,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _VaultStatCircle(
+                  label: 'Buy Price',
+                  value: '43.500',
+                  size: 48,
+                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _VaultStatCircle(
+                  label: 'Sell Price',
+                  value: '43.500',
+                  size: 48,
+                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
+                ),
+              ),
+              const SizedBox(width: 8),
+              _VaultDetailButton(onPressed: onDetails, compact: true),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VaultCardBackground extends StatelessWidget {
+  const _VaultCardBackground({
+    required this.asset,
+    required this.child,
+    this.overlayColor,
+    this.height,
+  });
+
+  final String asset;
+  final Widget child;
+  final Color? overlayColor;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final borderRadius = BorderRadius.circular(32);
+    final card = Container(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        image: DecorationImage(image: AssetImage(asset), fit: BoxFit.cover),
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: Container(
+          color: overlayColor ?? Colors.black38,
+          padding: const EdgeInsets.all(22),
+          child: child,
+        ),
+      ),
+    );
+    if (height != null) {
+      return SizedBox(height: height, child: card);
+    }
+    return card;
+  }
+}
+
+class _VaultActionCircle extends StatelessWidget {
+  const _VaultActionCircle({
+    required this.label,
+    required this.icon,
+    this.iconColor = AyarTheme.gold,
+    this.circleBackground,
+    this.size = 52,
+    this.labelStyle,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color iconColor;
+  final Color? circleBackground;
+  final double size;
+  final TextStyle? labelStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: circleBackground ?? Colors.white.withOpacity(0.15),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withOpacity(0.2)),
+          ),
+          child: Center(child: Icon(icon, color: iconColor, size: 18)),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style:
+              labelStyle ??
+              AyarTheme.hint.copyWith(color: Colors.white70, fontSize: 12),
+        ),
+      ],
+    );
+  }
+}
+
+class _VaultStatCircle extends StatelessWidget {
+  const _VaultStatCircle({
+    required this.label,
+    required this.value,
+    this.size = 52,
+    this.labelStyle,
+  });
+
+  final String label;
+  final String value;
+  final double size;
+  final TextStyle? labelStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.12),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withOpacity(0.2)),
+          ),
+          child: Center(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AyarTheme.title.copyWith(
+                color: Colors.white,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style:
+              labelStyle ??
+              AyarTheme.hint.copyWith(color: Colors.white70, fontSize: 12),
+        ),
+      ],
+    );
+  }
+}
+
+class _VaultDetailButton extends StatelessWidget {
+  const _VaultDetailButton({required this.onPressed, this.compact = false});
+
+  final VoidCallback onPressed;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        backgroundColor: Colors.white.withOpacity(0.2),
+        foregroundColor: Colors.white,
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 14 : 20,
+          vertical: compact ? 10 : 12,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      child: const Text('View Details'),
+    );
+    if (compact) {
+      return SizedBox(width: 110, child: button);
+    }
+    return button;
   }
 }
