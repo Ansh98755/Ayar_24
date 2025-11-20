@@ -48,7 +48,10 @@ class OnboardingTwoScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
+      backgroundColor: AyarTheme.charcoal,
       body: StarPatternBackground(
+        gradientColors: const [Color(0xFF302F2F), Color(0xFF191817)],
+        patternColor: AyarTheme.gold.withOpacity(0.08),
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -64,8 +67,16 @@ class OnboardingTwoScreen extends ConsumerWidget {
                   ),
                   decoration: AyarTheme.panelDecoration(
                     borderRadius: 60,
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        const Color(0xFF2A2727).withOpacity(0.82),
+                        const Color(0xFF151211).withOpacity(0.94),
+                      ],
+                    ),
                   ).copyWith(
-                    border: Border.all(color: AyarTheme.gold.withOpacity(0.4)),
+                    border: Border.all(color: AyarTheme.gold.withOpacity(0.55)),
                   ),
                   child: Column(
                     children: [
@@ -85,19 +96,16 @@ class OnboardingTwoScreen extends ConsumerWidget {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    SizedBox(
-                                      height: 200,
-                                      child: CustomPaint(
-                                        painter: _RocketPainter(),
-                                        child: const SizedBox.expand(),
-                                      ),
-                                    ),
+                                    const SizedBox(height: 12),
+                                    const _RocketArtwork(),
                                     const SizedBox(height: 32),
                                     Text(
                                       'WHAT MAKES US DIFFERENT?',
                                       textAlign: TextAlign.center,
                                       style: AyarTheme.title.copyWith(
-                                        letterSpacing: 1.2,
+                                        letterSpacing: 1.4,
+                                        fontSize: 18,
+                                        color: AyarTheme.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 16),
@@ -112,19 +120,19 @@ class OnboardingTwoScreen extends ConsumerWidget {
                                           _NumberedText(
                                             index: 1,
                                             text:
-                                                'Real-time gold prices every 15 seconds',
+                                                'Real time gold prices every 15 seconds,',
                                           ),
                                           SizedBox(height: 12),
                                           _NumberedText(
                                             index: 2,
                                             text:
-                                                'Easy & Instant Gold & Silver Trading',
+                                                'Easy & Instant Gold & Silver Trading,',
                                           ),
                                           SizedBox(height: 12),
                                           _NumberedText(
                                             index: 3,
                                             text:
-                                                'GoldGPT, your personal gold advisor',
+                                                'GoldGPT, your personal gold advisor.',
                                           ),
                                         ],
                                       ),
@@ -139,9 +147,10 @@ class OnboardingTwoScreen extends ConsumerWidget {
                       ),
                       AyarButton(
                         label: 'Next',
+                        variant: AyarButtonVariant.outline,
                         onPressed: () => _openLoginSheet(context, ref),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                     ],
                   ),
                 ),
@@ -165,113 +174,53 @@ class _NumberedText extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$index.', style: AyarTheme.body.copyWith(color: AyarTheme.gold)),
+        Text(
+          '$index.',
+          style: AyarTheme.body.copyWith(
+            color: AyarTheme.gold,
+            fontSize: 15,
+            height: 1.5,
+          ),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: AyarTheme.body)),
+        Expanded(
+          child: Text(
+            text,
+            style: AyarTheme.body.copyWith(
+              color: AyarTheme.textPrimary.withOpacity(0.9),
+              fontSize: 14.5,
+              height: 1.5,
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-class _RocketPainter extends CustomPainter {
+class _RocketArtwork extends StatelessWidget {
+  const _RocketArtwork();
+
   @override
-  void paint(Canvas canvas, Size size) {
-    final bodyRadius = size.width * 0.25;
-    final center = Offset(size.width / 2, size.height * 0.45);
-    final bodyPaint = Paint()..color = AyarTheme.surface;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: center,
-          width: bodyRadius * 1.4,
-          height: size.height * 0.55,
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 220,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Image.asset(
+            'assets/images/onboarding/onboarding_rocket.png',
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) {
+              return const Icon(
+                Icons.rocket_launch_outlined,
+                size: 96,
+                color: AyarTheme.gold,
+              );
+            },
+          ),
         ),
-        const Radius.circular(32),
       ),
-      bodyPaint,
     );
-
-    final nosePaint = Paint()..color = const Color(0xFF009E49);
-    final nosePath =
-        Path()
-          ..moveTo(center.dx, size.height * 0.05)
-          ..lineTo(center.dx - bodyRadius * 0.8, size.height * 0.3)
-          ..lineTo(center.dx + bodyRadius * 0.8, size.height * 0.3)
-          ..close();
-    canvas.drawPath(nosePath, nosePaint);
-
-    final flagRect = Rect.fromCenter(
-      center: center,
-      width: bodyRadius * 1.2,
-      height: size.height * 0.2,
-    );
-    final flagPaint = Paint()..color = const Color(0xFFD21034);
-    canvas.drawRect(flagRect, flagPaint);
-    canvas.drawRect(
-      flagRect.deflate(flagRect.height / 3),
-      Paint()..color = Colors.white,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(
-        flagRect.left,
-        flagRect.top,
-        flagRect.width,
-        flagRect.height / 3,
-      ),
-      Paint()..color = const Color(0xFF009E49),
-    );
-    final blackWing =
-        Path()
-          ..moveTo(flagRect.left - 20, flagRect.bottom)
-          ..quadraticBezierTo(
-            flagRect.left - 60,
-            flagRect.bottom + 40,
-            flagRect.left - 20,
-            flagRect.bottom + 80,
-          )
-          ..lineTo(flagRect.left + 10, flagRect.bottom + 20)
-          ..close();
-    canvas.drawPath(blackWing, Paint()..color = Colors.black);
-    canvas.drawPath(
-      blackWing.shift(Offset(flagRect.width + 20, 0)),
-      Paint()..color = Colors.black,
-    );
-
-    final basePaint = Paint()..color = AyarTheme.goldDim;
-    final baseRect = Rect.fromCenter(
-      center: Offset(center.dx, size.height * 0.78),
-      width: bodyRadius,
-      height: size.height * 0.18,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndCorners(
-        baseRect,
-        bottomLeft: const Radius.circular(18),
-        bottomRight: const Radius.circular(18),
-      ),
-      basePaint,
-    );
-
-    final flamePaint = Paint()..color = AyarTheme.warning;
-    final flamePath =
-        Path()
-          ..moveTo(center.dx, size.height)
-          ..quadraticBezierTo(
-            center.dx - 20,
-            size.height - 40,
-            center.dx,
-            size.height - 90,
-          )
-          ..quadraticBezierTo(
-            center.dx + 20,
-            size.height - 40,
-            center.dx,
-            size.height,
-          )
-          ..close();
-    canvas.drawPath(flamePath, flamePaint);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

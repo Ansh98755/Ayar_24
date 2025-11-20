@@ -94,16 +94,27 @@ class AyarTheme {
   static BoxDecoration panelDecoration({
     double borderRadius = 48,
     Color? color,
+    Gradient? gradient,
   }) {
     return BoxDecoration(
-      color: color ?? surface,
+      color: gradient == null ? color ?? surface.withOpacity(0.65) : null,
+      gradient:
+          gradient ??
+          LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFF2F2C2C).withOpacity(0.82),
+              const Color(0xFF1E1B1B).withOpacity(0.92),
+            ],
+          ),
       borderRadius: BorderRadius.circular(borderRadius),
-      border: Border.all(color: Colors.white.withOpacity(0.06), width: 1),
+      border: Border.all(color: AyarTheme.gold.withOpacity(0.7), width: 1.2),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.3),
-          blurRadius: 24,
-          offset: const Offset(0, 12),
+          color: Colors.black.withOpacity(0.45),
+          blurRadius: 26,
+          offset: const Offset(0, 14),
         ),
       ],
     );

@@ -2,22 +2,32 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
 class StarPatternBackground extends StatelessWidget {
-  const StarPatternBackground({super.key, this.child});
+  const StarPatternBackground({
+    super.key,
+    this.child,
+    this.gradientColors,
+    this.patternColor,
+  });
 
   final Widget? child;
+  final List<Color>? gradientColors;
+  final Color? patternColor;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF2B2B2B), Color(0xFF1E1E1E)],
+          colors:
+              gradientColors ?? const [Color(0xFF2B2B2B), Color(0xFF1E1E1E)],
         ),
       ),
       child: CustomPaint(
-        painter: _StarPatternPainter(),
+        painter: _StarPatternPainter(
+          color: patternColor ?? AyarTheme.textPrimary.withOpacity(0.06),
+        ),
         child: child ?? const SizedBox.expand(),
       ),
     );
@@ -25,11 +35,16 @@ class StarPatternBackground extends StatelessWidget {
 }
 
 class _StarPatternPainter extends CustomPainter {
+  const _StarPatternPainter({required this.color});
+
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AyarTheme.textPrimary.withOpacity(0.06)
-      ..strokeWidth = 0.6;
+    final paint =
+        Paint()
+          ..color = color
+          ..strokeWidth = 0.6;
 
     const double cell = 32;
     for (double y = 0; y < size.height; y += cell) {

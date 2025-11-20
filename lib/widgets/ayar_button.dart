@@ -1,6 +1,8 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
+enum AyarButtonVariant { solid, outline }
+
 class AyarButton extends StatelessWidget {
   const AyarButton({
     super.key,
@@ -8,59 +10,122 @@ class AyarButton extends StatelessWidget {
     this.onPressed,
     this.loading = false,
     this.expanded = true,
+    this.variant = AyarButtonVariant.solid,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool loading;
   final bool expanded;
+  final AyarButtonVariant variant;
 
   @override
   Widget build(BuildContext context) {
     final bool enabled = onPressed != null && !loading;
+    final radius = BorderRadius.circular(18);
+    final outline = variant == AyarButtonVariant.outline;
+
+    final Widget baseButton =
+        outline
+            ? OutlinedButton(
+              onPressed: enabled ? onPressed : null,
+              style: OutlinedButton.styleFrom(
+                side: BorderSide(
+                  color:
+                      enabled
+                          ? AyarTheme.gold.withOpacity(0.9)
+                          : AyarTheme.gold.withOpacity(0.35),
+                  width: 1.4,
+                ),
+                foregroundColor:
+                    enabled ? AyarTheme.textPrimary : AyarTheme.textSecondary,
+                backgroundColor: Colors.transparent,
+                shape: RoundedRectangleBorder(borderRadius: radius),
+                padding: EdgeInsets.zero,
+              ).copyWith(
+                overlayColor: MaterialStateProperty.resolveWith((states) {
+                  if (states.contains(MaterialState.pressed)) {
+                    return AyarTheme.gold.withOpacity(0.18);
+                  }
+                  if (states.contains(MaterialState.hovered) ||
+                      states.contains(MaterialState.focused)) {
+                    return AyarTheme.gold.withOpacity(0.12);
+                  }
+                  return AyarTheme.gold.withOpacity(0.08);
+                }),
+              ),
+              child: _AnimatedLabel(
+                label: label,
+                loading: loading,
+                color: AyarTheme.textPrimary,
+                spinnerColor: AyarTheme.gold,
+              ),
+            )
+            : ElevatedButton(
+              onPressed: enabled ? onPressed : null,
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: AyarTheme.gold,
+                disabledBackgroundColor: AyarTheme.gold.withOpacity(0.4),
+                foregroundColor: AyarTheme.charcoal,
+                shape: RoundedRectangleBorder(borderRadius: radius),
+                padding: EdgeInsets.zero,
+              ),
+              child: _AnimatedLabel(
+                label: label,
+                loading: loading,
+                color: AyarTheme.charcoal,
+                spinnerColor: AyarTheme.charcoal,
+              ),
+            );
+
     final button = SizedBox(
       height: 52,
       width: expanded ? double.infinity : null,
-      child: ElevatedButton(
-        onPressed: enabled ? onPressed : null,
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: AyarTheme.gold,
-          disabledBackgroundColor: AyarTheme.gold.withOpacity(0.4),
-          foregroundColor: AyarTheme.charcoal,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          padding: EdgeInsets.zero,
-        ),
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          child: loading
-              ? const SizedBox(
-                  key: ValueKey('spinner'),
-                  height: 24,
-                  width: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation(AyarTheme.charcoal),
-                  ),
-                )
-              : Text(
-                  label,
-                  key: const ValueKey('label'),
-                  style: AyarTheme.title.copyWith(
-                    fontSize: 16,
-                    color: AyarTheme.charcoal,
-                  ),
-                ),
-        ),
-      ),
+      child: baseButton,
     );
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 150),
       opacity: enabled || loading ? 1 : 0.6,
       child: button,
+    );
+  }
+}
+
+class _AnimatedLabel extends StatelessWidget {
+  const _AnimatedLabel({
+    required this.label,
+    required this.loading,
+    required this.color,
+    required this.spinnerColor,
+  });
+
+  final String label;
+  final bool loading;
+  final Color color;
+  final Color spinnerColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 200),
+      child:
+          loading
+              ? SizedBox(
+                key: const ValueKey('spinner'),
+                height: 24,
+                width: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  valueColor: AlwaysStoppedAnimation(spinnerColor),
+                ),
+              )
+              : Text(
+                label,
+                key: const ValueKey('label'),
+                style: AyarTheme.title.copyWith(fontSize: 16, color: color),
+              ),
     );
   }
 }

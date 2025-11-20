@@ -3,6 +3,7 @@ import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/utils/i18n.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:ayar_app/widgets/star_pattern_background.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,101 +32,137 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final panelWidth = (constraints.maxWidth * 0.88).clamp(
-              320.0,
-              520.0,
-            );
-            final panelHeight = (constraints.maxHeight * 0.82).clamp(
-              520.0,
-              700.0,
-            );
-            return Center(
-              child: Container(
-                width: panelWidth,
-                height: panelHeight,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 36,
+      body: StarPatternBackground(
+        gradientColors: const [Color(0xFF302F2F), Color(0xFF191817)],
+        patternColor: AyarTheme.gold.withOpacity(0.08),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final panelWidth = (constraints.maxWidth * 0.88).clamp(
+                320.0,
+                520.0,
+              );
+              final panelHeight = (constraints.maxHeight * 0.84).clamp(
+                520.0,
+                760.0,
+              );
+              return Center(
+                child: Container(
+                  width: panelWidth,
+                  height: panelHeight,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 36,
+                  ),
+                  decoration: AyarTheme.panelDecoration(
+                    borderRadius: 60,
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        const Color(0xFF2A2727).withOpacity(0.82),
+                        const Color(0xFF151211).withOpacity(0.94),
+                      ],
+                    ),
+                  ).copyWith(
+                    border: Border.all(color: AyarTheme.gold.withOpacity(0.6)),
+                  ),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              children: [
+                                Text(
+                                  'WELCOME TO',
+                                  style: AyarTheme.hint.copyWith(
+                                    letterSpacing: 2.4,
+                                    color: AyarTheme.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                const _AyarLogo(),
+                                const SizedBox(height: 24),
+                                Text(
+                                  'In what language would like to experience the',
+                                  textAlign: TextAlign.center,
+                                  style: AyarTheme.body.copyWith(
+                                    color: AyarTheme.textPrimary.withOpacity(
+                                      0.9,
+                                    ),
+                                    height: 1.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'WORLD OF GOLD?',
+                                  textAlign: TextAlign.center,
+                                  style: AyarTheme.title.copyWith(
+                                    color: AyarTheme.gold,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'بأي لغة ترغب في تجربة عالم الذهب؟',
+                                  textAlign: TextAlign.center,
+                                  translate: false,
+                                  style: AyarTheme.body.copyWith(
+                                    color: AyarTheme.gold,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _LanguageOption(
+                                    label: 'English',
+                                    asset: 'assets/icons/flag_uk.png',
+                                    fallback: const _UkFlag(),
+                                    selected: _selected == AppLang.en,
+                                    onTap:
+                                        () => setState(
+                                          () => _selected = AppLang.en,
+                                        ),
+                                  ),
+                                  const SizedBox(width: 28),
+                                  _LanguageOption(
+                                    label: 'العربي',
+                                    asset: 'assets/icons/flag_kuwait.png',
+                                    fallback: const _KuwaitFlag(),
+                                    selected: _selected == AppLang.ar,
+                                    onTap:
+                                        () => setState(
+                                          () => _selected = AppLang.ar,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      AyarButton(
+                        label: 'Next',
+                        variant: AyarButtonVariant.outline,
+                        onPressed: _goNext,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
                 ),
-                decoration: AyarTheme.panelDecoration(borderRadius: 60),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      children: [
-                        Text(
-                          'WELCOME TO',
-                          style: AyarTheme.hint.copyWith(
-                            letterSpacing: 2.4,
-                            color: AyarTheme.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Ayar',
-                          style: AyarTheme.display.copyWith(
-                            color: AyarTheme.gold,
-                            fontSize: 36,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
-                          'In what language would like to experience the',
-                          textAlign: TextAlign.center,
-                          style: AyarTheme.body,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'WORLD OF GOLD?',
-                          textAlign: TextAlign.center,
-                          style: AyarTheme.title.copyWith(
-                            color: AyarTheme.gold,
-                            fontSize: 18,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'بأي لغة ترغب في تجربة عالم الذهب؟',
-                          textAlign: TextAlign.center,
-                          style: AyarTheme.body.copyWith(
-                            color: AyarTheme.gold,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _LanguageOption(
-                          label: 'English',
-                          selected: _selected == AppLang.en,
-                          onTap: () => setState(() => _selected = AppLang.en),
-                          flag: const _UkFlag(),
-                        ),
-                        const SizedBox(width: 24),
-                        _LanguageOption(
-                          label: 'العربي',
-                          selected: _selected == AppLang.ar,
-                          onTap: () => setState(() => _selected = AppLang.ar),
-                          flag: const _KuwaitFlag(),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        AyarButton(label: 'Next', onPressed: _goNext),
-                        const SizedBox(height: 12),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -137,60 +174,99 @@ class _LanguageOption extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    required this.flag,
+    required this.asset,
+    required this.fallback,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final Widget flag;
+  final String asset;
+  final Widget fallback;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        GestureDetector(
-          onTap: onTap,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: 104,
-                height: 104,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AyarTheme.surface,
-                  border: Border.all(
-                    color: AyarTheme.gold.withOpacity(selected ? 1 : 0.6),
-                    width: selected ? 4 : 1.5,
-                  ),
-                ),
-                child: ClipOval(child: SizedBox.expand(child: flag)),
-              ),
-              if (selected)
-                const Positioned(
-                  bottom: 8,
-                  right: 12,
-                  child: CircleAvatar(
-                    backgroundColor: AyarTheme.gold,
-                    radius: 12,
-                    child: Icon(
-                      Icons.check,
-                      size: 16,
-                      color: AyarTheme.charcoal,
-                    ),
-                  ),
-                ),
-            ],
+    final borderColor =
+        selected ? AyarTheme.gold : AyarTheme.gold.withOpacity(0.6);
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 108,
+            height: 108,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AyarTheme.surface.withOpacity(0.3),
+              border: Border.all(color: borderColor, width: selected ? 2 : 1.2),
+              boxShadow:
+                  selected
+                      ? [
+                        BoxShadow(
+                          color: AyarTheme.gold.withOpacity(0.25),
+                          blurRadius: 16,
+                          spreadRadius: 1,
+                        ),
+                      ]
+                      : [],
+            ),
+            child: ClipOval(
+              child: _FlagImage(asset: asset, fallback: fallback),
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          label,
-          style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
-        ),
-      ],
+          const SizedBox(height: 12),
+          Text(
+            label,
+            style: AyarTheme.body.copyWith(
+              color: AyarTheme.textPrimary,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FlagImage extends StatelessWidget {
+  const _FlagImage({required this.asset, required this.fallback});
+
+  final String asset;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      asset,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => fallback,
+    );
+  }
+}
+
+class _AyarLogo extends StatelessWidget {
+  const _AyarLogo();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 86,
+      child: Image.asset(
+        'assets/icons/ayar_logo.png',
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) {
+          return Text(
+            'Ayar',
+            style: AyarTheme.display.copyWith(
+              color: AyarTheme.gold,
+              fontSize: 34,
+            ),
+          );
+        },
+      ),
     );
   }
 }

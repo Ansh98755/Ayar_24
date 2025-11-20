@@ -15,124 +15,143 @@ class OnboardingOneScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final panelWidth = (constraints.maxWidth * 0.88).clamp(320.0, 520.0);
-            final panelHeight = (constraints.maxHeight * 0.84).clamp(540.0, 760.0);
-            return Center(
-              child: Container(
-                width: panelWidth,
-                height: panelHeight,
-                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 32),
-                decoration: AyarTheme.panelDecoration(borderRadius: 60),
-                child: Column(
-                  children: [
-                    Container(
-                      height: 1,
-                      decoration: BoxDecoration(
-                        color: AyarTheme.gold.withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(1),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: CustomPaint(
-                              painter: _SkylinePainter(),
-                              child: const SizedBox.expand(),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF302E2E), Color(0xFF201E1E)],
+            ),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final panelWidth = (constraints.maxWidth * 0.88).clamp(
+                320.0,
+                520.0,
+              );
+              final panelHeight = (constraints.maxHeight * 0.86).clamp(
+                540.0,
+                780.0,
+              );
+              return Center(
+                child: Container(
+                  width: panelWidth,
+                  height: panelHeight,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 30,
+                    vertical: 32,
+                  ),
+                  decoration: AyarTheme.panelDecoration(borderRadius: 60),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: _OnboardingIllustration(
+                                asset:
+                                    'assets/images/onboarding/onboarding_kuwait.png',
+                                overlay: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    AyarTheme.charcoal.withOpacity(0.25),
+                                    AyarTheme.charcoal.withOpacity(0.5),
+                                  ],
+                                  stops: const [0, 0.55, 1],
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 32),
-                          Text(
-                            'DISCOVER KUWAIT’S FIRST PLATFORM',
-                            textAlign: TextAlign.center,
-                            style: AyarTheme.title.copyWith(letterSpacing: 1.2),
-                          ),
-                          const SizedBox(height: 12),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 320),
-                            child: Text(
-                              'where you can buy stunning jewellery, invest in pure gold and manage it all in one place.',
+                            const SizedBox(height: 32),
+                            Text(
+                              'DISCOVER KUWAIT’S FIRST PLATFORM',
                               textAlign: TextAlign.center,
-                              style: AyarTheme.body,
+                              style: AyarTheme.title.copyWith(
+                                letterSpacing: 1.4,
+                                fontSize: 18,
+                                color: AyarTheme.textPrimary,
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 14),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 340),
+                              child: Text(
+                                'where you can buy stunning jewellery, invest in pure gold and manage it all in one place.',
+                                textAlign: TextAlign.center,
+                                style: AyarTheme.body.copyWith(
+                                  color: AyarTheme.textPrimary.withOpacity(0.9),
+                                  fontSize: 14.5,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    AyarButton(
-                      label: 'Next',
-                      onPressed: () => _next(context),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
+                      const SizedBox(height: 28),
+                      AyarButton(
+                        label: 'Next',
+                        variant: AyarButtonVariant.outline,
+                        onPressed: () => _next(context),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
   }
 }
 
-class _SkylinePainter extends CustomPainter {
+class _OnboardingIllustration extends StatelessWidget {
+  const _OnboardingIllustration({required this.asset, this.overlay});
+
+  final String asset;
+  final Gradient? overlay;
+
   @override
-  void paint(Canvas canvas, Size size) {
-    final gradient = LinearGradient(
-      colors: [
-        AyarTheme.goldDim.withOpacity(0.05),
-        AyarTheme.goldDim,
-      ],
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(48),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF2E2B2B), Color(0xFF0F0D0D)],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Image.asset(
+              asset,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) {
+                return const Icon(
+                  Icons.image_not_supported_outlined,
+                  size: 96,
+                  color: AyarTheme.gold,
+                );
+              },
+            ),
+          ),
+          if (overlay != null)
+            Positioned.fill(
+              child: DecoratedBox(decoration: BoxDecoration(gradient: overlay)),
+            ),
+        ],
+      ),
     );
-    final paint = Paint()..shader = gradient.createShader(Offset.zero & size);
-    final baseHeight = size.height * 0.55;
-    final skyline = Path()
-      ..moveTo(0, size.height)
-      ..lineTo(0, baseHeight)
-      ..lineTo(size.width * 0.1, baseHeight - 30)
-      ..lineTo(size.width * 0.12, baseHeight - 80)
-      ..lineTo(size.width * 0.18, baseHeight - 80)
-      ..lineTo(size.width * 0.18, baseHeight)
-      ..lineTo(size.width * 0.25, baseHeight - 50)
-      ..lineTo(size.width * 0.25, baseHeight - 130)
-      ..lineTo(size.width * 0.28, baseHeight - 130)
-      ..lineTo(size.width * 0.28, baseHeight - 20)
-      ..lineTo(size.width * 0.35, baseHeight - 60)
-      ..lineTo(size.width * 0.35, baseHeight - 140)
-      ..lineTo(size.width * 0.38, baseHeight - 140)
-      ..lineTo(size.width * 0.38, baseHeight - 20)
-      ..lineTo(size.width * 0.42, baseHeight - 20)
-      ..lineTo(size.width * 0.42, baseHeight - 90)
-      ..lineTo(size.width * 0.47, baseHeight - 90)
-      ..lineTo(size.width * 0.47, baseHeight - 210)
-      ..lineTo(size.width * 0.5, baseHeight - 220)
-      ..lineTo(size.width * 0.53, baseHeight - 200)
-      ..lineTo(size.width * 0.53, baseHeight - 60)
-      ..lineTo(size.width * 0.6, baseHeight - 60)
-      ..lineTo(size.width * 0.6, baseHeight - 20)
-      ..lineTo(size.width * 0.68, baseHeight - 80)
-      ..lineTo(size.width * 0.68, baseHeight - 140)
-      ..lineTo(size.width * 0.75, baseHeight - 140)
-      ..lineTo(size.width * 0.75, baseHeight)
-      ..lineTo(size.width * 0.82, baseHeight - 40)
-      ..lineTo(size.width * 0.82, baseHeight - 110)
-      ..lineTo(size.width * 0.86, baseHeight - 110)
-      ..lineTo(size.width * 0.86, baseHeight - 30)
-      ..lineTo(size.width * 0.92, baseHeight - 60)
-      ..lineTo(size.width * 0.92, baseHeight)
-      ..lineTo(size.width, baseHeight - 30)
-      ..lineTo(size.width, size.height)
-      ..close();
-
-    canvas.drawPath(skyline, paint);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
