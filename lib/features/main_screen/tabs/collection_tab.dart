@@ -57,8 +57,9 @@ class _CollectionTabState extends State<CollectionTab> {
                   Text(
                     'COLLECTION',
                     style: AyarTheme.title.copyWith(
-                      fontSize: 14,
+                      fontSize: 32,
                       letterSpacing: 1.6,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -232,7 +233,7 @@ class _CollectionTile extends StatelessWidget {
                 child: Text(
                   title,
                   style: AyarTheme.title.copyWith(
-                    fontSize: 13,
+                    fontSize: 18,
                     color: Colors.white,
                     shadows: [
                       Shadow(

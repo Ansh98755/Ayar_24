@@ -5,6 +5,8 @@ import 'package:ayar_app/features/collection/view/widgets/collection_section_sca
 import 'package:ayar_app/features/collection/view/widgets/quantity_selector.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/sub_app_bar.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({super.key, required this.product});
@@ -27,62 +29,31 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
     return CollectionSectionScaffold(
       showBackButton: false,
-      actions: [
-        IconButton(
-          onPressed: () {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const CartScreen()));
-          },
-          icon: Stack(
-            children: [
-              const Icon(Icons.shopping_cart_outlined, color: Colors.white),
-              if (!cartController.isEmpty)
-                Positioned(
-                  right: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AyarTheme.gold,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      cartController.totalItems.toString(),
-                      style: AyarTheme.hint.copyWith(
-                        color: AyarTheme.charcoal,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
+      actions: [],
       child: Column(
         children: [
+          SubAppBar(
+            showFilter: false,
+            showCart: false,
+            centerContent: SubAppBarCenter(
+              title: 'Product Details',
+              trailingWidget: _CartButton(
+                count:
+                    cartController.isEmpty ? null : cartController.totalItems,
+                onTap: () {
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const CartScreen()));
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           Expanded(
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Icons.search, color: Colors.white70),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
                   _ProductHero(product: product),
                   const SizedBox(height: 16),
                   Text(
@@ -284,18 +255,52 @@ class _BottomButton extends StatelessWidget {
               ],
             ),
           ),
-          ElevatedButton(
-            onPressed: onTap,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AyarTheme.gold,
-              foregroundColor: AyarTheme.charcoal,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+          AyarButton(label: label, onPressed: onTap, expanded: false),
+        ],
+      ),
+    );
+  }
+}
+
+class _CartButton extends StatelessWidget {
+  const _CartButton({this.count, this.onTap});
+
+  final int? count;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Image.asset(
+            'assets/images/search/cart_icon.png',
+            color: Colors.white,
+            width: 24,
+            height: 24,
+          ),
+          if ((count ?? 0) > 0)
+            Positioned(
+              right: -4,
+              top: -6,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: AyarTheme.gold,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$count',
+                  style: AyarTheme.hint.copyWith(
+                    color: AyarTheme.charcoal,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
-            child: Text(label, style: AyarTheme.title.copyWith(fontSize: 16)),
-          ),
         ],
       ),
     );

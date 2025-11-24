@@ -40,6 +40,11 @@ class _VaultTabState extends State<VaultTab> {
                 onDetails:
                     () => _openVaultScreen(context, const GoldWalletScreen()),
                 actionLabel: 'Add Gold',
+                textColor: Colors.black87,
+                labelColor: Colors.black54,
+                detailButtonBg: Colors.black.withOpacity(0.05),
+                detailButtonText: Colors.black87,
+                detailButtonIconColor: Colors.black87,
               ),
               const SizedBox(height: 16),
               _PreciousCard(
@@ -192,6 +197,11 @@ class _PreciousCard extends StatelessWidget {
     required this.perOunce,
     required this.onDetails,
     required this.actionLabel,
+    this.textColor = Colors.white,
+    this.labelColor,
+    this.detailButtonBg,
+    this.detailButtonText,
+    this.detailButtonIconColor,
   });
 
   final String title;
@@ -200,6 +210,11 @@ class _PreciousCard extends StatelessWidget {
   final String perOunce;
   final VoidCallback onDetails;
   final String actionLabel;
+  final Color textColor;
+  final Color? labelColor;
+  final Color? detailButtonBg;
+  final Color? detailButtonText;
+  final Color? detailButtonIconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +234,7 @@ class _PreciousCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AyarTheme.title.copyWith(
                     fontSize: 18,
-                    color: Colors.white,
+                    color: textColor,
                   ),
                 ),
               ),
@@ -231,13 +246,13 @@ class _PreciousCard extends StatelessWidget {
                     available,
                     style: AyarTheme.title.copyWith(
                       fontSize: 20,
-                      color: Colors.white,
+                      color: textColor,
                     ),
                   ),
                   Text(
                     'Available',
                     style: AyarTheme.body.copyWith(
-                      color: Colors.white70,
+                      color: (labelColor ?? Colors.white70),
                       fontSize: 13,
                     ),
                   ),
@@ -251,20 +266,23 @@ class _PreciousCard extends StatelessWidget {
             children: [
               Text(
                 'Per Ounce',
-                style: AyarTheme.body.copyWith(color: Colors.white70),
+                style: AyarTheme.body.copyWith(
+                  color: labelColor ?? Colors.white70,
+                ),
               ),
               const SizedBox(height: 4),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     perOunce,
                     style: AyarTheme.title.copyWith(
                       fontSize: 21,
-                      color: Colors.white,
+                      color: textColor,
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(Icons.trending_up, color: AyarTheme.success),
+                  Icon(Icons.trending_up, color: textColor),
                 ],
               ),
             ],
@@ -282,7 +300,7 @@ class _PreciousCard extends StatelessWidget {
                   circleBackground: Colors.white.withOpacity(0.9),
                   size: 46,
                   labelStyle: AyarTheme.hint.copyWith(
-                    color: Colors.white70,
+                    color: labelColor ?? Colors.white70,
                     fontSize: 10,
                   ),
                 ),
@@ -301,12 +319,18 @@ class _PreciousCard extends StatelessWidget {
                   labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
                 ),
                 const SizedBox(width: 10),
-                _VaultDetailButton(
-                  onPressed: onDetails,
-                  compact: true,
-                  backgroundColor: Colors.white.withOpacity(0.2),
-                  textColor: Colors.black.withOpacity(0.75),
-                  iconColor: Colors.black.withOpacity(0.6),
+                SizedBox(
+                  height: 46,
+                  child: _VaultDetailButton(
+                    onPressed: onDetails,
+                    compact: true,
+                    backgroundColor:
+                        detailButtonBg ?? Colors.white.withOpacity(0.2),
+                    textColor:
+                        detailButtonText ?? Colors.black.withOpacity(0.75),
+                    iconColor:
+                        detailButtonIconColor ?? Colors.black.withOpacity(0.6),
+                  ),
                 ),
               ],
             ),

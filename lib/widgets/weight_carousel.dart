@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 
 class WeightItem {
   const WeightItem({
@@ -230,19 +231,10 @@ class _WeightActions extends StatelessWidget {
         ),
         const SizedBox(width: AyarSpacing.sm),
         Expanded(
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AyarTheme.gold.withOpacity(0.9),
-              foregroundColor: AyarTheme.charcoal,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AyarRadii.sm),
-              ),
-            ),
+          child: AyarButton(
+            label: 'Buy Now',
             onPressed: () => Feedback.forTap(context),
-            child: const Text(
-              'Buy Now',
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
+            expanded: true,
           ),
         ),
       ],

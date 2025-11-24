@@ -1,6 +1,7 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/flag_prefix.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 
 class DelegateBottomSheet extends StatefulWidget {
   const DelegateBottomSheet({
@@ -112,24 +113,10 @@ class _DelegateBottomSheetState extends State<DelegateBottomSheet> {
             ],
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed:
-                  _accepted ? () => Navigator.of(context).maybePop() : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AyarTheme.gold,
-                foregroundColor: AyarTheme.charcoal,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
-              ),
-              child: Text(
-                'Continue',
-                style: AyarTheme.title.copyWith(fontSize: 16),
-              ),
-            ),
+          AyarButton(
+            label: 'Continue',
+            onPressed:
+                _accepted ? () => Navigator.of(context).maybePop() : null,
           ),
         ],
       ),

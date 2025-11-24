@@ -323,7 +323,7 @@ class _ProfileMenuTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AyarTheme.title.copyWith(
-                        fontSize: 15,
+                        fontSize: 18,
                         color: Colors.white.withOpacity(0.9),
                       ),
                     ),

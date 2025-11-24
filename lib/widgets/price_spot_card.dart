@@ -56,19 +56,37 @@ class _PriceSpotCardState extends State<PriceSpotCard> {
     final bool isPositive = widget.trend.isPositive;
     final Color deltaColor = isPositive ? AyarTheme.success : AyarTheme.danger;
     final Color accent = widget.iconBackground ?? AyarTheme.gold;
-    final String deltaLabel =
-        '${isPositive ? '+' : '-'}${widget.deltaValue.abs().toStringAsFixed(3)}  '
+
+    // Fixed delta label format to match the image
+    final String deltaValueLabel =
+        '${isPositive ? '+' : '-'}${widget.deltaValue.abs().toStringAsFixed(3)}';
+    final String deltaPercentLabel =
         '${isPositive ? '+' : '-'}${widget.deltaPercent.abs().toStringAsFixed(2)}%';
-    final double targetHeight = (MediaQuery.of(context).size.height * 0.1)
-        .clamp(96.0, 136.0);
-    final Gradient cardGradient = LinearGradient(
-      colors: [
-        Colors.white,
-        Color.lerp(Colors.white, accent.withOpacity(0.4), 0.15)!,
-      ],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
+
+    final Size size = MediaQuery.of(context).size;
+    final bool isCompact = size.width <= 360;
+    final double cardHeight = isCompact ? 86 : 94;
+    final double iconDiameter = isCompact ? 44 : 52;
+    final EdgeInsets padding = EdgeInsets.symmetric(
+      horizontal: isCompact ? AyarSpacing.md : AyarSpacing.lg,
+      vertical: isCompact ? AyarSpacing.sm : AyarSpacing.md,
     );
+    final double titleSize = isCompact ? 14 : 16;
+    final double metaSize = isCompact ? 11 : 13;
+    final double priceSize = isCompact ? 24 : 26;
+    final double currencySize = isCompact ? 12 : 14;
+    final double deltaSize = isCompact ? 11 : 13;
+    final double timestampSize = isCompact ? 10 : 12;
+    final double rowSpacing = isCompact ? 4 : 6;
+    final double iconSpacing = isCompact ? AyarSpacing.md : AyarSpacing.lg;
+    const Color baseBorder = Color(0xFFE5E5E5);
+    final Color borderColor =
+        widget.highlighted
+            ? accent.withOpacity(0.55)
+            : (_pressed ? baseBorder.withOpacity(0.9) : baseBorder);
+    final double borderWidth =
+        widget.highlighted ? 1.5 : (_pressed ? 0.75 : 0.5);
+    final double backgroundOpacity = _pressed ? 0.97 : 1;
 
     return Semantics(
       label:
@@ -82,136 +100,153 @@ class _PriceSpotCardState extends State<PriceSpotCard> {
           onTap: () => Feedback.forTap(context),
           child: AnimatedContainer(
             duration: AyarDurations.fast,
-            constraints: BoxConstraints(minHeight: targetHeight),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AyarSpacing.lg,
-              vertical: AyarSpacing.md,
-            ),
+            constraints: BoxConstraints(minHeight: cardHeight),
+            padding: padding,
             decoration: BoxDecoration(
-              gradient: cardGradient,
-              borderRadius: BorderRadius.circular(AyarRadii.xl),
-              border: Border.all(
-                color:
-                    widget.highlighted
-                        ? accent.withOpacity(0.55)
-                        : Colors.black.withOpacity(0.05),
-                width: widget.highlighted ? 1.4 : 1,
-              ),
+              color: Colors.white.withOpacity(backgroundOpacity),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: borderColor, width: borderWidth),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(
-                    _pressed
-                        ? 0.18
-                        : widget.highlighted
-                        ? 0.22
-                        : 0.15,
-                  ),
-                  blurRadius: _pressed ? 14 : 20,
-                  offset: Offset(0, _pressed ? 6 : 12),
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _SpotIcon(icon: widget.icon, background: accent),
-                    const SizedBox(width: AyarSpacing.md),
-                    Expanded(
-                      child: Column(
+                _SpotIcon(
+                  icon: widget.icon,
+                  background: accent,
+                  diameter: iconDiameter,
+                ),
+                SizedBox(width: iconSpacing),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Title row
+                      Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
                                   widget.title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: AyarTheme.title.copyWith(
-                                    fontSize: 16,
+                                  style: TextStyle(
+                                    fontSize: titleSize,
+                                    fontWeight: FontWeight.w600,
                                     color: AyarTheme.charcoal,
+                                    letterSpacing: -0.2,
                                   ),
                                 ),
-                              ),
-                            ],
+                                SizedBox(height: 2),
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: _MetaText(
+                                        widget.ticker,
+                                        fontSize: metaSize,
+                                        color: AyarTheme.charcoal.withOpacity(
+                                          0.6,
+                                        ),
+                                      ),
+                                    ),
+                                    const _MetaDivider(),
+                                    Flexible(
+                                      child: _MetaText(
+                                        widget.vendor,
+                                        fontSize: metaSize,
+                                        color: AyarTheme.charcoal.withOpacity(
+                                          0.6,
+                                        ),
+                                      ),
+                                    ),
+                                    const _MetaDivider(),
+                                    Icon(
+                                      Icons.verified,
+                                      size: metaSize,
+                                      color: AyarTheme.success,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: AyarSpacing.xs),
-                          Row(
+                          // Delta values aligned to top-right
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Flexible(child: _MetaText(widget.ticker)),
-                              const _MetaDivider(),
-                              Flexible(child: _MetaText(widget.vendor)),
-                              const _MetaDivider(),
-                              Icon(
-                                Icons.verified,
-                                size: 16,
-                                color: AyarTheme.success,
+                              Text(
+                                deltaValueLabel,
+                                style: TextStyle(
+                                  fontSize: deltaSize,
+                                  fontWeight: FontWeight.w700,
+                                  color: deltaColor,
+                                ),
+                              ),
+                              SizedBox(height: 1),
+                              Text(
+                                deltaPercentLabel,
+                                style: TextStyle(
+                                  fontSize: deltaSize,
+                                  fontWeight: FontWeight.w700,
+                                  color: deltaColor,
+                                ),
                               ),
                             ],
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: RichText(
-                        text: context.l10n.translateSpan(
-                          TextSpan(
-                            style: AyarTheme.title.copyWith(
-                              fontSize: 24,
+
+                      SizedBox(height: rowSpacing),
+
+                      // Price row
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            _formatPrice(widget.price),
+                            style: TextStyle(
+                              fontSize: priceSize,
+                              fontWeight: FontWeight.w700,
                               color: AyarTheme.charcoal,
+                              letterSpacing: -0.5,
                             ),
-                            children: [
-                              TextSpan(text: widget.price.toStringAsFixed(3)),
-                              TextSpan(
-                                text: ' ${widget.currency}',
-                                style: AyarTheme.hint.copyWith(
-                                  color: AyarTheme.charcoal.withOpacity(0.65),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
                           ),
-                        ),
+                          SizedBox(width: 4),
+                          Text(
+                            widget.currency,
+                            style: TextStyle(
+                              fontSize: currencySize,
+                              fontWeight: FontWeight.w600,
+                              color: AyarTheme.charcoal.withOpacity(0.7),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: AyarSpacing.sm),
-                    Flexible(
-                      child: Text(
-                        deltaLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
-                        style: AyarTheme.body.copyWith(
-                          color: deltaColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
+
+                      SizedBox(height: rowSpacing),
+
+                      // Timestamp
+                      Text(
                         widget.timestamp,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AyarTheme.hint.copyWith(
-                          fontSize: 11,
-                          color: AyarTheme.charcoal.withOpacity(0.55),
+                        style: TextStyle(
+                          fontSize: timestampSize,
+                          color: AyarTheme.charcoal.withOpacity(0.5),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -220,43 +255,65 @@ class _PriceSpotCardState extends State<PriceSpotCard> {
       ),
     );
   }
+
+  String _formatPrice(double value) {
+    final parts = value.toStringAsFixed(3).split('.');
+    final String integer = parts.first;
+    final String fraction = parts.last;
+    final StringBuffer buffer = StringBuffer();
+    for (int index = 0; index < integer.length; index++) {
+      buffer.write(integer[index]);
+      final int remaining = integer.length - index - 1;
+      if (remaining > 0 && remaining % 3 == 0) {
+        buffer.write(',');
+      }
+    }
+    return '${buffer.toString()}.${fraction}';
+  }
 }
 
 class _SpotIcon extends StatelessWidget {
-  const _SpotIcon({this.icon, required this.background});
+  const _SpotIcon({
+    this.icon,
+    required this.background,
+    required this.diameter,
+  });
 
   final IconData? icon;
   final Color background;
+  final double diameter;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 54,
-      height: 54,
+      width: diameter,
+      height: diameter,
       decoration: BoxDecoration(
         color: background,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: background.withOpacity(0.35),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
+            color: background.withOpacity(0.3),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Icon(
         icon ?? Icons.auto_graph_rounded,
         color: Colors.white,
-        size: 28,
+        size: diameter * 0.5,
       ),
     );
   }
 }
 
 class _MetaText extends StatelessWidget {
-  const _MetaText(this.value);
+  const _MetaText(this.value, {required this.fontSize, required this.color});
 
   final String value;
+  final double fontSize;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -265,9 +322,9 @@ class _MetaText extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       softWrap: false,
-      style: AyarTheme.hint.copyWith(
-        fontSize: 12,
-        color: AyarTheme.charcoal.withOpacity(0.75),
+      style: TextStyle(
+        fontSize: fontSize,
+        color: color,
         fontWeight: FontWeight.w600,
       ),
     );
@@ -280,11 +337,11 @@ class _MetaDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 4,
-      height: 4,
+      width: 3,
+      height: 3,
       margin: const EdgeInsets.symmetric(horizontal: AyarSpacing.xs),
       decoration: BoxDecoration(
-        color: AyarTheme.charcoal.withOpacity(0.3),
+        color: AyarTheme.charcoal.withOpacity(0.4),
         shape: BoxShape.circle,
       ),
     );

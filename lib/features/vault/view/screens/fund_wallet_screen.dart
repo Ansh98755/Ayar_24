@@ -9,7 +9,6 @@ class FundWalletScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return VaultSectionScaffold(
       title: 'Fund Wallet',
-      headerAction: VaultHeaderActionButton(label: 'Add Funds', onTap: () {}),
       children: const [
         _FundBalanceCard(
           amountLabel: 'Balance',
@@ -17,21 +16,21 @@ class FundWalletScreen extends StatelessWidget {
           fieldValue: '0.000',
           fieldSuffix: 'KD',
         ),
-        SizedBox(height: 16),
+        SizedBox(height: 20),
         Row(
           children: [
             Expanded(
               child: _WalletActionButton(label: 'Add Funds', filled: false),
             ),
-            SizedBox(width: 12),
+            SizedBox(width: 14),
             Expanded(
               child: _WalletActionButton(label: 'Withdraw', filled: true),
             ),
           ],
         ),
-        SizedBox(height: 24),
+        SizedBox(height: 28),
         _SectionTitle('Transactions'),
-        SizedBox(height: 12),
+        SizedBox(height: 16),
         _FundTransactionCard(
           amount: '500.450 KD',
           type: 'Silver Sold',
@@ -43,7 +42,7 @@ class FundWalletScreen extends StatelessWidget {
           statusColor: Color(0xFF22C55E),
           statusIcon: Icons.add,
         ),
-        SizedBox(height: 12),
+        SizedBox(height: 14),
         _FundTransactionCard(
           amount: '500.450 KD',
           type: 'Withdrawal',
@@ -55,7 +54,7 @@ class FundWalletScreen extends StatelessWidget {
           statusColor: Color(0xFFEF4444),
           statusIcon: Icons.remove,
         ),
-        SizedBox(height: 12),
+        SizedBox(height: 14),
         _FundTransactionCard(
           amount: '500.450 KD',
           type: 'Withdrawal',
@@ -87,55 +86,83 @@ class _FundBalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cardBg = Color(0xFF2A2A2E);
-    const fieldBg = Color(0xFF1F1F23);
+    final labelStyle = AyarTheme.body.copyWith(
+      color: Colors.white.withOpacity(0.7),
+      letterSpacing: 0.3,
+    );
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
       decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3F3B43), Color(0xFF232124)],
+        ),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.55),
+            blurRadius: 30,
+            offset: const Offset(0, 18),
+          ),
+        ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Text(
-                amountLabel,
-                style: AyarTheme.body.copyWith(
-                  color: Colors.white.withOpacity(0.7),
+                amountLabel.toUpperCase(),
+                style: labelStyle.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const Spacer(),
               Text(
                 amountText,
                 style: AyarTheme.title.copyWith(
-                  fontSize: 18,
-                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
             decoration: BoxDecoration(
-              color: fieldBg,
-              borderRadius: BorderRadius.circular(14),
+              color: const Color(0xFF1D1B1F),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.white.withOpacity(0.12)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.45),
+                  blurRadius: 24,
+                  offset: const Offset(0, 14),
+                ),
+              ],
             ),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     fieldValue,
-                    style: AyarTheme.title.copyWith(fontSize: 20),
+                    style: AyarTheme.title.copyWith(
+                      fontSize: 26,
+                      letterSpacing: 0.4,
+                    ),
                   ),
                 ),
                 Text(
                   fieldSuffix,
                   style: AyarTheme.body.copyWith(
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withOpacity(0.75),
+                    fontSize: 14,
+                    letterSpacing: 0.4,
                   ),
                 ),
               ],
@@ -155,15 +182,42 @@ class _WalletActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(18);
+    final radius = BorderRadius.circular(20);
 
     return SizedBox(
-      height: 52,
+      height: 54,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: filled ? AyarTheme.gold : Colors.transparent,
           borderRadius: radius,
-          border: Border.all(color: AyarTheme.gold, width: 1.2),
+          gradient:
+              filled
+                  ? const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFF9E9A1), Color(0xFFF3DF8A)],
+                  )
+                  : null,
+          color: filled ? null : const Color(0xFF2F2C31),
+          border: Border.all(
+            color: filled ? Colors.transparent : AyarTheme.gold,
+            width: 1.4,
+          ),
+          boxShadow:
+              filled
+                  ? [
+                    BoxShadow(
+                      color: AyarTheme.gold.withOpacity(0.4),
+                      blurRadius: 18,
+                      offset: const Offset(0, 10),
+                    ),
+                  ]
+                  : [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.35),
+                      blurRadius: 16,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
         ),
         child: Center(
           child: Text(
@@ -171,6 +225,8 @@ class _WalletActionButton extends StatelessWidget {
             style: AyarTheme.body.copyWith(
               color: filled ? AyarTheme.charcoal : Colors.white,
               fontWeight: FontWeight.w600,
+              fontSize: 15,
+              letterSpacing: 0.4,
             ),
           ),
         ),
@@ -185,7 +241,14 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text, style: AyarTheme.title);
+    return Text(
+      text,
+      style: AyarTheme.title.copyWith(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.6,
+      ),
+    );
   }
 }
 
@@ -214,22 +277,24 @@ class _FundTransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const cardBg = Color(0xFF2A2A2E);
-
     final labelStyle = AyarTheme.hint.copyWith(
       color: Colors.white.withOpacity(0.7),
-      fontSize: 11,
+      fontSize: 11.5,
+      letterSpacing: 0.2,
+      height: 1.3,
     );
     final valueStyle = AyarTheme.body.copyWith(
-      fontSize: 13,
+      fontSize: 13.5,
+      color: Colors.white,
       fontWeight: FontWeight.w500,
+      height: 1.35,
     );
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFF3D3B3F),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,7 +309,7 @@ class _FundTransactionCard extends StatelessWidget {
               valueStyle: valueStyle,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(
             child: _InfoColumn(
               topLabel: 'Type',
@@ -255,47 +320,16 @@ class _FundTransactionCard extends StatelessWidget {
               valueStyle: valueStyle,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 16),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(isVolume ? 'Volume' : 'Bank', style: labelStyle),
-                          const SizedBox(height: 2),
-                          Text(
-                            volumeOrBank,
-                            style: valueStyle,
-                            textAlign: TextAlign.right,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      height: 26,
-                      width: 26,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: statusColor),
-                      ),
-                      child: Icon(statusIcon, size: 16, color: statusColor),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text('Status', style: labelStyle),
-                const SizedBox(height: 2),
-                Text(status, style: valueStyle, textAlign: TextAlign.right),
-              ],
+            child: _TrailingTransactionInfo(
+              isVolume: isVolume,
+              volumeOrBank: volumeOrBank,
+              status: status,
+              statusColor: statusColor,
+              statusIcon: statusIcon,
+              labelStyle: labelStyle,
+              valueStyle: valueStyle,
             ),
           ),
         ],
@@ -327,13 +361,88 @@ class _InfoColumn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(topLabel, style: labelStyle),
-        const SizedBox(height: 2),
+        const SizedBox(height: 6),
         Text(topValue, style: valueStyle),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         Text(bottomLabel, style: labelStyle),
-        const SizedBox(height: 2),
+        const SizedBox(height: 6),
         Text(bottomValue, style: valueStyle),
       ],
+    );
+  }
+}
+
+class _TrailingTransactionInfo extends StatelessWidget {
+  const _TrailingTransactionInfo({
+    required this.isVolume,
+    required this.volumeOrBank,
+    required this.status,
+    required this.statusColor,
+    required this.statusIcon,
+    required this.labelStyle,
+    required this.valueStyle,
+  });
+
+  final bool isVolume;
+  final String volumeOrBank;
+  final String status;
+  final Color statusColor;
+  final IconData statusIcon;
+  final TextStyle labelStyle;
+  final TextStyle valueStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(isVolume ? 'Volume' : 'Bank', style: labelStyle),
+                  const SizedBox(height: 6),
+                  Text(
+                    volumeOrBank,
+                    style: valueStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            _StatusIndicator(color: statusColor, icon: statusIcon),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text('Status', style: labelStyle),
+        const SizedBox(height: 6),
+        Text(status, style: valueStyle),
+      ],
+    );
+  }
+}
+
+class _StatusIndicator extends StatelessWidget {
+  const _StatusIndicator({required this.color, required this.icon});
+
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 26,
+      width: 26,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: 1.2),
+      ),
+      child: Icon(icon, size: 14, color: color),
     );
   }
 }

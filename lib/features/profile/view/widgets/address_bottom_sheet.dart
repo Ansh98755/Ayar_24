@@ -2,6 +2,7 @@ import 'package:ayar_app/features/profile/data/profile_static_data.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/flag_prefix.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 
 String _line(ProfileAddress? address, int index) {
   if (address == null) return '';
@@ -185,23 +186,9 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
                 ],
               ),
               const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AyarTheme.gold,
-                    foregroundColor: AyarTheme.charcoal,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  child: Text(
-                    'Continue',
-                    style: AyarTheme.title.copyWith(fontSize: 16),
-                  ),
-                ),
+              AyarButton(
+                label: 'Continue',
+                onPressed: () => Navigator.of(context).maybePop(),
               ),
             ],
           ),

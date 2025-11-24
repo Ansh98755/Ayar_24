@@ -211,9 +211,9 @@ class _PriceGrid extends StatelessWidget {
         final totalSpacing = (crossAxisCount - 1) * spacing;
         final tileWidth = (availableWidth - totalSpacing) / crossAxisCount;
         // Tile content needs enough vertical space for the two price rows + icon.
-        const desiredHeight = 210.0;
+        const desiredHeight = 236.0;
         final aspectRatio =
-            (tileWidth / desiredHeight).clamp(0.65, 0.95).toDouble();
+            (tileWidth / desiredHeight).clamp(0.6, 0.95).toDouble();
 
         return GridView.builder(
           itemCount: tiers.length,

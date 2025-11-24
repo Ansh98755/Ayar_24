@@ -4,6 +4,7 @@ import 'package:ayar_app/features/collection/view/widgets/checkout_stepper.dart'
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});
@@ -244,21 +245,7 @@ class _BottomTotalBar extends StatelessWidget {
               ],
             ),
           ),
-          ElevatedButton(
-            onPressed: onTap,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AyarTheme.gold,
-              foregroundColor: AyarTheme.charcoal,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-            ),
-            child: Text(
-              buttonLabel,
-              style: AyarTheme.title.copyWith(fontSize: 16),
-            ),
-          ),
+          AyarButton(label: buttonLabel, onPressed: onTap, expanded: false),
         ],
       ),
     );

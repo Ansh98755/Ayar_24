@@ -1,13 +1,12 @@
 import 'package:ayar_app/ui/ayar_material.dart';
 
 export 'package:ayar_app/l10n/ayar_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 export 'ayar_tokens.dart';
 
 class AyarTheme {
   const AyarTheme._();
 
+  static const String primaryFontFamily = 'SakkalMajalla';
   static const Color gold = Color(0xFFF3DF8A);
   static const Color goldDim = Color(0xFFE6CF6E);
   static const Color charcoal = Color(0xFF2B2B2B);
@@ -19,31 +18,35 @@ class AyarTheme {
   static const Color warning = Color(0xFFF59E0B);
   static const Color danger = Color(0xFFE05B4C);
 
-  static TextStyle get display => GoogleFonts.poppins(
-    fontSize: 32,
+  static TextStyle get display => TextStyle(
+    fontFamily: primaryFontFamily,
+    fontSize: 36,
     fontWeight: FontWeight.w700,
     color: textPrimary,
-    letterSpacing: 0.6,
+    letterSpacing: 0.5,
   );
 
-  static TextStyle get title => GoogleFonts.poppins(
-    fontSize: 20,
+  static TextStyle get title => TextStyle(
+    fontFamily: primaryFontFamily,
+    fontSize: 22,
     fontWeight: FontWeight.w700,
     color: textPrimary,
-    letterSpacing: 0.4,
+    letterSpacing: 0.35,
   );
 
-  static TextStyle get body => GoogleFonts.inter(
-    fontSize: 15,
+  static TextStyle get body => TextStyle(
+    fontFamily: primaryFontFamily,
+    fontSize: 17,
     fontWeight: FontWeight.w500,
-    height: 1.45,
+    height: 1.5,
     color: textSecondary,
   );
 
-  static TextStyle get hint => GoogleFonts.inter(
-    fontSize: 14,
+  static TextStyle get hint => TextStyle(
+    fontFamily: primaryFontFamily,
+    fontSize: 15,
     fontWeight: FontWeight.w400,
-    height: 1.4,
+    height: 1.45,
     color: textSecondary,
   );
 
@@ -62,6 +65,7 @@ class AyarTheme {
       outline: outline,
       onBackground: textPrimary,
     ),
+    fontFamily: primaryFontFamily,
     textTheme: TextTheme(
       displayLarge: display,
       titleLarge: title,

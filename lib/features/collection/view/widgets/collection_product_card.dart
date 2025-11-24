@@ -17,41 +17,88 @@ class CollectionProductCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AyarTheme.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
+          border: Border.all(color: Colors.white.withOpacity(0.1)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(22),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: Stack(
+            children: [
+              Positioned.fill(child: _ProductImage(image: product.image)),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF3B3B3B).withOpacity(0.92),
+                    borderRadius: const BorderRadius.vertical(
+                      bottom: Radius.circular(22),
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${product.price.toStringAsFixed(3)} KWD',
+                              style: AyarTheme.title.copyWith(
+                                fontSize: 16,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${product.name} | ${product.karat} | ${product.weight.toStringAsFixed(2)}Gm',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AyarTheme.hint.copyWith(
+                                fontSize: 12,
+                                color: Colors.white.withOpacity(0.85),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      _ForwardButton(onTap: onTap),
+                    ],
+                  ),
                 ),
-                child: _ProductImage(image: product.image),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${product.price.toStringAsFixed(3)} KWD',
-                    style: AyarTheme.title.copyWith(fontSize: 16),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${product.name} | ${product.karat}',
-                    style: AyarTheme.hint,
-                  ),
-                  Text(
-                    '${product.weight.toStringAsFixed(2)} Gm',
-                    style: AyarTheme.hint,
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ForwardButton extends StatelessWidget {
+  const _ForwardButton({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.08),
+          shape: BoxShape.circle,
+        ),
+        padding: const EdgeInsets.all(8),
+        child: Image.asset(
+          'assets/images/product_card_forward_icon.png',
+          color: Colors.white,
         ),
       ),
     );

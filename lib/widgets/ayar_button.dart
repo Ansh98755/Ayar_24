@@ -54,33 +54,39 @@ class AyarButton extends StatelessWidget {
                   return AyarTheme.gold.withOpacity(0.08);
                 }),
               ),
-              child: _AnimatedLabel(
-                label: label,
-                loading: loading,
-                color: AyarTheme.textPrimary,
-                spinnerColor: AyarTheme.gold,
+              child: _ButtonPadding(
+                child: _AnimatedLabel(
+                  label: label,
+                  loading: loading,
+                  color: AyarTheme.textPrimary,
+                  spinnerColor: AyarTheme.gold,
+                ),
               ),
             )
             : ElevatedButton(
               onPressed: enabled ? onPressed : null,
               style: ElevatedButton.styleFrom(
                 elevation: 0,
-                backgroundColor: AyarTheme.gold,
-                disabledBackgroundColor: AyarTheme.gold.withOpacity(0.4),
+                backgroundColor: const Color(0xFFFBE896),
+                disabledBackgroundColor: const Color(
+                  0xFFFBE896,
+                ).withOpacity(0.5),
                 foregroundColor: AyarTheme.charcoal,
                 shape: RoundedRectangleBorder(borderRadius: radius),
                 padding: EdgeInsets.zero,
               ),
-              child: _AnimatedLabel(
-                label: label,
-                loading: loading,
-                color: AyarTheme.charcoal,
-                spinnerColor: AyarTheme.charcoal,
+              child: _ButtonPadding(
+                child: _AnimatedLabel(
+                  label: label,
+                  loading: loading,
+                  color: AyarTheme.charcoal,
+                  spinnerColor: AyarTheme.charcoal,
+                ),
               ),
             );
 
     final button = SizedBox(
-      height: 52,
+      height: 56,
       width: expanded ? double.infinity : null,
       child: baseButton,
     );
@@ -124,8 +130,28 @@ class _AnimatedLabel extends StatelessWidget {
               : Text(
                 label,
                 key: const ValueKey('label'),
-                style: AyarTheme.title.copyWith(fontSize: 16, color: color),
+                textAlign: TextAlign.center,
+                style: AyarTheme.title.copyWith(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  height: 18 / 24,
+                  color: color,
+                ),
               ),
+    );
+  }
+}
+
+class _ButtonPadding extends StatelessWidget {
+  const _ButtonPadding({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+      child: child,
     );
   }
 }

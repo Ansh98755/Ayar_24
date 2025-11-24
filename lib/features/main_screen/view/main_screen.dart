@@ -21,7 +21,6 @@ class MainScreen extends ConsumerWidget {
       backgroundColor: AyarTheme.charcoal,
       body: IndexedStack(index: index, children: _tabs),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(16),
         child: Material(
           color: AyarTheme.surface,
           borderRadius: BorderRadius.circular(32),
@@ -42,18 +41,11 @@ class MainScreen extends ConsumerWidget {
                     child: InkWell(
                       onTap: () => notifier.setIndex(i),
                       borderRadius: BorderRadius.circular(32),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(item.iconFor(direction), color: color),
-                            const SizedBox(height: 4),
-                            Text(
-                              item.label,
-                              style: AyarTheme.hint.copyWith(color: color),
-                            ),
-                          ],
+                      child: Center(
+                        child: Icon(
+                          item.iconFor(direction),
+                          color: color,
+                          size: active ? 32 : 28,
                         ),
                       ),
                     ),

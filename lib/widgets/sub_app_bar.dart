@@ -1,0 +1,238 @@
+import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/ui/ayar_material.dart';
+
+class SubAppBar extends StatelessWidget {
+  const SubAppBar({
+    super.key,
+    this.onBack,
+    this.showFilter = true,
+    this.showCart = true,
+    this.onFilter,
+    this.onCart,
+    this.cartBadgeCount,
+    this.centerContent,
+    this.searchPlaceholder = 'Search',
+  });
+
+  final VoidCallback? onBack;
+  final bool showFilter;
+  final bool showCart;
+  final VoidCallback? onFilter;
+  final VoidCallback? onCart;
+  final int? cartBadgeCount;
+  final SubAppBarCenter? centerContent;
+  final String searchPlaceholder;
+
+  bool get _isCustomCenter => centerContent != null;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _CircleIconButton(
+          icon: 'assets/images/search/back_icon.png',
+          onTap: onBack ?? () => Navigator.of(context).maybePop(),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child:
+              _isCustomCenter
+                  ? _CustomCenterContent(content: centerContent!)
+                  : _SearchField(placeholder: searchPlaceholder),
+        ),
+        if (showFilter) ...[
+          const SizedBox(width: 12),
+          _CircleIconButton(
+            icon: 'assets/images/search/product_filter_icon.png',
+            onTap: onFilter,
+          ),
+        ],
+        if (showCart) ...[
+          const SizedBox(width: 12),
+          _CircleIconButton(
+            icon: 'assets/images/search/cart_icon.png',
+            onTap: onCart,
+            badge: cartBadgeCount,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class SubAppBarCenter {
+  const SubAppBarCenter({
+    required this.title,
+    this.leadingIcon,
+    this.trailingWidget,
+    this.subtitle,
+    this.usePill = false,
+  });
+
+  final Widget? leadingIcon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailingWidget;
+  final bool usePill;
+}
+
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.placeholder});
+
+  final String placeholder;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 46,
+      decoration: BoxDecoration(
+        color: AyarTheme.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          const _SearchIcon(asset: 'assets/images/search/search.png'),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              placeholder,
+              style: AyarTheme.hint.copyWith(
+                color: Colors.white.withOpacity(0.8),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CustomCenterContent extends StatelessWidget {
+  const _CustomCenterContent({required this.content});
+
+  final SubAppBarCenter content;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget inner = Row(
+      children: [
+        if (content.leadingIcon != null) ...[
+          content.leadingIcon!,
+          const SizedBox(width: 8),
+        ],
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                content.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AyarTheme.title.copyWith(fontSize: 28),
+              ),
+              if (content.subtitle != null)
+                Text(
+                  content.subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AyarTheme.hint.copyWith(fontSize: 11),
+                ),
+            ],
+          ),
+        ),
+        if (content.trailingWidget != null) ...[
+          const SizedBox(width: 12),
+          content.trailingWidget!,
+        ],
+      ],
+    );
+
+    return Container(
+      height: 46,
+      padding:
+          content.usePill
+              ? const EdgeInsets.symmetric(horizontal: 12)
+              : EdgeInsets.zero,
+      decoration:
+          content.usePill
+              ? BoxDecoration(
+                color: AyarTheme.surface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: Colors.white.withOpacity(0.08)),
+              )
+              : const BoxDecoration(),
+      alignment: Alignment.center,
+      child: inner,
+    );
+  }
+}
+
+class _CircleIconButton extends StatelessWidget {
+  const _CircleIconButton({required this.icon, this.onTap, this.badge});
+
+  final String icon;
+  final VoidCallback? onTap;
+  final int? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AyarTheme.surface,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withOpacity(0.08)),
+            ),
+            padding: const EdgeInsets.all(10),
+            child: Image.asset(icon, color: Colors.white),
+          ),
+          if ((badge ?? 0) > 0)
+            Positioned(
+              right: -2,
+              top: -2,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: AyarTheme.gold,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$badge',
+                  style: AyarTheme.hint.copyWith(
+                    fontSize: 9,
+                    color: AyarTheme.charcoal,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SearchIcon extends StatelessWidget {
+  const _SearchIcon({required this.asset});
+
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 20,
+      child: Image.asset(asset, color: Colors.white),
+    );
+  }
+}

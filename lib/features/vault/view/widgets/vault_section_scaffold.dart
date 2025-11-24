@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
+import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
 class VaultSectionScaffold extends StatelessWidget {
@@ -29,7 +30,7 @@ class VaultSectionScaffold extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 0),
               child: AyarAppBar(
                 onRefresh: onRefresh,
                 refreshLabel: refreshLabel ?? 'Refreshed Prices in 15 Secs',
@@ -37,28 +38,15 @@ class VaultSectionScaffold extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: AyarTheme.title.copyWith(fontSize: 22),
-                    ),
-                  ),
-                  if (headerAction != null) ...[
-                    const SizedBox(width: 12),
-                    headerAction!,
-                  ],
-                ],
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SubAppBar(
+                onBack: () => Navigator.of(context).maybePop(),
+                showFilter: false,
+                showCart: false,
+                centerContent: SubAppBarCenter(
+                  title: title,
+                  trailingWidget: headerAction,
+                ),
               ),
             ),
             const SizedBox(height: 16),

@@ -1,6 +1,7 @@
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 
 class LanguageScreen extends StatefulWidget {
   const LanguageScreen({super.key});
@@ -104,23 +105,10 @@ class _LanguageScreenState extends State<LanguageScreen> {
             const SizedBox(height: 40),
             SizedBox(
               width: 180,
-              child: ElevatedButton(
+              child: AyarButton(
+                label: 'Switch',
                 onPressed: _onSwitch,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFF5D67B),
-                  foregroundColor: AyarTheme.charcoal,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                ),
-                child: Text(
-                  'Switch',
-                  style: AyarTheme.title.copyWith(
-                    fontSize: 16,
-                    color: AyarTheme.charcoal,
-                  ),
-                ),
+                expanded: false,
               ),
             ),
           ],

@@ -62,7 +62,8 @@ class _LogoLockup extends StatelessWidget {
   Widget build(BuildContext context) {
     return Image.asset(
       'assets/icons/ayar_logo.png',
-      height: 60,
+      height: 88,
+      width: 64,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
     );
@@ -126,6 +127,7 @@ class _RefreshPillState extends State<_RefreshPill> {
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
+                      fontSize: 18,
                     ),
                     children: [
                       TextSpan(text: '${parts.prefix} '),
@@ -133,7 +135,7 @@ class _RefreshPillState extends State<_RefreshPill> {
                         TextSpan(
                           text: parts.highlight,
                           style: AyarTheme.title.copyWith(
-                            fontSize: 14,
+                            fontSize: 18,
                             color: AyarTheme.gold,
                           ),
                         ),
@@ -189,8 +191,7 @@ class _AppBarIconButton extends StatelessWidget {
         radius: 28,
         customBorder: const CircleBorder(),
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 35,
           child: Center(child: SvgPicture.asset(asset, width: 28, height: 28)),
         ),
       ),
@@ -213,8 +214,8 @@ class _GoldGptButton extends StatelessWidget {
         radius: 30,
         customBorder: const CircleBorder(),
         child: SizedBox(
-          width: 48,
-          height: 48,
+          width: 35,
+          height: 35,
           child: Center(
             child: Image.asset(
               'assets/icons/gold_gpt_icon.png',
