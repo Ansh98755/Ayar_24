@@ -7,83 +7,133 @@ class CheckoutStepper extends StatelessWidget {
   final int activeStep;
 
   static const List<String> _labels = ['Delivery', 'Payment', 'Order Placed'];
+  static const List<String> _icons = [
+    'assets/images/payment/delivery_icon.png',
+    'assets/images/payment/payment_icon.png',
+    'assets/images/payment/order_placed_icon.png',
+  ];
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: List.generate(_labels.length, (index) {
-        final bool isActive = index <= activeStep;
-        final bool isCurrent = index == activeStep;
-        return Expanded(
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  _StepIcon(
-                    isActive: isActive,
-                    isCurrent: isCurrent,
-                    index: index,
-                  ),
-                  if (index != _labels.length - 1)
-                    Expanded(
-                      child: Container(
-                        height: 2,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        color:
-                            isActive
-                                ? AyarTheme.gold
-                                : Colors.white.withOpacity(0.2),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: List.generate(_labels.length, (index) {
+          final bool isActive = index <= activeStep;
+
+          return Expanded(
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    if (index != 0)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: _Connector(highlight: activeStep >= index),
+                        ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _labels[index],
-                style: AyarTheme.body.copyWith(
-                  color: isCurrent ? AyarTheme.gold : Colors.white70,
+                    _StepIcon(isActive: isActive, assetPath: _icons[index]),
+                    if (index != _labels.length - 1)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: _Connector(highlight: activeStep > index),
+                        ),
+                      ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-        );
-      }),
+                const SizedBox(height: 8),
+                Text(
+                  _labels[index],
+                  textAlign: TextAlign.center,
+                  style: AyarTheme.body.copyWith(
+                    color:
+                        isActive
+                            ? const Color(0xFFFCEEA3)
+                            : const Color(0xFF9E9E9E),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 }
 
 class _StepIcon extends StatelessWidget {
-  const _StepIcon({
-    required this.isActive,
-    required this.isCurrent,
-    required this.index,
-  });
+  const _StepIcon({required this.isActive, required this.assetPath});
 
   final bool isActive;
-  final bool isCurrent;
-  final int index;
+  final String assetPath;
 
   @override
   Widget build(BuildContext context) {
-    final iconData = [
-      Icons.shopping_bag_outlined,
-      Icons.credit_card,
-      Icons.favorite,
-    ];
     return Container(
-      width: 38,
-      height: 38,
+      width: 32,
+      height: 32,
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: isCurrent ? AyarTheme.gold.withOpacity(0.1) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isActive ? AyarTheme.gold : Colors.white.withOpacity(0.3),
-        ),
+        color: isActive ? const Color(0xFFFCEEA3) : const Color(0xFF9E9E9E),
+        shape: BoxShape.circle,
       ),
-      child: Icon(
-        iconData[index],
-        color: isActive ? AyarTheme.gold : Colors.white54,
+      child: Image.asset(assetPath, color: const Color(0xFF1A1A1A)),
+    );
+  }
+}
+
+class _Connector extends StatelessWidget {
+  const _Connector({required this.highlight});
+
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 4,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return CustomPaint(
+            size: Size(constraints.maxWidth, 2),
+            painter: _DashedLinePainter(
+              color:
+                  highlight ? const Color(0xFFFCEEA3) : const Color(0xFF9E9E9E),
+            ),
+          );
+        },
       ),
     );
   }
+}
+
+class _DashedLinePainter extends CustomPainter {
+  _DashedLinePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint =
+        Paint()
+          ..color = color
+          ..strokeWidth = 2
+          ..style = PaintingStyle.stroke;
+
+    const double dashWidth = 10;
+    const double dashSpace = 6;
+    double startX = 0;
+
+    while (startX < size.width) {
+      canvas.drawLine(Offset(startX, 0), Offset(startX + dashWidth, 0), paint);
+      startX += dashWidth + dashSpace;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

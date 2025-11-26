@@ -1,10 +1,8 @@
-import 'package:ayar_app/features/collection/view/widgets/checkout_stepper.dart';
-import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
-class OrderPlacedScreen extends StatelessWidget {
-  const OrderPlacedScreen({super.key});
+class OrderPlacedView extends StatelessWidget {
+  const OrderPlacedView({super.key});
 
   static const _OrderSummary _mockOrder = _OrderSummary(
     number: '52035',
@@ -33,45 +31,32 @@ class OrderPlacedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CollectionSectionScaffold(
-      title: 'Order Placed',
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const CheckoutStepper(activeStep: 2),
-            const SizedBox(height: 32),
-            Center(
-              child: Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2E2C2A), Color(0xFF171615)],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.white.withOpacity(0.1),
+                    blurRadius: 24,
+                    offset: const Offset(0, 4),
                   ),
-                  border: Border.all(color: AyarTheme.gold, width: 4),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AyarTheme.gold.withOpacity(0.3),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: Icon(Icons.check, color: AyarTheme.gold, size: 56),
-                ),
+                ],
               ),
             ),
-            const SizedBox(height: 24),
-            _OrderDetailsCard(order: _mockOrder),
-          ],
-        ),
+          ),
+          const SizedBox(height: 24),
+          _OrderDetailsCard(order: _mockOrder),
+        ],
       ),
     );
   }
@@ -88,63 +73,63 @@ class _OrderDetailsCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.25),
-            blurRadius: 30,
-            offset: const Offset(0, 20),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _LabelValueRow(label: 'Order Number', value: '#${order.number}'),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Order Number', style: AyarTheme.body.copyWith(color: Colors.white70)),
+              Text('#${order.number}', style: AyarTheme.title.copyWith(color: AyarTheme.gold, fontSize: 16)),
+            ],
+          ),
           const SizedBox(height: 16),
           const _DashedDivider(),
           const SizedBox(height: 16),
-          Text('Order Status', style: AyarTheme.hint),
+          Text('Order Status', style: AyarTheme.body.copyWith(color: Colors.white70)),
           const SizedBox(height: 12),
-          _OrderStatusFlow(activeIndex: order.statusIndex),
+          _OrderStatusFlow(),
           const SizedBox(height: 24),
           const _DashedDivider(),
           const SizedBox(height: 16),
-          Text('Selected Pickup Store', style: AyarTheme.hint),
-          const SizedBox(height: 6),
+          Text('Selected Pickup Store', style: AyarTheme.body.copyWith(color: Colors.white70)),
+          const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.location_on, color: AyarTheme.gold, size: 18),
+              const Icon(Icons.location_on, color: AyarTheme.gold, size: 20),
               const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  order.pickupStore,
-                  style: AyarTheme.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
               Text(
-                order.delegateName,
-                style: AyarTheme.body.copyWith(color: Colors.white70),
+                order.pickupStore,
+                style: AyarTheme.title.copyWith(fontSize: 16, color: AyarTheme.gold),
+              ),
+              const Spacer(),
+              Column(
+                children: [
+                  const Icon(Icons.inventory_2_outlined, color: Colors.white70, size: 20),
+                  const SizedBox(height: 4),
+                  Text(
+                    order.delegateName,
+                    style: AyarTheme.body.copyWith(color: Colors.white70, fontSize: 12),
+                  ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: 24),
           const _DashedDivider(),
           const SizedBox(height: 16),
-          Text('Home Delivery', style: AyarTheme.hint),
+          Text('Home Delivery', style: AyarTheme.body.copyWith(color: Colors.white70)),
           const SizedBox(height: 8),
           Text(
-            '${order.customerName}  |  ${order.customerPhone}',
-            style: AyarTheme.body.copyWith(color: Colors.white),
+            '${order.customerName} | ${order.customerPhone}',
+            style: AyarTheme.body.copyWith(color: Colors.white, fontSize: 14),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             order.customerAddress,
-            style: AyarTheme.body.copyWith(color: Colors.white70),
+            style: AyarTheme.body.copyWith(color: Colors.white70, fontSize: 14),
           ),
           const SizedBox(height: 24),
           const _DashedDivider(),
@@ -167,10 +152,12 @@ class _OrderDetailsCard extends StatelessWidget {
           const SizedBox(height: 12),
           const _DashedDivider(),
           const SizedBox(height: 12),
-          _LabelValueRow(
-            label: 'Total Paid',
-            value: '${order.grandTotal.toStringAsFixed(3)} KWD',
-            emphasize: true,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Total Paid', style: AyarTheme.body.copyWith(color: Colors.white70)),
+              Text('${order.grandTotal.toStringAsFixed(3)} KWD', style: AyarTheme.title.copyWith(fontSize: 16)),
+            ],
           ),
         ],
       ),
@@ -179,86 +166,37 @@ class _OrderDetailsCard extends StatelessWidget {
 }
 
 class _OrderStatusFlow extends StatelessWidget {
-  const _OrderStatusFlow({required this.activeIndex});
-
-  final int activeIndex;
-
-  static const List<String> _statuses = [
-    'ORDER RECEIVED',
-    'UNDER REVIEW',
-    'READY AT STORE',
-    'PICKED-UP/DELIVERED',
-  ];
-
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: List.generate(_statuses.length, (index) {
-            final isActive = index <= activeIndex;
-            return Expanded(
-              child: Row(
-                children: [
-                  _StatusDot(isActive: isActive),
-                  if (index != _statuses.length - 1)
-                    Expanded(
-                      child: Container(
-                        height: 2,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        color:
-                            index < activeIndex
-                                ? AyarTheme.gold
-                                : Colors.white.withOpacity(0.2),
-                      ),
-                    ),
-                ],
-              ),
-            );
-          }),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: List.generate(_statuses.length, (index) {
-            final isActive = index == activeIndex;
-            return Expanded(
-              child: Text(
-                _statuses[index],
-                textAlign: TextAlign.center,
-                style: AyarTheme.body.copyWith(
-                  fontSize: 12,
-                  color: isActive ? AyarTheme.gold : Colors.white70,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            );
-          }),
-        ),
+        _StatusText('ORDER\nRECEIVED', isActive: true),
+        const Icon(Icons.arrow_forward_ios, size: 12, color: AyarTheme.gold),
+        _StatusText('UNDER\nREVIEW', isActive: false),
+        const Icon(Icons.arrow_forward_ios, size: 12, color: Colors.white38),
+        _StatusText('READY\nAT STORE', isActive: false),
+        const Icon(Icons.arrow_forward_ios, size: 12, color: Colors.white38),
+        _StatusText('PICKED-UP/\nDELIVERED', isActive: false),
       ],
     );
   }
 }
 
-class _StatusDot extends StatelessWidget {
-  const _StatusDot({required this.isActive});
+class _StatusText extends StatelessWidget {
+  const _StatusText(this.text, {required this.isActive});
 
+  final String text;
   final bool isActive;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 30,
-      height: 30,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isActive ? AyarTheme.gold.withOpacity(0.15) : Colors.transparent,
-        border: Border.all(
-          color: isActive ? AyarTheme.gold : Colors.white.withOpacity(0.2),
-        ),
-      ),
-      child: Icon(
-        Icons.check,
-        size: 16,
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: AyarTheme.body.copyWith(
+        fontSize: 10,
+        fontWeight: FontWeight.bold,
         color: isActive ? AyarTheme.gold : Colors.white38,
       ),
     );
@@ -273,64 +211,33 @@ class _OrderItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelStyle = AyarTheme.body.copyWith(
-      color: muted ? Colors.white60 : Colors.white,
-      fontWeight: muted ? FontWeight.w500 : FontWeight.w600,
-    );
-    final valueStyle = AyarTheme.body.copyWith(
-      color: muted ? Colors.white60 : AyarTheme.gold,
-      fontWeight: FontWeight.w600,
-    );
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(item.name, style: labelStyle),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              item.name,
+              style: AyarTheme.body.copyWith(
+                color: muted ? Colors.white70 : Colors.white,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            if (!muted) ...[
               const SizedBox(height: 4),
               Text(
-                '${item.weight}   x ${item.quantity == 0 ? '-' : item.quantity}',
-                style: AyarTheme.hint.copyWith(color: Colors.white70),
+                '${item.weight}',
+                style: AyarTheme.hint.copyWith(color: Colors.white54, fontSize: 12),
               ),
             ],
-          ),
+          ],
         ),
-        Text('${item.total.toStringAsFixed(3)} KWD', style: valueStyle),
-      ],
-    );
-  }
-}
-
-class _LabelValueRow extends StatelessWidget {
-  const _LabelValueRow({
-    required this.label,
-    required this.value,
-    this.emphasize = false,
-  });
-
-  final String label;
-  final String value;
-  final bool emphasize;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
+        if (!muted)
+          Text('x ${item.quantity}', style: AyarTheme.body.copyWith(color: Colors.white)),
         Text(
-          label,
-          style: AyarTheme.hint.copyWith(
-            color: Colors.white70,
-            fontSize: emphasize ? 16 : 14,
-          ),
-        ),
-        const Spacer(),
-        Text(
-          value,
-          style: (emphasize ? AyarTheme.title : AyarTheme.body).copyWith(
-            color: Colors.white,
-            fontSize: emphasize ? 20 : 16,
-          ),
+          '${item.total.toStringAsFixed(3)} KWD',
+          style: AyarTheme.body.copyWith(color: Colors.white),
         ),
       ],
     );
@@ -353,7 +260,7 @@ class _DashedDivider extends StatelessWidget {
             (_) => Container(
               width: dashWidth,
               height: 1,
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withOpacity(0.2),
             ),
           ),
         );

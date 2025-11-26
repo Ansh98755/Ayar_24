@@ -1,5 +1,5 @@
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
-import 'package:ayar_app/features/collection/view/screens/delivery_screen.dart';
+import 'package:ayar_app/features/collection/view/screens/checkout_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/features/collection/view/widgets/quantity_selector.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -60,7 +60,7 @@ class _CartScreenState extends State<CartScreen> {
                 cartController.isEmpty
                     ? null
                     : () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const DeliveryScreen()),
+                      MaterialPageRoute(builder: (_) => const CheckoutScreen()),
                     ),
           ),
           const SizedBox(height: 8),
