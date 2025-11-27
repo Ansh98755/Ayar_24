@@ -1,11 +1,11 @@
-import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
 class CollectionProductCard extends StatelessWidget {
   const CollectionProductCard({super.key, required this.product, this.onTap});
 
-  final Product product;
+  final CategoryProduct product;
   final VoidCallback? onTap;
 
   @override
@@ -23,7 +23,7 @@ class CollectionProductCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           child: Stack(
             children: [
-              Positioned.fill(child: _ProductImage(image: product.image)),
+              Positioned.fill(child: _ProductImage(image: product.imageUrl)),
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Container(
@@ -53,7 +53,7 @@ class CollectionProductCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${product.name} | ${product.karat} | ${product.weight.toStringAsFixed(2)}Gm',
+                              product.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AyarTheme.hint.copyWith(
@@ -126,6 +126,23 @@ class _ProductImage extends StatelessWidget {
         ),
       );
     }
-    return Image.asset(image, fit: BoxFit.cover);
+    return Image.network(
+      image,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) {
+        return Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFE5C07B), Color(0xFFB98542)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: const Center(
+            child: Icon(Icons.auto_awesome, color: Colors.white, size: 42),
+          ),
+        );
+      },
+    );
   }
 }

@@ -1,11 +1,11 @@
-import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
 class CollectionCategoryCard extends StatelessWidget {
   const CollectionCategoryCard({super.key, required this.category, this.onTap});
 
-  final CollectionCategory category;
+  final CategorySummary category;
   final VoidCallback? onTap;
 
   @override
@@ -53,10 +53,6 @@ class CollectionCategoryCard extends StatelessWidget {
                   Text(
                     category.name,
                     style: AyarTheme.title.copyWith(fontSize: 16),
-                  ),
-                  Text(
-                    '${category.products.length} items',
-                    style: AyarTheme.hint,
                   ),
                 ],
               ),

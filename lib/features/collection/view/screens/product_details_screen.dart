@@ -1,5 +1,5 @@
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
-import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/features/collection/view/widgets/quantity_selector.dart';
@@ -11,7 +11,7 @@ import 'package:ayar_app/widgets/ayar_button.dart';
 class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({super.key, required this.product});
 
-  final Product product;
+  final CategoryProduct product;
 
   @override
   State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
@@ -61,7 +61,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     style: AyarTheme.title.copyWith(fontSize: 20),
                   ),
                   const SizedBox(height: 8),
-                  Text(product.description, style: AyarTheme.body),
+                  if (product.shortDescription != null &&
+                      product.shortDescription!.isNotEmpty)
+                    Text(product.shortDescription!, style: AyarTheme.body),
                   const SizedBox(height: 16),
                   _InfoGrid(product: product),
                   const SizedBox(height: 16),
@@ -122,7 +124,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 class _ProductHero extends StatelessWidget {
   const _ProductHero({required this.product});
 
-  final Product product;
+  final CategoryProduct product;
 
   @override
   Widget build(BuildContext context) {
@@ -150,14 +152,14 @@ class _ProductHero extends StatelessWidget {
 class _InfoGrid extends StatelessWidget {
   const _InfoGrid({required this.product});
 
-  final Product product;
+  final CategoryProduct product;
 
   @override
   Widget build(BuildContext context) {
     final items = [
-      {'label': 'Product ID', 'value': product.id},
-      {'label': 'Weight', 'value': '${product.weight.toStringAsFixed(2)} Gm'},
-      {'label': 'Karat', 'value': product.karat},
+      {'label': 'Product ID', 'value': '${product.id}'},
+      {'label': 'Price', 'value': '${product.price.toStringAsFixed(3)} KWD'},
+      {'label': 'Name', 'value': product.name},
     ];
 
     return Row(

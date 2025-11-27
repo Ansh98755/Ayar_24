@@ -1,47 +1,36 @@
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
-import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/features/collection/model/category_models.dart';
+import 'package:ayar_app/features/collection/providers/category_providers.dart';
 import 'package:ayar_app/features/collection/view/screens/collection_products_screen.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
+import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/widgets/section_header.dart'; // still fine to keep
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CollectionTab extends StatefulWidget {
+class CollectionTab extends ConsumerWidget {
   const CollectionTab({super.key});
 
-  @override
-  State<CollectionTab> createState() => _CollectionTabState();
-}
-
-class _CollectionTabState extends State<CollectionTab> {
-  bool _loading = false;
-
-  Future<void> _refresh() async {
-    setState(() => _loading = true);
-    await Future<void>.delayed(const Duration(seconds: 1));
-    if (mounted) {
-      setState(() => _loading = false);
-    }
+  Future<void> _refresh(WidgetRef ref) async {
+    final _ = await ref.refresh(rootCategoriesProvider.future);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categoriesAsync = ref.watch(rootCategoriesProvider);
     return RefreshIndicator(
       color: AyarTheme.gold,
-      onRefresh: _refresh,
+      onRefresh: () => _refresh(ref),
       child: CustomScrollView(
         key: const PageStorageKey('collection-tab'),
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          // 🔒 Ayar app bar – unchanged
           MainScreenAppBarSliver(
-            onRefresh: _refresh,
+            onRefresh: () => _refresh(ref),
             onGoldTap: () => GoldGptBottomSheet.show(context),
             onBellTap: () => NotificationLauncher.open(context),
           ),
-
-          // ===== HEADER:  ── COLLECTION ──   (cart button on the right) =====
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -76,10 +65,15 @@ class _CollectionTabState extends State<CollectionTab> {
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 10)),
-
-          // ===== GRID =====
-          _loading ? _loadingGrid() : _contentGrid(context),
-
+          categoriesAsync.when(
+            loading: () => _loadingGrid(),
+            error: (_, __) => _errorState(),
+            data:
+                (categories) =>
+                    categories.isEmpty
+                        ? _emptyState()
+                        : _contentGrid(context, categories),
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
       ),
@@ -104,29 +98,58 @@ class _CollectionTabState extends State<CollectionTab> {
     );
   }
 
-  SliverPadding _contentGrid(BuildContext context) {
-    final List<_CollectionTileData> tiles = List.generate(6, (index) {
-      final category = kCollections[index % kCollections.length];
-      return _CollectionTileData(category: category);
-    });
+  SliverToBoxAdapter _errorState() {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        child: Column(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: AyarTheme.danger),
+            const SizedBox(height: 8),
+            Text(
+              'Unable to load collections.\nPull to refresh.',
+              textAlign: TextAlign.center,
+              style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  SliverToBoxAdapter _emptyState() {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        child: Text(
+          'No collections available.',
+          textAlign: TextAlign.center,
+          style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+        ),
+      ),
+    );
+  }
+
+  SliverPadding _contentGrid(
+    BuildContext context,
+    List<CategorySummary> categories,
+  ) {
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       sliver: SliverGrid(
         delegate: SliverChildBuilderDelegate((context, index) {
-          final tile = tiles[index];
+          final category = categories[index];
           return _CollectionTile(
-            title: tile.category.name,
+            category: category,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder:
-                      (_) => CollectionProductsScreen(category: tile.category),
+                  builder: (_) => CollectionProductsScreen(category: category),
                 ),
               );
             },
           );
-        }, childCount: tiles.length),
+        }, childCount: categories.length),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 18,
@@ -136,12 +159,6 @@ class _CollectionTabState extends State<CollectionTab> {
       ),
     );
   }
-}
-
-class _CollectionTileData {
-  const _CollectionTileData({required this.category});
-
-  final CollectionCategory category;
 }
 
 class _TrailingCartButton extends StatelessWidget {
@@ -172,9 +189,9 @@ class _TrailingCartButton extends StatelessWidget {
 }
 
 class _CollectionTile extends StatelessWidget {
-  const _CollectionTile({required this.title, this.onTap});
+  const _CollectionTile({required this.category, this.onTap});
 
-  final String title;
+  final CategorySummary category;
   final VoidCallback? onTap;
 
   @override
@@ -202,15 +219,16 @@ class _CollectionTile extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               // TODO: replace with your real product image / NetworkImage
-              Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF5B5858), Color(0xFF2C2A2B)],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                ),
-              ),
+              if (category.thumbnailUrl.isNotEmpty)
+                Image.network(
+                  category.thumbnailUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) {
+                    return _fallbackCategoryBackground();
+                  },
+                )
+              else
+                _fallbackCategoryBackground(),
 
               // subtle dark vignette to match the mock
               Container(
@@ -231,7 +249,7 @@ class _CollectionTile extends StatelessWidget {
                 left: 12,
                 bottom: 10,
                 child: Text(
-                  title,
+                  category.name,
                   style: AyarTheme.title.copyWith(
                     fontSize: 18,
                     color: Colors.white,
@@ -252,18 +270,24 @@ class _CollectionTile extends StatelessWidget {
   }
 }
 
+Widget _fallbackCategoryBackground() {
+  return Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [Color(0xFF5B5858), Color(0xFF2C2A2B)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ),
+    ),
+  );
+}
+
 class _CollectionShimmer extends StatelessWidget {
   const _CollectionShimmer();
 
   @override
   Widget build(BuildContext context) {
     const double radius = 20;
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        color: Colors.white.withOpacity(0.05),
-      ),
-    );
+    return AyarShimmer.box(radius: BorderRadius.circular(radius));
   }
 }

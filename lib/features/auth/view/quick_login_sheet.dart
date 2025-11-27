@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/auth/repository/auth_repository.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/flag_prefix.dart';
+import 'package:ayar_app/widgets/otp_boxes.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,8 +21,13 @@ class QuickLoginSheet extends ConsumerStatefulWidget {
   ConsumerState<QuickLoginSheet> createState() => _QuickLoginSheetState();
 }
 
+enum _QuickLoginStage { phone, otp }
+
 class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
   late final TextEditingController _phoneController;
+  bool _sendingOtp = false;
+  bool _verifyingOtp = false;
+  _QuickLoginStage _stage = _QuickLoginStage.phone;
 
   @override
   void initState() {
@@ -40,11 +47,81 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
     super.dispose();
   }
 
-  void _verify() {
+  Future<void> _requestOtp() async {
     final notifier = ref.read(authFlowControllerProvider.notifier);
     notifier.updatePhone(_phoneController.text);
     if (!notifier.validatePhone()) return;
-    Navigator.of(context).pop(_phoneController.text);
+    if (_sendingOtp) return;
+    setState(() => _sendingOtp = true);
+    final authRepo = ref.read(authRepositoryProvider);
+    try {
+      await authRepo.sendOtp(_phoneController.text);
+      if (!mounted) return;
+      notifier.initializeOtpFlow(
+        phoneNumber: _phoneController.text,
+        inlineBoxes: true,
+      );
+      setState(() => _stage = _QuickLoginStage.otp);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('OTP sent'),
+          backgroundColor: AyarTheme.surface,
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Failed to send OTP. Please try again.',
+            style: AyarTheme.body.copyWith(color: AyarTheme.charcoal),
+          ),
+          backgroundColor: AyarTheme.warning,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _sendingOtp = false);
+      }
+    }
+  }
+
+  Future<void> _verifyOtp() async {
+    final authState = ref.read(authFlowControllerProvider);
+    if (!authState.isOtpComplete) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Please enter the full OTP.'),
+          backgroundColor: AyarTheme.warning,
+        ),
+      );
+      return;
+    }
+    if (_verifyingOtp) return;
+    setState(() => _verifyingOtp = true);
+    final authRepo = ref.read(authRepositoryProvider);
+    final session = ref.read(appSessionControllerProvider.notifier);
+    try {
+      final result = await authRepo.verifyOtp(
+        phoneNumber: authState.phoneNumber,
+        otp: authState.otpCode,
+      );
+      await session.setAuthToken(result.token);
+      if (!mounted) return;
+      Navigator.of(context).pop(authState.phoneNumber);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Invalid OTP. Please try again.'),
+          backgroundColor: AyarTheme.danger,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _verifyingOtp = false);
+      }
+    }
   }
 
   @override
@@ -73,48 +150,117 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(
-              'QUICK LOGIN',
-              style: AyarTheme.title.copyWith(color: AyarTheme.gold),
-            ),
-            const SizedBox(height: 18),
-            SizedBox(
-              height: height * 0.25,
-              child: CustomPaint(
-                painter: _LockPainter(),
-                child: const SizedBox.expand(),
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      'QUICK LOGIN',
+                      style: AyarTheme.title.copyWith(color: AyarTheme.gold),
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      height: height * 0.25,
+                      child: CustomPaint(
+                        painter: _LockPainter(),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_stage == _QuickLoginStage.phone) ...[
+                      Text(
+                        'Please enter your phone number to continue.',
+                        style: AyarTheme.body.copyWith(
+                          color: AyarTheme.textPrimary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'We will share you a confirmation code.',
+                        style: AyarTheme.body,
+                        textAlign: TextAlign.center,
+                      ),
+                    ] else ...[
+                      Text(
+                        'Please enter the OTP we shared with you.',
+                        style: AyarTheme.body.copyWith(
+                          color: AyarTheme.textPrimary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    if (_stage == _QuickLoginStage.phone) ...[
+                      AyarTextField(
+                        controller: _phoneController,
+                        hintText: 'Phone No.',
+                        prefix: const FlagPrefix(),
+                        isPhone: true,
+                        maxLength: 8,
+                        onChanged: (value) {
+                          notifier
+                            ..updatePhone(value)
+                            ..clearError();
+                        },
+                        errorText: authState.errorMessage,
+                      ),
+                      const SizedBox(height: 16),
+                      AyarButton(
+                        label: 'Verify',
+                        onPressed:
+                            authState.isPhoneValid && !_sendingOtp
+                                ? _requestOtp
+                                : null,
+                        loading: _sendingOtp,
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        "We've shared an OTP via WhatsApp\non +965 ${authState.phoneNumber}.",
+                        textAlign: TextAlign.center,
+                        style: AyarTheme.body.copyWith(
+                          color: AyarTheme.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _stage = _QuickLoginStage.phone;
+                          });
+                          notifier
+                            ..clearOtp()
+                            ..clearError();
+                        },
+                        child: Text(
+                          'Edit Here',
+                          style: AyarTheme.body.copyWith(
+                            color: AyarTheme.gold,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      OtpBoxes(
+                        onChanged: notifier.setOtp,
+                        onCompleted: notifier.setOtp,
+                      ),
+                      const SizedBox(height: 20),
+                      AyarButton(
+                        label: 'Verify',
+                        onPressed:
+                            authState.isOtpComplete && !_verifyingOtp
+                                ? _verifyOtp
+                                : null,
+                        loading: _verifyingOtp,
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Please enter your phone number to continue.',
-              style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'We will share you a confirmation code.',
-              style: AyarTheme.body,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            AyarTextField(
-              controller: _phoneController,
-              hintText: 'Phone No.',
-              prefix: const FlagPrefix(),
-              isPhone: true,
-              maxLength: 8,
-              onChanged: (value) {
-                notifier
-                  ..updatePhone(value)
-                  ..clearError();
-              },
-              errorText: authState.errorMessage,
-            ),
-            const Spacer(),
-            AyarButton(
-              label: 'Verify',
-              onPressed: authState.isPhoneValid ? _verify : null,
             ),
             const SizedBox(height: 16),
             TextButton(

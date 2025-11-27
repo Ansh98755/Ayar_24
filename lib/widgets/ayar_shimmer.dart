@@ -49,8 +49,10 @@ class _AyarShimmerState extends State<AyarShimmer>
                 (bounds.width + shimmerWidth) * _controller.value -
                 shimmerWidth;
             return LinearGradient(
-              begin: AlignmentDirectional.centerStart,
-              end: AlignmentDirectional.centerEnd,
+              // Use non-directional alignment so this works
+              // even when no TextDirection is available.
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
               colors: [
                 AyarTheme.surface.withOpacity(0.1),
                 AyarTheme.surface.withOpacity(0.35),

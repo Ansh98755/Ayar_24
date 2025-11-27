@@ -1,17 +1,22 @@
-import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/features/collection/model/category_models.dart';
+import 'package:ayar_app/features/collection/providers/category_providers.dart';
 import 'package:ayar_app/features/collection/view/screens/product_details_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_product_card.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
+import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CollectionProductsScreen extends StatelessWidget {
+class CollectionProductsScreen extends ConsumerWidget {
   const CollectionProductsScreen({super.key, required this.category});
 
-  final CollectionCategory category;
+  final CategorySummary category;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final productsAsync = ref.watch(categoryProductsProvider(category.id));
     return CollectionSectionScaffold(
       title: category.name,
       child: Column(
@@ -21,25 +26,67 @@ class CollectionProductsScreen extends StatelessWidget {
             showFilter: true,
             showCart: true,
           ),
-          const SizedBox(height: 16),
+          const SizedBox.shrink(),
           Expanded(
-            child: GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 0.72,
-              ),
-              itemCount: category.products.length,
-              itemBuilder: (context, index) {
-                final product = category.products[index];
-                return CollectionProductCard(
-                  product: product,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ProductDetailsScreen(product: product),
+            child: productsAsync.when(
+              loading:
+                  () => GridView.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 16,
+                          childAspectRatio: 0.72,
+                        ),
+                    itemCount: 6,
+                    itemBuilder: (context, index) {
+                      return const _ProductShimmerCard();
+                    },
+                  ),
+              error:
+                  (error, _) => Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'Unable to load products.\nPlease try again.',
+                        textAlign: TextAlign.center,
+                        style: AyarTheme.body.copyWith(
+                          color: AyarTheme.textPrimary,
+                        ),
                       ),
+                    ),
+                  ),
+              data: (products) {
+                if (products.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'No products found in this category.',
+                      style: AyarTheme.body.copyWith(
+                        color: AyarTheme.textPrimary,
+                      ),
+                    ),
+                  );
+                }
+                return GridView.builder(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 0.72,
+                  ),
+                  itemCount: products.length,
+                  itemBuilder: (context, index) {
+                    final product = products[index];
+                    return CollectionProductCard(
+                      product: product,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder:
+                                (_) => ProductDetailsScreen(product: product),
+                          ),
+                        );
+                      },
                     );
                   },
                 );
@@ -49,5 +96,14 @@ class CollectionProductsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _ProductShimmerCard extends StatelessWidget {
+  const _ProductShimmerCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return AyarShimmer.box();
   }
 }

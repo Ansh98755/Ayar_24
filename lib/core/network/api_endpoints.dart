@@ -1,1 +1,26 @@
+/// Central definition of backend API endpoints.
+///
+/// All paths here are relative to the `baseUrl` configured in `dio_client.dart`.
+class ApiEndpoints {
+  // Authentication
+  static const String sendOtp = '/api/app/Authentication/SendOTP';
+  static const String verifyOtp = '/api/app/Authentication/VerifyOTP';
+  static const String login = '/api/app/Authentication/Login';
+  static const String validateToken = '/api/app/Authentication/ValidateToken';
+  static const String currentCustomer =
+      '/api/app/Authentication/CurrentCustomer';
 
+  // Common / Language
+  static const String getAllLanguages = '/api/app/Common/GetAllLanguages';
+  static const String currentLanguage = '/api/app/Common/Current';
+  static String setLanguage(int id) => '/api/app/Common/SetLanguage/$id';
+
+  // Category
+  static const String getAllCategories =
+      '/api/app/Category/GetAllCategories';
+  static String getCategory(int id) => '/api/app/Category/GetCategory/$id';
+  static String getCategoriesByParent(int parentId) =>
+      '/api/app/Category/parent/$parentId';
+  static String getCategoryProducts(int categoryId) =>
+      '/api/app/Category/$categoryId/products';
+}

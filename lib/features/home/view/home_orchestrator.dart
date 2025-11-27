@@ -1,4 +1,4 @@
-import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/auth/repository/auth_repository.dart';
 import 'package:ayar_app/features/language/controller/language_controller.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/features/splash/view/splash_screen.dart';
@@ -20,6 +20,7 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
   bool _showSplash = true;
   bool _loginSheetOpen = false;
   String? _lastDestination;
+  bool _tokenValidated = false;
 
   @override
   void initState() {
@@ -37,7 +38,12 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
       previous,
       next,
     ) {
-      next.whenData(_handleSessionState);
+      next.whenData((session) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          // Defer handling so we don't modify providers during build.
+          _handleSessionState(session);
+        });
+      });
     });
     final lang = ref.watch(languageControllerProvider);
     final navigator = Directionality(
@@ -79,6 +85,27 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
     if (navigator == null) return;
 
     if (session.loggedIn) {
+      // If we have a stored token, validate it once on startup.
+      if (!_tokenValidated) {
+        final token = session.authToken;
+        if (token != null && token.isNotEmpty) {
+          final authRepo = ref.read(authRepositoryProvider);
+          try {
+            final result = await authRepo.validateToken(token);
+            if (!result.valid) {
+              await ref.read(appSessionControllerProvider.notifier).logout();
+              return;
+            }
+          } catch (_) {
+            // If validation fails due to network/API error, treat as logged out.
+            await ref.read(appSessionControllerProvider.notifier).logout();
+            return;
+          }
+        }
+        if (mounted) {
+          setState(() => _tokenValidated = true);
+        }
+      }
       if (_lastDestination == AppRouter.main) return;
       _lastDestination = AppRouter.main;
       navigator.pushNamedAndRemoveUntil(AppRouter.main, (route) => false);
@@ -86,6 +113,11 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
     }
 
     if (session.onboardingComplete) {
+      // If we've already navigated into the login / OTP / KYC flow,
+      // don't reopen the login sheet on further state updates.
+      if (_lastDestination == 'login' || _lastDestination == AppRouter.kyc) {
+        return;
+      }
       if (_loginSheetOpen) return;
       _lastDestination = 'login';
       final context = widget.router.navigatorKey.currentContext;
@@ -97,12 +129,9 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
       );
       _loginSheetOpen = false;
       if (phone == null) return;
-      ref
-          .read(authFlowControllerProvider.notifier)
-          .initializeOtpFlow(phoneNumber: phone, inlineBoxes: true);
       navigator.pushNamed(
-        AppRouter.otp,
-        arguments: OtpArguments(phoneNumber: phone, inlineBoxes: true),
+        AppRouter.kyc,
+        arguments: KycArguments(phoneNumber: phone),
       );
       return;
     }

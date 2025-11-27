@@ -23,6 +23,7 @@ class KycScreen extends ConsumerStatefulWidget {
 class _KycScreenState extends ConsumerState<KycScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
+  late final TextEditingController _civilIdNumberController;
 
   @override
   void initState() {
@@ -33,6 +34,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
     _phoneController = TextEditingController(
       text: '+965 ${widget.phoneNumber}',
     );
+    _civilIdNumberController = TextEditingController();
   }
 
   @override
@@ -41,6 +43,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
       ..removeListener(_onEmailChanged)
       ..dispose();
     _phoneController.dispose();
+    _civilIdNumberController.dispose();
     super.dispose();
   }
 
@@ -64,16 +67,8 @@ class _KycScreenState extends ConsumerState<KycScreen> {
       _shakeInvalid();
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('KYC Verified!'),
-        backgroundColor: AyarTheme.success,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-    ref.read(kycControllerProvider.notifier).reset();
-    ref.read(appSessionControllerProvider.notifier).markLoggedIn();
-    Navigator.of(context).pushReplacementNamed(AppRouter.main);
+    ref.read(kycControllerProvider.notifier).verifyEmail();
+    _showToast('Email verified. Tier 1 completed.');
   }
 
   void _showToast(String message) {
@@ -117,66 +112,37 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const SizedBox(height: 16),
+                      Text(
+                        'Complete Your KYC',
+                        textAlign: TextAlign.center,
+                        style: AyarTheme.title.copyWith(
+                          fontSize: 20,
+                          color: AyarTheme.textPrimary,
+                        ),
+                      ),
                       const SizedBox(height: 24),
-                      const _ProgressBadge(),
+                      _ProgressBadge(stage: kycState.stage),
                       const SizedBox(height: 32),
-                      AyarTextField(
-                        controller: _phoneController,
-                        enabled: false,
-                        prefix: const FlagPrefix(),
-                        suffix: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AyarTheme.success.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '✔',
-                            style: AyarTheme.body.copyWith(
-                              color: AyarTheme.success,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      AyarTextField(
-                        controller: _emailController,
-                        hintText: 'Enter Email',
-                        keyboardType: TextInputType.emailAddress,
-                        suffix: TextButton(
-                          onPressed: kycState.sending ? null : _sendEmailOtp,
-                          child:
-                              kycState.sending
-                                  ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                  : Text(
-                                    'Send OTP',
-                                    style: AyarTheme.body.copyWith(
-                                      color: AyarTheme.gold,
-                                    ),
-                                  ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      AyarButton(
-                        label: 'Verify',
-                        onPressed:
-                            kycState.isValidEmail
-                                ? () => _verifyEmail(kycState)
-                                : null,
+                      _KycStageContent(
+                        kycState: kycState,
+                        phoneController: _phoneController,
+                        emailController: _emailController,
+                        civilIdNumberController: _civilIdNumberController,
+                        onSendEmailOtp: _sendEmailOtp,
+                        onVerifyEmail: () => _verifyEmail(kycState),
                       ),
                       const SizedBox(height: 32),
                       Center(
                         child: TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed: () {
+                            ref
+                                .read(appSessionControllerProvider.notifier)
+                                .markLoggedIn();
+                            Navigator.of(
+                              context,
+                            ).pushReplacementNamed(AppRouter.main);
+                          },
                           child: Text(
                             'SKIP',
                             style: AyarTheme.body.copyWith(
@@ -199,7 +165,9 @@ class _KycScreenState extends ConsumerState<KycScreen> {
 }
 
 class _ProgressBadge extends StatelessWidget {
-  const _ProgressBadge();
+  const _ProgressBadge({required this.stage});
+
+  final KycStage stage;
 
   @override
   Widget build(BuildContext context) {
@@ -214,18 +182,51 @@ class _ProgressBadge extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'OTP',
+                _titleForStage(stage),
                 style: AyarTheme.body.copyWith(
                   color: AyarTheme.gold,
                   letterSpacing: 1.8,
                 ),
               ),
-              Text('VERIFIED', style: AyarTheme.title.copyWith(fontSize: 18)),
+              Text(
+                _subtitleForStage(stage),
+                style: AyarTheme.title.copyWith(fontSize: 18),
+              ),
             ],
           ),
         ],
       ),
     );
+  }
+
+  String _titleForStage(KycStage stage) {
+    switch (stage) {
+      case KycStage.emailVerification:
+        return 'OTP';
+      case KycStage.tier1Verified:
+        return 'TIER 1';
+      case KycStage.uploadCivilId:
+        return 'UPLOAD';
+      case KycStage.verifyMobileId:
+        return 'VERIFY';
+      case KycStage.tier2Verified:
+        return 'TIER 2';
+    }
+  }
+
+  String _subtitleForStage(KycStage stage) {
+    switch (stage) {
+      case KycStage.emailVerification:
+        return 'VERIFIED';
+      case KycStage.tier1Verified:
+        return 'VERIFIED';
+      case KycStage.uploadCivilId:
+        return 'CIVIL ID';
+      case KycStage.verifyMobileId:
+        return 'MOBILE ID';
+      case KycStage.tier2Verified:
+        return 'VERIFIED';
+    }
   }
 }
 
@@ -253,4 +254,344 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _KycStageContent extends ConsumerWidget {
+  const _KycStageContent({
+    required this.kycState,
+    required this.phoneController,
+    required this.emailController,
+    required this.civilIdNumberController,
+    required this.onSendEmailOtp,
+    required this.onVerifyEmail,
+  });
+
+  final KycState kycState;
+  final TextEditingController phoneController;
+  final TextEditingController emailController;
+  final TextEditingController civilIdNumberController;
+  final Future<void> Function() onSendEmailOtp;
+  final VoidCallback onVerifyEmail;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    switch (kycState.stage) {
+      case KycStage.emailVerification:
+        return _EmailVerificationSection(
+          phoneController: phoneController,
+          emailController: emailController,
+          kycState: kycState,
+          onSendEmailOtp: onSendEmailOtp,
+          onVerifyEmail: onVerifyEmail,
+        );
+      case KycStage.tier1Verified:
+        return _Tier1VerifiedSection(
+          phoneController: phoneController,
+          emailController: emailController,
+          kycState: kycState,
+        );
+      case KycStage.uploadCivilId:
+        return _UploadCivilIdSection(
+          phoneController: phoneController,
+          kycState: kycState,
+        );
+      case KycStage.verifyMobileId:
+        return _VerifyMobileIdSection(
+          kycState: kycState,
+          civilIdNumberController: civilIdNumberController,
+        );
+      case KycStage.tier2Verified:
+        return _Tier2VerifiedSection(
+          phoneController: phoneController,
+          kycState: kycState,
+        );
+    }
+  }
+}
+
+class _EmailVerificationSection extends StatelessWidget {
+  const _EmailVerificationSection({
+    required this.phoneController,
+    required this.emailController,
+    required this.kycState,
+    required this.onSendEmailOtp,
+    required this.onVerifyEmail,
+  });
+
+  final TextEditingController phoneController;
+  final TextEditingController emailController;
+  final KycState kycState;
+  final Future<void> Function() onSendEmailOtp;
+  final VoidCallback onVerifyEmail;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AyarTextField(
+          controller: phoneController,
+          enabled: false,
+          prefix: const FlagPrefix(),
+          suffix: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AyarTheme.success.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              '✔',
+              style: AyarTheme.body.copyWith(color: AyarTheme.success),
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Icon(Icons.mail_rounded, color: AyarTheme.gold, size: 32),
+        const SizedBox(height: 12),
+        AyarTextField(
+          controller: emailController,
+          hintText: 'Enter Email',
+          keyboardType: TextInputType.emailAddress,
+          suffix: TextButton(
+            onPressed: kycState.sending ? null : onSendEmailOtp,
+            child:
+                kycState.sending
+                    ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                    : Text(
+                      'Send OTP',
+                      style: AyarTheme.body.copyWith(color: AyarTheme.gold),
+                    ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        AyarButton(
+          label: 'Verify',
+          onPressed: kycState.isValidEmail ? onVerifyEmail : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _Tier1VerifiedSection extends ConsumerWidget {
+  const _Tier1VerifiedSection({
+    required this.phoneController,
+    required this.emailController,
+    required this.kycState,
+  });
+
+  final TextEditingController phoneController;
+  final TextEditingController emailController;
+  final KycState kycState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AyarTextField(
+          controller: phoneController,
+          enabled: false,
+          prefix: const FlagPrefix(),
+        ),
+        const SizedBox(height: 16),
+        AyarTextField(
+          controller: emailController,
+          enabled: false,
+          prefix: const Icon(Icons.mail_rounded, color: AyarTheme.gold),
+        ),
+        const SizedBox(height: 24),
+        AyarButton(
+          label: 'Proceed to Tier 2 Verification',
+          onPressed: () {
+            ref.read(kycControllerProvider.notifier).proceedToTier2();
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _UploadCivilIdSection extends ConsumerWidget {
+  const _UploadCivilIdSection({
+    required this.phoneController,
+    required this.kycState,
+  });
+
+  final TextEditingController phoneController;
+  final KycState kycState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(kycControllerProvider.notifier);
+    final civilIdLabel =
+        kycState.civilIdFileName?.isNotEmpty == true
+            ? kycState.civilIdFileName!
+            : 'Upload Civil ID';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AyarTextField(
+          controller: phoneController,
+          enabled: false,
+          prefix: const FlagPrefix(),
+        ),
+        const SizedBox(height: 24),
+        Icon(Icons.upload_file_rounded, color: AyarTheme.gold, size: 40),
+        const SizedBox(height: 16),
+        AyarButton(
+          label: civilIdLabel,
+          onPressed: () {
+            // Placeholder: simulate a successful upload. Replace with
+            // real file picker / upload integration as needed.
+            notifier.setCivilIdFileName('Screenshot123.png');
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Civil ID uploaded'),
+                backgroundColor: AyarTheme.surface,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+        AyarButton(
+          label: 'Proceed',
+          onPressed:
+              kycState.canProceedFromCivilId
+                  ? notifier.proceedFromCivilId
+                  : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _VerifyMobileIdSection extends ConsumerWidget {
+  const _VerifyMobileIdSection({
+    required this.kycState,
+    required this.civilIdNumberController,
+  });
+
+  final KycState kycState;
+  final TextEditingController civilIdNumberController;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(kycControllerProvider.notifier);
+    if (civilIdNumberController.text != kycState.civilIdNumber) {
+      civilIdNumberController.text = kycState.civilIdNumber;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.verified_user_rounded, color: AyarTheme.gold, size: 32),
+            const SizedBox(width: 16),
+            Icon(Icons.badge_rounded, color: AyarTheme.gold, size: 32),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Verify Mobile ID - Enter Civil ID Number',
+          textAlign: TextAlign.center,
+          style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+        ),
+        const SizedBox(height: 16),
+        AyarTextField(
+          controller: civilIdNumberController,
+          hintText: '1234567890123',
+          keyboardType: TextInputType.number,
+          onChanged: notifier.updateCivilIdNumber,
+        ),
+        const SizedBox(height: 24),
+        AyarButton(
+          label: 'Proceed',
+          onPressed:
+              kycState.hasCivilIdNumber
+                  ? () => notifier.requestMobileVerification()
+                  : null,
+          loading: kycState.requestingMobileVerification,
+        ),
+        const SizedBox(height: 24),
+        if (kycState.requestingMobileVerification)
+          Text(
+            'A request has been initiated & sent to Kuwait Mobile ID.\nPlease approve the request.',
+            textAlign: TextAlign.center,
+            style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+          ),
+      ],
+    );
+  }
+}
+
+class _Tier2VerifiedSection extends ConsumerWidget {
+  const _Tier2VerifiedSection({
+    required this.phoneController,
+    required this.kycState,
+  });
+
+  final TextEditingController phoneController;
+  final KycState kycState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.read(appSessionControllerProvider.notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AyarTextField(
+          controller: phoneController,
+          enabled: false,
+          prefix: const FlagPrefix(),
+        ),
+        const SizedBox(height: 18),
+        Icon(Icons.upload_file_rounded, color: AyarTheme.gold, size: 32),
+        const SizedBox(height: 8),
+        AyarTextField(
+          controller: TextEditingController(
+            text: kycState.civilIdFileName ?? 'Screenshot123.png',
+          ),
+          enabled: false,
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.verified_user_rounded, color: AyarTheme.gold, size: 32),
+            const SizedBox(width: 16),
+            Icon(Icons.badge_rounded, color: AyarTheme.gold, size: 32),
+          ],
+        ),
+        const SizedBox(height: 16),
+        AyarTextField(
+          controller: TextEditingController(
+            text:
+                kycState.mobileIdNumber.isNotEmpty
+                    ? kycState.mobileIdNumber
+                    : '1234567891234',
+          ),
+          enabled: false,
+        ),
+        const SizedBox(height: 24),
+        AyarButton(
+          label: 'Request Tier 3 Verification',
+          onPressed: () async {
+            ref.read(kycControllerProvider.notifier).reset();
+            await session.markLoggedIn();
+            if (context.mounted) {
+              Navigator.of(context).pushReplacementNamed(AppRouter.main);
+            }
+          },
+        ),
+      ],
+    );
+  }
 }

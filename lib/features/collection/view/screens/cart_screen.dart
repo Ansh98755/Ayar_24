@@ -1,7 +1,6 @@
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/view/screens/checkout_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
-import 'package:ayar_app/features/collection/view/widgets/quantity_selector.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
@@ -95,8 +94,17 @@ class _CartItemTile extends StatelessWidget {
               height: 90,
               color: Colors.white.withOpacity(0.08),
               child:
-                  product.image.isNotEmpty
-                      ? Image.asset(product.image, fit: BoxFit.cover)
+                  product.imageUrl.isNotEmpty
+                      ? Image.network(
+                        product.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) {
+                          return const Icon(
+                            Icons.auto_awesome,
+                            color: Colors.white,
+                          );
+                        },
+                      )
                       : const Icon(Icons.auto_awesome, color: Colors.white),
             ),
           ),
@@ -107,7 +115,7 @@ class _CartItemTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${product.name} | ${product.karat}',
+                  product.name,
                   style: AyarTheme.title.copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: 4),
@@ -116,12 +124,6 @@ class _CartItemTile extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Product ID\n${product.id}',
-                        style: AyarTheme.hint.copyWith(fontSize: 12),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        'Weight\n${product.weight.toStringAsFixed(2)} Gm',
                         style: AyarTheme.hint.copyWith(fontSize: 12),
                       ),
                     ),

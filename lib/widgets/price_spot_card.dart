@@ -180,28 +180,35 @@ class _PriceSpotCardState extends State<PriceSpotCard> {
                               ],
                             ),
                           ),
+                          SizedBox(width: rowSpacing),
                           // Delta values aligned to top-right
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                deltaValueLabel,
-                                style: TextStyle(
-                                  fontSize: deltaSize,
-                                  fontWeight: FontWeight.w700,
-                                  color: deltaColor,
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  deltaValueLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: deltaSize,
+                                    fontWeight: FontWeight.w700,
+                                    color: deltaColor,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: 1),
-                              Text(
-                                deltaPercentLabel,
-                                style: TextStyle(
-                                  fontSize: deltaSize,
-                                  fontWeight: FontWeight.w700,
-                                  color: deltaColor,
+                                SizedBox(height: 1),
+                                Text(
+                                  deltaPercentLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: deltaSize,
+                                    fontWeight: FontWeight.w700,
+                                    color: deltaColor,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),

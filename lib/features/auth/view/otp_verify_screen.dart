@@ -1,4 +1,5 @@
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/auth/repository/auth_repository.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -31,6 +32,8 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
   late final TextEditingController _displayPhoneController;
   late final AnimationController _shakeController;
   late final Animation<double> _shakeAnimation;
+  bool _verifying = false;
+  bool _resending = false;
 
   @override
   void initState() {
@@ -52,17 +55,6 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
     ]).animate(
       CurvedAnimation(parent: _shakeController, curve: Curves.easeOut),
     );
-    ref
-        .read(authFlowControllerProvider.notifier)
-        .initializeOtpFlow(
-          phoneNumber: widget.phoneNumber,
-          inlineBoxes: widget.inlineBoxes,
-        );
-    ref.listen<AuthFlowState>(authFlowControllerProvider, (previous, next) {
-      if (previous?.phoneNumber != next.phoneNumber) {
-        _displayPhoneController.text = '+965 ${next.phoneNumber}';
-      }
-    });
   }
 
   @override
@@ -97,27 +89,70 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
     );
   }
 
-  void _resend() {
+  Future<void> _resend() async {
     final state = ref.read(authFlowControllerProvider);
-    if (!state.canResend) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('OTP resent'),
-        backgroundColor: AyarTheme.surface,
-      ),
-    );
-    ref.read(authFlowControllerProvider.notifier).startTimer();
+    if (!state.canResend || _resending) return;
+    setState(() => _resending = true);
+    final authRepo = ref.read(authRepositoryProvider);
+    try {
+      await authRepo.sendOtp(state.phoneNumber);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('OTP resent'),
+          backgroundColor: AyarTheme.surface,
+        ),
+      );
+      ref.read(authFlowControllerProvider.notifier).startTimer();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Failed to resend OTP. Please try again.'),
+          backgroundColor: AyarTheme.danger,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _resending = false);
+      }
+    }
   }
 
-  void _onVerify(AuthFlowState state) {
+  Future<void> _onVerify(AuthFlowState state) async {
     if (!state.isOtpComplete) {
       _shakeController.forward(from: 0);
       return;
     }
-    Navigator.of(context).pushNamed(
-      AppRouter.kyc,
-      arguments: KycArguments(phoneNumber: state.phoneNumber),
-    );
+    if (_verifying) return;
+    setState(() => _verifying = true);
+    final authRepo = ref.read(authRepositoryProvider);
+    final session = ref.read(appSessionControllerProvider.notifier);
+    try {
+      final result = await authRepo.verifyOtp(
+        phoneNumber: state.phoneNumber,
+        otp: state.otpCode,
+      );
+      await session.setAuthToken(result.token);
+      if (!mounted) return;
+      Navigator.of(context).pushNamed(
+        AppRouter.kyc,
+        arguments: KycArguments(phoneNumber: state.phoneNumber),
+      );
+    } catch (error) {
+      _shakeController.forward(from: 0);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Invalid OTP. Please try again.'),
+          backgroundColor: AyarTheme.danger,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _verifying = false);
+      }
+    }
   }
 
   String _timerText(int secondsLeft) =>
@@ -141,6 +176,12 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authFlowControllerProvider);
+    // Keep the visible phone field in sync with the current auth state.
+    final currentDisplay = _displayPhoneController.text;
+    final expectedDisplay = '+965 ${authState.phoneNumber}';
+    if (currentDisplay != expectedDisplay) {
+      _displayPhoneController.text = expectedDisplay;
+    }
     final maskedPhone = _maskedPhone(authState.phoneNumber);
     final timerText = _timerText(authState.secondsLeft);
     final notifier = ref.read(authFlowControllerProvider.notifier);
@@ -247,6 +288,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
           label: 'Verify',
           onPressed:
               authState.isOtpComplete ? () => _onVerify(authState) : null,
+          loading: _verifying,
         ),
       ],
     );
