@@ -23,4 +23,8 @@ class ApiEndpoints {
       '/api/app/Category/parent/$parentId';
   static String getCategoryProducts(int categoryId) =>
       '/api/app/Category/$categoryId/products';
+
+  // Home / Quick Buy
+  static const String quickBuyCategories =
+      '/api/app/Home/GetQuickBuyCategories';
 }

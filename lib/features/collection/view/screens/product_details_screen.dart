@@ -132,18 +132,46 @@ class _ProductHero extends StatelessWidget {
       borderRadius: BorderRadius.circular(26),
       child: AspectRatio(
         aspectRatio: 1,
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFFF7E3A0), Color(0xFFE2BE70)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: const Center(
-            child: Icon(Icons.auto_awesome, size: 72, color: Colors.white),
-          ),
-        ),
+        child:
+            product.imageUrl.isEmpty
+                ? Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFF7E3A0), Color(0xFFE2BE70)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.auto_awesome,
+                        size: 72,
+                        color: Colors.white,
+                      ),
+                    ),
+                  )
+                : Image.network(
+                    product.imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) {
+                      return Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Color(0xFFF7E3A0), Color(0xFFE2BE70)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.auto_awesome,
+                            size: 72,
+                            color: Colors.white,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
       ),
     );
   }
@@ -184,6 +212,8 @@ class _InfoGrid extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   entry['value']!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AyarTheme.body.copyWith(color: Colors.white),
                 ),
               ],

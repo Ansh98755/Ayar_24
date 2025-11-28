@@ -65,12 +65,9 @@
 									}
 								},
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Authentication/SendOTP",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Authentication/SendOTP",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -212,12 +209,9 @@
 									}
 								},
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Authentication/VerifyOTP",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Authentication/VerifyOTP",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -359,12 +353,9 @@
 									}
 								},
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Authentication/Login",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Authentication/Login",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -506,12 +497,9 @@
 									}
 								},
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Authentication/ValidateToken",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Authentication/ValidateToken",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -634,17 +622,14 @@
 								"header": [
 									{
 										"key": "Authorization",
-										"value": "Bearer ",
+										"value": "Bearer {{jwtToken}}",
 										"type": "text"
 									}
 								],
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Authentication/CurrentCustomer",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Authentication/CurrentCustomer",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -763,12 +748,9 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Common/GetAllLanguages?showHidden=false",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Common/GetAllLanguages?showHidden=false",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -881,12 +863,9 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Common/Current",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Common/Current",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -1011,12 +990,9 @@
 									}
 								],
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Common/SetLanguage/1",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Common/SetLanguage/1",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -1149,12 +1125,9 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "https://qaayar24gold.consulttechies.com/api/app/Category/GetAllCategories?storeId=0&showHidden=false",
-									"protocol": "https",
+									"raw": "{{baseUrl}}/api/app/Category/GetAllCategories?storeId=0&showHidden=false",
 									"host": [
-										"qaayar24gold",
-										"consulttechies",
-										"com"
+										"{{baseUrl}}"
 									],
 									"path": [
 										"api",
@@ -1590,7 +1563,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -1668,6 +1641,220 @@
 				}
 			],
 			"description": "Category endpoints for retrieving category information and products"
+		},
+		{
+			"name": "Home",
+			"item": [
+				{
+					"name": "Get Homepage Banner",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Home/GetHomepageBanner",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Home",
+								"GetHomepageBanner"
+							]
+						},
+						"description": "Get homepage banner with picture URL and redirect URL."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Homepage Categories",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Home/GetHomepageCategories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Home",
+								"GetHomepageCategories"
+							]
+						},
+						"description": "Get all categories displayed on the homepage."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Quick Buy Categories",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Home/GetQuickBuyCategories",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Home",
+								"GetQuickBuyCategories"
+							]
+						},
+						"description": "Get quick buy categories with their featured products (5 products per category)."
+					},
+					"response": [
+						{
+							"name": "Get Quick Buy Categories",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Home/GetQuickBuyCategories",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Home",
+										"GetQuickBuyCategories"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Date",
+									"value": "Fri, 28 Nov 2025 06:28:07 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=jTqayZ0WgS%2Bde4Bm3R5bgLcrXU4LIPmAum33%2FEY3tLQR0kBfv3NEmVbKo%2BCsSs2IbRTnCUTdx1vf3Y%2B1s3nt8%2FemRHSrzS1pNExiYdLt3FdoKo229yrvXDUxzYru8kPeyhDlHGeu4n3c4NI%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=014d642a-48fd-4e98-8382-9d465ac6cf70; HttpOnly; Path=/; Expires=Sat, 28 Nov 2026 06:27:55 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Dar-KW%7Cuic%3Dar-KW; Path=/; Expires=Sat, 28 Nov 2026 06:27:55 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a57cd5b4ebc4316-EWR"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "[\n    {\n        \"Id\": 26,\n        \"Name\": \"2.5 gram\",\n        \"Description\": null,\n        \"MetaKeywords\": null,\n        \"MetaDescription\": null,\n        \"MetaTitle\": null,\n        \"SeName\": \"25-gram\",\n        \"PictureModel\": {\n            \"ImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000123_25-gram_450.jpeg\",\n            \"FullSizeImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000123_25-gram.jpeg\",\n            \"Title\": \"عرض منتجات القسم ب 2.5 gram\",\n            \"AlternateText\": \"صورة لقسم 2.5 gram\"\n        },\n        \"DisplayCategoryBreadcrumb\": false,\n        \"CategoryBreadcrumb\": [],\n        \"SubCategories\": [],\n        \"FeaturedProducts\": [\n            {\n                \"Id\": 61,\n                \"Name\": \"2.5 gram pamp bullion\",\n                \"ShortDescription\": null,\n                \"FullDescription\": null,\n                \"SeName\": \"25-gram-pamp-bullion\",\n                \"Sku\": \"7045215\",\n                \"CategoryName\": \"2.5 gram\",\n                \"ProductType\": \"SimpleProduct\",\n                \"MarkAsNew\": false,\n                \"Picture\": {\n                    \"ImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000126_25-gram-pamp-bullion_415.jpeg\",\n                    \"FullSizeImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000126_25-gram-pamp-bullion.jpeg\",\n                    \"Title\": \"تفاصيل 2.5 gram pamp bullion\",\n                    \"AlternateText\": \"صورة 2.5 gram pamp bullion\"\n                },\n                \"ProductPrice\": {\n                    \"Price\": \"118.260 د.ك.\\u200f\",\n                    \"OldPrice\": null,\n                    \"PriceWithDiscount\": null,\n                    \"PriceValue\": 118.255,\n                    \"OldPriceValue\": 0,\n                    \"PriceWithDiscountValue\": 0,\n                    \"CallForPrice\": false,\n                    \"ProductId\": 61,\n                    \"HidePrices\": false,\n                    \"ForceRedirectionAfterAddingToCart\": false,\n                    \"DisplayTaxShippingInfo\": false\n                },\n                \"ProductSpecification\": {\n                    \"Attributes\": []\n                },\n                \"ReviewOverview\": {\n                    \"ProductId\": 61,\n                    \"RatingSum\": 0,\n                    \"TotalReviews\": 0,\n                    \"AllowCustomerReviews\": true,\n                    \"CanAddNewReview\": true\n                }\n            },\n            {\n                \"Id\": 62,\n                \"Name\": \"2.5 gram pamp swiss\",\n                \"ShortDescription\": null,\n                \"FullDescription\": null,\n                \"SeName\": \"25-gram-pamp-swiss\",\n                \"Sku\": \"995124\",\n                \"CategoryName\": \"2.5 gram\",\n                \"ProductType\": \"SimpleProduct\",\n                \"MarkAsNew\": false,\n                \"Picture\": {\n                    \"ImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000127_25-gram-pamp-swiss_415.jpeg\",\n                    \"FullSizeImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000127_25-gram-pamp-swiss.jpeg\",\n                    \"Title\": \"تفاصيل 2.5 gram pamp swiss\",\n                    \"AlternateText\": \"صورة 2.5 gram pamp swiss\"\n                },\n                \"ProductPrice\": {\n                    \"Price\": \"115.260 د.ك.\\u200f\",\n                    \"OldPrice\": null,\n                    \"PriceWithDiscount\": null,\n                    \"PriceValue\": 115.255,\n                    \"OldPriceValue\": 0,\n                    \"PriceWithDiscountValue\": 0,\n                    \"CallForPrice\": false,\n                    \"ProductId\": 62,\n                    \"HidePrices\": false,\n                    \"ForceRedirectionAfterAddingToCart\": false,\n                    \"DisplayTaxShippingInfo\": false\n                },\n                \"ProductSpecification\": {\n                    \"Attributes\": []\n                },\n                \"ReviewOverview\": {\n                    \"ProductId\": 62,\n                    \"RatingSum\": 0,\n                    \"TotalReviews\": 0,\n                    \"AllowCustomerReviews\": true,\n                    \"CanAddNewReview\": true\n                }\n            }\n        ],\n        \"CatalogProductsModel\": {\n            \"AllowProductSorting\": false,\n            \"AllowProductViewModeChanging\": false,\n            \"AllowCustomersToSelectPageSize\": false,\n            \"ViewMode\": null,\n            \"Products\": [],\n            \"PagingFilteringContext\": {\n                \"PageIndex\": 0,\n                \"PageNumber\": 0,\n                \"PageSize\": 0,\n                \"TotalItems\": 0,\n                \"TotalPages\": 0,\n                \"FirstItem\": 0,\n                \"LastItem\": 0,\n                \"HasPreviousPage\": false,\n                \"HasNextPage\": false\n            }\n        },\n        \"JsonLd\": null\n    },\n    {\n        \"Id\": 27,\n        \"Name\": \"5 gram\",\n        \"Description\": null,\n        \"MetaKeywords\": null,\n        \"MetaDescription\": null,\n        \"MetaTitle\": null,\n        \"SeName\": \"5-gram\",\n        \"PictureModel\": {\n            \"ImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000125_5-gram_450.jpeg\",\n            \"FullSizeImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000125_5-gram.jpeg\",\n            \"Title\": \"عرض منتجات القسم ب 5 gram\",\n            \"AlternateText\": \"صورة لقسم 5 gram\"\n        },\n        \"DisplayCategoryBreadcrumb\": false,\n        \"CategoryBreadcrumb\": [],\n        \"SubCategories\": [],\n        \"FeaturedProducts\": [\n            {\n                \"Id\": 63,\n                \"Name\": \"5 gram pamp bullion\",\n                \"ShortDescription\": null,\n                \"FullDescription\": null,\n                \"SeName\": \"5-gram-pamp-bullion\",\n                \"Sku\": \"100210\",\n                \"CategoryName\": \"5 gram\",\n                \"ProductType\": \"SimpleProduct\",\n                \"MarkAsNew\": false,\n                \"Picture\": {\n                    \"ImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000128_5-gram-pamp-bullion_415.jpeg\",\n                    \"FullSizeImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000128_5-gram-pamp-bullion.jpeg\",\n                    \"Title\": \"تفاصيل 5 gram pamp bullion\",\n                    \"AlternateText\": \"صورة 5 gram pamp bullion\"\n                },\n                \"ProductPrice\": {\n                    \"Price\": \"217.010 د.ك.\\u200f\",\n                    \"OldPrice\": null,\n                    \"PriceWithDiscount\": null,\n                    \"PriceValue\": 217.01,\n                    \"OldPriceValue\": 0,\n                    \"PriceWithDiscountValue\": 0,\n                    \"CallForPrice\": false,\n                    \"ProductId\": 63,\n                    \"HidePrices\": false,\n                    \"ForceRedirectionAfterAddingToCart\": false,\n                    \"DisplayTaxShippingInfo\": false\n                },\n                \"ProductSpecification\": {\n                    \"Attributes\": []\n                },\n                \"ReviewOverview\": {\n                    \"ProductId\": 63,\n                    \"RatingSum\": 0,\n                    \"TotalReviews\": 0,\n                    \"AllowCustomerReviews\": true,\n                    \"CanAddNewReview\": true\n                }\n            },\n            {\n                \"Id\": 64,\n                \"Name\": \"5 gram credit suisse\",\n                \"ShortDescription\": null,\n                \"FullDescription\": null,\n                \"SeName\": \"5-gram-credit-suisse\",\n                \"Sku\": \"741512\",\n                \"CategoryName\": \"5 gram\",\n                \"ProductType\": \"SimpleProduct\",\n                \"MarkAsNew\": false,\n                \"Picture\": {\n                    \"ImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000129_5-gram-credit-suisse_415.jpeg\",\n                    \"FullSizeImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000129_5-gram-credit-suisse.jpeg\",\n                    \"Title\": \"تفاصيل 5 gram credit suisse\",\n                    \"AlternateText\": \"صورة 5 gram credit suisse\"\n                },\n                \"ProductPrice\": {\n                    \"Price\": \"218.510 د.ك.\\u200f\",\n                    \"OldPrice\": null,\n                    \"PriceWithDiscount\": null,\n                    \"PriceValue\": 218.51,\n                    \"OldPriceValue\": 0,\n                    \"PriceWithDiscountValue\": 0,\n                    \"CallForPrice\": false,\n                    \"ProductId\": 64,\n                    \"HidePrices\": false,\n                    \"ForceRedirectionAfterAddingToCart\": false,\n                    \"DisplayTaxShippingInfo\": false\n                },\n                \"ProductSpecification\": {\n                    \"Attributes\": []\n                },\n                \"ReviewOverview\": {\n                    \"ProductId\": 64,\n                    \"RatingSum\": 0,\n                    \"TotalReviews\": 0,\n                    \"AllowCustomerReviews\": true,\n                    \"CanAddNewReview\": true\n                }\n            }\n        ],\n        \"CatalogProductsModel\": {\n            \"AllowProductSorting\": false,\n            \"AllowProductViewModeChanging\": false,\n            \"AllowCustomersToSelectPageSize\": false,\n            \"ViewMode\": null,\n            \"Products\": [],\n            \"PagingFilteringContext\": {\n                \"PageIndex\": 0,\n                \"PageNumber\": 0,\n                \"PageSize\": 0,\n                \"TotalItems\": 0,\n                \"TotalPages\": 0,\n                \"FirstItem\": 0,\n                \"LastItem\": 0,\n                \"HasPreviousPage\": false,\n                \"HasNextPage\": false\n            }\n        },\n        \"JsonLd\": null\n    },\n    {\n        \"Id\": 28,\n        \"Name\": \"10 Gram\",\n        \"Description\": null,\n        \"MetaKeywords\": null,\n        \"MetaDescription\": null,\n        \"MetaTitle\": null,\n        \"SeName\": \"10-gram\",\n        \"PictureModel\": {\n            \"ImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/default-image_450.png\",\n            \"FullSizeImageUrl\": \"https://mayarqa.consulttechies.com/images/default-image.png\",\n            \"Title\": \"عرض منتجات القسم ب 10 Gram\",\n            \"AlternateText\": \"صورة لقسم 10 Gram\"\n        },\n        \"DisplayCategoryBreadcrumb\": false,\n        \"CategoryBreadcrumb\": [],\n        \"SubCategories\": [],\n        \"FeaturedProducts\": [],\n        \"CatalogProductsModel\": {\n            \"AllowProductSorting\": false,\n            \"AllowProductViewModeChanging\": false,\n            \"AllowCustomersToSelectPageSize\": false,\n            \"ViewMode\": null,\n            \"Products\": [],\n            \"PagingFilteringContext\": {\n                \"PageIndex\": 0,\n                \"PageNumber\": 0,\n                \"PageSize\": 0,\n                \"TotalItems\": 0,\n                \"TotalPages\": 0,\n                \"FirstItem\": 0,\n                \"LastItem\": 0,\n                \"HasPreviousPage\": false,\n                \"HasNextPage\": false\n            }\n        },\n        \"JsonLd\": null\n    },\n    {\n        \"Id\": 29,\n        \"Name\": \"20 Gram\",\n        \"Description\": null,\n        \"MetaKeywords\": null,\n        \"MetaDescription\": null,\n        \"MetaTitle\": null,\n        \"SeName\": \"20-gram\",\n        \"PictureModel\": {\n            \"ImageUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/default-image_450.png\",\n            \"FullSizeImageUrl\": \"https://mayarqa.consulttechies.com/images/default-image.png\",\n            \"Title\": \"عرض منتجات القسم ب 20 Gram\",\n            \"AlternateText\": \"صورة لقسم 20 Gram\"\n        },\n        \"DisplayCategoryBreadcrumb\": false,\n        \"CategoryBreadcrumb\": [],\n        \"SubCategories\": [],\n        \"FeaturedProducts\": [],\n        \"CatalogProductsModel\": {\n            \"AllowProductSorting\": false,\n            \"AllowProductViewModeChanging\": false,\n            \"AllowCustomersToSelectPageSize\": false,\n            \"ViewMode\": null,\n            \"Products\": [],\n            \"PagingFilteringContext\": {\n                \"PageIndex\": 0,\n                \"PageNumber\": 0,\n                \"PageSize\": 0,\n                \"TotalItems\": 0,\n                \"TotalPages\": 0,\n                \"FirstItem\": 0,\n                \"LastItem\": 0,\n                \"HasPreviousPage\": false,\n                \"HasNextPage\": false\n            }\n        },\n        \"JsonLd\": null\n    }\n]"
+						}
+					]
+				},
+				{
+					"name": "Get Homepage Products",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Home/GetHomepageProducts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Home",
+								"GetHomepageProducts"
+							],
+							"query": [
+								{
+									"key": "productThumbPictureSize",
+									"value": "",
+									"description": "Product thumb picture size (optional)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get products displayed on the homepage."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Footer",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Home/GetFooter",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Home",
+								"GetFooter"
+							]
+						},
+						"description": "Get footer information including categories, topics, company details, and display settings."
+					},
+					"response": []
+				}
+			],
+			"description": "Home endpoints for homepage content (banner, categories, products, and footer)"
 		}
 	],
 	"variable": [

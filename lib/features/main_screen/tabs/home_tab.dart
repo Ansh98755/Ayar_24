@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
+import 'package:ayar_app/features/home/providers/home_providers.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -11,8 +13,10 @@ import 'package:ayar_app/widgets/price_spot_card.dart';
 import 'package:ayar_app/widgets/price_trend.dart';
 import 'package:ayar_app/widgets/segmented_pills.dart';
 import 'package:ayar_app/widgets/stats_row.dart';
+import 'package:ayar_app/features/home/view/widgets/quick_buy_category_card.dart';
 import 'package:ayar_app/widgets/weight_carousel.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -186,10 +190,47 @@ class _HomeTabState extends State<HomeTab> {
             AyarSpacing.lg,
             AyarSpacing.xl,
             AyarSpacing.lg,
-            0,
+            AyarSpacing.xl, // Added bottom padding
           ),
-          sliver: SliverToBoxAdapter(
-            child: WeightCarousel(items: selectedData.weightItems),
+          sliver: Consumer(
+            builder: (context, ref, _) {
+              final quickBuyAsync = ref.watch(quickBuyItemsProvider);
+              return quickBuyAsync.when(
+                loading: () => const SliverToBoxAdapter(
+                  child: Center(child: CircularProgressIndicator(color: AyarTheme.gold)),
+                ),
+                error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+                data: (items) {
+                  if (items.isEmpty) {
+                    return const SliverToBoxAdapter(child: SizedBox.shrink());
+                  }
+                  return SliverGrid(
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: AyarSpacing.md,
+                      crossAxisSpacing: AyarSpacing.md,
+                      childAspectRatio: 0.9, // Slightly shorter cards
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final item = items[index];
+                        return QuickBuyCategoryCard(
+                          item: item,
+                          onAddToCart: (product) {
+                            cartController.add(product);
+                          },
+                          onBuyNow:
+                              (product) => cartController.add(product),
+                          onDecrement:
+                              (product) => cartController.decrement(product),
+                        );
+                      },
+                      childCount: items.length,
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ),
         SliverToBoxAdapter(

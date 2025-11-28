@@ -1,6 +1,5 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
-import 'package:ayar_app/widgets/ayar_button.dart';
 
 class WeightItem {
   const WeightItem({
@@ -8,18 +7,27 @@ class WeightItem {
     required this.brand,
     required this.price,
     this.imageAsset,
+    this.imageUrl,
   });
 
   final String label;
   final String brand;
   final String price;
   final String? imageAsset;
+  final String? imageUrl;
 }
 
 class WeightCarousel extends StatefulWidget {
-  const WeightCarousel({super.key, required this.items});
+  const WeightCarousel({
+    super.key,
+    required this.items,
+    this.onAddToCart,
+    this.onBuyNow,
+  });
 
   final List<WeightItem> items;
+  final ValueChanged<int>? onAddToCart;
+  final ValueChanged<int>? onBuyNow;
 
   @override
   State<WeightCarousel> createState() => _WeightCarouselState();
@@ -76,7 +84,13 @@ class _WeightCarouselState extends State<WeightCarousel> {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AyarSpacing.sm,
                   ),
-                  child: _WeightCard(item: item, active: isActive),
+                  child: _WeightCard(
+                    item: item,
+                    active: isActive,
+                    index: index,
+                    onAddToCart: widget.onAddToCart,
+                    onBuyNow: widget.onBuyNow,
+                  ),
                 );
               },
             ),
@@ -93,10 +107,19 @@ class _WeightCarouselState extends State<WeightCarousel> {
 }
 
 class _WeightCard extends StatelessWidget {
-  const _WeightCard({required this.item, required this.active});
+  const _WeightCard({
+    required this.item,
+    required this.active,
+    required this.index,
+    this.onAddToCart,
+    this.onBuyNow,
+  });
 
   final WeightItem item;
   final bool active;
+  final int index;
+  final ValueChanged<int>? onAddToCart;
+  final ValueChanged<int>? onBuyNow;
 
   @override
   Widget build(BuildContext context) {
@@ -121,38 +144,83 @@ class _WeightCard extends StatelessWidget {
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const _GoldDivider(),
           const SizedBox(height: AyarSpacing.xs),
-          Text(item.label, style: AyarTheme.title.copyWith(fontSize: 18)),
-          const SizedBox(height: AyarSpacing.xs),
           Text(
-            item.brand,
-            style: AyarTheme.hint.copyWith(
-              color: AyarTheme.textSecondary.withOpacity(0.9),
-            ),
+            item.label,
+            style: AyarTheme.title.copyWith(fontSize: 18),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: AyarSpacing.sm),
-          Text(item.price, style: AyarTheme.title.copyWith(fontSize: 20)),
-          const SizedBox(height: AyarSpacing.xs),
-          const _GoldDivider(),
-          const SizedBox(height: AyarSpacing.md),
           Expanded(
-            child: Row(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      _DotIndicator(count: 3),
-                      Spacer(),
-                      _WeightActions(),
-                    ],
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.chevron_left_rounded,
+                      color: AyarTheme.textPrimary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AyarSpacing.xs),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            item.brand,
+                            style: AyarTheme.hint.copyWith(
+                              color: AyarTheme.textSecondary.withOpacity(0.9),
+                              fontSize: 12,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            item.price,
+                            style: AyarTheme.title.copyWith(fontSize: 14),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AyarSpacing.xs),
+                    SizedBox(
+                      width: 70,
+                      child: _ProductPreview(
+                        asset: item.imageAsset,
+                        imageUrl: item.imageUrl,
+                      ),
+                    ),
+                    const SizedBox(width: AyarSpacing.xs),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: AyarTheme.textPrimary,
+                      size: 20,
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AyarSpacing.md),
-                _ProductPreview(asset: item.imageAsset),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: AyarSpacing.sm),
+                    const _DotIndicator(count: 3),
+                    const SizedBox(height: AyarSpacing.md),
+                    _WeightActions(
+                      onAddToCart:
+                          onAddToCart != null
+                              ? () => onAddToCart!(index)
+                              : null,
+                      onBuyNow:
+                          onBuyNow != null ? () => onBuyNow!(index) : null,
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -169,10 +237,10 @@ class _GoldDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 2,
-      width: 36,
+      width: 56,
       decoration: BoxDecoration(
         color: AyarTheme.gold.withOpacity(0.7),
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(999),
       ),
     );
   }
@@ -186,13 +254,14 @@ class _DotIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(
         count,
         (index) => Padding(
           padding: const EdgeInsetsDirectional.only(end: AyarSpacing.xs),
           child: Container(
-            width: 6,
-            height: 6,
+            width: 8,
+            height: 8,
             decoration: BoxDecoration(
               color:
                   index == 0
@@ -208,33 +277,57 @@ class _DotIndicator extends StatelessWidget {
 }
 
 class _WeightActions extends StatelessWidget {
-  const _WeightActions();
+  const _WeightActions({this.onAddToCart, this.onBuyNow});
+
+  final VoidCallback? onAddToCart;
+  final VoidCallback? onBuyNow;
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
-          width: AyarSizes.minTouchTarget,
-          height: AyarSizes.minTouchTarget,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AyarTheme.gold,
-              side: BorderSide(color: AyarTheme.gold.withOpacity(0.7)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AyarRadii.sm),
+          width: 52,
+          height: 40,
+          child: Material(
+            color: AyarTheme.gold,
+            borderRadius: BorderRadius.circular(AyarRadii.sm),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AyarRadii.sm),
+              onTap: onAddToCart ?? () => Feedback.forTap(context),
+              child: const Center(
+                child: Icon(
+                  Icons.shopping_cart_outlined,
+                  size: 20,
+                  color: AyarTheme.charcoal,
+                ),
               ),
             ),
-            onPressed: () => Feedback.forTap(context),
-            child: const Icon(Icons.shopping_cart_outlined, size: 18),
           ),
         ),
-        const SizedBox(width: AyarSpacing.sm),
+        const SizedBox(width: AyarSpacing.md),
         Expanded(
-          child: AyarButton(
-            label: 'Buy Now',
-            onPressed: () => Feedback.forTap(context),
-            expanded: true,
+          child: SizedBox(
+            height: 40,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AyarTheme.surface,
+                foregroundColor: AyarTheme.textPrimary,
+                side: BorderSide(color: AyarTheme.gold.withOpacity(0.9)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AyarRadii.sm),
+                ),
+              ),
+              onPressed: onBuyNow ?? () => Feedback.forTap(context),
+              child: Text(
+                'Buy Now',
+                style: AyarTheme.hint.copyWith(
+                  color: AyarTheme.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -243,9 +336,10 @@ class _WeightActions extends StatelessWidget {
 }
 
 class _ProductPreview extends StatelessWidget {
-  const _ProductPreview({this.asset});
+  const _ProductPreview({this.asset, this.imageUrl});
 
   final String? asset;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -256,21 +350,25 @@ class _ProductPreview extends StatelessWidget {
           borderRadius: BorderRadius.circular(AyarRadii.md),
           border: Border.all(color: AyarTheme.gold.withOpacity(0.5)),
           color: AyarTheme.gold.withOpacity(0.1),
-          image:
-              asset != null
-                  ? DecorationImage(
-                    image: AssetImage(asset!),
-                    fit: BoxFit.cover,
-                  )
-                  : null,
+          image: _buildImageDecoration(),
         ),
         alignment: AlignmentDirectional.center,
         child:
-            asset == null
+            (asset == null && (imageUrl == null || imageUrl!.isEmpty))
                 ? Icon(Icons.image, color: AyarTheme.gold.withOpacity(0.5))
                 : null,
       ),
     );
+  }
+
+  DecorationImage? _buildImageDecoration() {
+    if (asset != null) {
+      return DecorationImage(image: AssetImage(asset!), fit: BoxFit.cover);
+    }
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      return DecorationImage(image: NetworkImage(imageUrl!), fit: BoxFit.cover);
+    }
+    return null;
   }
 }
 
