@@ -1,14 +1,17 @@
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
+import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/widgets/flag_prefix.dart';
+import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MyProfileScreen extends StatelessWidget {
+class MyProfileScreen extends ConsumerWidget {
   const MyProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final country = ref.watch(countryControllerProvider).selected;
     return ProfileSectionScaffold(
       title: 'My Profile',
       icon: Icons.person_outline,
@@ -46,10 +49,10 @@ class MyProfileScreen extends StatelessWidget {
                     value: 'Nasser Essa Zaid AlAttar',
                   ),
                   const SizedBox(height: 16),
-                  const ProfileInfoField(
+                  ProfileInfoField(
                     label: 'Phone Number',
-                    value: '+965 12345678',
-                    leading: FlagPrefix(),
+                    value: '${country.displayDialCode} 12345678',
+                    leading: const CountrySelector(enableSelection: false),
                   ),
                   const SizedBox(height: 16),
                   const ProfileInfoField(

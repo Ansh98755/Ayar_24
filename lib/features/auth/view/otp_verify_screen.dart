@@ -1,11 +1,12 @@
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/features/auth/repository/auth_repository.dart';
+import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
-import 'package:ayar_app/widgets/flag_prefix.dart';
+import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/widgets/otp_boxes.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,8 +40,9 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
   void initState() {
     super.initState();
     _fieldController = TextEditingController();
+    final country = ref.read(countryControllerProvider).selected;
     _displayPhoneController = TextEditingController(
-      text: '+965 ${widget.phoneNumber}',
+      text: '${country.displayDialCode} ${widget.phoneNumber}',
     );
     _shakeController = AnimationController(
       vsync: this,
@@ -94,8 +96,12 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
     if (!state.canResend || _resending) return;
     setState(() => _resending = true);
     final authRepo = ref.read(authRepositoryProvider);
+    final country = ref.read(countryControllerProvider).selected;
     try {
-      await authRepo.sendOtp(state.phoneNumber);
+      await authRepo.sendOtp(
+        state.phoneNumber,
+        dialCode: country.normalizedDialCode,
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -128,10 +134,12 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
     setState(() => _verifying = true);
     final authRepo = ref.read(authRepositoryProvider);
     final session = ref.read(appSessionControllerProvider.notifier);
+    final country = ref.read(countryControllerProvider).selected;
     try {
       final result = await authRepo.verifyOtp(
         phoneNumber: state.phoneNumber,
         otp: state.otpCode,
+        dialCode: country.normalizedDialCode,
       );
       await session.setAuthToken(result.token);
       if (!mounted) return;
@@ -158,11 +166,13 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
   String _timerText(int secondsLeft) =>
       '00:${secondsLeft.toString().padLeft(2, '0')}';
 
-  String _maskedPhone(String phone) {
-    final digits = phone.padRight(8, '0');
+  String _maskedPhone(String phone, String displayDialCode) {
+    final digits = phone.trim();
+    if (digits.isEmpty) return displayDialCode;
+    if (digits.length <= 4) return '$displayDialCode $digits';
     final first = digits.substring(0, 4);
     final last = digits.substring(digits.length - 2);
-    return '+965 $first••$last';
+    return '$displayDialCode $first••$last';
   }
 
   void _goToMain() {
@@ -176,13 +186,18 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authFlowControllerProvider);
+    final countryState = ref.watch(countryControllerProvider);
+    final country = countryState.selected;
     // Keep the visible phone field in sync with the current auth state.
     final currentDisplay = _displayPhoneController.text;
-    final expectedDisplay = '+965 ${authState.phoneNumber}';
+    final expectedDisplay = '${country.displayDialCode} ${authState.phoneNumber}';
     if (currentDisplay != expectedDisplay) {
       _displayPhoneController.text = expectedDisplay;
     }
-    final maskedPhone = _maskedPhone(authState.phoneNumber);
+    final maskedPhone = _maskedPhone(
+      authState.phoneNumber,
+      country.displayDialCode,
+    );
     final timerText = _timerText(authState.secondsLeft);
     final notifier = ref.read(authFlowControllerProvider.notifier);
     final content = Column(
@@ -240,7 +255,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
                       AyarTextField(
                         controller: _displayPhoneController,
                         enabled: false,
-                        prefix: const FlagPrefix(),
+                        prefix: const CountrySelector(enableSelection: false),
                         suffix: GestureDetector(
                           onTap: _editPhone,
                           child: Text(

@@ -81,7 +81,7 @@ class _QuickBuyCategoryCardState extends State<QuickBuyCategoryCard> {
         color: const Color(0xFF4A4A4A), // Dark grey background from Figma
         borderRadius: BorderRadius.circular(24),
       ),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

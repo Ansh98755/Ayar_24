@@ -1,6 +1,10 @@
 bool isValidKuwaitPhone(String input) {
+  return isValidPhone(input, minLength: 8, maxLength: 8);
+}
+
+bool isValidPhone(String input, {int minLength = 6, int maxLength = 15}) {
   final trimmed = input.replaceAll(RegExp(r'\s+'), '');
-  return RegExp(r'^\d{8}$').hasMatch(trimmed);
+  return RegExp('^\\d{$minLength,$maxLength}\$').hasMatch(trimmed);
 }
 
 bool isValidEmail(String input) {

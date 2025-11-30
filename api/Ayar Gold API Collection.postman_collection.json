@@ -1080,6 +1080,122 @@
 							"body": "{\n    \"message\": \"Language set successfully\",\n    \"languageId\": 1,\n    \"languageName\": \"English\"\n}"
 						}
 					]
+				},
+				{
+					"name": "Get All Countries",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Common/GetAllCountries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Common",
+								"GetAllCountries"
+							]
+						},
+						"description": "Get all countries with their ID, name, ISO code, and dial code."
+					},
+					"response": [
+						{
+							"name": "Get All Countries",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Common/GetAllCountries",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Common",
+										"GetAllCountries"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Date",
+									"value": "Sun, 30 Nov 2025 06:28:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "ar-KW"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=T9A5y9SwWfVdZ5fbtWqp%2FseiqcyuoExqsPON4%2BbXmtjiBkQRqGocEcNnaMKHPP5qjRM5Zbi6QE1PioTM34x9D5ktzsmaPDZcSlrTzsCzgMLb%2FPTnwQCjhA7%2BHatj2AE%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=7b13723b-082a-4bc7-9406-49e4643c15d0; HttpOnly; Path=/; Expires=Mon, 30 Nov 2026 06:27:59 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Dar-KW%7Cuic%3Dar-KW; Path=/; Expires=Mon, 30 Nov 2026 06:27:59 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a68483adbf3e229-MRS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "[\n    {\n        \"Id\": 121,\n        \"Name\": \"Kuwait\",\n        \"Iso\": \"KW\",\n        \"DialCode\": \"965\"\n    },\n    {\n        \"Id\": 104,\n        \"Name\": \"India\",\n        \"Iso\": \"IN\",\n        \"DialCode\": \"91\"\n    }\n]"
+						}
+					]
 				}
 			],
 			"description": "Common endpoints for language management"
@@ -1852,6 +1968,254 @@
 						"description": "Get footer information including categories, topics, company details, and display settings."
 					},
 					"response": []
+				},
+				{
+					"name": "Get Latest Metal Prices",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Home/GetLatestMetalPrices",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Home",
+								"GetLatestMetalPrices"
+							]
+						},
+						"description": "Get latest metal prices for Gold and Silver with purity types, formatted prices, and price change indicators."
+					},
+					"response": [
+						{
+							"name": "Get Latest Metal Prices",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Home/GetLatestMetalPrices",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Home",
+										"GetLatestMetalPrices"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Date",
+									"value": "Sun, 30 Nov 2025 06:25:53 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "ar-KW"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Z1i6Fiha4PyI%2B2tPEvD%2FqzNzSF2dDgsYJZKC%2FqD4SEoymJwOv74Gi45zQCrAYLlSqg2lgjDtn%2FH7Fyya4wW3o0q8U2ohITRKh%2BI1efYkqJP53eyz6Bvt6jbfcWRCbxBl6fqrDWNNNS5W\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=7b13723b-082a-4bc7-9406-49e4643c15d0; HttpOnly; Path=/; Expires=Mon, 30 Nov 2026 06:25:53 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Dar-KW%7Cuic%3Dar-KW; Path=/; Expires=Mon, 30 Nov 2026 06:25:53 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a684520886a8068-EWR"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Gold\": [\n        {\n            \"PurityType\": \"Karat 24 (Gm)\",\n            \"Value\": \"41.910 د.ك.\\u200f\",\n            \"HasPriceIncreased\": true\n        },\n        {\n            \"PurityType\": \"Karat 22 (Gm)\",\n            \"Value\": \"38.460 د.ك.\\u200f\",\n            \"HasPriceIncreased\": false\n        },\n        {\n            \"PurityType\": \"Karat 21 (Gm)\",\n            \"Value\": \"36.730 د.ك.\\u200f\",\n            \"HasPriceIncreased\": true\n        },\n        {\n            \"PurityType\": \"Karat 18 (Gm)\",\n            \"Value\": \"31.430 د.ك.\\u200f\",\n            \"HasPriceIncreased\": true\n        }\n    ],\n    \"Silver\": [\n        {\n            \"PurityType\": \"Karat 24 (KG)\",\n            \"Value\": \"606.000 د.ك.\\u200f\",\n            \"HasPriceIncreased\": true\n        },\n        {\n            \"PurityType\": \"metaltype.silver.purchaseprice\",\n            \"Value\": \"606.000 د.ك.\\u200f\",\n            \"HasPriceIncreased\": true\n        },\n        {\n            \"PurityType\": \"metaltype.silver.sellprice\",\n            \"Value\": \"546.000 د.ك.\\u200f\",\n            \"HasPriceIncreased\": true\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Metal Price History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Home/GetMetalPriceHistory?metalTypeId=1&range=1h",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Home",
+								"GetMetalPriceHistory"
+							],
+							"query": [
+								{
+									"key": "metalTypeId",
+									"value": "1",
+									"description": "Metal type ID (1 for Gold, 2 for Silver)"
+								},
+								{
+									"key": "range",
+									"value": "1h",
+									"description": "Time range: 10m, 1h, 6h, 1d, 3d, 7d"
+								}
+							]
+						},
+						"description": "Get metal price history for charts. Returns timestamp and value pairs for the specified metal type and time range."
+					},
+					"response": [
+						{
+							"name": "Get Metal Price History",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Home/GetMetalPriceHistory?metalTypeId=1&range=1h",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Home",
+										"GetMetalPriceHistory"
+									],
+									"query": [
+										{
+											"key": "metalTypeId",
+											"value": "1",
+											"description": "Metal type ID (1 for Gold, 2 for Silver)"
+										},
+										{
+											"key": "range",
+											"value": "1h",
+											"description": "Time range: 10m, 1h, 6h, 1d, 3d, 7d"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Date",
+									"value": "Sun, 30 Nov 2025 06:26:19 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "ar-KW"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=6cCUCiA1EGSMwrmDh50PK4qcm7NUCM3jGTLBAyCcaKjobYi1Cz7S4NYT7xIA15gy1Jv2cm6qtMo0DUzt4LjaU5ZksOIXpNUfbnHPxR%2BNl%2B1uGn%2Fcptnxr%2Fz%2BDEjLq4xzAwSfp8BI6nkO\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=7b13723b-082a-4bc7-9406-49e4643c15d0; HttpOnly; Path=/; Expires=Mon, 30 Nov 2026 06:26:19 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a6845c51a868068-EWR"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "[\n    {\n        \"Time\": 1764437100000,\n        \"Value\": \"41٫962\"\n    },\n    {\n        \"Time\": 1764437400000,\n        \"Value\": \"41٫903\"\n    },\n    {\n        \"Time\": 1764437700000,\n        \"Value\": \"41٫905\"\n    },\n    {\n        \"Time\": 1764438000000,\n        \"Value\": \"41٫906\"\n    },\n    {\n        \"Time\": 1764438300000,\n        \"Value\": \"41٫943\"\n    },\n    {\n        \"Time\": 1764438600000,\n        \"Value\": \"41٫943\"\n    },\n    {\n        \"Time\": 1764438900000,\n        \"Value\": \"41٫903\"\n    },\n    {\n        \"Time\": 1764439200000,\n        \"Value\": \"41٫925\"\n    },\n    {\n        \"Time\": 1764439500000,\n        \"Value\": \"41٫906\"\n    },\n    {\n        \"Time\": 1764439800000,\n        \"Value\": \"41٫905\"\n    },\n    {\n        \"Time\": 1764440100000,\n        \"Value\": \"41٫905\"\n    },\n    {\n        \"Time\": 1764440400000,\n        \"Value\": \"41٫927\"\n    }\n]"
+						}
+					]
 				}
 			],
 			"description": "Home endpoints for homepage content (banner, categories, products, and footer)"

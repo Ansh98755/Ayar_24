@@ -20,7 +20,7 @@ class AuthFlowState {
   final int secondsLeft;
   final String? errorMessage;
 
-  bool get isPhoneValid => validators.isValidKuwaitPhone(phoneNumber);
+  bool get isPhoneValid => validators.isValidPhone(phoneNumber);
   bool get isOtpComplete =>
       inlineBoxes ? otpCode.length == 6 : otpCode.length >= 4;
   bool get canResend => secondsLeft == 0;
@@ -65,7 +65,7 @@ class AuthFlowController extends _$AuthFlowController {
 
   bool validatePhone() {
     if (!state.isPhoneValid) {
-      state = state.copyWith(errorMessage: 'Enter 8 digit Kuwait number');
+      state = state.copyWith(errorMessage: 'Enter a valid phone number');
       return false;
     }
     state = state.copyWith(errorMessage: null);

@@ -1,6 +1,6 @@
 import 'package:ayar_app/features/profile/data/profile_static_data.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/widgets/flag_prefix.dart';
+import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 
@@ -115,7 +115,7 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
               _AyarInput(
                 label: 'Phone Number',
                 controller: _phone,
-                prefix: const FlagPrefix(),
+                prefix: const CountrySelector(),
                 keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: 12),

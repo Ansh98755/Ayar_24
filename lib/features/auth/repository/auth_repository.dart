@@ -13,12 +13,15 @@ class AuthRepository {
 
   Dio get _dio => _ref.read(dioProvider);
 
-  /// Sends OTP to the given Kuwait phone number (8 digits).
+  /// Sends OTP to the given phone number using the provided country dial code.
   ///
   /// The backend expects `Phone` in the format `countryCode:number`,
   /// e.g. `965:99310864`.
-  Future<SendOtpResponse> sendOtp(String phoneNumber) async {
-    final payload = {'Phone': _formatPhone(phoneNumber)};
+  Future<SendOtpResponse> sendOtp(
+    String phoneNumber, {
+    String dialCode = '965',
+  }) async {
+    final payload = {'Phone': _formatPhone(phoneNumber, dialCode)};
     try {
       final response = await _dio.post(ApiEndpoints.sendOtp, data: payload);
       final data = response.data;
@@ -43,8 +46,9 @@ class AuthRepository {
   Future<AuthTokenResponse> verifyOtp({
     required String phoneNumber,
     required String otp,
+    String dialCode = '965',
   }) async {
-    final payload = {'Phone': _formatPhone(phoneNumber), 'Otp': otp};
+    final payload = {'Phone': _formatPhone(phoneNumber, dialCode), 'Otp': otp};
     try {
       final response = await _dio.post(ApiEndpoints.verifyOtp, data: payload);
       final data = response.data;
@@ -69,8 +73,9 @@ class AuthRepository {
   Future<AuthTokenResponse> login({
     required String phoneNumber,
     required String otp,
+    String dialCode = '965',
   }) async {
-    final payload = {'Phone': _formatPhone(phoneNumber), 'Otp': otp};
+    final payload = {'Phone': _formatPhone(phoneNumber, dialCode), 'Otp': otp};
     try {
       final response = await _dio.post(ApiEndpoints.login, data: payload);
       final data = response.data;
@@ -128,9 +133,11 @@ class AuthRepository {
     }
   }
 
-  String _formatPhone(String raw) {
+  String _formatPhone(String raw, String dialCode) {
     final trimmed = raw.replaceAll(RegExp(r'[^0-9]'), '');
-    return '965:$trimmed';
+    final normalizedDialCode = dialCode.replaceAll(RegExp(r'[^0-9]'), '');
+    final code = normalizedDialCode.isEmpty ? '965' : normalizedDialCode;
+    return '$code:$trimmed';
   }
 
   ApiException _wrapDioError(DioException e, {required String fallback}) {

@@ -15,17 +15,23 @@ class SegmentedPills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AyarSpacing.sm,
-      runSpacing: AyarSpacing.sm,
-      children: [
-        for (int index = 0; index < values.length; index++)
-          _SegmentedPill(
-            label: values[index],
-            selected: index == selected,
-            onTap: () => onChanged(index),
-          ),
-      ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        children: List.generate(values.length, (index) {
+          return Padding(
+            padding: EdgeInsets.only(
+              right: index == values.length - 1 ? 0 : AyarSpacing.xs,
+            ),
+            child: _SegmentedPill(
+              label: values[index],
+              selected: index == selected,
+              onTap: () => onChanged(index),
+            ),
+          );
+        }),
+      ),
     );
   }
 }
@@ -61,27 +67,33 @@ class _SegmentedPillState extends State<_SegmentedPill> {
       child: AnimatedContainer(
         duration: AyarDurations.fast,
         constraints: const BoxConstraints(
-          minHeight: AyarSizes.minTouchTarget,
-          minWidth: 64,
+          minHeight: 28,
+          minWidth: 50,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: AyarSpacing.md),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AyarSpacing.sm,
+          vertical: AyarSpacing.xs * 0.8,
+        ),
         alignment: AlignmentDirectional.center,
         decoration: BoxDecoration(
           color:
               widget.selected
-                  ? AyarTheme.gold.withOpacity(0.3)
+                  ? AyarTheme.gold
                   : Colors.transparent,
           borderRadius: BorderRadius.circular(AyarRadii.md),
           border: Border.all(
-            color: AyarTheme.gold.withOpacity(widget.selected ? 0.9 : 0.4),
-            width: 1.2,
+            color:
+                widget.selected
+                    ? AyarTheme.gold.withOpacity(0.95)
+                    : AyarTheme.outline.withOpacity(0.7),
+            width: 1.1,
           ),
           boxShadow: [
             if (_pressed)
               BoxShadow(
-                color: AyarTheme.gold.withOpacity(0.25),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
+                color: AyarTheme.gold.withOpacity(0.28),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
           ],
         ),
@@ -89,8 +101,9 @@ class _SegmentedPillState extends State<_SegmentedPill> {
           widget.label,
           style: AyarTheme.body.copyWith(
             fontWeight: widget.selected ? FontWeight.w700 : FontWeight.w500,
-            color: widget.selected ? AyarTheme.gold : AyarTheme.textSecondary,
-            letterSpacing: 0.2,
+            color:
+                widget.selected ? AyarTheme.charcoal : AyarTheme.textSecondary,
+            letterSpacing: 0.4,
           ),
         ),
       ),

@@ -14,6 +14,7 @@ class ApiEndpoints {
   static const String getAllLanguages = '/api/app/Common/GetAllLanguages';
   static const String currentLanguage = '/api/app/Common/Current';
   static String setLanguage(int id) => '/api/app/Common/SetLanguage/$id';
+  static const String getAllCountries = '/api/app/Common/GetAllCountries';
 
   // Category
   static const String getAllCategories =
@@ -27,4 +28,8 @@ class ApiEndpoints {
   // Home / Quick Buy
   static const String quickBuyCategories =
       '/api/app/Home/GetQuickBuyCategories';
+  static const String getLatestMetalPrices =
+      '/api/app/Home/GetLatestMetalPrices';
+  static const String getMetalPriceHistory =
+      '/api/app/Home/GetMetalPriceHistory';
 }

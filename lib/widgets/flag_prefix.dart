@@ -2,13 +2,23 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
 class FlagPrefix extends StatelessWidget {
-  const FlagPrefix({super.key, this.dialCode = '+965'});
+  const FlagPrefix({
+    super.key,
+    this.dialCode = '+965',
+    this.isoCode = 'KW',
+    this.onTap,
+    this.loading = false,
+  });
 
   final String dialCode;
+  final String isoCode;
+  final VoidCallback? onTap;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final flag = _buildFlag();
+    final content = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AyarTheme.surface,
@@ -18,15 +28,55 @@ class FlagPrefix extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const _KuwaitFlag(width: 28, height: 18),
+          flag,
           const SizedBox(width: 8),
           Text(
             dialCode,
             style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
           ),
+          if (onTap != null) ...[
+            const SizedBox(width: 6),
+            Icon(Icons.keyboard_arrow_down, color: AyarTheme.textSecondary),
+          ],
         ],
       ),
     );
+
+    if (onTap == null) return content;
+    return InkWell(
+      onTap: loading ? null : onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: content,
+    );
+  }
+
+  Widget _buildFlag() {
+    if (loading) {
+      return const SizedBox(
+        width: 28,
+        height: 18,
+        child: Center(
+          child: SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AyarTheme.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+    final upperIso = isoCode.toUpperCase();
+    if (upperIso == 'KW') return const _KuwaitFlag(width: 28, height: 18);
+    final emoji = _isoToEmoji(upperIso);
+    if (emoji != null) {
+      return Text(
+        emoji,
+        style: const TextStyle(fontSize: 20),
+      );
+    }
+    return _IsoBadge(iso: upperIso);
   }
 }
 
@@ -76,3 +126,43 @@ class _KuwaitFlagPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+class _IsoBadge extends StatelessWidget {
+  const _IsoBadge({required this.iso});
+
+  final String iso;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 28,
+      height: 18,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AyarTheme.outline.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        iso,
+        style: AyarTheme.hint.copyWith(
+          fontSize: 10,
+          color: AyarTheme.textPrimary,
+        ),
+      ),
+    );
+  }
+}
+
+String? _isoToEmoji(String isoCode) {
+  if (isoCode.length != 2) return null;
+  final first = isoCode.codeUnitAt(0);
+  final second = isoCode.codeUnitAt(1);
+  const base = 0x1F1E6;
+  if (!_isUpperAlpha(first) || !_isUpperAlpha(second)) return null;
+  return String.fromCharCodes([
+    base + first - 0x41,
+    base + second - 0x41,
+  ]);
+}
+
+bool _isUpperAlpha(int code) => code >= 0x41 && code <= 0x5A;

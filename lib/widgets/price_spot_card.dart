@@ -65,20 +65,20 @@ class _PriceSpotCardState extends State<PriceSpotCard> {
 
     final Size size = MediaQuery.of(context).size;
     final bool isCompact = size.width <= 360;
-    final double cardHeight = isCompact ? 86 : 94;
-    final double iconDiameter = isCompact ? 44 : 52;
+    final double cardHeight = isCompact ? 72 : 82;
+    final double iconDiameter = isCompact ? 40 : 46;
     final EdgeInsets padding = EdgeInsets.symmetric(
       horizontal: isCompact ? AyarSpacing.md : AyarSpacing.lg,
       vertical: isCompact ? AyarSpacing.sm : AyarSpacing.md,
     );
-    final double titleSize = isCompact ? 14 : 16;
-    final double metaSize = isCompact ? 11 : 13;
-    final double priceSize = isCompact ? 24 : 26;
-    final double currencySize = isCompact ? 12 : 14;
-    final double deltaSize = isCompact ? 11 : 13;
-    final double timestampSize = isCompact ? 10 : 12;
-    final double rowSpacing = isCompact ? 4 : 6;
-    final double iconSpacing = isCompact ? AyarSpacing.md : AyarSpacing.lg;
+    final double titleSize = isCompact ? 13 : 15;
+    final double metaSize = isCompact ? 10 : 12;
+    final double priceSize = isCompact ? 22 : 24;
+    final double currencySize = isCompact ? 11 : 13;
+    final double deltaSize = isCompact ? 10 : 12;
+    final double timestampSize = isCompact ? 9 : 11;
+    final double rowSpacing = isCompact ? 3 : 5;
+    final double iconSpacing = isCompact ? AyarSpacing.md : AyarSpacing.md + 2;
     const Color baseBorder = Color(0xFFE5E5E5);
     final Color borderColor =
         widget.highlighted

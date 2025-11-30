@@ -2,11 +2,12 @@ import 'dart:math' as math;
 
 import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
+import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
-import 'package:ayar_app/widgets/flag_prefix.dart';
+import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/widgets/star_pattern_background.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,8 +32,9 @@ class _KycScreenState extends ConsumerState<KycScreen> {
     final initialEmail = ref.read(kycControllerProvider).email;
     _emailController = TextEditingController(text: initialEmail)
       ..addListener(_onEmailChanged);
+    final country = ref.read(countryControllerProvider).selected;
     _phoneController = TextEditingController(
-      text: '+965 ${widget.phoneNumber}',
+      text: '${country.displayDialCode} ${widget.phoneNumber}',
     );
     _civilIdNumberController = TextEditingController();
   }
@@ -94,6 +96,13 @@ class _KycScreenState extends ConsumerState<KycScreen> {
   @override
   Widget build(BuildContext context) {
     final kycState = ref.watch(kycControllerProvider);
+    final countryState = ref.watch(countryControllerProvider);
+    final country = countryState.selected;
+    final expectedPhone =
+        '${country.displayDialCode} ${widget.phoneNumber}';
+    if (_phoneController.text != expectedPhone) {
+      _phoneController.text = expectedPhone;
+    }
     return Scaffold(
       body: StarPatternBackground(
         child: SafeArea(
@@ -332,7 +341,7 @@ class _EmailVerificationSection extends StatelessWidget {
         AyarTextField(
           controller: phoneController,
           enabled: false,
-          prefix: const FlagPrefix(),
+          prefix: const CountrySelector(enableSelection: false),
           suffix: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
@@ -396,7 +405,7 @@ class _Tier1VerifiedSection extends ConsumerWidget {
         AyarTextField(
           controller: phoneController,
           enabled: false,
-          prefix: const FlagPrefix(),
+          prefix: const CountrySelector(enableSelection: false),
         ),
         const SizedBox(height: 16),
         AyarTextField(
@@ -438,7 +447,7 @@ class _UploadCivilIdSection extends ConsumerWidget {
         AyarTextField(
           controller: phoneController,
           enabled: false,
-          prefix: const FlagPrefix(),
+          prefix: const CountrySelector(enableSelection: false),
         ),
         const SizedBox(height: 24),
         Icon(Icons.upload_file_rounded, color: AyarTheme.gold, size: 40),
@@ -550,7 +559,7 @@ class _Tier2VerifiedSection extends ConsumerWidget {
         AyarTextField(
           controller: phoneController,
           enabled: false,
-          prefix: const FlagPrefix(),
+          prefix: const CountrySelector(enableSelection: false),
         ),
         const SizedBox(height: 18),
         Icon(Icons.upload_file_rounded, color: AyarTheme.gold, size: 32),

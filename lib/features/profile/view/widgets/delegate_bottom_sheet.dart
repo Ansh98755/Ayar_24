@@ -1,5 +1,5 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/widgets/flag_prefix.dart';
+import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 
@@ -75,7 +75,7 @@ class _DelegateBottomSheetState extends State<DelegateBottomSheet> {
           _InputField(
             controller: _contactController,
             hintText: '51237071',
-            prefix: const FlagPrefix(),
+            prefix: const CountrySelector(),
           ),
           const SizedBox(height: 16),
           _CivilIdPreview(),

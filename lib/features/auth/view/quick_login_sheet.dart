@@ -2,11 +2,12 @@ import 'dart:math' as math;
 
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/features/auth/repository/auth_repository.dart';
+import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
-import 'package:ayar_app/widgets/flag_prefix.dart';
+import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/widgets/otp_boxes.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,8 +55,12 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
     if (_sendingOtp) return;
     setState(() => _sendingOtp = true);
     final authRepo = ref.read(authRepositoryProvider);
+    final country = ref.read(countryControllerProvider).selected;
     try {
-      await authRepo.sendOtp(_phoneController.text);
+      await authRepo.sendOtp(
+        _phoneController.text,
+        dialCode: country.normalizedDialCode,
+      );
       if (!mounted) return;
       notifier.initializeOtpFlow(
         phoneNumber: _phoneController.text,
@@ -101,10 +106,12 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
     setState(() => _verifyingOtp = true);
     final authRepo = ref.read(authRepositoryProvider);
     final session = ref.read(appSessionControllerProvider.notifier);
+    final country = ref.read(countryControllerProvider).selected;
     try {
       final result = await authRepo.verifyOtp(
         phoneNumber: authState.phoneNumber,
         otp: authState.otpCode,
+        dialCode: country.normalizedDialCode,
       );
       await session.setAuthToken(result.token);
       if (!mounted) return;
@@ -128,6 +135,8 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authFlowControllerProvider);
     final notifier = ref.read(authFlowControllerProvider.notifier);
+    final countryState = ref.watch(countryControllerProvider);
+    final country = countryState.selected;
     final media = MediaQuery.of(context);
     final height = media.size.height * 0.7;
     return Align(
@@ -197,9 +206,9 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                       AyarTextField(
                         controller: _phoneController,
                         hintText: 'Phone No.',
-                        prefix: const FlagPrefix(),
+                        prefix: const CountrySelector(),
                         isPhone: true,
-                        maxLength: 8,
+                        maxLength: 15,
                         onChanged: (value) {
                           notifier
                             ..updatePhone(value)
@@ -219,7 +228,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                     ] else ...[
                       const SizedBox(height: 12),
                       Text(
-                        "We've shared an OTP via WhatsApp\non +965 ${authState.phoneNumber}.",
+                        "We've shared an OTP via WhatsApp\non ${country.displayDialCode} ${authState.phoneNumber}.",
                         textAlign: TextAlign.center,
                         style: AyarTheme.body.copyWith(
                           color: AyarTheme.textPrimary,
