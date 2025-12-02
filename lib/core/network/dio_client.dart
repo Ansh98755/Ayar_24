@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api_logger.dart';
+import 'auth_token_interceptor.dart';
 
 /// Base URL for the Ayar backend.
 /// Override at build time with:
@@ -26,6 +27,8 @@ final dioProvider = Provider<Dio>((ref) {
 
   // Project-wide logging for all API calls.
   dio.interceptors.add(ApiLoggerInterceptor());
+  // Attach auth token (if available) to every request.
+  dio.interceptors.add(ref.read(authTokenInterceptorProvider));
 
   return dio;
 });

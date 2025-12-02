@@ -2219,6 +2219,2410 @@
 				}
 			],
 			"description": "Home endpoints for homepage content (banner, categories, products, and footer)"
+		},
+		{
+			"name": "Customer KYC",
+			"item": [
+				{
+					"name": "Get KYC Status",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/customer/GetKYCStatus",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"customer",
+								"GetKYCStatus"
+							]
+						},
+						"description": "Get KYC status for current customer. Returns Tier1Verified, Tier2Verified, Tier3Requested, Tier3Approved, CivilId, Phone, and CivilId document information. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Get KYC Status",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/customer/GetKYCStatus",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"customer",
+										"GetKYCStatus"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 05:35:33 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=2PYVsUszMNJ5qQWCFQxCqcuDVcLiflBa9YhIVcshf8%2Br4Fp369epJhkmu0KSpQ1xncRvQPFZmxXTZolM7z1vhK3Lc%2BTS%2FXJ9YR0eilzO3sfN4fbf7H6vS3hEWuPa%2Faw%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 05:35:33 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a78762a6d2afda4-SIN"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"data\": {\n        \"Tier1Verified\": false,\n        \"Tier2Verified\": false,\n        \"Tier3Requested\": false,\n        \"Tier3Approved\": false,\n        \"CivilId\": null,\n        \"Phone\": \"96599310864\",\n        \"CivilIdDownloadId\": \"0\",\n        \"CivilIdDownloadUrl\": \"\",\n        \"CivilIdFileName\": \"\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Send Email OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"Email\": \"admin@yourstore.com\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/customer/SendEmailOTP",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"customer",
+								"SendEmailOTP"
+							]
+						},
+						"description": "Send email OTP for Tier 1 verification. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Send Email OTP",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"Email\": \"admin@yourstore.com\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/customer/SendEmailOTP",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"customer",
+										"SendEmailOTP"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 05:35:14 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "ar-KW"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=R7mnl%2FvMFRF1xdKgJxHtxAUURlSTG46fFWRh2OZzlMAvhzhw%2BZ6uPG2aKBcCE%2B5Pdu8FOMuPrKvw9erReDV%2BtICXrER6bNRlhRcEZAB57Q5KaFO8eZH7uyyN77k%2B7tA%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 05:35:11 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 05:35:11 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a78759e49f9fda4-SIN"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"common.otpsent\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Verify Email OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"Otp\": \"123456\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/customer/VerifyEmailOTP",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"customer",
+								"VerifyEmailOTP"
+							]
+						},
+						"description": "Verify email OTP for Tier 1 verification. Marks customer as Tier1Verified on success. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Verify Email OTP",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"Otp\": \"123456\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/customer/VerifyEmailOTP",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"customer",
+										"VerifyEmailOTP"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 05:39:16 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Po0xISwpgCXzipZEbxSfpKdYm6k71XRKkSY75lwGHEfOADNTQuHs55hA1EdOPdFR05vowyZS8OuhaAlg5Pp%2FyS5rfCBIWy0Fazo6Vzd90Gvllc2WnaAKioXEt%2FqXiGsgm6aeywcfv8bTcPk%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 05:39:16 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 05:39:16 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a787b9b7aa3e5e0-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"customer.kyc.emailverified\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Verify Civil ID",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"CivilId\": \"123456789012\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/customer/VerifyCivilId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"customer",
+								"VerifyCivilId"
+							]
+						},
+						"description": "Verify civil ID for Tier 2 verification. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Verify Civil ID",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"CivilId\": \"123456789012\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/customer/VerifyCivilId",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"customer",
+										"VerifyCivilId"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 05:39:31 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=r%2FgZ1BKZ1YXFs5PsxkmBgHWmMXUmhGR3j30%2FAs7LMg6wdEHl55VcUqHgHLPLjx%2Bb6ItfY15xjEMu7Nr3r1Kvl4cgHlqYwfvBkeE2EeUqSfilnkzONYNzxfHpuZPTPMjJyR4VMmxM2Ff%2FvA0%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 05:39:31 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 05:39:31 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a787bf6cd25e5e0-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"customer.kyc.civilidverified\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Upload Civil ID",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "civilId",
+									"value": "123456789012",
+									"description": "Civil ID number",
+									"type": "text"
+								},
+								{
+									"key": "file",
+									"description": "Civil ID document (JPG, JPEG, PNG, or PDF)",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/customer/UploadCivilId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"customer",
+								"UploadCivilId"
+							]
+						},
+						"description": "Upload civil ID document for Tier 2 verification. Accepts JPG, JPEG, PNG, or PDF files. Marks customer as Tier2Verified on success. Requires JWT token in Authorization header. Use form-data with 'civilId' (text) and 'file' (file) fields."
+					},
+					"response": [
+						{
+							"name": "Upload Civil ID",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "civilId",
+											"value": "123456789012",
+											"description": "Civil ID number",
+											"type": "text"
+										},
+										{
+											"key": "file",
+											"description": "Civil ID document (JPG, JPEG, PNG, or PDF)",
+											"type": "file",
+											"src": "/Users/naveenchoudhary/Downloads/Add Funds Otp Screen.png"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/customer/UploadCivilId",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"customer",
+										"UploadCivilId"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 05:40:25 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=rvDNePvCPZOs1PDbK6HmNBV9qOz3wRAnfJ99FpLuN1mXj9JNmbzgL01QSZIXRJYfe9MmFXsjwqFjI4BUJ5qOg88SzrteM8PY4rWtdOvnsYx5XyhFWrBrWYS%2FMnzkIeP5K7mMZJfqh0cO6iU%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 05:40:25 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 05:40:25 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a787d48c824ea2a-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"customer.kyc.civiliduploaded\",\n    \"downloadId\": 30,\n    \"downloadUrl\": \"/download/getfileupload/e54b20da-e115-44cc-956a-8b5eac34c7ea\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Request Tier 3",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/CustomerKyc/RequestTier3",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"CustomerKyc",
+								"RequestTier3"
+							]
+						},
+						"description": "Request Tier 3 verification. Requires Tier 1 and Tier 2 to be verified first. Marks customer as Tier3Requested on success. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Request Tier 3",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/customer/RequestTier3",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"customer",
+										"RequestTier3"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 05:40:43 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=A3TcQPMxJXWxm5P4YGkFuxcLA%2BnnCLXK3MCgk07ADCoy8WEVbzstuuIcCdC5q3z2HyJKDLeRan4ShfmuFAFinBk3pLKQekfWprVlk0jp5I9RoBIobjlMKHiAU92O7IrhAUlbEzL96potY14%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 05:40:43 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 05:40:43 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a787dbbcf72ea2a-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"customer.kyc.tier3verificationrequested\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Customer KYC endpoints for Know Your Customer verification (Tier 1, Tier 2, and Tier 3)"
+		},
+		{
+			"name": "Company Bank Accounts",
+			"item": [
+				{
+					"name": "Get Company Bank Accounts",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/CompanyBankAccounts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"CompanyBankAccounts"
+							]
+						},
+						"description": "Get all company bank accounts. Returns list of CompanyBankAccountDto with bank details. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Get Company Bank Accounts",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/CompanyBankAccounts",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"CompanyBankAccounts"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:19:13 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=uoF0mvcJ220jiby3ngOV%2BvD%2F48s%2FOUwXSNwFF84k7dENW2tU30gPJ25oOEh9sGLfNtjzgqqd8MWIvV4INxMPABViQnAvs60EN9rRcsHBnJcn3cDzT0Eq5Jzu%2BKpr1gWNYHXshNuR6fv1L5k%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:19:13 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 09:19:13 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79bdcb1fde8477-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"data\": [\n        {\n            \"BankId\": 1,\n            \"BankName\": \"National Bank of Kuwait (NBK)\",\n            \"BeneficiaryName\": \"Ayar24 Jewellery Co.\",\n            \"AccountNumber\": \"55001545487654\",\n            \"IBAN\": \"NBK0015478454\",\n            \"SwiftCode\": \"77124856\"\n        },\n        {\n            \"BankId\": 2,\n            \"BankName\": \"Al Ahli Bank of Kuwait (ABK)\",\n            \"BeneficiaryName\": \"Ayar24 Jewellery Co.\",\n            \"AccountNumber\": \"41941454545480\",\n            \"IBAN\": \"ABK6312745512\",\n            \"SwiftCode\": \"52629800\"\n        }\n    ]\n}"
+						}
+					]
+				}
+			],
+			"description": "Company bank account endpoints for retrieving company bank account information"
+		},
+		{
+			"name": "Bank Accounts",
+			"item": [
+				{
+					"name": "Get Bank Accounts",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/BankAccounts",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"BankAccounts"
+							]
+						},
+						"description": "Get all customer bank accounts. Returns list of CustomerBankAccountDto. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Get Bank Accounts",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/BankAccounts",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"BankAccounts"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:19:26 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=lDXEyVzlVQlYg9dDYdkg81LILG%2BkNOfuL4dwmAA83mVkUlXkmoeUIUOwiCCH6dsKSOxu7aHE%2B3ZyUHsLxw0kTSVHIL0iemmGRHmhqBJTWI6LgwqdX4R7Q0QY4kdwpaYtF1cCb%2FZ7um1qMKE%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:19:26 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 09:19:26 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79be1d986d8477-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"data\": [\n        {\n            \"Id\": 7,\n            \"CustomerId\": 326066,\n            \"BankId\": 1,\n            \"BankName\": \"National Bank of Kuwait (NBK)\",\n            \"AccountHolderName\": \"Huzeifa Ambua\",\n            \"AccountNumber\": \"45458456465456487987\",\n            \"IBAN\": \"12124546546\",\n            \"SwiftCode\": \"dasdsadasdasd\",\n            \"IsDefault\": false\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Add Bank Account",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"BankId\": 1,\n    \"AccountHolderName\": \"John Doe\",\n    \"AccountNumber\": \"1234567890\",\n    \"IBAN\": \"KW81CBKU0000000000001234560101\",\n    \"SwiftCode\": \"CBKUKWKW\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/BankAccountAdd",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"BankAccountAdd"
+							]
+						},
+						"description": "Add a new bank account for the current customer. Request body uses CustomerBankAccountRequestDto (Id is not required for create). Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Add Bank Account",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"BankId\": 1,\n    \"AccountHolderName\": \"John Doe\",\n    \"AccountNumber\": \"1234567890\",\n    \"IBAN\": \"KW81CBKU0000000000001234560101\",\n    \"SwiftCode\": \"CBKUKWKW\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/BankAccountAdd",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"BankAccountAdd"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:19:37 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=%2FfCl5vm3SSqohdCTtzMU260BI6YSPZr73kkJRRuODjSBzfAirbRZTUG7gI3yOp4q0Q4nyK1FtZqVLuCbIomr8VtDhEWMuBQftF8HVWHnaQz75kVMR6uYkTx4Tm6c4JSe2wnufW2CdYNUPL0%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:19:37 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 09:19:37 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79be633ec38477-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"customer.bankaccount.added\",\n    \"data\": {\n        \"Id\": 11,\n        \"CustomerId\": 326066,\n        \"BankId\": 1,\n        \"BankName\": \"National Bank of Kuwait (NBK)\",\n        \"AccountHolderName\": \"John Doe\",\n        \"AccountNumber\": \"1234567890\",\n        \"IBAN\": \"KW81CBKU0000000000001234560101\",\n        \"SwiftCode\": \"CBKUKWKW\",\n        \"IsDefault\": false\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Bank Account",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"Id\": 11,\n    \"BankId\": 1,\n    \"AccountHolderName\": \"John Doe\",\n    \"AccountNumber\": \"1234567890\",\n    \"IBAN\": \"KW81CBKU0000000000001234560101\",\n    \"SwiftCode\": \"CBKUKWKW\"\n}\n\n\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/BankAccountEdit",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"BankAccountEdit"
+							]
+						},
+						"description": "Update an existing bank account. Request body uses CustomerBankAccountRequestDto (Id is required for update). Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Update Bank Account",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"Id\": 11,\n    \"BankId\": 1,\n    \"AccountHolderName\": \"John Doe\",\n    \"AccountNumber\": \"1234567890\",\n    \"IBAN\": \"KW81CBKU0000000000001234560101\",\n    \"SwiftCode\": \"CBKUKWKW\"\n}\n\n\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/BankAccountEdit",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"BankAccountEdit"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:22:01 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=OIcfAYguGjnS8OqDKVkQ0WtFOdf3HDz%2BLe9u57kPPbwfJf4fHGE3QH35fkL%2FJ9R%2B1BGd7awgBjQYBhm7Yy%2BABUqB2zgCrBlu6AzGevj2Gb4wRTH5zT%2FJvurUlippeBidBJsnJA05HMbED%2FE%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:22:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 09:22:00 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79c1e398348477-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"customer.bankaccount.updated\",\n    \"data\": {\n        \"Id\": 11,\n        \"CustomerId\": 326066,\n        \"BankId\": 1,\n        \"BankName\": \"National Bank of Kuwait (NBK)\",\n        \"AccountHolderName\": \"John Doe\",\n        \"AccountNumber\": \"1234567890\",\n        \"IBAN\": \"KW81CBKU0000000000001234560101\",\n        \"SwiftCode\": \"CBKUKWKW\",\n        \"IsDefault\": false\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Bank Account",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/BankAccountDelete/11",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"BankAccountDelete",
+								"11"
+							]
+						},
+						"description": "Delete a bank account by ID. Replace '1' with the actual bank account ID. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Delete Bank Account",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/BankAccountDelete/11",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"BankAccountDelete",
+										"11"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:22:22 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=IRseVXstW%2BbrH5%2FtRAjDV3%2FpVIQwYwHXjvj6q2BnzCFoboCaGRZ6%2BjcxQrCraWvoM0lbZLqEahilibf2VECUiMLtDvMPgy1dC%2BkqynQCfuZ8vOqpHzbKmg5XqK9j99tCGTSfRZl9FwlBWvU%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:22:22 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79c26819308477-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Bank account deleted successfully\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Set Default Bank Account",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/BankAccountDefault/11",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"BankAccountDefault",
+								"11"
+							]
+						},
+						"description": "Set a bank account as default. Replace '1' with the actual bank account ID. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Set Default Bank Account",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/BankAccountDefault/11",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"BankAccountDefault",
+										"11"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:22:36 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=U63%2FGvn%2BYksBxU8kElBzGPUwmePOc%2Bek57ZIfhgY%2Bs6%2FKeQ5PXmqWNaeVJ%2Fzwo3pYr1d%2Fhdua%2BWlrCergrJJ7nbz6tNSa6TCCgAw6Qy6zEdEjWQT2mXpxeLV6o4pPCCbRYtlJDMxkDLV2lE%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:22:36 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79c2c1cf938477-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Default bank account updated successfully\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Customer bank account endpoints for managing customer bank accounts"
+		},
+		{
+			"name": "Delivery Delegates",
+			"item": [
+				{
+					"name": "Get Delivery Delegates",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/DeliveryDelegates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"DeliveryDelegates"
+							]
+						},
+						"description": "Get all delivery delegates for the current customer. Returns list of DeliveryDelegateDto with IdentificationDocumentUrl. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Get Delivery Delegates",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/DeliveryDelegates",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"DeliveryDelegates"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:26:45 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=nRWhUAFs6kBd1QV%2F%2FnsbGPBns1%2BU%2BDS%2BNL%2BgJiS17APVEgSCvPN69zjnaFFuBI1mSTiVOnZSK3pR8J2bhRYt7MZyhN%2BcNub23AWr1p76VZsiQdRXU2yiIkU70Dinj7g%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:26:45 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79c8d14e7ad976-SIN"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"data\": [\n        {\n            \"Id\": 4,\n            \"CustomerId\": 326066,\n            \"FullName\": \"Huzeifa Ambua\",\n            \"Phone\": \"96599310864\",\n            \"IdentificationDocumentUrl\": \"/download/getfileupload/cdac6e01-ca09-41e2-8e5c-051a92ea8463\"\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "Add Delivery Delegate",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"FullName\": \"Ahmed Ali\",\n    \"Phone\": \"965:12345678\",\n    \"DownloadGuid\": \"{{deliveryDelegateFileGuid}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/DeliveryDelegateAdd",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"DeliveryDelegateAdd"
+							]
+						},
+						"description": "Add a new delivery delegate. Request body uses DeliveryDelegateRequestDto (Id is not required for create). Requires DownloadGuid from the UploadDeliveryDelegateFile endpoint. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Add Delivery Delegate",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"FullName\": \"Ahmed Ali\",\n    \"Phone\": \"965:12345678\",\n    \"DownloadGuid\": \"{{deliveryDelegateFileGuid}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/DeliveryDelegateAdd",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"DeliveryDelegateAdd"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:26:55 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=5qxfYJsyjkhyH6S%2FTaULH5BgLUbWYAijD%2BNqg6JpC%2BFkP1XB5PCuLIYeE1D%2F2l7CQuLE0XcEbeao%2BnnSfyqxwvyUH1KUwRHgNyHt7T2FPpa441NLyPfhLcABixSbQxI%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:26:54 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 09:26:55 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79c910dfd5d976-SIN"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"customer.deliverydelegate.added\",\n    \"data\": {\n        \"Id\": 6,\n        \"CustomerId\": 326066,\n        \"FullName\": \"Ahmed Ali\",\n        \"Phone\": \"96512345678\",\n        \"IdentificationDocumentUrl\": null\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Delivery Delegate",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"Id\": 6,\n    \"FullName\": \"Ahmed Ali Updated\",\n    \"Phone\": \"965:12345678\",\n    \"DownloadGuid\": \"{{deliveryDelegateFileGuid}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/DeliveryDelegateEdit",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"DeliveryDelegateEdit"
+							]
+						},
+						"description": "Update an existing delivery delegate. Request body uses DeliveryDelegateRequestDto (Id is required for update). Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Update Delivery Delegate",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"Id\": 6,\n    \"FullName\": \"Ahmed Ali Updated\",\n    \"Phone\": \"965:12345678\",\n    \"DownloadGuid\": \"{{deliveryDelegateFileGuid}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/DeliveryDelegateEdit",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"DeliveryDelegateEdit"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:27:21 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=dnOt00mjbHqoUNxT2FEht7IJ5%2BnW851xPC1XaEQ43%2BqeXcbKK9FOUaX3cguYCFzdS79ABOkkxGJJt6KJEaNI725cN7OVe2tLkqzfYha0yVHRg2KMcPq%2FBWbAwDZNXGU%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:27:21 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 09:27:21 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79c9b70bbfd976-SIN"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"customer.deliverydelegate.updated\",\n    \"data\": {\n        \"Id\": 6,\n        \"CustomerId\": 326066,\n        \"FullName\": \"Ahmed Ali Updated\",\n        \"Phone\": \"96512345678\",\n        \"IdentificationDocumentUrl\": null\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Delivery Delegate",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/DeliveryDelegateDelete/6",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"DeliveryDelegateDelete",
+								"6"
+							]
+						},
+						"description": "Delete a delivery delegate by ID. Replace '1' with the actual delivery delegate ID. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Delete Delivery Delegate",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/DeliveryDelegateDelete/6",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"DeliveryDelegateDelete",
+										"6"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:27:41 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=EDKEx%2F%2FtpBOEVqFXMR5mXPZ7IFAjNlvWDHcuKrxG8thxL6yubqpaNkjrwsRUUjYfeUPIIuqbaAhq6CRwsKKB4NmWUXh48HmEVi7PU48kALmLbWE778jPmfAsjvY0%2FaA%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:27:41 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79ca325bded976-SIN"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Delivery delegate deleted successfully\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Upload Delivery Delegate File",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"description": "Identification document (max 3MB)",
+									"type": "file",
+									"src": "/Users/naveenchoudhary/Downloads/1 Gram Cos.png"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Customer/UploadDeliveryDelegateFile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Customer",
+								"UploadDeliveryDelegateFile"
+							]
+						},
+						"description": "Upload identification file for delivery delegate. Returns UploadFileResponseDto with Success, Message, DownloadUrl, and DownloadGuid. Use the DownloadGuid in Add/Update Delivery Delegate requests. Maximum file size: 3MB. Requires JWT token in Authorization header."
+					},
+					"response": [
+						{
+							"name": "Upload Delivery Delegate File",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "file",
+											"description": "Identification document (max 3MB)",
+											"type": "file",
+											"src": "/Users/naveenchoudhary/Downloads/1 Gram Cos.png"
+										}
+									]
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Customer/UploadDeliveryDelegateFile",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Customer",
+										"UploadDeliveryDelegateFile"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Tue, 02 Dec 2025 09:28:21 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=6QQXc4DyKtxFgeKmPPCPC2Hyc8rZCh%2BjkOgt0vQmKI6W8BQfplopuzOMfsohdsTWdGqyuwkHnmid4qlh5CKX%2F%2F3CSaOr2kD%2B%2FEaO%2FFnxcGyu4JLCNoPknFo%2F%2BAYHiT0%3D\"}]}"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; HttpOnly; Path=/; Expires=Wed, 02 Dec 2026 09:28:20 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; Path=/; Expires=Wed, 02 Dec 2026 09:28:21 GMT"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9a79cb280aee9cf4-SIN"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Success\": true,\n    \"Message\": \"Your file successfully uploaded!\",\n    \"DownloadUrl\": \"/download/getfileupload/f8328c44-429a-46c1-806a-05aac9dc4c04\",\n    \"DownloadGuid\": \"f8328c44-429a-46c1-806a-05aac9dc4c04\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Delivery delegate endpoints for managing customer delivery delegates"
 		}
 	],
 	"variable": [

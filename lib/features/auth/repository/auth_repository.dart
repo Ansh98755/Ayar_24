@@ -3,6 +3,7 @@ import 'package:ayar_app/core/network/api_exception.dart';
 import 'package:ayar_app/core/network/dio_client.dart';
 import 'package:ayar_app/features/auth/model/auth_models.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Handles all authentication-related API calls.
@@ -52,6 +53,7 @@ class AuthRepository {
     try {
       final response = await _dio.post(ApiEndpoints.verifyOtp, data: payload);
       final data = response.data;
+      debugPrint('[AuthRepository] Login API response: $data');
       if (data is Map<String, dynamic>) {
         final dto = AuthTokenResponse.fromJson(data);
         if (!dto.success || dto.token.isEmpty) {
@@ -79,6 +81,7 @@ class AuthRepository {
     try {
       final response = await _dio.post(ApiEndpoints.login, data: payload);
       final data = response.data;
+      debugPrint('[AuthRepository] Login API response: $data');
       if (data is Map<String, dynamic>) {
         final dto = AuthTokenResponse.fromJson(data);
         if (!dto.success || dto.token.isEmpty) {

@@ -139,6 +139,21 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
     final country = countryState.selected;
     final media = MediaQuery.of(context);
     final height = media.size.height * 0.7;
+    final isOtpStage = _stage == _QuickLoginStage.otp;
+    final Widget primaryButton =
+        isOtpStage
+            ? AyarButton(
+              label: 'Verify',
+              onPressed:
+                  authState.isOtpComplete && !_verifyingOtp ? _verifyOtp : null,
+              loading: _verifyingOtp,
+            )
+            : AyarButton(
+              label: 'Verify',
+              onPressed:
+                  authState.isPhoneValid && !_sendingOtp ? _requestOtp : null,
+              loading: _sendingOtp,
+            );
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
@@ -217,14 +232,6 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                         errorText: authState.errorMessage,
                       ),
                       const SizedBox(height: 16),
-                      AyarButton(
-                        label: 'Verify',
-                        onPressed:
-                            authState.isPhoneValid && !_sendingOtp
-                                ? _requestOtp
-                                : null,
-                        loading: _sendingOtp,
-                      ),
                     ] else ...[
                       const SizedBox(height: 12),
                       Text(
@@ -258,19 +265,13 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                         onCompleted: notifier.setOtp,
                       ),
                       const SizedBox(height: 20),
-                      AyarButton(
-                        label: 'Verify',
-                        onPressed:
-                            authState.isOtpComplete && !_verifyingOtp
-                                ? _verifyOtp
-                                : null,
-                        loading: _verifyingOtp,
-                      ),
                     ],
                   ],
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            primaryButton,
             const SizedBox(height: 16),
             TextButton(
               onPressed: () {

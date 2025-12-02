@@ -133,7 +133,9 @@ class HomeTab extends ConsumerWidget {
                         child: CircularProgressIndicator(color: AyarTheme.gold),
                       ),
                     ),
-                error: (_, __) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+                error:
+                    (_, __) =>
+                        const SliverToBoxAdapter(child: SizedBox.shrink()),
                 data: (items) {
                   if (items.isEmpty) {
                     return const SliverToBoxAdapter(child: SizedBox.shrink());

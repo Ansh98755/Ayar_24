@@ -1,0 +1,82 @@
+class KycStatusResponse {
+  final bool success;
+  final KycStatusData? data;
+
+  KycStatusResponse({required this.success, this.data});
+
+  factory KycStatusResponse.fromJson(Map<String, dynamic> json) {
+    return KycStatusResponse(
+      success: json['success'] ?? false,
+      data: json['data'] != null ? KycStatusData.fromJson(json['data']) : null,
+    );
+  }
+}
+
+class KycStatusData {
+  final bool tier1Verified;
+  final bool tier2Verified;
+  final bool tier3Requested;
+  final bool tier3Approved;
+  final String? civilId;
+  final String? phone;
+  final String? civilIdFileName;
+
+  KycStatusData({
+    required this.tier1Verified,
+    required this.tier2Verified,
+    required this.tier3Requested,
+    required this.tier3Approved,
+    this.civilId,
+    this.phone,
+    this.civilIdFileName,
+  });
+
+  factory KycStatusData.fromJson(Map<String, dynamic> json) {
+    return KycStatusData(
+      tier1Verified: json['Tier1Verified'] ?? false,
+      tier2Verified: json['Tier2Verified'] ?? false,
+      tier3Requested: json['Tier3Requested'] ?? false,
+      tier3Approved: json['Tier3Approved'] ?? false,
+      civilId: json['CivilId'],
+      phone: json['Phone'],
+      civilIdFileName: json['CivilIdFileName'],
+    );
+  }
+}
+
+class KycGenericResponse {
+  final bool success;
+  final String? message;
+
+  KycGenericResponse({required this.success, this.message});
+
+  factory KycGenericResponse.fromJson(Map<String, dynamic> json) {
+    return KycGenericResponse(
+      success: json['success'] ?? false,
+      message: json['message'],
+    );
+  }
+}
+
+class UploadCivilIdResponse {
+  final bool success;
+  final String? message;
+  final int? downloadId;
+  final String? downloadUrl;
+
+  UploadCivilIdResponse({
+    required this.success,
+    this.message,
+    this.downloadId,
+    this.downloadUrl,
+  });
+
+  factory UploadCivilIdResponse.fromJson(Map<String, dynamic> json) {
+    return UploadCivilIdResponse(
+      success: json['success'] ?? false,
+      message: json['message'],
+      downloadId: json['downloadId'],
+      downloadUrl: json['downloadUrl'],
+    );
+  }
+}

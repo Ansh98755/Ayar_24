@@ -1,0 +1,167 @@
+import 'dart:io';
+
+import 'package:ayar_app/features/profile/data/delivery_delegate_models.dart';
+import 'package:ayar_app/features/profile/repository/delivery_delegate_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class DeliveryDelegatesState {
+  const DeliveryDelegatesState({
+    this.delegates = const [],
+    this.loading = false,
+    this.saving = false,
+    this.uploading = false,
+    this.error,
+    this.lastUploadGuid,
+    this.lastUploadUrl,
+    this.hasLoaded = false,
+  });
+
+  final List<DeliveryDelegate> delegates;
+  final bool loading;
+  final bool saving;
+  final bool uploading;
+  final String? error;
+  final String? lastUploadGuid;
+  final String? lastUploadUrl;
+  final bool hasLoaded;
+
+  DeliveryDelegatesState copyWith({
+    List<DeliveryDelegate>? delegates,
+    bool? loading,
+    bool? saving,
+    bool? uploading,
+    Object? error = _sentinel,
+    String? lastUploadGuid,
+    String? lastUploadUrl,
+    bool? hasLoaded,
+  }) {
+    return DeliveryDelegatesState(
+      delegates: delegates ?? this.delegates,
+      loading: loading ?? this.loading,
+      saving: saving ?? this.saving,
+      uploading: uploading ?? this.uploading,
+      error:
+          identical(error, _sentinel) ? this.error : error as String?,
+      lastUploadGuid: lastUploadGuid ?? this.lastUploadGuid,
+      lastUploadUrl: lastUploadUrl ?? this.lastUploadUrl,
+      hasLoaded: hasLoaded ?? this.hasLoaded,
+    );
+  }
+
+  static const _sentinel = Object();
+}
+
+class DeliveryDelegatesController
+    extends StateNotifier<DeliveryDelegatesState> {
+  DeliveryDelegatesController(this._ref)
+      : super(const DeliveryDelegatesState());
+
+  final Ref _ref;
+
+  DeliveryDelegateRepository get _repo =>
+      _ref.read(deliveryDelegateRepositoryProvider);
+
+  Future<void> loadDelegates({bool force = false}) async {
+    if (state.loading || (state.hasLoaded && !force)) return;
+    state = state.copyWith(loading: true, error: null);
+    try {
+      final list = await _repo.getDelegates();
+      state = state.copyWith(
+        loading: false,
+        delegates: list,
+        hasLoaded: true,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        loading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<bool> saveDelegate({
+    int? id,
+    required String fullName,
+    required String phone,
+    required String dialCode,
+    String? downloadGuid,
+  }) async {
+    if (state.saving) return false;
+    state = state.copyWith(saving: true, error: null);
+    try {
+      final result =
+          id == null
+              ? await _repo.addDelegate(
+                fullName: fullName,
+                phone: phone,
+                dialCode: dialCode,
+                downloadGuid: downloadGuid ?? state.lastUploadGuid,
+              )
+              : await _repo.updateDelegate(
+                id: id,
+                fullName: fullName,
+                phone: phone,
+                dialCode: dialCode,
+                downloadGuid: downloadGuid ?? state.lastUploadGuid,
+              );
+
+      final updated = List<DeliveryDelegate>.from(state.delegates);
+      final existingIndex =
+          updated.indexWhere((element) => element.id == result.id);
+      if (existingIndex >= 0) {
+        updated[existingIndex] = result;
+      } else {
+        updated.insert(0, result);
+      }
+      state = state.copyWith(
+        delegates: updated,
+        saving: false,
+        lastUploadGuid: null,
+        lastUploadUrl: null,
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(saving: false, error: e.toString());
+      return false;
+    }
+  }
+
+  Future<bool> deleteDelegate(int id) async {
+    if (state.saving) return false;
+    state = state.copyWith(saving: true, error: null);
+    try {
+      await _repo.deleteDelegate(id);
+      state = state.copyWith(
+        delegates:
+            state.delegates.where((delegate) => delegate.id != id).toList(),
+        saving: false,
+      );
+      return true;
+    } catch (e) {
+      state = state.copyWith(saving: false, error: e.toString());
+      return false;
+    }
+  }
+
+  Future<String?> uploadDocument(File file) async {
+    if (state.uploading) return state.lastUploadGuid;
+    state = state.copyWith(uploading: true, error: null);
+    try {
+      final response = await _repo.uploadDocument(file);
+      state = state.copyWith(
+        uploading: false,
+        lastUploadGuid: response.downloadGuid,
+        lastUploadUrl: response.downloadUrl,
+      );
+      return response.downloadGuid;
+    } catch (e) {
+      state = state.copyWith(uploading: false, error: e.toString());
+      return null;
+    }
+  }
+}
+
+final deliveryDelegatesControllerProvider = StateNotifierProvider<
+    DeliveryDelegatesController, DeliveryDelegatesState>((ref) {
+  return DeliveryDelegatesController(ref);
+});

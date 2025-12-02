@@ -1,16 +1,43 @@
-import 'package:ayar_app/features/profile/data/profile_static_data.dart';
+import 'package:ayar_app/features/profile/controller/bank_accounts_controller.dart';
+import 'package:ayar_app/features/profile/data/bank_account_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/bank_account_bottom_sheet.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
-import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
+import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class BankAccountsScreen extends StatelessWidget {
+class BankAccountsScreen extends ConsumerStatefulWidget {
   const BankAccountsScreen({super.key});
 
   @override
+  ConsumerState<BankAccountsScreen> createState() => _BankAccountsScreenState();
+}
+
+class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(bankAccountsControllerProvider.notifier).load();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = ref.watch(bankAccountsControllerProvider);
+    ref.listen(bankAccountsControllerProvider, (previous, next) {
+      if (next.error != null && next.error != previous?.error) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next.error!),
+            backgroundColor: AyarTheme.danger,
+          ),
+        );
+      }
+    });
+
     return ProfileSectionScaffold(
       title: 'My Bank Accounts',
       icon: Icons.account_balance_outlined,
@@ -18,81 +45,108 @@ class BankAccountsScreen extends StatelessWidget {
         ProfileCircleButton(
           icon: Icons.add,
           tooltip: 'Add Bank Account',
-          onTap: () => BankAccountBottomSheet.show(context),
+          onTap: () => _openSheet(context),
         ),
       ],
-      child: ListView.separated(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 32),
-        itemBuilder: (context, index) {
-          if (index == kPersonalBankAccounts.length) {
-            return const ProfileEmptyState(
-              title: 'Oops! No Bank Account Found!',
-            );
-          }
-          final account = kPersonalBankAccounts[index];
-          return ProfileSectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _LabeledValue(
-                            label: 'Account Holder',
-                            value: account.accountHolder,
-                          ),
-                          const SizedBox(height: 10),
-                          _LabeledValue(
-                            label: 'Account No.',
-                            value: account.accountNumber,
-                          ),
-                          const SizedBox(height: 10),
-                          _LabeledValue(label: 'Bank', value: account.bankName),
-                          const SizedBox(height: 10),
-                          _LabeledValue(label: 'IBAN', value: account.iban),
-                        ],
+      child: state.loading && state.accounts.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: () =>
+                  ref.read(bankAccountsControllerProvider.notifier).load(
+                        force: true,
                       ),
-                    ),
-                    Column(
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.only(bottom: 32),
+                itemBuilder: (context, index) {
+                  if (state.accounts.isEmpty) {
+                    return const ProfileEmptyState(
+                      title: 'Oops! No Bank Account Found!',
+                    );
+                  }
+                  final account = state.accounts[index];
+                  return ProfileSectionCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        TextButton(
-                          onPressed:
-                              () => BankAccountBottomSheet.show(
-                                context,
-                                account: account,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _LabeledValue(
+                                    label: 'Account Holder',
+                                    value: account.accountHolderName,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  _LabeledValue(
+                                    label: 'Account No.',
+                                    value: account.accountNumber,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  _LabeledValue(
+                                    label: 'Bank',
+                                    value: account.bankName,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  _LabeledValue(
+                                    label: 'IBAN',
+                                    value: account.iban,
+                                  ),
+                                ],
                               ),
-                          style: TextButton.styleFrom(
-                            backgroundColor: Colors.white.withOpacity(0.08),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 10,
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                            Column(
+                              children: [
+                                TextButton(
+                                  onPressed: () => _openSheet(
+                                    context,
+                                    account: account,
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    backgroundColor:
+                                        Colors.white.withOpacity(0.08),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                      vertical: 10,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: const Text('Edit'),
+                                ),
+                                const SizedBox(height: 20),
+                                _DefaultIndicator(
+                                  active: account.isDefault,
+                                  onTap: () => ref
+                                      .read(
+                                        bankAccountsControllerProvider.notifier,
+                                      )
+                                      .setDefault(account.id),
+                                ),
+                              ],
                             ),
-                          ),
-                          child: const Text('Edit'),
+                          ],
                         ),
-                        const SizedBox(height: 20),
-                        _DefaultIndicator(active: account.isPrimary),
                       ],
                     ),
-                  ],
-                ),
-              ],
+                  );
+                },
+                separatorBuilder: (_, __) => const SizedBox(height: 18),
+                itemCount: state.accounts.isEmpty ? 1 : state.accounts.length,
+              ),
             ),
-          );
-        },
-        separatorBuilder: (_, __) => const SizedBox(height: 18),
-        itemCount: kPersonalBankAccounts.length + 1,
-      ),
     );
+  }
+
+  void _openSheet(BuildContext context, {BankAccount? account}) {
+    BankAccountBottomSheet.show(context, account: account);
   }
 }
 
@@ -116,30 +170,34 @@ class _LabeledValue extends StatelessWidget {
 }
 
 class _DefaultIndicator extends StatelessWidget {
-  const _DefaultIndicator({required this.active});
+  const _DefaultIndicator({required this.active, this.onTap});
 
   final bool active;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 24,
-      height: 24,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: active ? AyarTheme.gold : Colors.white24,
-          width: 2,
-        ),
-      ),
-      alignment: Alignment.center,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        width: 10,
-        height: 10,
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        width: 24,
+        height: 24,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: active ? AyarTheme.gold : Colors.transparent,
+          border: Border.all(
+            color: active ? AyarTheme.gold : Colors.white24,
+            width: 2,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: active ? AyarTheme.gold : Colors.transparent,
+          ),
         ),
       ),
     );
