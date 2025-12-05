@@ -138,7 +138,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
     final countryState = ref.watch(countryControllerProvider);
     final country = countryState.selected;
     final media = MediaQuery.of(context);
-    final height = media.size.height * 0.7;
+    final height = media.size.height * 0.72;
     final isOtpStage = _stage == _QuickLoginStage.otp;
     final Widget primaryButton =
         isOtpStage
@@ -147,33 +147,35 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
               onPressed:
                   authState.isOtpComplete && !_verifyingOtp ? _verifyOtp : null,
               loading: _verifyingOtp,
+              expanded: false,
             )
             : AyarButton(
               label: 'Verify',
               onPressed:
                   authState.isPhoneValid && !_sendingOtp ? _requestOtp : null,
               loading: _sendingOtp,
+              expanded: false,
             );
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
         height: height,
         decoration: const BoxDecoration(
-          color: AyarTheme.charcoal,
+          color: Color(0xFF404040),
           borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         child: Column(
           children: [
             Container(
-              width: 42,
-              height: 4,
+              width: 74,
+              height: 6,
               decoration: BoxDecoration(
-                color: AyarTheme.textSecondary.withOpacity(0.5),
-                borderRadius: BorderRadius.circular(12),
+                color: AyarTheme.gold,
+                borderRadius: BorderRadius.circular(24),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Expanded(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -182,29 +184,39 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                   children: [
                     Text(
                       'QUICK LOGIN',
-                      style: AyarTheme.title.copyWith(color: AyarTheme.gold),
+                      style: AyarTheme.title.copyWith(
+                        color: AyarTheme.gold,
+                        fontSize: 18,
+                        letterSpacing: 0.72,
+                      ),
                     ),
                     const SizedBox(height: 18),
                     SizedBox(
-                      height: height * 0.25,
-                      child: CustomPaint(
-                        painter: _LockPainter(),
-                        child: const SizedBox.expand(),
+                      height: height * 0.26,
+                      child: Image.asset(
+                        'assets/images/quick_login_icon.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
-                    const SizedBox(height: 12),
+
+                    const SizedBox(height: 20),
                     if (_stage == _QuickLoginStage.phone) ...[
                       Text(
                         'Please enter your phone number to continue.',
                         style: AyarTheme.body.copyWith(
-                          color: AyarTheme.textPrimary,
+                          color: Colors.white,
+                          fontSize: 24,
+                          height: 1.3,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'We will share you a confirmation code.',
-                        style: AyarTheme.body,
+                        style: AyarTheme.body.copyWith(
+                          color: Colors.white.withOpacity(0.85),
+                          fontSize: 18,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ] else ...[
@@ -224,6 +236,8 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                         prefix: const CountrySelector(),
                         isPhone: true,
                         maxLength: 15,
+                        backgroundColor: const Color(0xFFF312F30),
+                        borderless: true,
                         onChanged: (value) {
                           notifier
                             ..updatePhone(value)
@@ -231,7 +245,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                         },
                         errorText: authState.errorMessage,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 20),
                     ] else ...[
                       const SizedBox(height: 12),
                       Text(
@@ -270,9 +284,9 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            primaryButton,
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            SizedBox(width: 200, child: primaryButton),
+            const SizedBox(height: 12),
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
@@ -282,8 +296,10 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
               child: Text(
                 'SKIP',
                 style: AyarTheme.body.copyWith(
-                  color: AyarTheme.gold,
-                  letterSpacing: 2,
+                  color: const Color(0xFFFBE896),
+                  letterSpacing: 0.72,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
                 ),
               ),
             ),

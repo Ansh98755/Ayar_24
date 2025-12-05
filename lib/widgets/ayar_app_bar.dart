@@ -1,10 +1,12 @@
+import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class AyarAppBar extends StatelessWidget {
+class AyarAppBar extends ConsumerWidget {
   const AyarAppBar({
     super.key,
     this.onRefresh,
@@ -20,16 +22,16 @@ class AyarAppBar extends StatelessWidget {
   final String refreshLabel;
   final int? countdownSeconds;
 
-  String get _pillLabel {
-    if (countdownSeconds != null) {
-      final seconds = countdownSeconds!.clamp(0, 99).toString().padLeft(2, '0');
-      return 'Refreshed Prices in $seconds Secs';
-    }
-    return refreshLabel;
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final seconds =
+        countdownSeconds ?? ref.watch(refreshCountdownProvider).clamp(0, 99);
+    final padded = seconds.toString().padLeft(2, '0');
+    String pillLabel = refreshLabel.replaceFirst(RegExp(r'\d+'), padded);
+    if (pillLabel == refreshLabel) {
+      pillLabel = 'Refreshed Prices in $padded Secs';
+    }
+
     return Padding(
       padding: const EdgeInsetsDirectional.only(
         top: AyarSpacing.sm,
@@ -40,7 +42,7 @@ class AyarAppBar extends StatelessWidget {
           children: [
             _LogoLockup(),
             const SizedBox(width: 10),
-            Expanded(child: _RefreshPill(label: _pillLabel, onTap: onRefresh)),
+            Expanded(child: _RefreshPill(label: pillLabel, onTap: onRefresh)),
             const SizedBox(width: 5),
             _AppBarIconButton(
               asset: 'assets/icons/notification_icon.svg',

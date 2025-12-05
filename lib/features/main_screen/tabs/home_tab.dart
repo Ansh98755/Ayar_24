@@ -5,6 +5,7 @@ import 'package:ayar_app/features/home/model/metal_price_models.dart';
 import 'package:ayar_app/features/home/providers/home_providers.dart';
 import 'package:ayar_app/features/home/view/widgets/metal_ticker_widgets.dart';
 import 'package:ayar_app/features/home/view/widgets/quick_buy_category_card.dart';
+import 'package:ayar_app/features/home/view/widgets/trading_view_quote_widget.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -50,6 +51,32 @@ class HomeTab extends ConsumerWidget {
           onBellTap: () => NotificationLauncher.open(context),
           onGoldTap: () => GoldGptBottomSheet.show(context),
           countdownSeconds: metalState.secondsLeft,
+        ),
+        SliverToBoxAdapter(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AyarSpacing.lg,
+              vertical: AyarSpacing.xs,
+            ),
+            child: Row(
+              children: [
+                if (!hasCoreData)
+                  const _QuoteCardSkeleton()
+                else ...[
+                  TradingViewQuoteWidget(
+                    data: goldData!,
+                    metal: MetalType.gold,
+                  ),
+                  const SizedBox(width: AyarSpacing.sm),
+                  TradingViewQuoteWidget(
+                    data: silverData!,
+                    metal: MetalType.silver,
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
         SliverToBoxAdapter(
           child: AnimatedSwitcher(
@@ -186,6 +213,29 @@ class _DualCardSkeleton extends StatelessWidget {
         AyarShimmer.box(height: 60, radius: BorderRadius.circular(12)),
         const SizedBox(height: AyarSpacing.md),
         AyarShimmer.box(height: 60, radius: BorderRadius.circular(12)),
+      ],
+    );
+  }
+}
+
+class _QuoteCardSkeleton extends StatelessWidget {
+  const _QuoteCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        AyarShimmer.box(
+          width: 340,
+          height: 116,
+          radius: BorderRadius.circular(18),
+        ),
+        const SizedBox(width: AyarSpacing.sm),
+        AyarShimmer.box(
+          width: 340,
+          height: 116,
+          radius: BorderRadius.circular(18),
+        ),
       ],
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:ayar_app/features/language/controller/language_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -38,24 +40,28 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final panelWidth = (constraints.maxWidth * 0.88).clamp(
-                320.0,
-                520.0,
-              );
-              final panelHeight = (constraints.maxHeight * 0.84).clamp(
-                520.0,
-                760.0,
-              );
+              final minWidth = math.min(340.0, constraints.maxWidth);
+              final maxWidth = math.min(620.0, constraints.maxWidth);
+              final panelWidth = (constraints.maxWidth * 0.96)
+                  .clamp(minWidth, maxWidth)
+                  .toDouble();
+              final minHeight = math.min(520.0, constraints.maxHeight);
+              final maxHeight = math.min(880.0, constraints.maxHeight);
+              final panelHeight = (constraints.maxHeight * 0.94)
+                  .clamp(minHeight, maxHeight)
+                  .toDouble();
+              final borderRadius =
+                  (panelWidth * 0.12).clamp(36.0, 60.0).toDouble();
               return Center(
                 child: Container(
                   width: panelWidth,
                   height: panelHeight,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 36,
+                    horizontal: 24,
+                    vertical: 26,
                   ),
                   decoration: AyarTheme.panelDecoration(
-                    borderRadius: 60,
+                    borderRadius: borderRadius,
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,

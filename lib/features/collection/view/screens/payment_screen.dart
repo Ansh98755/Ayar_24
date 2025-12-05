@@ -4,9 +4,14 @@ import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 
 class PaymentView extends StatefulWidget {
-  const PaymentView({super.key, required this.onNext});
+  const PaymentView({
+    super.key,
+    required this.onSubmit,
+    this.submitLabel = 'Proceed',
+  });
 
-  final VoidCallback onNext;
+  final VoidCallback onSubmit;
+  final String submitLabel;
 
   @override
   State<PaymentView> createState() => _PaymentViewState();
@@ -47,8 +52,8 @@ class _PaymentViewState extends State<PaymentView> {
         _BottomTotalBar(
           label: 'Grand Total',
           value: '361.245 KWD',
-          buttonLabel: 'Proceed',
-          onTap: widget.onNext,
+          buttonLabel: widget.submitLabel,
+          onTap: widget.onSubmit,
         ),
       ],
     );

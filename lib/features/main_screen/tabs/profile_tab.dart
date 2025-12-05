@@ -16,6 +16,60 @@ class ProfileTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(appSessionControllerProvider);
+    final isLoggedIn = session.valueOrNull?.loggedIn ?? false;
+    final primaryItems = [
+      _MenuData(Icons.person_outline, 'My Profile', _builders.myProfile),
+      _MenuData(
+        Icons.receipt_long_outlined,
+        'Order History',
+        _builders.orderHistory,
+      ),
+      _MenuData(
+        Icons.verified_user_outlined,
+        'Verification Status',
+        _builders.verificationStatus,
+      ),
+      _MenuData(
+        Icons.account_balance_outlined,
+        'My Bank Accounts',
+        _builders.bankAccounts,
+      ),
+      _MenuData(Icons.location_on_outlined, 'Addresses', _builders.addresses),
+      _MenuData(
+        Icons.delivery_dining,
+        'Delivery Delegates',
+        _builders.deliveryDelegates,
+      ),
+      _MenuData(
+        Icons.account_tree_outlined,
+        'Ayar24 Accounts',
+        _builders.ayar24Accounts,
+      ),
+      _MenuData(
+        Icons.calculate_outlined,
+        'Price Calculator',
+        _builders.priceCalculator,
+      ),
+      _MenuData(Icons.info_outline, 'About Us', _builders.aboutUs),
+      _MenuData(Icons.question_answer_outlined, 'FAQs', _builders.faqs),
+      _MenuData(
+        Icons.description_outlined,
+        'Terms & Conditions',
+        _builders.terms,
+      ),
+      _MenuData(
+        Icons.privacy_tip_outlined,
+        'Privacy Policy',
+        _builders.privacy,
+      ),
+    ];
+    final trailingItems = [
+      _MenuData(Icons.translate, 'Language', _builders.language),
+      _MenuData(Icons.lock_outline, 'Security', _builders.security),
+      _MenuData(Icons.devices_other, 'Devices', _builders.devices),
+    ];
+
     return CustomScrollView(
       key: const PageStorageKey('profile-tab'),
       slivers: [
@@ -30,93 +84,26 @@ class ProfileTab extends ConsumerWidget {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
           sliver: SliverToBoxAdapter(
-            child: _ProfileMenuGrid(
-              trailingRowCount: 3,
-              items: [
-                _MenuData(
-                  Icons.person_outline,
-                  'My Profile',
-                  _builders.myProfile,
-                ),
-                _MenuData(
-                  Icons.receipt_long_outlined,
-                  'Order History',
-                  _builders.orderHistory,
-                ),
-                _MenuData(
-                  Icons.verified_user_outlined,
-                  'Verification Status',
-                  _builders.verificationStatus,
-                ),
-                _MenuData(
-                  Icons.account_balance_outlined,
-                  'My Bank Accounts',
-                  _builders.bankAccounts,
-                ),
-                _MenuData(
-                  Icons.location_on_outlined,
-                  'Addresses',
-                  _builders.addresses,
-                ),
-                _MenuData(
-                  Icons.delivery_dining,
-                  'Delivery Delegates',
-                  _builders.deliveryDelegates,
-                ),
-                _MenuData(
-                  Icons.account_tree_outlined,
-                  'Ayar24 Accounts',
-                  _builders.ayar24Accounts,
-                ),
-                _MenuData(
-                  Icons.calculate_outlined,
-                  'Price Calculator',
-                  _builders.priceCalculator,
-                ),
-                _MenuData(Icons.info_outline, 'About Us', _builders.aboutUs),
-                _MenuData(
-                  Icons.question_answer_outlined,
-                  'FAQs',
-                  _builders.faqs,
-                ),
-                _MenuData(
-                  Icons.description_outlined,
-                  'Terms & Conditions',
-                  _builders.terms,
-                ),
-                _MenuData(
-                  Icons.privacy_tip_outlined,
-                  'Privacy Policy',
-                  _builders.privacy,
-                ),
-                _MenuData(Icons.translate, 'Language', _builders.language),
-                _MenuData(Icons.lock_outline, 'Security', _builders.security),
-                _MenuData(Icons.devices_other, 'Devices', _builders.devices),
-              ],
+            child: _ProfileMenuGrid(items: primaryItems),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverToBoxAdapter(
+            child: _TrailingActionsRow(items: trailingItems),
+          ),
+        ),
+        if (isLoggedIn)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, AyarSpacing.md, 20, 80),
+            sliver: SliverToBoxAdapter(
+              child: _LogoutBar(onTap: () => _handleLogout(context, ref)),
             ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final padding = constraints.maxWidth * 0.2;
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  padding,
-                  AyarSpacing.md,
-                  padding,
-                  AyarSpacing.xl,
-                ),
-                child: AyarButton(
-                  label: 'Logout',
-                  onPressed: () => _handleLogout(context, ref),
-                ),
-              );
-            },
-          ),
-        ),
+          )
+        else
+          const SliverToBoxAdapter(child: SizedBox(height: 120)),
       ],
     );
   }
@@ -238,6 +225,9 @@ class _ProfileMenuGrid extends StatelessWidget {
 }
 
 Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
+  final confirm = await _showLogoutDialog(context);
+  if (confirm != true) return;
+
   final router = ref.read(appRouterProvider);
   ref.read(authFlowControllerProvider.notifier).reset();
   ref.read(kycControllerProvider.notifier).reset();
@@ -246,6 +236,106 @@ Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
   router.navigatorKey.currentState?.pushNamedAndRemoveUntil(
     AppRouter.language,
     (route) => false,
+  );
+}
+
+Future<bool?> _showLogoutDialog(BuildContext context) {
+  return showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) {
+      return Dialog(
+        backgroundColor: const Color(0xFF3A3A3A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [const Color(0xFFEDEDED), const Color(0xFFCFCFCF)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.logout_rounded,
+                    color: Color(0xFFE05B4C),
+                    size: 30,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Are you sure,',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'You want to Logout?',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white.withOpacity(0.9),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        backgroundColor: const Color(0xFFF8E68A),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      child: Text(
+                        'No',
+                        style: AyarTheme.body.copyWith(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        side: const BorderSide(color: Color(0xFFE05B4C)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      child: Text(
+                        'Yes',
+                        style: AyarTheme.body.copyWith(
+                          color: const Color(0xFFE05B4C),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }
 
@@ -332,6 +422,132 @@ class _ProfileMenuTile extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TrailingActionsRow extends StatelessWidget {
+  const _TrailingActionsRow({required this.items});
+
+  final List<_MenuData> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2F2F2F),
+        borderRadius: BorderRadius.circular(AyarRadii.lg),
+        border: Border.all(color: Colors.white.withOpacity(0.04)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          for (int i = 0; i < items.length; i++) ...[
+            Expanded(child: _TrailingActionCard(data: items[i])),
+            if (i < items.length - 1) const SizedBox(width: AyarSpacing.sm),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TrailingActionCard extends StatelessWidget {
+  const _TrailingActionCard({required this.data});
+
+  final _MenuData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(AyarRadii.md),
+      onTap:
+          () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: data.builder)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF3A3A3A),
+          borderRadius: BorderRadius.circular(AyarRadii.md),
+          border: Border.all(color: Colors.white.withOpacity(0.08)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.25),
+              blurRadius: 10,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(data.icon, color: Colors.white70),
+                const SizedBox(height: 6),
+                Text(
+                  data.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AyarTheme.body.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+            Icon(Icons.chevron_right, color: Colors.white70),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LogoutBar extends StatelessWidget {
+  const _LogoutBar({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(AyarRadii.lg),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF3A3A3A),
+          borderRadius: BorderRadius.circular(AyarRadii.lg),
+          border: Border.all(color: Colors.white.withOpacity(0.06)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.logout_rounded, color: Color(0xFFE05B4C)),
+            const SizedBox(width: 8),
+            Text(
+              'Log Out',
+              style: AyarTheme.body.copyWith(
+                color: const Color(0xFFE05B4C),
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
+            ),
+          ],
         ),
       ),
     );

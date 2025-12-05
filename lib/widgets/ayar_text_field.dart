@@ -20,6 +20,8 @@ class AyarTextField extends StatelessWidget {
     this.textAlign,
     this.obscureText = false,
     this.inputFormatters,
+    this.backgroundColor,
+    this.borderless = false,
   });
 
   final TextEditingController controller;
@@ -37,6 +39,8 @@ class AyarTextField extends StatelessWidget {
   final TextAlign? textAlign;
   final bool obscureText;
   final List<TextInputFormatter>? inputFormatters;
+  final Color? backgroundColor;
+  final bool borderless;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +72,7 @@ class AyarTextField extends StatelessWidget {
             hintText: hintText,
             hintStyle: AyarTheme.hint,
             filled: true,
-            fillColor: AyarTheme.surface,
+            fillColor: backgroundColor ?? AyarTheme.surface,
             contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             prefixIcon: prefix == null
                 ? null
@@ -87,22 +91,37 @@ class AyarTextField extends StatelessWidget {
                     child: suffix,
                   ),
             suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: AyarTheme.outline.withOpacity(0.4),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AyarTheme.gold, width: 1.4),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: AyarTheme.outline.withOpacity(0.2),
-              ),
-            ),
+            enabledBorder: borderless
+                ? OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.transparent),
+                )
+                : OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AyarTheme.outline.withOpacity(0.4),
+                  ),
+                ),
+            focusedBorder: borderless
+                ? OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.transparent),
+                )
+                : OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AyarTheme.gold, width: 1.4),
+                ),
+            disabledBorder: borderless
+                ? OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.transparent),
+                )
+                : OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AyarTheme.outline.withOpacity(0.2),
+                  ),
+                ),
             errorText: errorText,
             errorStyle: AyarTheme.hint.copyWith(color: AyarTheme.warning),
           ),

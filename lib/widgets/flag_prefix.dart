@@ -18,34 +18,26 @@ class FlagPrefix extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final flag = _buildFlag();
-    final content = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AyarTheme.outline.withOpacity(0.4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          flag,
-          const SizedBox(width: 8),
-          Text(
-            dialCode,
-            style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
-          ),
-          if (onTap != null) ...[
-            const SizedBox(width: 6),
-            Icon(Icons.keyboard_arrow_down, color: AyarTheme.textSecondary),
-          ],
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        flag,
+        const SizedBox(width: 8),
+        Text(
+          dialCode,
+          style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+        ),
+        if (onTap != null) ...[
+          const SizedBox(width: 6),
+          Icon(Icons.keyboard_arrow_down, color: AyarTheme.textSecondary),
         ],
-      ),
+      ],
     );
 
     if (onTap == null) return content;
     return InkWell(
       onTap: loading ? null : onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: content,
     );
   }

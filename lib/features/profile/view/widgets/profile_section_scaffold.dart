@@ -33,16 +33,13 @@ class ProfileSectionScaffold extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: AyarAppBar(
-                onRefresh: onRefresh,
-                refreshLabel: refreshLabel ?? 'Refreshed Prices in 15 Secs',
-                countdownSeconds: countdownSeconds,
-              ),
+            AyarAppBar(
+              onRefresh: onRefresh,
+              refreshLabel: refreshLabel ?? 'Refreshed Prices in 15 Secs',
+              countdownSeconds: countdownSeconds,
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
               child: ProfileSectionHeader(
                 icon: icon,
                 title: title,
@@ -52,7 +49,7 @@ class ProfileSectionScaffold extends StatelessWidget {
             const SizedBox(height: 16),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: child,
               ),
             ),
