@@ -1,9 +1,12 @@
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/auth/model/login_sheet_result.dart';
 import 'package:ayar_app/features/auth/repository/auth_repository.dart';
+import 'package:ayar_app/features/auth/utils/kyc_requirement.dart';
 import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/country_selector.dart';
@@ -70,22 +73,26 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
 
   Future<void> _editPhone() async {
     final currentPhone = ref.read(authFlowControllerProvider).phoneNumber;
-    final updated = await widget.router.openLoginSheet(
+    final result = await widget.router.openLoginSheet(
       context: context,
       initialPhone: currentPhone,
       onSkip: _goToMain,
     );
-    if (updated == null || !mounted) return;
+    if (!mounted || result == null) return;
+    if (!result.kycRequired) {
+      _goToMain();
+      return;
+    }
     ref
         .read(authFlowControllerProvider.notifier)
         .initializeOtpFlow(
-          phoneNumber: updated,
+          phoneNumber: result.phoneNumber,
           inlineBoxes: widget.inlineBoxes,
         );
     Navigator.of(context).pushReplacementNamed(
       AppRouter.otp,
       arguments: OtpArguments(
-        phoneNumber: updated,
+        phoneNumber: result.phoneNumber,
         inlineBoxes: widget.inlineBoxes,
       ),
     );
@@ -112,11 +119,9 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
       ref.read(authFlowControllerProvider.notifier).startTimer();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Failed to resend OTP. Please try again.'),
-          backgroundColor: AyarTheme.danger,
-        ),
+      await showApiErrorDialog(
+        context,
+        message: 'Failed to resend OTP. Please try again.',
       );
     } finally {
       if (mounted) {
@@ -142,6 +147,19 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
         dialCode: country.normalizedDialCode,
       );
       await session.setAuthToken(result.token);
+      final kycCheck = await checkKycRequirement(
+        ref: ref,
+        token: result.token,
+      );
+      if (!kycCheck.kycRequired) {
+        await session.markLoggedIn();
+        if (!mounted) return;
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRouter.main,
+          (route) => false,
+        );
+        return;
+      }
       if (!mounted) return;
       Navigator.of(context).pushNamed(
         AppRouter.kyc,
@@ -150,11 +168,9 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
     } catch (error) {
       _shakeController.forward(from: 0);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Invalid OTP. Please try again.'),
-          backgroundColor: AyarTheme.danger,
-        ),
+      await showApiErrorDialog(
+        context,
+        message: 'Invalid OTP. Please try again.',
       );
     } finally {
       if (mounted) {

@@ -18,15 +18,19 @@ class OnboardingTwoScreen extends ConsumerWidget {
         .read(appSessionControllerProvider.notifier)
         .markOnboardingComplete();
     final currentPhone = '';
-    final phone = await router.openLoginSheet(
+    final result = await router.openLoginSheet(
       context: context,
       initialPhone: currentPhone.isEmpty ? null : currentPhone,
       onSkip: () => _handleSkip(context, ref),
     );
-    if (phone == null || !context.mounted) return;
+    if (result == null || !context.mounted) return;
+    if (!result.kycRequired) return;
     Navigator.of(
       context,
-    ).pushNamed(AppRouter.kyc, arguments: KycArguments(phoneNumber: phone));
+    ).pushNamed(
+      AppRouter.kyc,
+      arguments: KycArguments(phoneNumber: result.phoneNumber),
+    );
   }
 
   Future<void> _handleSkip(BuildContext context, WidgetRef ref) async {

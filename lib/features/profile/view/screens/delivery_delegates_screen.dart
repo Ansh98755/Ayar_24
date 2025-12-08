@@ -6,6 +6,11 @@ import 'package:ayar_app/features/profile/view/widgets/profile_section_header.da
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:ayar_app/core/providers/app_router_provider.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
+import 'package:ayar_app/router/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class DeliveryDelegatesScreen extends ConsumerStatefulWidget {
@@ -22,23 +27,64 @@ class _DeliveryDelegatesScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref
-          .read(deliveryDelegatesControllerProvider.notifier)
-          .loadDelegates();
+      final loggedIn =
+          ref.read(appSessionControllerProvider).valueOrNull?.loggedIn ?? false;
+      if (loggedIn) {
+        ref
+            .read(deliveryDelegatesControllerProvider.notifier)
+            .loadDelegates();
+      }
     });
+  }
+
+  Future<void> _promptLogin(BuildContext context) async {
+    final router = ref.read(appRouterProvider);
+    final result = await router.openLoginSheet(context: context);
+    if (result == null) return;
+    if (result.kycRequired) {
+      if (!mounted) return;
+      Navigator.of(context).pushNamed(
+        AppRouter.kyc,
+        arguments: KycArguments(phoneNumber: result.phoneNumber),
+      );
+      return;
+    }
+    await ref.read(appSessionControllerProvider.notifier).markLoggedIn();
+    await ref
+        .read(deliveryDelegatesControllerProvider.notifier)
+        .loadDelegates(force: true);
   }
 
   @override
   Widget build(BuildContext context) {
+    final session = ref.watch(appSessionControllerProvider);
+    final loggedIn = session.valueOrNull?.loggedIn ?? false;
+    if (!loggedIn) {
+      return ProfileSectionScaffold(
+        title: 'Delivery Delegates',
+        icon: Icons.local_shipping_outlined,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Login required to manage delegates.',
+                style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+              ),
+              const SizedBox(height: 12),
+              AyarButton(
+                label: 'Login',
+                onPressed: () => _promptLogin(context),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final state = ref.watch(deliveryDelegatesControllerProvider);
     ref.listen(deliveryDelegatesControllerProvider, (previous, next) {
       if (next.error != null && next.error != previous?.error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.error!),
-            backgroundColor: AyarTheme.danger,
-          ),
-        );
+        showApiErrorDialog(context, message: next.error!);
       }
     });
 

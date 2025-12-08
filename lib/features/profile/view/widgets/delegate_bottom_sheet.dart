@@ -7,6 +7,7 @@ import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -175,12 +176,7 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Upload failed'),
-          backgroundColor: AyarTheme.danger,
-        ),
-      );
+      await showApiErrorDialog(context, message: 'Upload failed');
     }
   }
 

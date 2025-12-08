@@ -18,6 +18,7 @@ class ProfileTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(appSessionControllerProvider);
     final isLoggedIn = session.valueOrNull?.loggedIn ?? false;
+    final hasToken = session.valueOrNull?.authToken?.isNotEmpty ?? false;
     final primaryItems = [
       _MenuData(Icons.person_outline, 'My Profile', _builders.myProfile),
       _MenuData(
@@ -95,15 +96,13 @@ class ProfileTab extends ConsumerWidget {
             child: _TrailingActionsRow(items: trailingItems),
           ),
         ),
-        if (isLoggedIn)
+        if (isLoggedIn && hasToken)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, AyarSpacing.md, 20, 80),
             sliver: SliverToBoxAdapter(
               child: _LogoutBar(onTap: () => _handleLogout(context, ref)),
             ),
-          )
-        else
-          const SliverToBoxAdapter(child: SizedBox(height: 120)),
+          ),
       ],
     );
   }

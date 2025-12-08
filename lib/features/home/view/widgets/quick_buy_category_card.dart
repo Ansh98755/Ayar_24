@@ -1,29 +1,23 @@
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/features/home/repository/home_repository.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class QuickBuyCategoryCard extends StatefulWidget {
-  const QuickBuyCategoryCard({
-    super.key,
-    required this.item,
-    required this.onBuyNow,
-    required this.onAddToCart,
-    this.onDecrement,
-  });
+class QuickBuyCategoryCard extends ConsumerStatefulWidget {
+  const QuickBuyCategoryCard({super.key, required this.item});
 
   final QuickBuyItem item;
-  final ValueChanged<CategoryProduct> onBuyNow;
-  final ValueChanged<CategoryProduct> onAddToCart;
-  final ValueChanged<CategoryProduct>? onDecrement;
 
   @override
-  State<QuickBuyCategoryCard> createState() => _QuickBuyCategoryCardState();
+  ConsumerState<QuickBuyCategoryCard> createState() =>
+      _QuickBuyCategoryCardState();
 }
 
-class _QuickBuyCategoryCardState extends State<QuickBuyCategoryCard> {
+class _QuickBuyCategoryCardState
+    extends ConsumerState<QuickBuyCategoryCard> {
   int _currentIndex = 0;
-  int _quantity = 0;
 
   Widget _buildImage(CategoryProduct? currentProduct) {
     final imageUrl =
@@ -75,6 +69,9 @@ class _QuickBuyCategoryCardState extends State<QuickBuyCategoryCard> {
     final products = widget.item.products;
     final currentProduct =
         products.isNotEmpty ? products[_currentIndex % products.length] : null;
+    final cart = ref.watch(cartControllerProvider);
+    final currentQuantity =
+        currentProduct != null ? cart.quantityForProduct(currentProduct.id) : 0;
 
     return Container(
       decoration: BoxDecoration(
@@ -245,10 +242,13 @@ class _QuickBuyCategoryCardState extends State<QuickBuyCategoryCard> {
                     child: IconButton(
                       onPressed: currentProduct != null
                           ? () {
-                              widget.onAddToCart(currentProduct);
-                              setState(() {
-                                _quantity++;
-                              });
+                              if (cart.isUpdating) return;
+                              ref
+                                  .read(cartControllerProvider)
+                                  .incrementProduct(
+                                    currentProduct,
+                                    context: context,
+                                  );
                             }
                           : null,
                       icon: const Icon(
@@ -263,7 +263,7 @@ class _QuickBuyCategoryCardState extends State<QuickBuyCategoryCard> {
                       padding: EdgeInsets.zero,
                     ),
                   ),
-                  if (_quantity > 0)
+                  if (currentQuantity > 0)
                     Positioned(
                       right: -2,
                       top: -2,
@@ -289,14 +289,18 @@ class _QuickBuyCategoryCardState extends State<QuickBuyCategoryCard> {
               // Right side: Buy Now (when empty) or quantity controls (when added)
               Expanded(
                 child:
-                    _quantity == 0
+                    currentQuantity == 0
                         ? OutlinedButton(
                             onPressed: currentProduct != null
                                 ? () {
-                                    widget.onBuyNow(currentProduct);
-                                    setState(() {
-                                      _quantity = 1;
-                                    });
+                                    if (cart.isUpdating) return;
+                                    ref
+                                        .read(cartControllerProvider)
+                                        .addProduct(
+                                          currentProduct,
+                                          quantity: 1,
+                                          context: context,
+                                        );
                                   }
                                 : null,
                             style: OutlinedButton.styleFrom(
@@ -331,18 +335,19 @@ class _QuickBuyCategoryCardState extends State<QuickBuyCategoryCard> {
                                   icon: Icons.remove,
                                   onTap: () {
                                     if (currentProduct == null) return;
-                                    widget.onDecrement?.call(currentProduct);
-                                    setState(() {
-                                      if (_quantity > 0) {
-                                        _quantity--;
-                                      }
-                                    });
+                                    if (cart.isUpdating) return;
+                                    ref
+                                        .read(cartControllerProvider)
+                                        .decrementProduct(
+                                          currentProduct,
+                                          context: context,
+                                        );
                                   },
                                 ),
                                 Expanded(
                                   child: Center(
                                     child: Text(
-                                      '$_quantity',
+                                      '$currentQuantity',
                                       style: AyarTheme.title.copyWith(
                                         fontSize: 14,
                                       ),
@@ -353,10 +358,13 @@ class _QuickBuyCategoryCardState extends State<QuickBuyCategoryCard> {
                                   icon: Icons.add,
                                   onTap: () {
                                     if (currentProduct == null) return;
-                                    widget.onAddToCart(currentProduct);
-                                    setState(() {
-                                      _quantity++;
-                                    });
+                                    if (cart.isUpdating) return;
+                                    ref
+                                        .read(cartControllerProvider)
+                                        .incrementProduct(
+                                          currentProduct,
+                                          context: context,
+                                        );
                                   },
                                 ),
                               ],

@@ -1196,6 +1196,258 @@
 							"body": "[\n    {\n        \"Id\": 121,\n        \"Name\": \"Kuwait\",\n        \"Iso\": \"KW\",\n        \"DialCode\": \"965\"\n    },\n    {\n        \"Id\": 104,\n        \"Name\": \"India\",\n        \"Iso\": \"IN\",\n        \"DialCode\": \"91\"\n    }\n]"
 						}
 					]
+				},
+				{
+					"name": "Get Contact Us",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Common/ContactUs",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Common",
+								"ContactUs"
+							]
+						},
+						"description": "Get contact us form model. Returns ContactUsDto with Email, FullName (pre-filled if customer is logged in), SubjectEnabled, and DisplayCaptcha. Available even when store is closed."
+					},
+					"response": [
+						{
+							"name": "Get Contact Us",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Common/ContactUs",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Common",
+										"ContactUs"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 08:45:16 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=719da657-400c-4111-b7cf-8fc9e971cf49; expires=Tue, 08 Dec 2026 08:45:16 GMT; path=/; httponly"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=GUznCPbOIHQwrILdXDTaO%2BnS8VUNuqL2may4TEqVl5jCxHQ5uP7I9llEW2NoO6WkJ3VYLFBs%2BGjGfrG0DhuBQYMQad78DrJL1EN8uvp7koXqRJWlLqfIpRdiVb7epC1JZaWtGIivXp0ZzSk%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaafc525f1265f4-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Email\": null,\n    \"FullName\": \"\",\n    \"SubjectEnabled\": false,\n    \"DisplayCaptcha\": false\n}"
+						}
+					]
+				},
+				{
+					"name": "Submit Contact Us",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"FullName\": \"John Doe\",\n    \"Email\": \"john.doe@example.com\",\n    \"Subject\": \"General Inquiry\",\n    \"Enquiry\": \"I would like to know more about your products.\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/Common/ContactUs",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"Common",
+								"ContactUs"
+							]
+						},
+						"description": "Submit contact us form. Request body uses ContactUsRequestDto. Subject is optional if SubjectEnabled is false. Returns success message on successful submission. Available to anonymous users."
+					},
+					"response": [
+						{
+							"name": "Submit Contact Us",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"FullName\": \"John Doe\",\n    \"Email\": \"john.doe@example.com\",\n    \"Subject\": \"General Inquiry\",\n    \"Enquiry\": \"I would like to know more about your products.\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/Common/ContactUs",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"Common",
+										"ContactUs"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 08:45:31 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=719da657-400c-4111-b7cf-8fc9e971cf49; expires=Tue, 08 Dec 2026 08:45:30 GMT; path=/; httponly"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Dar-KW%7Cuic%3Dar-KW; expires=Tue, 08 Dec 2026 08:45:30 GMT; path=/"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=hCJQUlx60cgxVgvFe7iZ5RE7QqHY92dSmydb6xJA4KsK2MSy9ngH1bLBgbRm4rYf1L2ImOyrL%2FPki15ywMva8OCHAJi19eLYZ0HKcnyhvPyucZjeZKpgN4ydKqfuyNisUc8HIsCOyOR0eJk%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaafcab2e3265f4-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"تم إرسال استفسارك بنجاح إلى صاحب المتجر.\"\n}"
+						}
+					]
 				}
 			],
 			"description": "Common endpoints for language management"
@@ -2275,7 +2527,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -2421,7 +2673,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -2575,7 +2827,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -2729,7 +2981,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -2891,7 +3143,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -3019,7 +3271,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -3153,7 +3405,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -3287,7 +3539,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -3441,7 +3693,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -3595,7 +3847,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -3725,7 +3977,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -3847,7 +4099,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -3973,7 +4225,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -4119,7 +4371,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -4273,7 +4525,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -4403,7 +4655,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -4545,7 +4797,7 @@
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "",
+							"_postman_previewlanguage": null,
 							"header": [
 								{
 									"key": "Date",
@@ -4623,6 +4875,1018 @@
 				}
 			],
 			"description": "Delivery delegate endpoints for managing customer delivery delegates"
+		},
+		{
+			"name": "Shopping Cart",
+			"item": [
+				{
+					"name": "Get Cart",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/ShoppingCart/GetCart",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"ShoppingCart",
+								"GetCart"
+							]
+						},
+						"description": "Get the current shopping cart with all items, totals, and warnings.\n\n**Endpoint:** `GET /api/app/ShoppingCart/GetCart`\n\n**Authentication:** Required (JWT token)\n\n**Response:** Returns `CartDto` containing:\n- Items: List of cart items with product details, prices, quantities\n- SubTotal: Formatted subtotal string\n- SubTotalValue: Subtotal decimal value\n- OrderTotal: Formatted order total string\n- OrderTotalValue: Order total decimal value\n- TotalProducts: Total number of products in cart\n- IsEditable: Whether cart can be edited\n- Warnings: List of warnings\n- MinOrderSubtotalWarning: Minimum order subtotal warning if applicable"
+					},
+					"response": [
+						{
+							"name": "Get Cart",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/ShoppingCart/GetCart",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"ShoppingCart",
+										"GetCart"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 07:16:29 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; expires=Tue, 08 Dec 2026 07:16:29 GMT; path=/; httponly"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; expires=Tue, 08 Dec 2026 07:16:29 GMT; path=/"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=zMJOdO0OKGvyi4BY4Z8Hu5XI%2F9QYRey8sViN3cY6zo7Xj7kW9%2BCyOmh4UefWaDiNkWJSdfF%2FTlrZF7ZVwgwp4z6sVnjVlLBU4cYNc99IhH17OyFamUX0tejxlo%2FZChcGudtq6rS4KtkmP1Y%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaa7a3f9e66c745-EWR"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Items\": [],\n    \"SubTotal\": \"\",\n    \"SubTotalValue\": 0,\n    \"OrderTotal\": \"\",\n    \"OrderTotalValue\": 0,\n    \"TotalProducts\": 0,\n    \"IsEditable\": false,\n    \"Warnings\": [],\n    \"MinOrderSubtotalWarning\": null\n}"
+						},
+						{
+							"name": "Get Cart",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/ShoppingCart/GetCart",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"ShoppingCart",
+										"GetCart"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 08:43:47 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; expires=Tue, 08 Dec 2026 08:43:46 GMT; path=/; httponly"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; expires=Tue, 08 Dec 2026 08:43:46 GMT; path=/"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=P3IvgZS3Ud6udxW5nwrwGvJJCYhnUebAfxIz7Tneu%2FEdZmzhCTz9RnZkFW6KcH0hge1jZJr3NKzhjTo4Jvj9nE2756hbwtdIDoOkCkJiZCvLqn7kXAk4aN6ArD%2BRSxdCrnUTSLpuukzpy%2B4%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaafa20faec65f4-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Items\": [\n        {\n            \"Id\": 73,\n            \"ProductId\": 56,\n            \"ProductName\": \"5 gram Round Purity 999.9\",\n            \"ProductSeName\": \"5-gram-round-purity-9999\",\n            \"Sku\": \"70089\",\n            \"PictureUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000117_5-gram-round-purity-9999_80.jpeg\",\n            \"UnitPrice\": \"237.710 KWD\",\n            \"UnitPriceValue\": 237.71,\n            \"SubTotal\": \"237.710 KWD\",\n            \"SubTotalValue\": 237.71,\n            \"Quantity\": 1,\n            \"AttributeInfo\": \"\",\n            \"AllowItemEditing\": false,\n            \"Warnings\": []\n        }\n    ],\n    \"SubTotal\": \"237.710 KWD\",\n    \"SubTotalValue\": 237.71,\n    \"OrderTotal\": \"237.710 KWD\",\n    \"OrderTotalValue\": 237.71,\n    \"TotalProducts\": 1,\n    \"IsEditable\": true,\n    \"Warnings\": [],\n    \"MinOrderSubtotalWarning\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Cart Summary",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/ShoppingCart/GetCartSummary",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"ShoppingCart",
+								"GetCartSummary"
+							]
+						},
+						"description": "Get cart summary for mini cart display.\n\n**Endpoint:** `GET /api/app/ShoppingCart/GetCartSummary`\n\n**Authentication:** Required (JWT token)\n\n**Response:** Returns `CartSummaryDto` containing:\n- Items: List of cart items (simplified)\n- TotalProducts: Total number of products\n- SubTotal: Formatted subtotal\n- SubTotalValue: Subtotal decimal value\n- DisplayShoppingCartButton: Whether to show shopping cart button\n- DisplayCheckoutButton: Whether to show checkout button"
+					},
+					"response": [
+						{
+							"name": "Get Cart Summary",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/ShoppingCart/GetCartSummary",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"ShoppingCart",
+										"GetCartSummary"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": null,
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 07:16:40 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; expires=Tue, 08 Dec 2026 07:16:40 GMT; path=/; httponly"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=ceF9N5fW7ps%2FRBjBmdxdecHUMkwJxKI1JpLB01%2BSPsnqVlpJLL3ZFyNFR2QQrICoxYjw6zCKN2Ls1w%2Fvsf1cGFwf0lWst%2Bm8XKDUhZQ%2BtioI9LEu12TURC0jkjX%2FsD9zfAOLHp6PhXPP6YI%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaa7a8a581ec745-EWR"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Items\": [],\n    \"TotalProducts\": 0,\n    \"SubTotal\": null,\n    \"SubTotalValue\": 0,\n    \"DisplayShoppingCartButton\": true,\n    \"DisplayCheckoutButton\": false\n}"
+						},
+						{
+							"name": "Get Cart Summary",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/ShoppingCart/GetCartSummary",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"ShoppingCart",
+										"GetCartSummary"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 08:43:39 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; expires=Tue, 08 Dec 2026 08:43:38 GMT; path=/; httponly"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; expires=Tue, 08 Dec 2026 08:43:38 GMT; path=/"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=D8sJ3TFnOcSdHq9nX36xeZpvUsKlDLbCM%2BnJJpeu4Go5H4o3E%2Fo6%2FNO80%2Fpeodhees%2FYzIjZnaKIFZb00WVKf6ueUIRIhTpoFqMT1yERr2m6Ju%2BDF7Pz8yv8%2B3ric2s3YnZPtbEumzEZWhA%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaaf9ed5e2a65f4-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Items\": [\n        {\n            \"Id\": 73,\n            \"ProductId\": 56,\n            \"ProductName\": \"5 gram Round Purity 999.9\",\n            \"ProductSeName\": \"5-gram-round-purity-9999\",\n            \"Sku\": null,\n            \"PictureUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000117_5-gram-round-purity-9999_70.jpeg\",\n            \"UnitPrice\": \"237.710 KWD\",\n            \"UnitPriceValue\": 237.71,\n            \"SubTotal\": null,\n            \"SubTotalValue\": 0,\n            \"Quantity\": 1,\n            \"AttributeInfo\": \"\",\n            \"AllowItemEditing\": false,\n            \"Warnings\": []\n        }\n    ],\n    \"TotalProducts\": 1,\n    \"SubTotal\": \"237.710 KWD\",\n    \"SubTotalValue\": 237.71,\n    \"DisplayShoppingCartButton\": true,\n    \"DisplayCheckoutButton\": false\n}"
+						}
+					]
+				},
+				{
+					"name": "Add To Cart",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"productId\": 56,\n    \"quantity\": 1,\n    \"attributesXml\": \"\",\n    \"customerEnteredPrice\": \"237.700\",\n    \"rentalStartDate\": null,\n    \"rentalEndDate\": null\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/ShoppingCart/AddToCart",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"ShoppingCart",
+								"AddToCart"
+							]
+						},
+						"description": "Add a product to the shopping cart.\n\n**Endpoint:** `POST /api/app/ShoppingCart/AddToCart`\n\n**Authentication:** Required (JWT token)\n\n**Request Body:**\n- `productId` (int, required): Product ID to add\n- `quantity` (int, optional): Quantity to add (default: 1)\n- `attributesXml` (string, optional): Product attributes in XML format\n- `customerEnteredPrice` (decimal?, optional): Customer entered price (for products with custom pricing)\n- `rentalStartDate` (DateTime?, optional): Rental start date (for rental products)\n- `rentalEndDate` (DateTime?, optional): Rental end date (for rental products)\n\n**Response:** Returns updated `CartDto` on success, or error message on failure.\n\n**Example:**\n```json\n{\n    \"productId\": 1,\n    \"quantity\": 2\n}\n```"
+					},
+					"response": [
+						{
+							"name": "Add To Cart",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"productId\": 56,\n    \"quantity\": 1,\n    \"attributesXml\": \"\",\n    \"customerEnteredPrice\": \"237.700\",\n    \"rentalStartDate\": null,\n    \"rentalEndDate\": null\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/ShoppingCart/AddToCart",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"ShoppingCart",
+										"AddToCart"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 08:43:20 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; expires=Tue, 08 Dec 2026 08:43:18 GMT; path=/; httponly"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; expires=Tue, 08 Dec 2026 08:43:19 GMT; path=/"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=iQGCgMro%2BH957cSo%2Fo1RtYr16FokQXavBskSIXbYsgHM5ne2c%2B0iqhUPZbYFMNTn%2FrknSBnkAfyIcrXArrQAjFBlwhuxs07vlLU1o8FoVQOm853SaXdIUV9wswE5mm7jNgAtMkUVRUxxB44%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaaf972ade965f4-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Items\": [\n        {\n            \"Id\": 73,\n            \"ProductId\": 56,\n            \"ProductName\": \"5 gram Round Purity 999.9\",\n            \"ProductSeName\": \"5-gram-round-purity-9999\",\n            \"Sku\": \"70089\",\n            \"PictureUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000117_5-gram-round-purity-9999_80.jpeg\",\n            \"UnitPrice\": \"237.700 KWD\",\n            \"UnitPriceValue\": 237.7,\n            \"SubTotal\": \"237.700 KWD\",\n            \"SubTotalValue\": 237.7,\n            \"Quantity\": 1,\n            \"AttributeInfo\": \"\",\n            \"AllowItemEditing\": false,\n            \"Warnings\": []\n        }\n    ],\n    \"SubTotal\": \"237.700 KWD\",\n    \"SubTotalValue\": 237.7,\n    \"OrderTotal\": \"237.700 KWD\",\n    \"OrderTotalValue\": 237.7,\n    \"TotalProducts\": 1,\n    \"IsEditable\": true,\n    \"Warnings\": [],\n    \"MinOrderSubtotalWarning\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Cart Item",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"cartItemId\": 73,\n    \"quantity\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/app/ShoppingCart/UpdateCartItem",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"ShoppingCart",
+								"UpdateCartItem"
+							]
+						},
+						"description": "Update the quantity of a cart item. If quantity is 0 or less, the item will be removed.\n\n**Endpoint:** `PUT /api/app/ShoppingCart/UpdateCartItem`\n\n**Authentication:** Required (JWT token)\n\n**Request Body:**\n- `cartItemId` (int, required): Cart item ID to update\n- `quantity` (int, required): New quantity (0 or less to remove item)\n\n**Response:** Returns updated `CartDto` on success.\n\n**Example:**\n```json\n{\n    \"cartItemId\": 1,\n    \"quantity\": 5\n}\n```"
+					},
+					"response": [
+						{
+							"name": "Update Cart Item",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"cartItemId\": 73,\n    \"quantity\": 3\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/app/ShoppingCart/UpdateCartItem",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"ShoppingCart",
+										"UpdateCartItem"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 08:44:21 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; expires=Tue, 08 Dec 2026 08:44:20 GMT; path=/; httponly"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; expires=Tue, 08 Dec 2026 08:44:20 GMT; path=/"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=KYjgF2tTf%2FuF9SFC8XV%2Bb7LLhrenT3fLK22aiszSiJLwqt0BvBxkaXuWnBfVJgHUq99wi%2FIBwhcNS6%2Bv%2BbIAzXwTlhgcnaTjJKgQNTyVJaPzZHRN8Dvlr%2BsGOQZxce34oYYwb836g4%2BKx%2FU%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaafaf1c89e65f4-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Items\": [\n        {\n            \"Id\": 73,\n            \"ProductId\": 56,\n            \"ProductName\": \"5 gram Round Purity 999.9\",\n            \"ProductSeName\": \"5-gram-round-purity-9999\",\n            \"Sku\": \"70089\",\n            \"PictureUrl\": \"https://mayarqa.consulttechies.com/images/thumbs/0000117_5-gram-round-purity-9999_80.jpeg\",\n            \"UnitPrice\": \"237.710 KWD\",\n            \"UnitPriceValue\": 237.71,\n            \"SubTotal\": \"713.130 KWD\",\n            \"SubTotalValue\": 713.13,\n            \"Quantity\": 3,\n            \"AttributeInfo\": \"\",\n            \"AllowItemEditing\": false,\n            \"Warnings\": []\n        }\n    ],\n    \"SubTotal\": \"713.130 KWD\",\n    \"SubTotalValue\": 713.13,\n    \"OrderTotal\": \"713.130 KWD\",\n    \"OrderTotalValue\": 713.13,\n    \"TotalProducts\": 3,\n    \"IsEditable\": true,\n    \"Warnings\": [],\n    \"MinOrderSubtotalWarning\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Remove From Cart",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/ShoppingCart/RemoveFromCart/73",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"ShoppingCart",
+								"RemoveFromCart",
+								"73"
+							]
+						},
+						"description": "Remove an item from the shopping cart.\n\n**Endpoint:** `DELETE /api/app/ShoppingCart/RemoveFromCart/{cartItemId}`\n\n**Authentication:** Required (JWT token)\n\n**Path Parameters:**\n- `cartItemId` (int, required): Cart item ID to remove\n\n**Response:** Returns updated `CartDto` on success, or 404 if item not found.\n\n**Example:**\n`DELETE /api/app/ShoppingCart/RemoveFromCart/1`"
+					},
+					"response": [
+						{
+							"name": "Remove From Cart",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/ShoppingCart/RemoveFromCart/73",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"ShoppingCart",
+										"RemoveFromCart",
+										"73"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 08:44:46 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; expires=Tue, 08 Dec 2026 08:44:46 GMT; path=/; httponly"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Culture=c%3Den-US%7Cuic%3Den-US; expires=Tue, 08 Dec 2026 08:44:46 GMT; path=/"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=FZ0MUIYttvRxd4hbdpzodFCnsxzoKWkjxxqZoYt4vf0aiIRo%2FtrNz1%2FxmtL6quRVRZDH0YGo38k1KbYe%2BV2WPVbguW5tgz8AB6bH1MHbXCnV%2BbzNw5eCyWpplHVBF%2FcCjiBezWykP0f2Grk%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaafb939df665f4-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"Items\": [],\n    \"SubTotal\": \"\",\n    \"SubTotalValue\": 0,\n    \"OrderTotal\": \"\",\n    \"OrderTotalValue\": 0,\n    \"TotalProducts\": 0,\n    \"IsEditable\": false,\n    \"Warnings\": [],\n    \"MinOrderSubtotalWarning\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Clear Cart",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwtToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/app/ShoppingCart/ClearCart",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"app",
+								"ShoppingCart",
+								"ClearCart"
+							]
+						},
+						"description": "Clear all items from the shopping cart.\n\n**Endpoint:** `DELETE /api/app/ShoppingCart/ClearCart`\n\n**Authentication:** Required (JWT token)\n\n**Response:** Returns success message.\n\n**Example:**\n`DELETE /api/app/ShoppingCart/ClearCart`"
+					},
+					"response": [
+						{
+							"name": "Clear Cart",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwtToken}}",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/app/ShoppingCart/ClearCart",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"app",
+										"ShoppingCart",
+										"ClearCart"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Mon, 08 Dec 2025 08:45:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Nel",
+									"value": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "Content-Language",
+									"value": "en-US"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"
+								},
+								{
+									"key": "Set-Cookie",
+									"value": ".Nop.Customer=6d7aee57-fa88-4af5-a40b-adc06349aea1; expires=Tue, 08 Dec 2026 08:45:00 GMT; path=/; httponly"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept-Encoding"
+								},
+								{
+									"key": "cf-cache-status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=WdVJIN6s3RHiv%2Bjlaqfjl8voYbbzTFqgvqgQDrrLTqnat%2FI9PfdtIeOi5w1nD8pDGEw7SwYXQcbuutA5KFm%2B%2BnRwVvaO1e6HaGeYyYkG0ZVsWhFfGPQMp2001vswflk%2FO7nTir5KsYnnRsY%3D\"}]}"
+								},
+								{
+									"key": "CF-RAY",
+									"value": "9aaafbed3b4565f4-AMS"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Cart cleared successfully\"\n}"
+						}
+					]
+				}
+			],
+			"description": "Shopping cart endpoints for managing cart items, quantities, and cart operations"
 		}
 	],
 	"variable": [

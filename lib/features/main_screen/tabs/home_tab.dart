@@ -10,6 +10,7 @@ import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_line_chart.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/segmented_pills.dart';
@@ -25,6 +26,16 @@ class HomeTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.read(cartControllerProvider).ensureLoaded();
+    ref.listen<CartController>(
+      cartControllerProvider,
+      (previous, next) {
+        final message = next.errorMessage;
+        if (message != null && message != previous?.errorMessage) {
+          showApiErrorDialog(context, message: message);
+        }
+      },
+    );
     final mediaQuery = MediaQuery.of(context);
     final metalState = ref.watch(metalPriceControllerProvider);
     final data = metalState.data;
@@ -177,15 +188,7 @@ class HomeTab extends ConsumerWidget {
                         ),
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final item = items[index];
-                      return QuickBuyCategoryCard(
-                        item: item,
-                        onAddToCart: (product) {
-                          cartController.add(product);
-                        },
-                        onBuyNow: (product) => cartController.add(product),
-                        onDecrement:
-                            (product) => cartController.decrement(product),
-                      );
+                      return QuickBuyCategoryCard(item: item);
                     }, childCount: items.length),
                   );
                 },

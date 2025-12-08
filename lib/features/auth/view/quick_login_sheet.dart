@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:ayar_app/features/auth/model/login_sheet_result.dart';
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/features/auth/repository/auth_repository.dart';
+import 'package:ayar_app/features/auth/utils/kyc_requirement.dart';
 import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/country_selector.dart';
@@ -75,14 +78,9 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Failed to send OTP. Please try again.',
-            style: AyarTheme.body.copyWith(color: AyarTheme.charcoal),
-          ),
-          backgroundColor: AyarTheme.warning,
-        ),
+      await showApiErrorDialog(
+        context,
+        message: 'Failed to send OTP. Please try again.',
       );
     } finally {
       if (mounted) {
@@ -114,15 +112,25 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
         dialCode: country.normalizedDialCode,
       );
       await session.setAuthToken(result.token);
+      final kycCheck = await checkKycRequirement(
+        ref: ref,
+        token: result.token,
+      );
+      if (!kycCheck.kycRequired) {
+        await session.markLoggedIn();
+      }
       if (!mounted) return;
-      Navigator.of(context).pop(authState.phoneNumber);
+      Navigator.of(context).pop(
+        LoginSheetResult(
+          phoneNumber: authState.phoneNumber,
+          kycRequired: kycCheck.kycRequired,
+        ),
+      );
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Invalid OTP. Please try again.'),
-          backgroundColor: AyarTheme.danger,
-        ),
+      await showApiErrorDialog(
+        context,
+        message: 'Invalid OTP. Please try again.',
       );
     } finally {
       if (mounted) {

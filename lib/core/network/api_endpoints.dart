@@ -32,4 +32,14 @@ class ApiEndpoints {
       '/api/app/Home/GetLatestMetalPrices';
   static const String getMetalPriceHistory =
       '/api/app/Home/GetMetalPriceHistory';
+
+  // Shopping Cart
+  static const String cartGet = '/api/app/ShoppingCart/GetCart';
+  static const String cartSummary = '/api/app/ShoppingCart/GetCartSummary';
+  static const String cartAdd = '/api/app/ShoppingCart/AddToCart';
+  static const String cartUpdateItem =
+      '/api/app/ShoppingCart/UpdateCartItem';
+  static String cartRemove(int cartItemId) =>
+      '/api/app/ShoppingCart/RemoveFromCart/$cartItemId';
+  static const String cartClear = '/api/app/ShoppingCart/ClearCart';
 }

@@ -5,27 +5,53 @@ import 'package:ayar_app/features/collection/view/widgets/collection_section_sca
 import 'package:ayar_app/features/collection/view/widgets/quantity_selector.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ProductDetailsScreen extends StatefulWidget {
+class ProductDetailsScreen extends ConsumerStatefulWidget {
   const ProductDetailsScreen({super.key, required this.product});
 
   final CategoryProduct product;
 
   @override
-  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+  ConsumerState<ProductDetailsScreen> createState() =>
+      _ProductDetailsScreenState();
 }
 
-class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
   int _qty = 1;
 
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+    // Product details screen does not hit an API right now; log the payload we already have.
     final product = widget.product;
-    final bool exists = cartController.items.any(
-      (item) => item.product.id == product.id,
+    debugPrint(
+      '[PRODUCT_DETAIL][INIT] Showing product id=${product.id}, name=${product.name}, price=${product.price}, image=${product.imageUrl}, shortDesc=${product.shortDescription ?? ''}',
     );
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => ref.read(cartControllerProvider).ensureLoaded(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<CartController>(
+      cartControllerProvider,
+      (previous, next) {
+        final message = next.errorMessage;
+        if (message != null && message != previous?.errorMessage && mounted) {
+          showApiErrorDialog(context, message: message);
+        }
+      },
+    );
+    final cart = ref.watch(cartControllerProvider);
+    final product = widget.product;
+    final existing = cart.itemForProduct(product.id);
+    final bool exists = existing != null;
 
     return CollectionSectionScaffold(
       showBackButton: false,
@@ -39,7 +65,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               title: 'Product Details',
               trailingWidget: _CartButton(
                 count:
-                    cartController.isEmpty ? null : cartController.totalItems,
+                    cart.isEmpty ? null : cart.totalItems,
                 onTap: () {
                   Navigator.of(
                     context,
@@ -70,26 +96,38 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   _PriceRow(
                     price: product.price,
                     child: QuantitySelector(
-                      value:
-                          exists
-                              ? cartController.items
-                                  .firstWhere(
-                                    (item) => item.product.id == product.id,
-                                  )
-                                  .quantity
-                              : _qty,
-                      onIncrement: () {
-                        if (exists) {
-                          cartController.increment(product);
-                          setState(() {});
+                      value: existing?.quantity ?? _qty,
+                      onIncrement: () async {
+                        if (cart.isUpdating) return;
+                        if (existing != null) {
+                          await ref
+                              .read(cartControllerProvider)
+                              .updateQuantity(
+                                existing.id,
+                                existing.quantity + 1,
+                                context: context,
+                              );
                         } else {
                           setState(() => _qty++);
                         }
                       },
-                      onDecrement: () {
-                        if (exists) {
-                          cartController.decrement(product);
-                          setState(() {});
+                      onDecrement: () async {
+                        if (cart.isUpdating) return;
+                        if (existing != null) {
+                          final nextQty = existing.quantity - 1;
+                          if (nextQty <= 0) {
+                            await ref
+                                .read(cartControllerProvider)
+                                .removeItem(existing.id, context: context);
+                          } else {
+                            await ref
+                                .read(cartControllerProvider)
+                                .updateQuantity(
+                                  existing.id,
+                                  nextQty,
+                                  context: context,
+                                );
+                          }
                         } else if (_qty > 1) {
                           setState(() => _qty--);
                         }
@@ -103,15 +141,26 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
           _BottomButton(
             label: exists ? 'Go to Cart' : 'Add to Cart',
-            price: product.price * (exists ? 1 : _qty),
-            onTap: () {
+            price:
+                exists
+                    ? (existing!.subTotalValue != 0
+                        ? existing.subTotalValue
+                        : existing.unitPriceValue * existing.quantity)
+                    : product.price * _qty,
+            onTap: () async {
+              if (cart.isUpdating) return;
               if (exists) {
                 Navigator.of(
                   context,
                 ).push(MaterialPageRoute(builder: (_) => const CartScreen()));
               } else {
-                cartController.add(product, quantity: _qty);
-                setState(() {});
+                await ref
+                    .read(cartControllerProvider)
+                    .addProduct(
+                      product,
+                      quantity: _qty,
+                      context: context,
+                    );
               }
             },
           ),

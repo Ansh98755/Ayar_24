@@ -4,6 +4,8 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BankAccountBottomSheet extends ConsumerStatefulWidget {
@@ -60,7 +62,11 @@ class _BankAccountBottomSheetState
     _confirmIbanController = TextEditingController(text: account?.iban ?? '');
     _selectedBankId = account?.bankId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(bankAccountsControllerProvider.notifier).load();
+      final loggedIn =
+          ref.read(appSessionControllerProvider).valueOrNull?.loggedIn ?? false;
+      if (loggedIn) {
+        ref.read(bankAccountsControllerProvider.notifier).load();
+      }
     });
   }
 
@@ -78,6 +84,31 @@ class _BankAccountBottomSheetState
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(bankAccountsControllerProvider);
+    final loggedIn =
+        ref.watch(appSessionControllerProvider).valueOrNull?.loggedIn ?? false;
+    if (!loggedIn) {
+      return Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: AyarTheme.surface,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Login required to manage bank accounts.',
+              style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+            ),
+            const SizedBox(height: 12),
+            AyarButton(
+              label: 'Close',
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ],
+        ),
+      );
+    }
     final title =
         widget.isEditing ? 'Edit Bank Account' : 'Add New Bank Account';
     final cta = widget.isEditing ? 'Save Changes' : 'Add Account';

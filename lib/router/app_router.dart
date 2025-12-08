@@ -1,3 +1,4 @@
+import 'package:ayar_app/features/auth/model/login_sheet_result.dart';
 import 'package:ayar_app/features/auth/view/otp_verify_screen.dart';
 import 'package:ayar_app/features/auth/view/quick_login_sheet.dart';
 import 'package:ayar_app/features/kyc/view/kyc_screen.dart';
@@ -85,12 +86,12 @@ class AppRouter {
     );
   }
 
-  Future<String?> openLoginSheet({
+  Future<LoginSheetResult?> openLoginSheet({
     required BuildContext context,
     String? initialPhone,
     VoidCallback? onSkip,
   }) {
-    return showModalBottomSheet<String>(
+    return showModalBottomSheet<LoginSheetResult>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,

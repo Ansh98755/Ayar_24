@@ -6,6 +6,7 @@ import 'package:ayar_app/features/session/controller/app_session_controller.dart
 import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/star_pattern_background.dart';
@@ -109,14 +110,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
   }
   
   void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AyarTheme.danger,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+    showApiErrorDialog(context, message: message);
   }
 
   void _shakeInvalid() {

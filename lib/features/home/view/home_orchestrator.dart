@@ -123,15 +123,17 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
       final context = widget.router.navigatorKey.currentContext;
       if (context == null) return;
       _loginSheetOpen = true;
-      final phone = await widget.router.openLoginSheet(
+      final loginResult = await widget.router.openLoginSheet(
         context: context,
         onSkip: () => _handleSkipToMain(context),
       );
       _loginSheetOpen = false;
-      if (phone == null) return;
+      if (loginResult == null) return;
+      if (!loginResult.kycRequired) return;
+      _lastDestination = AppRouter.kyc;
       navigator.pushNamed(
         AppRouter.kyc,
-        arguments: KycArguments(phoneNumber: phone),
+        arguments: KycArguments(phoneNumber: loginResult.phoneNumber),
       );
       return;
     }

@@ -1,4 +1,4 @@
-package com.example.ayar_app
+package com.ayar.ayarappgold
 
 import io.flutter.embedding.android.FlutterActivity
 

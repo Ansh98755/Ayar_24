@@ -1,35 +1,54 @@
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
+import 'package:ayar_app/features/collection/model/cart_models.dart';
 import 'package:ayar_app/features/collection/view/screens/checkout_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CartScreen extends StatefulWidget {
+class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
   @override
-  State<CartScreen> createState() => _CartScreenState();
+  ConsumerState<CartScreen> createState() => _CartScreenState();
 }
 
-class _CartScreenState extends State<CartScreen> {
+class _CartScreenState extends ConsumerState<CartScreen> {
   @override
   void initState() {
     super.initState();
-    cartController.addListener(_listener);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => ref.read(cartControllerProvider).ensureLoaded(),
+    );
   }
-
-  @override
-  void dispose() {
-    cartController.removeListener(_listener);
-    super.dispose();
-  }
-
-  void _listener() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<CartController>(
+      cartControllerProvider,
+      (previous, next) {
+        final message = next.errorMessage;
+        if (message != null && message != previous?.errorMessage && mounted) {
+          showApiErrorDialog(context, message: message);
+        }
+      },
+    );
+    final cart = ref.watch(cartControllerProvider);
+    final items = cart.items;
+    final isLoading = cart.isLoading && !cart.initialized;
+    final isUpdating = cart.isUpdating;
+
+    if (isLoading) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(color: AyarTheme.gold),
+        ),
+      );
+    }
+
     return CollectionSectionScaffold(
       title: 'My Cart',
       child: Column(
@@ -39,28 +58,92 @@ class _CartScreenState extends State<CartScreen> {
             showCart: false,
             centerContent: SubAppBarCenter(title: 'My Cart'),
           ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: ListView.separated(
-              itemCount: cartController.items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final item = cartController.items[index];
-                return _CartItemTile(item: item);
-              },
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Items: ${cart.totalItems}',
+                  style: AyarTheme.hint,
+                ),
+                TextButton(
+                  onPressed:
+                      cart.isEmpty || isUpdating
+                          ? null
+                          : () => ref
+                              .read(cartControllerProvider)
+                              .clearCart(context: context),
+                  child: const Text('Clear cart'),
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: 0),
+          Expanded(
+            child:
+                items.isEmpty
+                    ? Center(
+                      child: Text(
+                        'Your cart is empty.',
+                        style: AyarTheme.body.copyWith(
+                          color: AyarTheme.textPrimary,
+                        ),
+                      ),
+                    )
+                    : ListView.separated(
+                      padding: const EdgeInsets.only(top: 4),
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        return _CartItemTile(
+                          item: item,
+                          onIncrement: isUpdating
+                              ? null
+                              : () => ref
+                                  .read(cartControllerProvider)
+                                  .updateQuantity(
+                                    item.id,
+                                    item.quantity + 1,
+                                    context: context,
+                                  ),
+                          onDecrement: isUpdating
+                              ? null
+                              : () => ref
+                                  .read(cartControllerProvider)
+                                  .updateQuantity(
+                                    item.id,
+                                    item.quantity - 1,
+                                    context: context,
+                                  ),
+                          onRemove: isUpdating
+                              ? null
+                              : () =>
+                                  ref.read(cartControllerProvider).removeItem(
+                                        item.id,
+                                        context: context,
+                                      ),
+                        );
+                      },
+                    ),
+          ),
           const SizedBox(height: 16),
-          _CartSummary(subtotal: cartController.subtotal),
+          _CartSummary(
+            subtotalLabel: cart.subtotalLabel,
+            subtotalValue: cart.subtotalValue,
+            totalItems: cart.totalItems,
+          ),
           const SizedBox(height: 12),
           AyarButton(
             label: 'Complete Order >>>',
             onPressed:
-                cartController.isEmpty
+                cart.isEmpty
                     ? null
                     : () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const CheckoutScreen()),
                     ),
+            loading: isUpdating,
           ),
           const SizedBox(height: 8),
         ],
@@ -70,14 +153,20 @@ class _CartScreenState extends State<CartScreen> {
 }
 
 class _CartItemTile extends StatelessWidget {
-  const _CartItemTile({required this.item});
+  const _CartItemTile({
+    required this.item,
+    this.onIncrement,
+    this.onDecrement,
+    this.onRemove,
+  });
 
-  final CartItem item;
+  final CartItemModel item;
+  final VoidCallback? onIncrement;
+  final VoidCallback? onDecrement;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final product = item.product;
-
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -89,14 +178,14 @@ class _CartItemTile extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
-            child: Container(
-              width: 90,
-              height: 90,
-              color: Colors.white.withOpacity(0.08),
-              child:
-                  product.imageUrl.isNotEmpty
+              child: Container(
+                width: 90,
+                height: 90,
+                color: Colors.white.withOpacity(0.08),
+                child:
+                  (item.pictureUrl?.isNotEmpty ?? false)
                       ? Image.network(
-                        product.imageUrl,
+                        item.pictureUrl!,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) {
                           return const Icon(
@@ -115,7 +204,7 @@ class _CartItemTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  product.name,
+                  item.productName,
                   style: AyarTheme.title.copyWith(fontSize: 16),
                 ),
                 const SizedBox(height: 4),
@@ -123,16 +212,22 @@ class _CartItemTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Product ID\n${product.id}',
+                        'Product ID\n${item.productId}',
                         style: AyarTheme.hint.copyWith(fontSize: 12),
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: Colors.white54),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: Colors.white54,
+                      ),
+                      onPressed: onRemove,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '${product.price.toStringAsFixed(3)} KWD',
+                  item.unitPrice ?? '${item.unitPriceValue.toStringAsFixed(3)} KWD',
                   style: AyarTheme.title.copyWith(
                     fontSize: 16,
                     color: AyarTheme.gold,
@@ -142,7 +237,11 @@ class _CartItemTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          _CartQuantityControl(item: item),
+          _CartQuantityControl(
+            quantity: item.quantity,
+            onIncrement: onIncrement,
+            onDecrement: onDecrement,
+          ),
         ],
       ),
     );
@@ -150,9 +249,15 @@ class _CartItemTile extends StatelessWidget {
 }
 
 class _CartQuantityControl extends StatelessWidget {
-  const _CartQuantityControl({required this.item});
+  const _CartQuantityControl({
+    required this.quantity,
+    this.onIncrement,
+    this.onDecrement,
+  });
 
-  final CartItem item;
+  final int quantity;
+  final VoidCallback? onIncrement;
+  final VoidCallback? onDecrement;
 
   @override
   Widget build(BuildContext context) {
@@ -168,18 +273,18 @@ class _CartQuantityControl extends StatelessWidget {
         children: [
           _QtyButton(
             icon: Icons.remove,
-            onTap: () => cartController.decrement(item.product),
+            onTap: onDecrement,
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
-              item.quantity.toString(),
+              quantity.toString(),
               style: AyarTheme.title.copyWith(fontSize: 14),
             ),
           ),
           _QtyButton(
             icon: Icons.add,
-            onTap: () => cartController.increment(item.product),
+            onTap: onIncrement,
             highlight: true,
           ),
         ],
@@ -219,9 +324,15 @@ class _QtyButton extends StatelessWidget {
 }
 
 class _CartSummary extends StatelessWidget {
-  const _CartSummary({required this.subtotal});
+  const _CartSummary({
+    required this.subtotalLabel,
+    required this.subtotalValue,
+    required this.totalItems,
+  });
 
-  final double subtotal;
+  final String subtotalLabel;
+  final double subtotalValue;
+  final int totalItems;
 
   @override
   Widget build(BuildContext context) {
@@ -234,14 +345,20 @@ class _CartSummary extends StatelessWidget {
       child: Column(
         children: [
           _SummaryRow(
-            title: 'Pearl Bangles 24.44 Gm',
-            subtitle: 'x ${cartController.totalItems}',
-            value: '${subtotal.toStringAsFixed(3)} KWD',
+            title: 'Items',
+            subtitle: 'x $totalItems',
+            value:
+                subtotalLabel.isNotEmpty
+                    ? subtotalLabel
+                    : '${subtotalValue.toStringAsFixed(3)} KWD',
           ),
           const Divider(color: Colors.white24, height: 24),
           _SummaryRow(
             title: 'Total item price',
-            value: '${subtotal.toStringAsFixed(3)} KWD',
+            value:
+                subtotalLabel.isNotEmpty
+                    ? subtotalLabel
+                    : '${subtotalValue.toStringAsFixed(3)} KWD',
             highlight: true,
           ),
         ],

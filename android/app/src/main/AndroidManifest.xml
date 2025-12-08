@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="ayar_app"
+        android:label="Ayar Gold"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

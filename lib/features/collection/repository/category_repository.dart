@@ -2,6 +2,7 @@ import 'package:ayar_app/core/network/api_endpoints.dart';
 import 'package:ayar_app/core/network/api_exception.dart';
 import 'package:ayar_app/core/network/dio_client.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
+import 'package:ayar_app/features/collection/utils/collection_api_logger.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,12 +45,26 @@ class CategoryRepository {
   }
 
   Future<Map<String, dynamic>> getCategoryRaw(int id) async {
+    final path = ApiEndpoints.getCategory(id);
+    CollectionApiLogger.logRequest(
+      scope: 'PRODUCT_LIST_FALLBACK',
+      method: 'GET',
+      url: '${_dio.options.baseUrl}$path',
+    );
+    final startedAt = DateTime.now();
     try {
-      final response = await _dio.get(ApiEndpoints.getCategory(id));
+      final response = await _dio.get(path);
+      CollectionApiLogger.logResponse(
+        scope: 'PRODUCT_LIST_FALLBACK',
+        status: response.statusCode,
+        data: response.data,
+        elapsed: DateTime.now().difference(startedAt),
+      );
       final data = response.data;
       if (data is Map<String, dynamic>) return data;
       throw const ApiException('Unexpected response for GetCategory');
     } on DioException catch (e) {
+      CollectionApiLogger.logError(scope: 'PRODUCT_LIST_FALLBACK', error: e);
       throw _wrapDioError(e, fallback: 'Failed to load category');
     }
   }
@@ -89,15 +104,30 @@ class CategoryRepository {
     String viewMode = 'grid',
     int orderBy = 0,
   }) async {
+    final path = ApiEndpoints.getCategoryProducts(categoryId);
+    final query = {
+      'pageNumber': '$pageNumber',
+      'pageSize': '$pageSize',
+      'viewMode': viewMode,
+      'orderBy': '$orderBy',
+    };
+    final startedAt = DateTime.now();
+    CollectionApiLogger.logRequest(
+      scope: 'PRODUCT_LIST',
+      method: 'GET',
+      url: '${_dio.options.baseUrl}$path',
+      query: query,
+    );
     try {
       final response = await _dio.get(
-        ApiEndpoints.getCategoryProducts(categoryId),
-        queryParameters: {
-          'pageNumber': '$pageNumber',
-          'pageSize': '$pageSize',
-          'viewMode': viewMode,
-          'orderBy': '$orderBy',
-        },
+        path,
+        queryParameters: query,
+      );
+      CollectionApiLogger.logResponse(
+        scope: 'PRODUCT_LIST',
+        status: response.statusCode,
+        data: response.data,
+        elapsed: DateTime.now().difference(startedAt),
       );
       final data = response.data;
       List? list;
@@ -130,6 +160,7 @@ class CategoryRepository {
       }
       return const <CategoryProduct>[];
     } on DioException catch (e) {
+      CollectionApiLogger.logError(scope: 'PRODUCT_LIST', error: e);
       throw _wrapDioError(e, fallback: 'Failed to load category products');
     }
   }
