@@ -2,7 +2,7 @@ import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/features/collection/providers/category_providers.dart';
 import 'package:ayar_app/features/collection/view/screens/collection_products_screen.dart';
-import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -19,64 +19,70 @@ class CollectionTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categoriesAsync = ref.watch(rootCategoriesProvider);
-    return RefreshIndicator(
-      color: AyarTheme.gold,
-      onRefresh: () => _refresh(ref),
-      child: CustomScrollView(
-        key: const PageStorageKey('collection-tab'),
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          MainScreenAppBarSliver(
+    return Column(
+      children: [
+        MainScreenAppBar(
+          onRefresh: () => _refresh(ref),
+          onGoldTap: () => GoldGptBottomSheet.show(context),
+          onBellTap: () => NotificationLauncher.open(context),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            color: AyarTheme.gold,
             onRefresh: () => _refresh(ref),
-            onGoldTap: () => GoldGptBottomSheet.show(context),
-            onBellTap: () => NotificationLauncher.open(context),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Divider(
-                      color: Colors.white.withOpacity(0.25),
-                      thickness: 1,
+            child: CustomScrollView(
+              key: const PageStorageKey('collection-tab'),
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Divider(
+                            color: Colors.white.withOpacity(0.25),
+                            thickness: 1,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'COLLECTION',
+                          style: AyarTheme.title.copyWith(
+                            fontSize: 32,
+                            letterSpacing: 1.6,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Divider(
+                            color: Colors.white.withOpacity(0.25),
+                            thickness: 1,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        _TrailingCartButton(onTap: () {}),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'COLLECTION',
-                    style: AyarTheme.title.copyWith(
-                      fontSize: 32,
-                      letterSpacing: 1.6,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Divider(
-                      color: Colors.white.withOpacity(0.25),
-                      thickness: 1,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  _TrailingCartButton(onTap: () {}),
-                ],
-              ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 10)),
+                categoriesAsync.when(
+                  loading: () => _loadingGrid(),
+                  error: (_, __) => _errorState(),
+                  data:
+                      (categories) =>
+                          categories.isEmpty
+                              ? _emptyState()
+                              : _contentGrid(context, categories),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 120)),
+              ],
             ),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 10)),
-          categoriesAsync.when(
-            loading: () => _loadingGrid(),
-            error: (_, __) => _errorState(),
-            data:
-                (categories) =>
-                    categories.isEmpty
-                        ? _emptyState()
-                        : _contentGrid(context, categories),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 120)),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

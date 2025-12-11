@@ -2,8 +2,8 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
-class MainScreenAppBarSliver extends StatelessWidget {
-  const MainScreenAppBarSliver({
+class MainScreenAppBar extends StatelessWidget {
+  const MainScreenAppBar({
     super.key,
     this.onRefresh,
     this.onBellTap,
@@ -22,18 +22,16 @@ class MainScreenAppBarSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(
-          top: topSpacing,
-          bottom: bottomSpacing,
-        ),
-        child: AyarAppBar(
-          onRefresh: onRefresh,
-          onBellTap: onBellTap,
-          onGoldTap: onGoldTap,
-          countdownSeconds: countdownSeconds,
-        ),
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        top: topSpacing,
+        bottom: bottomSpacing,
+      ),
+      child: AyarAppBar(
+        onRefresh: onRefresh,
+        onBellTap: onBellTap,
+        onGoldTap: onGoldTap,
+        countdownSeconds: countdownSeconds,
       ),
     );
   }

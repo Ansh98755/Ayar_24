@@ -11,6 +11,7 @@ class AyarButton extends StatelessWidget {
     this.loading = false,
     this.expanded = true,
     this.variant = AyarButtonVariant.solid,
+    this.textStyle,
   });
 
   final String label;
@@ -18,6 +19,7 @@ class AyarButton extends StatelessWidget {
   final bool loading;
   final bool expanded;
   final AyarButtonVariant variant;
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,7 @@ class AyarButton extends StatelessWidget {
                   label: label,
                   loading: loading,
                   color: AyarTheme.textPrimary,
+                  textStyle: textStyle,
                   spinnerColor: AyarTheme.gold,
                 ),
               ),
@@ -80,6 +83,7 @@ class AyarButton extends StatelessWidget {
                   label: label,
                   loading: loading,
                   color: AyarTheme.charcoal,
+                  textStyle: textStyle,
                   spinnerColor: AyarTheme.charcoal,
                 ),
               ),
@@ -105,12 +109,14 @@ class _AnimatedLabel extends StatelessWidget {
     required this.loading,
     required this.color,
     required this.spinnerColor,
+    this.textStyle,
   });
 
   final String label;
   final bool loading;
   final Color color;
   final Color spinnerColor;
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +137,7 @@ class _AnimatedLabel extends StatelessWidget {
                 label,
                 key: const ValueKey('label'),
                 textAlign: TextAlign.center,
-                style: AyarTheme.title.copyWith(
+                style: textStyle?.copyWith(color: color) ?? AyarTheme.title.copyWith(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   height: 18 / 24,

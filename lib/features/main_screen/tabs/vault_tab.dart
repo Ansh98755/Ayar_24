@@ -1,7 +1,8 @@
-import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/vault/view/screens/screens.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/price_trend_icon.dart';
 
 class VaultTab extends StatefulWidget {
   const VaultTab({super.key});
@@ -15,49 +16,57 @@ class _VaultTabState extends State<VaultTab> {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      key: const PageStorageKey('vault-tab'),
-      slivers: [
-        MainScreenAppBarSliver(
+    return Column(
+      children: [
+        MainScreenAppBar(
           onRefresh: () => setState(() => _toggle = !_toggle),
         ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              _FundCard(
-                balance: _toggle ? '630.450 KD' : '625.450 KD',
-                movement: _toggle ? '+ 431.425' : '+ 431.225',
-                onDetails:
-                    () => _openVaultScreen(context, const FundWalletScreen()),
+        Expanded(
+          child: CustomScrollView(
+            key: const PageStorageKey('vault-tab'),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    _FundCard(
+                      balance: _toggle ? '630.450 KD' : '625.450 KD',
+                      movement: _toggle ? '+ 431.425' : '+ 431.225',
+                      onDetails: () =>
+                          _openVaultScreen(context, const FundWalletScreen()),
+                    ),
+                    const SizedBox(height: 16),
+                    _PreciousCard(
+                      title: 'Gold Wallet',
+                      asset: 'assets/images/cards/gold_wallet_card.png',
+                      available: '0.450 Gm',
+                      perOunce: '4351.221 \$',
+                      onDetails: () =>
+                          _openVaultScreen(context, const GoldWalletScreen()),
+                      actionLabel: 'Add Gold',
+                      textColor: Colors.black87,
+                      labelColor: Colors.black54,
+                      detailButtonBg: Colors.black.withOpacity(0.05),
+                      detailButtonText: Colors.black87,
+                      detailButtonIconColor: Colors.black87,
+                    ),
+                    const SizedBox(height: 16),
+                    _PreciousCard(
+                      title: 'Silver Wallet',
+                      asset: 'assets/images/cards/silver_wallet_card.png',
+                      available: '0.450 Gm',
+                      perOunce: '4351.221 \$',
+                      onDetails: () => _openVaultScreen(
+                        context,
+                        const SilverWalletScreen(),
+                      ),
+                      actionLabel: 'Add Silver',
+                    ),
+                    const SizedBox(height: 120),
+                  ]),
+                ),
               ),
-              const SizedBox(height: 16),
-              _PreciousCard(
-                title: 'Gold Wallet',
-                asset: 'assets/images/cards/gold_wallet_card.png',
-                available: '0.450 Gm',
-                perOunce: '4351.221 \$',
-                onDetails:
-                    () => _openVaultScreen(context, const GoldWalletScreen()),
-                actionLabel: 'Add Gold',
-                textColor: Colors.black87,
-                labelColor: Colors.black54,
-                detailButtonBg: Colors.black.withOpacity(0.05),
-                detailButtonText: Colors.black87,
-                detailButtonIconColor: Colors.black87,
-              ),
-              const SizedBox(height: 16),
-              _PreciousCard(
-                title: 'Silver Wallet',
-                asset: 'assets/images/cards/silver_wallet_card.png',
-                available: '0.450 Gm',
-                perOunce: '4351.221 \$',
-                onDetails:
-                    () => _openVaultScreen(context, const SilverWalletScreen()),
-                actionLabel: 'Add Silver',
-              ),
-              const SizedBox(height: 120),
-            ]),
+            ],
           ),
         ),
       ],
@@ -282,7 +291,7 @@ class _PreciousCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Icon(Icons.trending_up, color: textColor),
+                  PriceTrendIcon(up: true, size: 18, key: ValueKey('vault-oz')),
                 ],
               ),
             ],

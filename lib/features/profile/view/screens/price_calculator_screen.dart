@@ -1,57 +1,153 @@
-import 'package:ayar_app/features/profile/data/profile_static_data.dart';
+import 'dart:async';
+
+import 'package:ayar_app/features/profile/controller/price_calculator_controller.dart';
+import 'package:ayar_app/features/profile/data/price_calculator_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/ayar_text_field.dart';
+import 'package:ayar_app/widgets/price_trend_icon.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class PriceCalculatorScreen extends StatefulWidget {
+class PriceCalculatorScreen extends ConsumerStatefulWidget {
   const PriceCalculatorScreen({super.key});
 
   @override
-  State<PriceCalculatorScreen> createState() => _PriceCalculatorScreenState();
+  ConsumerState<PriceCalculatorScreen> createState() =>
+      _PriceCalculatorScreenState();
 }
 
-class _PriceCalculatorScreenState extends State<PriceCalculatorScreen> {
+class _PriceCalculatorScreenState extends ConsumerState<PriceCalculatorScreen> {
   final TextEditingController _weightController = TextEditingController(
-    text: '0.000',
+    text: '1.000',
   );
   bool _isGold = true;
+  Timer? _debounce;
 
-  List<MetalPriceTier> get _tiers =>
-      _isGold ? kGoldPriceTiers : kSilverPriceTiers;
-  double get _perOunce => _isGold ? kGoldPricePerOunce : kSilverPricePerOunce;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref
+          .read(priceCalculatorControllerProvider.notifier)
+          .calculate(_parseWeight(_weightController.text));
+    });
+  }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _weightController.dispose();
     super.dispose();
   }
 
+  double _parseWeight(String value) {
+    const arabicDigits = {
+      '٠': '0',
+      '١': '1',
+      '٢': '2',
+      '٣': '3',
+      '٤': '4',
+      '٥': '5',
+      '٦': '6',
+      '٧': '7',
+      '٨': '8',
+      '٩': '9',
+    };
+
+    final buffer = StringBuffer();
+    for (final rune in value.runes) {
+      final char = String.fromCharCode(rune);
+      buffer.write(arabicDigits[char] ?? char);
+    }
+
+    final normalized = buffer.toString().replaceAll(',', '.').trim();
+    return double.tryParse(normalized) ?? 0;
+  }
+
+  void _onWeightChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      final weight = _parseWeight(value);
+      ref.read(priceCalculatorControllerProvider.notifier).calculate(weight);
+    });
+  }
+
+  double? _perOunce(
+    PriceCalculatorState state,
+    List<CalculatedMetalPrice> list,
+  ) {
+    if (state.weight <= 0 || list.isEmpty) return null;
+    final perGram = list.first.buyPrice / state.weight;
+    return perGram * 31.1035;
+  }
+
+  List<_UiPrice> _buildUiPrices(PriceCalculatorState state, bool isGold) {
+    final source = isGold ? state.goldPrices : state.silverPrices;
+    if (source.isEmpty) return const [];
+
+    if (isGold) {
+      return source
+          .map(
+            (p) => _UiPrice(title: p.label, buy: p.buyPrice, sell: p.sellPrice),
+          )
+          .toList();
+    }
+
+    final base = source.first;
+    final weight = state.weight > 0 ? state.weight : 1;
+    final perGramBuy = base.buyPrice / weight;
+    final perGramSell = base.sellPrice / weight;
+    final kiloBuy = perGramBuy * 1000;
+    final kiloSell = perGramSell * 1000;
+
+    return [
+      _UiPrice(title: 'Gram Price', buy: perGramBuy, sell: perGramSell),
+      _UiPrice(title: 'Kilo Price', buy: kiloBuy, sell: kiloSell),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(priceCalculatorControllerProvider);
+    final selectedPrices = _isGold ? state.goldPrices : state.silverPrices;
+    final uiPrices = _buildUiPrices(state, _isGold);
+    final perOunce = _perOunce(state, selectedPrices);
+
     return ProfileSectionScaffold(
       title: 'Price Calculator',
-      icon: Icons.calculate_outlined,
+      icon: Icons.calculate_outlined, // This icon will be handled by the specialized header logic we just saw, but we are effectively overriding the header content now.
+      actions: [
+        _PerOunceAction(
+          value: perOunce,
+          loading: state.loading,
+          isGold: _isGold,
+        ),
+      ],
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 32),
         child: Column(
           children: [
-            Row(
-              children: [
-                Expanded(child: _WeightInput(controller: _weightController)),
-                const SizedBox(width: 16),
-                _PerOunceCard(value: _perOunce, isGold: _isGold),
-              ],
+            _WeightInput(
+              controller: _weightController,
+              onChanged: _onWeightChanged,
+              errorText: state.error,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             _MetalToggle(
               isGold: _isGold,
               onChanged: (value) => setState(() => _isGold = value),
             ),
-            const SizedBox(height: 20),
-            _PriceGrid(tiers: _tiers),
+            const SizedBox(height: 24),
+            _PriceGrid(
+              prices: uiPrices,
+              loading: state.loading,
+              isGold: _isGold,
+              hasLoaded: state.hasLoaded,
+              error: state.error,
+            ),
           ],
         ),
       ),
@@ -60,25 +156,53 @@ class _PriceCalculatorScreenState extends State<PriceCalculatorScreen> {
 }
 
 class _WeightInput extends StatelessWidget {
-  const _WeightInput({required this.controller});
+  const _WeightInput({
+    required this.controller,
+    required this.onChanged,
+    this.errorText,
+  });
 
   final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
-    return ProfileSectionCard(
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF353535),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+      ),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Enter Weight', style: AyarTheme.hint),
-          const SizedBox(height: 12),
+          Text(
+            'Enter Weight',
+            style: AyarTheme.hint.copyWith(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF9E9E9E),
+            ),
+          ),
+          const SizedBox(height: 4),
           AyarTextField(
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             hintText: '0.000',
+            errorText: errorText,
+            onChanged: onChanged,
+            backgroundColor: const Color(0xFF2B2B2B),
             suffix: Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: Text('gm', style: AyarTheme.hint),
+              child: Text(
+                'gm',
+                style: AyarTheme.title.copyWith(
+                  color: const Color(0xFF9E9E9E),
+                  fontSize: 18,
+                ),
+              ),
             ),
           ),
         ],
@@ -87,34 +211,59 @@ class _WeightInput extends StatelessWidget {
   }
 }
 
-class _PerOunceCard extends StatelessWidget {
-  const _PerOunceCard({required this.value, required this.isGold});
+class _PerOunceAction extends StatelessWidget {
+  const _PerOunceAction({
+    required this.value,
+    required this.loading,
+    required this.isGold,
+  });
 
-  final double value;
+  final double? value;
+  final bool loading;
   final bool isGold;
 
   @override
   Widget build(BuildContext context) {
-    return ProfileSectionCard(
-      padding: const EdgeInsets.all(16),
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF3C3C3C),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text('Per Ounce', style: AyarTheme.hint),
-          const SizedBox(height: 8),
           Text(
-            value.toStringAsFixed(3),
-            style: AyarTheme.title.copyWith(fontSize: 18),
+            'Per Ounce',
+            style: AyarTheme.hint.copyWith(fontSize: 11, height: 1),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                isGold ? 'USD' : 'KWD',
-                style: AyarTheme.body.copyWith(color: Colors.white70),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.trending_up, color: AyarTheme.success, size: 18),
+              if (loading && value == null)
+                const SizedBox(
+                  height: 14,
+                  width: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AyarTheme.gold,
+                  ),
+                )
+              else
+                Text(
+                  value == null ? '--' : '${value!.toStringAsFixed(3)} \$',
+                  translate: false,
+                  style: AyarTheme.title.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    height: 1,
+                  ),
+                ),
+              const SizedBox(width: 4),
+              const Icon(Icons.arrow_drop_up, color: AyarTheme.success, size: 20),
             ],
           ),
         ],
@@ -138,6 +287,7 @@ class _MetalToggle extends StatelessWidget {
             label: 'Gold Prices',
             selected: isGold,
             onTap: () => onChanged(true),
+            assetPath: 'assets/icons/gold_prices_icon.png',
           ),
         ),
         const SizedBox(width: 12),
@@ -146,6 +296,7 @@ class _MetalToggle extends StatelessWidget {
             label: 'Silver Prices',
             selected: !isGold,
             onTap: () => onChanged(false),
+            assetPath: 'assets/icons/silver_prices_icon.png',
           ),
         ),
       ],
@@ -158,11 +309,13 @@ class _ToggleButton extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    required this.assetPath,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final String assetPath;
 
   @override
   Widget build(BuildContext context) {
@@ -170,21 +323,42 @@ class _ToggleButton extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 56,
+        height: 48,
         decoration: BoxDecoration(
-          color: selected ? AyarTheme.gold : Colors.white.withOpacity(0.04),
-          borderRadius: BorderRadius.circular(18),
+          color: selected ? const Color(0xFFFBE896) : const Color(0xFF353535),
+          borderRadius: BorderRadius.circular(90),
           border: Border.all(
-            color: selected ? AyarTheme.gold : Colors.white.withOpacity(0.1),
+            color:
+                selected
+                    ? AyarTheme.gold.withOpacity(0.9)
+                    : Colors.white.withOpacity(0.15),
           ),
         ),
         child: Center(
-          child: Text(
-            label,
-            style: AyarTheme.body.copyWith(
-              color: selected ? AyarTheme.charcoal : Colors.white70,
-              fontWeight: FontWeight.w600,
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                assetPath,
+                width: 22,
+                height: 22,
+                fit: BoxFit.contain,
+                color: selected ? AyarTheme.charcoal : AyarTheme.gold,
+                colorBlendMode: BlendMode.srcIn,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: AyarTheme.title.copyWith(
+                  color: selected ? AyarTheme.charcoal : AyarTheme.gold,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 26,
+                  height: 20 / 26,
+                  letterSpacing: 0,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -193,30 +367,47 @@ class _ToggleButton extends StatelessWidget {
 }
 
 class _PriceGrid extends StatelessWidget {
-  const _PriceGrid({required this.tiers});
+  const _PriceGrid({
+    required this.prices,
+    required this.loading,
+    required this.isGold,
+    required this.hasLoaded,
+    required this.error,
+  });
 
-  final List<MetalPriceTier> tiers;
+  final List<_UiPrice> prices;
+  final bool loading;
+  final bool isGold;
+  final bool hasLoaded;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
+    if (prices.isEmpty && !loading) {
+      return ProfileSectionCard(
+        child: ProfileEmptyState(
+          title: hasLoaded ? 'No prices found' : 'Loading prices',
+          message: error ?? 'Enter a weight greater than 0 to see live prices.',
+        ),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        const crossAxisCount = 2;
+        final crossAxisCount = prices.length == 1 ? 1 : 2;
         const spacing = 16.0;
         final availableWidth =
             constraints.hasBoundedWidth
                 ? constraints.maxWidth
-                : MediaQuery.of(context).size.width -
-                    48; // match screen padding
+                : MediaQuery.of(context).size.width - 48;
         final totalSpacing = (crossAxisCount - 1) * spacing;
         final tileWidth = (availableWidth - totalSpacing) / crossAxisCount;
-        // Tile content needs enough vertical space for the two price rows + icon.
-        const desiredHeight = 236.0;
+        const desiredHeight = 168.0;
         final aspectRatio =
-            (tileWidth / desiredHeight).clamp(0.6, 0.95).toDouble();
+            (tileWidth / desiredHeight).clamp(0.7, 1.3).toDouble();
 
-        return GridView.builder(
-          itemCount: tiers.length,
+        final grid = GridView.builder(
+          itemCount: prices.length,
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -225,7 +416,28 @@ class _PriceGrid extends StatelessWidget {
             crossAxisSpacing: spacing,
             childAspectRatio: aspectRatio,
           ),
-          itemBuilder: (context, index) => _PriceTile(tier: tiers[index]),
+          itemBuilder:
+              (context, index) =>
+                  _PriceTile(price: prices[index], isGold: isGold),
+        );
+
+        if (!loading) return grid;
+
+        return Stack(
+          children: [
+            grid,
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.25),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Center(
+                  child: CircularProgressIndicator(color: AyarTheme.gold),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -233,30 +445,37 @@ class _PriceGrid extends StatelessWidget {
 }
 
 class _PriceTile extends StatelessWidget {
-  const _PriceTile({required this.tier});
+  const _PriceTile({required this.price, required this.isGold});
 
-  final MetalPriceTier tier;
+  final _UiPrice price;
+  final bool isGold;
 
   @override
   Widget build(BuildContext context) {
-    return ProfileSectionCard(
-      padding: const EdgeInsets.all(16),
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF353535),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+      ),
+      padding: const EdgeInsets.all(14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(tier.karatLabel, style: AyarTheme.title.copyWith(fontSize: 18)),
-          const SizedBox(height: 12),
-          _PriceRow(label: 'Buy Price', value: tier.buyPrice),
-          const SizedBox(height: 12),
-          _PriceRow(label: 'Sell Price', value: tier.sellPrice),
-          const Spacer(),
-          Align(
-            alignment: Alignment.bottomRight,
-            child: Icon(
-              tier.trendingUp ? Icons.trending_up : Icons.trending_down,
-              color: tier.trendingUp ? AyarTheme.success : AyarTheme.danger,
+          Center(
+            child: Text(
+              price.title,
+              translate: false,
+              style: AyarTheme.title.copyWith(
+                fontSize: 17,
+                color: AyarTheme.gold,
+              ),
             ),
           ),
+          const SizedBox(height: 12),
+          _PriceRow(label: 'Buy Price', value: price.buy),
+          const SizedBox(height: 8),
+          _PriceRow(label: 'Sell Price', value: price.sell),
         ],
       ),
     );
@@ -271,16 +490,59 @@ class _PriceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AyarTheme.hint),
-        const SizedBox(height: 4),
-        Text(
-          '${value.toStringAsFixed(3)} KD',
-          style: AyarTheme.body.copyWith(color: Colors.white),
-        ),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2B2B2B),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: AyarTheme.hint.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: const Color(0xFF9C9C9C),
+              height: 18 / 16,
+            ),
+          ),
+          Flexible(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${value.toStringAsFixed(3)} KD',
+                      translate: false,
+                      style: AyarTheme.body.copyWith(
+                        color: const Color(0xFFFBE896),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 20,
+                        height: 18 / 20,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const PriceTrendIcon(up: true, size: 16),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
-  }
+}
+}
+
+class _UiPrice {
+  const _UiPrice({required this.title, required this.buy, required this.sell});
+
+  final String title;
+  final double buy;
+  final double sell;
 }

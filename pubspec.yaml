@@ -79,6 +79,7 @@ flutter:
     - assets/images/search/
     - assets/images/payment/
     - assets/icons/
+    - assets/icons/profile/
     - assets/fonts/
 
   # An image asset can refer to one or more resolution-specific "variants", see

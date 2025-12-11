@@ -6,7 +6,7 @@ import 'package:ayar_app/features/home/providers/home_providers.dart';
 import 'package:ayar_app/features/home/view/widgets/metal_ticker_widgets.dart';
 import 'package:ayar_app/features/home/view/widgets/quick_buy_category_card.dart';
 import 'package:ayar_app/features/home/view/widgets/trading_view_quote_widget.dart';
-import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar_sliver.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
@@ -17,16 +17,29 @@ import 'package:ayar_app/widgets/segmented_pills.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 
-class HomeTab extends ConsumerWidget {
+class HomeTab extends ConsumerStatefulWidget {
   const HomeTab({super.key});
 
-  void _onRefresh(WidgetRef ref) {
+  @override
+  ConsumerState<HomeTab> createState() => _HomeTabState();
+}
+
+class _HomeTabState extends ConsumerState<HomeTab> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(cartControllerProvider).ensureLoaded();
+    });
+  }
+
+  void _onRefresh() {
     ref.read(metalPriceControllerProvider.notifier).refresh();
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.read(cartControllerProvider).ensureLoaded();
+  Widget build(BuildContext context) {
     ref.listen<CartController>(
       cartControllerProvider,
       (previous, next) {
@@ -54,151 +67,159 @@ class HomeTab extends ConsumerWidget {
             ? selectedData!.chartSeries.values.first
             : null);
 
-    return CustomScrollView(
-      key: const PageStorageKey('home-tab'),
-      slivers: [
-        MainScreenAppBarSliver(
-          onRefresh: () => _onRefresh(ref),
+    return Column(
+      children: [
+        MainScreenAppBar(
+          onRefresh: _onRefresh,
           onBellTap: () => NotificationLauncher.open(context),
           onGoldTap: () => GoldGptBottomSheet.show(context),
           countdownSeconds: metalState.secondsLeft,
         ),
-        SliverToBoxAdapter(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AyarSpacing.lg,
-              vertical: AyarSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                if (!hasCoreData)
-                  const _QuoteCardSkeleton()
-                else ...[
-                  TradingViewQuoteWidget(
-                    data: goldData!,
-                    metal: MetalType.gold,
+        Expanded(
+          child: CustomScrollView(
+            key: const PageStorageKey('home-tab'),
+            slivers: [
+              SliverToBoxAdapter(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AyarSpacing.lg,
+                    vertical: AyarSpacing.xs,
                   ),
-                  const SizedBox(width: AyarSpacing.sm),
-                  TradingViewQuoteWidget(
-                    data: silverData!,
-                    metal: MetalType.silver,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: AnimatedSwitcher(
-            duration: AyarDurations.fast,
-            child:
-                error != null
-                    ? Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: AyarSpacing.lg,
-                        vertical: AyarSpacing.sm,
-                      ),
-                      child: _ErrorBanner(
-                        message: error,
-                        onRetry: () => _onRefresh(ref),
-                      ),
-                    )
-                    : const SizedBox.shrink(),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AyarSpacing.lg,
-            AyarSpacing.md,
-            AyarSpacing.lg,
-            AyarSpacing.sm,
-          ),
-          sliver: SliverToBoxAdapter(
-            child:
-                isInitialLoading
-                    ? const _DualCardSkeleton()
-                    : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        GoldTickerRow(data: goldData!),
-                        const SizedBox(height: AyarSpacing.md),
-                        SilverTickerRow(data: silverData!),
-                      ],
-                    ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AyarSpacing.lg,
-            AyarSpacing.md,
-            AyarSpacing.lg,
-            AyarSpacing.lg,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: AnimatedSwitcher(
-              duration: AyarDurations.fast,
-              child:
-                  isInitialLoading ||
-                          chartPoints == null ||
-                          chartPoints.length < 2
-                      ? const _ChartSkeleton()
-                      : _ChartCard(
-                        selectedRange: selectedRange,
-                        onRangeChanged:
-                            (range) => ref
-                                .read(metalPriceControllerProvider.notifier)
-                                .setChartSelection(selectedMetal, range),
-                        points: chartPoints,
-                      ),
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            AyarSpacing.lg,
-            AyarSpacing.md,
-            AyarSpacing.lg,
-            AyarSpacing.xl,
-          ),
-          sliver: Consumer(
-            builder: (context, ref, _) {
-              final quickBuyAsync = ref.watch(quickBuyItemsProvider);
-              return quickBuyAsync.when(
-                loading:
-                    () => const SliverToBoxAdapter(
-                      child: Center(
-                        child: CircularProgressIndicator(color: AyarTheme.gold),
-                      ),
-                    ),
-                error:
-                    (_, __) =>
-                        const SliverToBoxAdapter(child: SizedBox.shrink()),
-                data: (items) {
-                  if (items.isEmpty) {
-                    return const SliverToBoxAdapter(child: SizedBox.shrink());
-                  }
-                  return SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: AyarSpacing.md,
-                          crossAxisSpacing: AyarSpacing.md,
-                          childAspectRatio: 0.9,
+                  child: Row(
+                    children: [
+                      if (!hasCoreData)
+                        const _QuoteCardSkeleton()
+                      else ...[
+                        TradingViewQuoteWidget(
+                          data: goldData!,
+                          metal: MetalType.gold,
                         ),
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      final item = items[index];
-                      return QuickBuyCategoryCard(item: item);
-                    }, childCount: items.length),
-                  );
-                },
-              );
-            },
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: mediaQuery.viewPadding.bottom + AyarSizes.bottomSpacer,
+                        const SizedBox(width: AyarSpacing.sm),
+                        TradingViewQuoteWidget(
+                          data: silverData!,
+                          metal: MetalType.silver,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: AnimatedSwitcher(
+                  duration: AyarDurations.fast,
+                  child:
+                      error != null
+                          ? Padding(
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              horizontal: AyarSpacing.lg,
+                              vertical: AyarSpacing.sm,
+                            ),
+                            child: _ErrorBanner(
+                              message: error,
+                              onRetry: _onRefresh,
+                            ),
+                          )
+                          : const SizedBox.shrink(),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AyarSpacing.lg,
+                  AyarSpacing.md,
+                  AyarSpacing.lg,
+                  AyarSpacing.sm,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child:
+                      isInitialLoading
+                          ? const _DualCardSkeleton()
+                          : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              GoldTickerRow(data: goldData!),
+                              const SizedBox(height: AyarSpacing.md),
+                              SilverTickerRow(data: silverData!),
+                            ],
+                          ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AyarSpacing.lg,
+                  AyarSpacing.md,
+                  AyarSpacing.lg,
+                  AyarSpacing.lg,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: AnimatedSwitcher(
+                    duration: AyarDurations.fast,
+                    child:
+                        isInitialLoading ||
+                                chartPoints == null ||
+                                chartPoints.length < 2
+                            ? const _ChartSkeleton()
+                            : _ChartCard(
+                              selectedRange: selectedRange,
+                              onRangeChanged:
+                                  (range) => ref
+                                      .read(metalPriceControllerProvider.notifier)
+                                      .setChartSelection(selectedMetal, range),
+                              points: chartPoints,
+                            ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AyarSpacing.lg,
+                  AyarSpacing.md,
+                  AyarSpacing.lg,
+                  AyarSpacing.xl,
+                ),
+                sliver: Consumer(
+                  builder: (context, ref, _) {
+                    final quickBuyAsync = ref.watch(quickBuyItemsProvider);
+                    return quickBuyAsync.when(
+                      loading:
+                          () => const SliverToBoxAdapter(
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: AyarTheme.gold,
+                              ),
+                            ),
+                          ),
+                      error:
+                          (_, __) =>
+                              const SliverToBoxAdapter(child: SizedBox.shrink()),
+                      data: (items) {
+                        if (items.isEmpty) {
+                          return const SliverToBoxAdapter(child: SizedBox.shrink());
+                        }
+                        return SliverGrid(
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: AyarSpacing.md,
+                                crossAxisSpacing: AyarSpacing.md,
+                                childAspectRatio: 0.9,
+                              ),
+                          delegate: SliverChildBuilderDelegate((context, index) {
+                            final item = items[index];
+                            return QuickBuyCategoryCard(item: item);
+                          }, childCount: items.length),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: mediaQuery.viewPadding.bottom + AyarSizes.bottomSpacer,
+                ),
+              ),
+            ],
           ),
         ),
       ],

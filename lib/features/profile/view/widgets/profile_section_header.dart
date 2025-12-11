@@ -22,21 +22,13 @@ class ProfileSectionHeader extends StatelessWidget {
           icon: Icons.arrow_back_ios_new,
           tooltip: 'Back',
           onTap: () => Navigator.of(context).maybePop(),
+          backgroundColor: Colors.white.withOpacity(0.08),
+          iconColor: Colors.white,
         ),
         const SizedBox(width: 12),
         _SectionIcon(icon: icon),
         const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            title,
-            style: AyarTheme.title.copyWith(
-              color: theme.colorScheme.onBackground,
-              fontSize: 22,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
+        const Spacer(),
         for (final action in actions) ...[const SizedBox(width: 12), action],
       ],
     );
@@ -61,23 +53,26 @@ class ProfileCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Figma uses a filled circle for back button
     final button = Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24), // Circular
         child: Ink(
-          width: 46,
-          height: 46,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            color: backgroundColor ?? Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withOpacity(0.12)),
+            color: backgroundColor ?? Colors.white.withOpacity(0.08),
+            shape: BoxShape.circle,
+            // Header buttons in Figma seem to be circles without border or with subtle border
           ),
-          child: Icon(
-            icon,
-            color: iconColor ?? AyarTheme.textPrimary,
-            size: 20,
+          child: Center(
+            child: Icon(
+              icon,
+              color: iconColor ?? AyarTheme.textPrimary,
+              size: 20,
+            ),
           ),
         ),
       ),

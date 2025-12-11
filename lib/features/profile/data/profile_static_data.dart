@@ -1,3 +1,4 @@
+import 'package:ayar_app/features/profile/data/faq_models.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
@@ -72,13 +73,6 @@ class OrderHistoryEntry {
   final String fulfillmentType;
   final String statusLabel;
   final Color statusColor;
-}
-
-class FaqEntry {
-  const FaqEntry({required this.question, required this.answer});
-
-  final String question;
-  final String answer;
 }
 
 class TermsSection {

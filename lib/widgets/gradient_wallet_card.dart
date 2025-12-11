@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/price_trend_icon.dart';
 
 class GradientWalletCard extends StatelessWidget {
   const GradientWalletCard({
@@ -67,10 +68,14 @@ class GradientWalletCard extends StatelessWidget {
             children: [
               Text(
                 perOunce,
-                style: AyarTheme.title.copyWith(color: AyarTheme.charcoal, fontSize: 22),
+                style:
+                    AyarTheme.title.copyWith(
+                      color: AyarTheme.charcoal,
+                      fontSize: 22,
+                    ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.trending_up, color: AyarTheme.success),
+              const PriceTrendIcon(up: true, size: 18),
             ],
           ),
           const SizedBox(height: 12),
