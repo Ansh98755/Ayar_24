@@ -6,7 +6,7 @@ part of 'kyc_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$kycControllerHash() => r'01dc38dda8d35e71ca9070ab528ac348749ce90f';
+String _$kycControllerHash() => r'aca275800fde6e1cdbb10768eef16eeb173d4918';
 
 /// See also [KycController].
 @ProviderFor(KycController)

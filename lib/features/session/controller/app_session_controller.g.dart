@@ -7,7 +7,7 @@ part of 'app_session_controller.dart';
 // **************************************************************************
 
 String _$appSessionControllerHash() =>
-    r'57128b3835e9d05a000f5a2ec056175a961114c8';
+    r'0e0437eb10f26e46033001347e5d500801e6c19a';
 
 /// See also [AppSessionController].
 @ProviderFor(AppSessionController)

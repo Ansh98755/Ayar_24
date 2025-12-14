@@ -31,12 +31,13 @@ class CollectionProductsScreen extends ConsumerWidget {
             child: productsAsync.when(
               loading:
                   () => GridView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           mainAxisSpacing: 16,
                           crossAxisSpacing: 16,
-                          childAspectRatio: 0.72,
+                          childAspectRatio: 0.98, // Width/Height = 196/200 = 0.98
                         ),
                     itemCount: 6,
                     itemBuilder: (context, index) {
@@ -68,11 +69,12 @@ class CollectionProductsScreen extends ConsumerWidget {
                   );
                 }
                 return GridView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16,
-                    childAspectRatio: 0.72,
+                    childAspectRatio: 0.98, // Width/Height = 196/200 = 0.98
                   ),
                   itemCount: products.length,
                   itemBuilder: (context, index) {

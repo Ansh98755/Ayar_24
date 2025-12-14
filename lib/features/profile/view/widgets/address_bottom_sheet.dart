@@ -1,10 +1,14 @@
+import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/features/profile/data/address_models.dart';
+import 'package:ayar_app/features/state/controller/state_controller.dart';
+import 'package:ayar_app/features/state/model/state.dart' as state_model;
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/country_selector.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class AddressBottomSheet extends StatefulWidget {
+class AddressBottomSheet extends ConsumerStatefulWidget {
   const AddressBottomSheet({super.key, this.address});
 
   final CustomerAddress? address;
@@ -31,15 +35,14 @@ class AddressBottomSheet extends StatefulWidget {
   bool get isEdit => address != null;
 
   @override
-  State<AddressBottomSheet> createState() => _AddressBottomSheetState();
+  ConsumerState<AddressBottomSheet> createState() => _AddressBottomSheetState();
 }
 
-class _AddressBottomSheetState extends State<AddressBottomSheet> {
+class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
   late final TextEditingController _fullName;
   late final TextEditingController _phone;
   late final TextEditingController _addressTitle;
   late final TextEditingController _company;
-  late final TextEditingController _governorate;
   late final TextEditingController _area;
   late final TextEditingController _block;
   late final TextEditingController _street;
@@ -50,6 +53,7 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
   late final TextEditingController _email;
   final _formKey = GlobalKey<FormState>();
   bool _submitting = false;
+  state_model.State? _selectedState;
 
   @override
   void initState() {
@@ -64,7 +68,6 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
     _phone = TextEditingController(text: address?.phoneNumber ?? '');
     _addressTitle = TextEditingController(text: address?.addressLine ?? '');
     _company = TextEditingController(text: address?.company ?? '');
-    _governorate = TextEditingController(text: address?.county ?? '');
     _area = TextEditingController(text: address?.city ?? '');
     _block = TextEditingController();
     _street = TextEditingController();
@@ -73,6 +76,8 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
     _floor = TextEditingController();
     _jadda = TextEditingController();
     _email = TextEditingController(text: address?.email ?? '');
+    
+    // Note: We'll set _selectedState after states are loaded in build method
   }
 
   @override
@@ -81,7 +86,6 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
     _phone.dispose();
     _addressTitle.dispose();
     _company.dispose();
-    _governorate.dispose();
     _area.dispose();
     _block.dispose();
     _street.dispose();
@@ -97,6 +101,34 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
   Widget build(BuildContext context) {
     final isEdit = widget.address != null;
     final title = isEdit ? 'Edit Address' : 'Enter New Delivery Address';
+    
+    // Watch selected country
+    final country = ref.watch(countryControllerProvider).selected;
+    
+    // Watch states for the selected country
+    final stateListState = ref.watch(stateListControllerProvider(country.id));
+    
+    // Initialize selected state from address if editing
+    if (isEdit && 
+        _selectedState == null && 
+        widget.address?.stateProvinceId != null &&
+        stateListState.states.isNotEmpty) {
+      try {
+        final matchingState = stateListState.states.firstWhere(
+          (s) => s.id == widget.address!.stateProvinceId,
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            setState(() {
+              _selectedState = matchingState;
+            });
+          }
+        });
+      } catch (_) {
+        // State not found, leave as null
+      }
+    }
+    
     return Container(
       decoration: BoxDecoration(
         color: AyarTheme.charcoal,
@@ -162,12 +194,15 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
                 Row(
                   children: [
                     Expanded(
-                      child: _DropdownField(
-                        label: 'Governorate',
-                        value: _governorate.text,
-                        items: const ['Al-Asimah', 'Hawalli', 'Farwaniya'],
-                        onChanged: (value) {
-                          _governorate.text = value ?? '';
+                      child: _StateDropdownField(
+                        label: 'State / Province',
+                        selectedState: _selectedState,
+                        states: stateListState.states,
+                        loading: stateListState.loading,
+                        onChanged: (state) {
+                          setState(() {
+                            _selectedState = state;
+                          });
                         },
                       ),
                     ),
@@ -264,7 +299,8 @@ class _AddressBottomSheetState extends State<AddressBottomSheet> {
       address1: line1.isEmpty ? null : line1,
       address2: line2.isEmpty ? null : line2,
       city: _area.text.trim().isEmpty ? null : _area.text.trim(),
-      county: _governorate.text.trim().isEmpty ? null : _governorate.text.trim(),
+      county: _selectedState?.name,
+      stateProvinceId: _selectedState?.id,
       zipPostalCode: null,
       phoneNumber: _phone.text.trim(),
     );
@@ -359,18 +395,20 @@ class _AyarInput extends StatelessWidget {
   }
 }
 
-class _DropdownField extends StatelessWidget {
-  const _DropdownField({
+class _StateDropdownField extends StatelessWidget {
+  const _StateDropdownField({
     required this.label,
-    required this.value,
-    required this.items,
+    required this.selectedState,
+    required this.states,
+    required this.loading,
     required this.onChanged,
   });
 
   final String label;
-  final String value;
-  final List<String> items;
-  final ValueChanged<String?> onChanged;
+  final state_model.State? selectedState;
+  final List<state_model.State> states;
+  final bool loading;
+  final ValueChanged<state_model.State?> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -395,29 +433,57 @@ class _DropdownField extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.white.withOpacity(0.08)),
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: items.contains(value) ? value : null,
-              hint: Text(
-                value.isEmpty ? '' : value,
-                style: AyarTheme.body.copyWith(color: Colors.white),
-              ),
-              dropdownColor: const Color(0xFF312F30),
-              icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white),
-              items: items
-                  .map(
-                    (item) => DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(
-                        item,
-                        style: AyarTheme.body.copyWith(color: Colors.white),
+          child: loading
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white70,
                       ),
                     ),
-                  )
-                  .toList(),
-              onChanged: onChanged,
-            ),
-          ),
+                  ),
+                )
+              : DropdownButtonHideUnderline(
+                  child: DropdownButton<state_model.State>(
+                    value: selectedState,
+                    hint: Text(
+                      'Select State',
+                      style: AyarTheme.body.copyWith(color: Colors.white70),
+                    ),
+                    isExpanded: true,
+                    dropdownColor: const Color(0xFF312F30),
+                    icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white),
+                    items: states.isEmpty
+                        ? [
+                            DropdownMenuItem<state_model.State>(
+                              value: null,
+                              enabled: false,
+                              child: Text(
+                                'No states available',
+                                style: AyarTheme.body.copyWith(
+                                  color: Colors.white54,
+                                ),
+                              ),
+                            ),
+                          ]
+                        : states
+                            .map(
+                              (state) => DropdownMenuItem<state_model.State>(
+                                value: state,
+                                child: Text(
+                                  state.name,
+                                  style: AyarTheme.body.copyWith(color: Colors.white),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                    onChanged: states.isEmpty ? null : onChanged,
+                  ),
+                ),
         ),
       ],
     );

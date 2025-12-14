@@ -7,6 +7,7 @@ import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CollectionTab extends ConsumerWidget {
@@ -88,7 +89,7 @@ class CollectionTab extends ConsumerWidget {
 
   SliverPadding _loadingGrid() {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       sliver: SliverGrid(
         delegate: SliverChildBuilderDelegate(
           (context, index) => const _CollectionShimmer(),
@@ -96,9 +97,9 @@ class CollectionTab extends ConsumerWidget {
         ),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          crossAxisSpacing: 18,
-          mainAxisSpacing: 18,
-          childAspectRatio: 0.85,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+          childAspectRatio: 1.32, // Width/Height = 192.23/146 ≈ 1.32
         ),
       ),
     );
@@ -141,7 +142,7 @@ class CollectionTab extends ConsumerWidget {
     List<CategorySummary> categories,
   ) {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       sliver: SliverGrid(
         delegate: SliverChildBuilderDelegate((context, index) {
           final category = categories[index];
@@ -158,9 +159,9 @@ class CollectionTab extends ConsumerWidget {
         }, childCount: categories.length),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          crossAxisSpacing: 18,
-          mainAxisSpacing: 18,
-          childAspectRatio: 0.85,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+          childAspectRatio: 1.32, // Width/Height = 192.23/146 ≈ 1.32
         ),
       ),
     );
@@ -202,20 +203,20 @@ class _CollectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const double radius = 20;
+    const double radius = 16;
 
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(radius),
       child: Ink(
         decoration: BoxDecoration(
-          color: const Color(0xFF3A3536),
           borderRadius: BorderRadius.circular(radius),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.55),
-              blurRadius: 18,
-              offset: const Offset(0, 10),
+              color: const Color(0xFFE7D27A).withOpacity(0.102), // #E7D27A1A = 26/255 ≈ 0.102
+              blurRadius: 10,
+              spreadRadius: 2,
+              offset: Offset.zero,
             ),
           ],
         ),
@@ -224,7 +225,7 @@ class _CollectionTile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // TODO: replace with your real product image / NetworkImage
+              // Category Image
               if (category.thumbnailUrl.isNotEmpty)
                 Image.network(
                   category.thumbnailUrl,
@@ -236,35 +237,40 @@ class _CollectionTile extends StatelessWidget {
               else
                 _fallbackCategoryBackground(),
 
-              // subtle dark vignette to match the mock
+              // Gradient overlay at bottom
               Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      Colors.black.withOpacity(0.0),
-                      Colors.black.withOpacity(0.45),
-                    ],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
+                    stops: [0.4712, 0.7019, 1.0],
+                    colors: [
+                      Color(0x00000000), // rgba(0, 0, 0, 0) at 47.12%
+                      Color(0x00000000), // rgba(0, 0, 0, 0) at 70.19%
+                      Color(0xFF312F30), // #312F30 at 100%
+                    ],
                   ),
                 ),
               ),
 
-              // title at bottom-left, like "Necklace"
-              Positioned(
-                left: 12,
-                bottom: 10,
-                child: Text(
-                  category.name,
-                  style: AyarTheme.title.copyWith(
-                    fontSize: 18,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black.withOpacity(0.7),
-                        blurRadius: 4,
-                      ),
-                    ],
+              // Category name at bottom center
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    category.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AyarTheme.primaryFontFamily,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w400,
+                      height: 1.0, // line-height: 100%
+                      letterSpacing: 0,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),

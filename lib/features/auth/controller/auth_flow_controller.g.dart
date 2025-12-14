@@ -7,7 +7,7 @@ part of 'auth_flow_controller.dart';
 // **************************************************************************
 
 String _$authFlowControllerHash() =>
-    r'd498cf23deaa3a926b74e7483c1e50863f9b611d';
+    r'906507b1d013143435f7cd2624ccf82749f06c39';
 
 /// See also [AuthFlowController].
 @ProviderFor(AuthFlowController)

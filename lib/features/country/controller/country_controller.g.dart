@@ -6,8 +6,7 @@ part of 'country_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$countryControllerHash() =>
-    r'c1a9c9ac1d1f3d5b1329a2b71d8bd0312c0c8c9a';
+String _$countryControllerHash() => r'60706d34c0320d9d9f2a11af567cf48490966c66';
 
 /// See also [CountryController].
 @ProviderFor(CountryController)

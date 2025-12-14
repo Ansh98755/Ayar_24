@@ -15,6 +15,8 @@ class ApiEndpoints {
   static const String currentLanguage = '/api/app/Common/Current';
   static String setLanguage(int id) => '/api/app/Common/SetLanguage/$id';
   static const String getAllCountries = '/api/app/Common/GetAllCountries';
+  static String getStatesByCountryId(int countryId) =>
+      '/api/app/Common/GetStatesByCountryId/$countryId';
   static const String getFaqs = '/api/app/Common/GetFaqs';
   static const String calculateMetalPrice =
       '/api/app/Common/CalculateMetalPrice';
@@ -53,4 +55,11 @@ class ApiEndpoints {
   static const String updateAddress = '/api/app/Customer/UpdateAddress';
   static String deleteAddress(int id) =>
       '/api/app/Customer/DeleteAddress/$id';
+
+  // Product Reviews
+  static String getProductReviews(int productId) =>
+      '/api/app/Product/GetProductReviews/$productId';
+  static const String addProductReview = '/api/app/Product/AddProductReview';
+  static const String setProductReviewHelpfulness =
+      '/api/app/Product/SetProductReviewHelpfulness';
 }
