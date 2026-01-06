@@ -106,10 +106,10 @@ class CategoryRepository {
   }) async {
     final path = ApiEndpoints.getCategoryProducts(categoryId);
     final query = {
-      'pageNumber': '$pageNumber',
-      'pageSize': '$pageSize',
-      'viewMode': viewMode,
-      'orderBy': '$orderBy',
+      'PageNumber': '$pageNumber',
+      'PageSize': '$pageSize',
+      'ViewMode': viewMode,
+      'OrderBy': '$orderBy',
     };
     final startedAt = DateTime.now();
     CollectionApiLogger.logRequest(
@@ -132,12 +132,16 @@ class CategoryRepository {
       final data = response.data;
       List? list;
       if (data is Map<String, dynamic>) {
-        final catalog = data['CatalogProductsModel'] as Map<String, dynamic>?;
+        final catalog =
+            data['CatalogProductsModel'] as Map<String, dynamic>? ??
+            data['catalogProductsModel'] as Map<String, dynamic>?;
         list =
             catalog?['Products'] ??
+            catalog?['products'] ??
             data['items'] ??
             data['Items'] ??
-            data['products'];
+            data['products'] ??
+            data['Products'];
       } else if (data is List) {
         list = data;
       }
@@ -150,8 +154,10 @@ class CategoryRepository {
       // Fallback: some backends return products only via GetCategory/{id}
       // and expose them under CatalogProductsModel.Products.
       final category = await getCategoryRaw(categoryId);
-      final catalog = category['CatalogProductsModel'] as Map<String, dynamic>?;
-      final fallbackList = catalog?['Products'];
+      final catalog =
+          category['CatalogProductsModel'] as Map<String, dynamic>? ??
+          category['catalogProductsModel'] as Map<String, dynamic>?;
+      final fallbackList = catalog?['Products'] ?? catalog?['products'];
       if (fallbackList is List && fallbackList.isNotEmpty) {
         return fallbackList
             .whereType<Map<String, dynamic>>()

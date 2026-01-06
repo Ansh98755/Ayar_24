@@ -6,6 +6,7 @@ import 'package:ayar_app/features/profile/controller/customer_info_controller.da
 import 'package:ayar_app/features/profile/data/customer_info_models.dart';
 import 'package:ayar_app/features/profile/view/screens/screens.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
+import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
@@ -39,23 +40,23 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<AsyncValue<AppSessionState>>(
-      appSessionControllerProvider,
-      (previous, next) {
-        final prevLogged = previous?.valueOrNull?.loggedIn ?? false;
-        final prevToken = previous?.valueOrNull?.authToken;
-        final nextLogged = next.valueOrNull?.loggedIn ?? false;
-        final nextToken = next.valueOrNull?.authToken;
-        final nextHasToken = nextToken?.isNotEmpty ?? false;
-        final tokenChanged = prevToken != nextToken;
+    ref.listen<AsyncValue<AppSessionState>>(appSessionControllerProvider, (
+      previous,
+      next,
+    ) {
+      final prevLogged = previous?.valueOrNull?.loggedIn ?? false;
+      final prevToken = previous?.valueOrNull?.authToken;
+      final nextLogged = next.valueOrNull?.loggedIn ?? false;
+      final nextToken = next.valueOrNull?.authToken;
+      final nextHasToken = nextToken?.isNotEmpty ?? false;
+      final tokenChanged = prevToken != nextToken;
 
-        if (nextLogged && nextHasToken && tokenChanged) {
-          _loadCustomerInfo(force: true);
-        } else if (!nextLogged && prevLogged) {
-          _loadCustomerInfo(force: true);
-        }
-      },
-    );
+      if (nextLogged && nextHasToken && tokenChanged) {
+        _loadCustomerInfo(force: true);
+      } else if (!nextLogged && prevLogged) {
+        _loadCustomerInfo(force: true);
+      }
+    });
     final session = ref.watch(appSessionControllerProvider);
     final infoState = ref.watch(customerInfoControllerProvider);
     final isLoggedIn = session.valueOrNull?.loggedIn ?? false;
@@ -107,11 +108,7 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
         _builders.aboutUs,
         assetPath: '$iconBase/about_us.png',
       ),
-      _MenuData(
-        'FAQs',
-        _builders.faqs,
-        assetPath: '$iconBase/FAQ.png',
-      ),
+      _MenuData('FAQs', _builders.faqs, assetPath: '$iconBase/FAQ.png'),
       _MenuData(
         'Terms & Conditions',
         _builders.terms,
@@ -124,49 +121,102 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
       ),
     ];
     final trailingItems = [
-      _MenuData('Language', _builders.language, assetPath: '$iconBase/about_us.png'),
-      _MenuData('Security', _builders.security, assetPath: '$iconBase/about_us.png'),
-      _MenuData('Devices', _builders.devices, assetPath: '$iconBase/about_us.png'),
+      _MenuData(
+        'Language',
+        _builders.language,
+        assetPath: '$iconBase/about_us.png',
+      ),
+      _MenuData(
+        'Security',
+        _builders.security,
+        assetPath: '$iconBase/about_us.png',
+      ),
+      _MenuData(
+        'Devices',
+        _builders.devices,
+        assetPath: '$iconBase/about_us.png',
+      ),
     ];
 
     return Column(
       children: [
-        const MainScreenAppBar(),
+        const MainScreenAppBar(showBellIcon: false, showGoldGptIcon: false),
         Expanded(
           child: CustomScrollView(
             key: const PageStorageKey('profile-tab'),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 sliver: SliverToBoxAdapter(
                   child: _ProfileInfoHeader(
                     state: infoState,
+                    isLoggedIn: isLoggedIn,
+                    hasToken: hasToken,
                     onRetry: () => _loadCustomerInfo(force: true),
                     onLogin: () => _openLoginSheet(context),
                   ),
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+                padding: const EdgeInsets.fromLTRB(6, AyarSpacing.md, 6, 0),
                 sliver: SliverToBoxAdapter(
                   child: _ProfileMenuGrid(items: primaryItems),
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.fromLTRB(6, AyarSpacing.md, 6, 80),
                 sliver: SliverToBoxAdapter(
-                  child: _TrailingActionsRow(items: trailingItems),
-                ),
-              ),
-              if (isLoggedIn && hasToken)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, AyarSpacing.md, 20, 80),
-                  sliver: SliverToBoxAdapter(
-                    child: _LogoutBar(
-                      onTap: () => _handleLogout(context, ref),
+                  child: Container(
+                    padding: const EdgeInsets.all(AyarSpacing.md),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E1E1E),
+                      borderRadius: BorderRadius.circular(AyarRadii.lg),
+                    ),
+                    child: Column(
+                      children: [
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final double spacing = AyarSpacing.md.toDouble();
+                            final double tileHeight = 80;
+                            final double availableWidth = constraints.maxWidth;
+                            final double itemWidth =
+                                (availableWidth -
+                                    (trailingItems.length - 1) * spacing) /
+                                trailingItems.length;
+                            return Row(
+                              children: [
+                                for (
+                                  int i = 0;
+                                  i < trailingItems.length;
+                                  i++
+                                ) ...[
+                                  _ProfileMenuTile(
+                                    data: trailingItems[i],
+                                    width: itemWidth,
+                                    height: tileHeight,
+                                    onTap:
+                                        () => Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: trailingItems[i].builder,
+                                          ),
+                                        ),
+                                  ),
+                                  if (i + 1 < trailingItems.length)
+                                    SizedBox(width: spacing),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                        if (isLoggedIn && hasToken) ...[
+                          const SizedBox(height: AyarSpacing.md),
+                          _LogoutBar(onTap: () => _handleLogout(context, ref)),
+                        ],
+                      ],
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),
@@ -178,11 +228,15 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
 class _ProfileInfoHeader extends StatelessWidget {
   const _ProfileInfoHeader({
     required this.state,
+    required this.isLoggedIn,
+    required this.hasToken,
     required this.onRetry,
     required this.onLogin,
   });
 
   final CustomerInfoState state;
+  final bool isLoggedIn;
+  final bool hasToken;
   final VoidCallback onRetry;
   final VoidCallback onLogin;
 
@@ -191,7 +245,9 @@ class _ProfileInfoHeader extends StatelessWidget {
     if (state.loading && state.info == null) {
       return const _ProfileHeaderLoading();
     }
-    if (state.requiresAuth) {
+    // Only show login prompt if user is actually not logged in
+    // Don't rely solely on requiresAuth as it might be true even when logged in
+    if (!isLoggedIn || !hasToken) {
       return _ProfileLoginPrompt(onLogin: onLogin);
     }
     if (state.error != null && state.info == null) {
@@ -335,11 +391,7 @@ class _ProfileLoginPrompt extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              AyarButton(
-                label: 'Sign in',
-                expanded: false,
-                onPressed: onLogin,
-              ),
+              AyarButton(label: 'Sign in', expanded: false, onPressed: onLogin),
             ],
           ),
         ],
@@ -392,14 +444,25 @@ class _ProfileMenuGrid extends StatelessWidget {
     final double tileHeight = 112;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double cardWidth =
-            (constraints.maxWidth - spacing) / 2; // 2 columns, 1 gap
+        // Card width inside container (accounting for container padding)
+        final double containerCardWidth =
+            (constraints.maxWidth - spacing - spacing * 2) / 2;
+
         final int trailingCount =
             trailingRowCount > 0 && items.length >= trailingRowCount
                 ? trailingRowCount
                 : 0;
         final int regularLength = items.length - trailingCount;
-        final List<_MenuData> primaryItems = items.take(regularLength).toList();
+        final List<_MenuData> allPrimaryItems =
+            items.take(regularLength).toList();
+
+        // Split into first 6 items (to be wrapped in black container) and remaining items (Ayar24 Accounts to Privacy Policy)
+        final int firstSixCount = 6;
+        final List<_MenuData> firstSixItems =
+            allPrimaryItems.take(firstSixCount).toList();
+        final List<_MenuData> secondContainerItems =
+            allPrimaryItems.skip(firstSixCount).toList();
+
         final List<_MenuData> trailingItems =
             trailingCount == 0
                 ? const <_MenuData>[]
@@ -413,30 +476,109 @@ class _ProfileMenuGrid extends StatelessWidget {
 
         return Column(
           children: [
-            for (int row = 0; row < primaryItems.length; row += 2) ...[
-              Row(
-                children: [
-                  _ProfileMenuTile(
-                    data: primaryItems[row],
-                    width: cardWidth,
-                    height: tileHeight,
-                    onTap: () => _openSection(context, primaryItems[row]),
-                  ),
-                  SizedBox(width: spacing),
-                  if (row + 1 < primaryItems.length)
-                    _ProfileMenuTile(
-                      data: primaryItems[row + 1],
-                      width: cardWidth,
-                      height: tileHeight,
-                      onTap: () => _openSection(context, primaryItems[row + 1]),
-                    )
-                  else
-                    SizedBox(width: cardWidth, height: tileHeight),
-                ],
+            // First 6 items wrapped in deep black container
+            if (firstSixItems.isNotEmpty) ...[
+              Container(
+                padding: EdgeInsets.all(spacing),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E1E1E),
+                  borderRadius: BorderRadius.circular(AyarRadii.lg),
+                ),
+                child: Column(
+                  children: [
+                    for (int row = 0; row < firstSixItems.length; row += 2) ...[
+                      Row(
+                        children: [
+                          _ProfileMenuTile(
+                            data: firstSixItems[row],
+                            width: containerCardWidth,
+                            height: tileHeight,
+                            onTap:
+                                () => _openSection(context, firstSixItems[row]),
+                          ),
+                          SizedBox(width: spacing),
+                          if (row + 1 < firstSixItems.length)
+                            _ProfileMenuTile(
+                              data: firstSixItems[row + 1],
+                              width: containerCardWidth,
+                              height: tileHeight,
+                              onTap:
+                                  () => _openSection(
+                                    context,
+                                    firstSixItems[row + 1],
+                                  ),
+                            )
+                          else
+                            SizedBox(
+                              width: containerCardWidth,
+                              height: tileHeight,
+                            ),
+                        ],
+                      ),
+                      if (row + 2 < firstSixItems.length)
+                        SizedBox(height: spacing),
+                    ],
+                  ],
+                ),
               ),
-              if (row + 2 < primaryItems.length) SizedBox(height: spacing),
             ],
-            if (trailingItems.isNotEmpty && primaryItems.isNotEmpty)
+            // Second container: Ayar24 Accounts to Privacy Policy
+            if (secondContainerItems.isNotEmpty && firstSixItems.isNotEmpty)
+              SizedBox(height: spacing),
+            if (secondContainerItems.isNotEmpty) ...[
+              Container(
+                padding: EdgeInsets.all(spacing),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E1E1E),
+                  borderRadius: BorderRadius.circular(AyarRadii.lg),
+                ),
+                child: Column(
+                  children: [
+                    for (
+                      int row = 0;
+                      row < secondContainerItems.length;
+                      row += 2
+                    ) ...[
+                      Row(
+                        children: [
+                          _ProfileMenuTile(
+                            data: secondContainerItems[row],
+                            width: containerCardWidth,
+                            height: tileHeight,
+                            onTap:
+                                () => _openSection(
+                                  context,
+                                  secondContainerItems[row],
+                                ),
+                          ),
+                          SizedBox(width: spacing),
+                          if (row + 1 < secondContainerItems.length)
+                            _ProfileMenuTile(
+                              data: secondContainerItems[row + 1],
+                              width: containerCardWidth,
+                              height: tileHeight,
+                              onTap:
+                                  () => _openSection(
+                                    context,
+                                    secondContainerItems[row + 1],
+                                  ),
+                            )
+                          else
+                            SizedBox(
+                              width: containerCardWidth,
+                              height: tileHeight,
+                            ),
+                        ],
+                      ),
+                      if (row + 2 < secondContainerItems.length)
+                        SizedBox(height: spacing),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            if (trailingItems.isNotEmpty &&
+                (firstSixItems.isNotEmpty || secondContainerItems.isNotEmpty))
               SizedBox(height: spacing),
             if (trailingItems.isNotEmpty)
               Row(
@@ -593,7 +735,6 @@ class _ProfileMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const textLetterSpacing = 0.44; // 2% of 22px
     return SizedBox(
       width: width,
       height: height,
@@ -614,9 +755,9 @@ class _ProfileMenuTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(AyarRadii.lg),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AyarSpacing.md,
-              vertical: AyarSpacing.sm,
+            padding: EdgeInsets.symmetric(
+              horizontal: AyarSpacing.sm,
+              vertical: height <= 80 ? 5.0 : AyarSpacing.sm,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -624,25 +765,30 @@ class _ProfileMenuTile extends StatelessWidget {
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(
                       width: 40,
                       height: 40,
-                      child: data.assetPath != null
-                          ? Padding(
-                              padding: const EdgeInsets.all(8),
-                              child: Image.asset(
-                                data.assetPath!,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) {
-                                  return const Icon(
-                                    Icons.image_not_supported_outlined,
-                                    color: Colors.white54,
-                                  );
-                                },
+                      child:
+                          data.assetPath != null
+                              ? Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Image.asset(
+                                  data.assetPath!,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) {
+                                    return const Icon(
+                                      Icons.image_not_supported_outlined,
+                                      color: Colors.white54,
+                                    );
+                                  },
+                                ),
+                              )
+                              : const Icon(
+                                Icons.image_outlined,
+                                color: Colors.white70,
                               ),
-                            )
-                          : const Icon(Icons.image_outlined, color: Colors.white70),
                     ),
                     Icon(
                       Icons.arrow_forward_ios,
@@ -651,128 +797,23 @@ class _ProfileMenuTile extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AyarSpacing.sm),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
+                if (height <= 80) const SizedBox(height: 2) else const Spacer(),
+                Align(
+                  alignment: Alignment.bottomLeft,
                   child: Text(
-                    data.title,
-                    maxLines: 2,
+                    context.tr(data.title),
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AyarTheme.title.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: textLetterSpacing,
-                      height: 1.0,
+                    style: AyarTheme.body.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
                       color: Colors.white,
                     ),
                   ),
                 ),
-                ),
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TrailingActionsRow extends StatelessWidget {
-  const _TrailingActionsRow({required this.items});
-
-  final List<_MenuData> items;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2F2F2F),
-        borderRadius: BorderRadius.circular(AyarRadii.lg),
-        border: Border.all(color: Colors.white.withOpacity(0.04)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          for (int i = 0; i < items.length; i++) ...[
-            Expanded(child: _TrailingActionCard(data: items[i])),
-            if (i < items.length - 1) const SizedBox(width: AyarSpacing.sm),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _TrailingActionCard extends StatelessWidget {
-  const _TrailingActionCard({required this.data});
-
-  final _MenuData data;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(AyarRadii.md),
-      onTap:
-          () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: data.builder)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-        decoration: BoxDecoration(
-          color: const Color(0xFF3A3A3A),
-          borderRadius: BorderRadius.circular(AyarRadii.md),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.25),
-              blurRadius: 10,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (data.assetPath != null)
-                  SizedBox(
-                    height: 24,
-                    width: 24,
-                    child: Image.asset(
-                      data.assetPath!,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) =>
-                          const Icon(Icons.image_outlined, color: Colors.white70),
-                    ),
-                  )
-                else
-                  const Icon(Icons.image_outlined, color: Colors.white70),
-                const SizedBox(height: 6),
-                Text(
-                  data.title,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            Icon(Icons.chevron_right, color: Colors.white70),
-          ],
         ),
       ),
     );
@@ -787,13 +828,13 @@ class _LogoutBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(AyarRadii.lg),
+      borderRadius: BorderRadius.circular(AyarRadii.md),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         decoration: BoxDecoration(
           color: const Color(0xFF3A3A3A),
-          borderRadius: BorderRadius.circular(AyarRadii.lg),
+          borderRadius: BorderRadius.circular(AyarRadii.md),
           border: Border.all(color: Colors.white.withOpacity(0.06)),
         ),
         child: Row(
@@ -802,7 +843,7 @@ class _LogoutBar extends StatelessWidget {
             const Icon(Icons.logout_rounded, color: Color(0xFFE05B4C)),
             const SizedBox(width: 8),
             Text(
-              'Log Out',
+              context.tr('Log Out'),
               style: AyarTheme.body.copyWith(
                 color: const Color(0xFFE05B4C),
                 fontWeight: FontWeight.w800,

@@ -1,3 +1,4 @@
+import 'package:ayar_app/core/network/api_logger.dart';
 import 'package:ayar_app/core/network/api_endpoints.dart';
 import 'package:ayar_app/core/network/api_exception.dart';
 import 'package:ayar_app/core/network/dio_client.dart';
@@ -12,9 +13,19 @@ class MetalPriceRepository {
 
   Dio get _dio => _ref.read(dioProvider);
 
-  Future<MetalPricesPayload> getLatestMetalPrices() async {
+  Options? _logOptions(bool suppressLogs) {
+    if (!suppressLogs) return null;
+    return Options(extra: {ApiLoggerInterceptor.suppressLogKey: true});
+  }
+
+  Future<MetalPricesPayload> getLatestMetalPrices({
+    bool suppressLogs = false,
+  }) async {
     try {
-      final response = await _dio.get(ApiEndpoints.getLatestMetalPrices);
+      final response = await _dio.get(
+        ApiEndpoints.getLatestMetalPrices,
+        options: _logOptions(suppressLogs),
+      );
       final data = response.data;
       if (data is! Map<String, dynamic>) {
         throw const ApiException('Unexpected response for GetLatestMetalPrices');
@@ -48,6 +59,7 @@ class MetalPriceRepository {
   Future<List<MetalHistoryPoint>> getMetalPriceHistory({
     required MetalType metal,
     required ChartRange range,
+    bool suppressLogs = false,
   }) async {
     try {
       final response = await _dio.get(
@@ -56,6 +68,7 @@ class MetalPriceRepository {
           'metalTypeId': metal.apiId,
           'range': range.apiParam,
         },
+        options: _logOptions(suppressLogs),
       );
       final data = response.data;
       if (data is! List) {

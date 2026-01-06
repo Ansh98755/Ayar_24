@@ -1,72 +1,272 @@
+import 'package:ayar_app/features/vault/controller/vault_controller.dart';
+import 'package:ayar_app/features/vault/model/vault_models.dart';
+import 'package:ayar_app/features/vault/view/dialogs/fund_dialog.dart';
 import 'package:ayar_app/features/vault/view/widgets/vault_section_scaffold.dart';
+import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
+import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/theme/ayar_tokens.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/utils/currency_formatter.dart';
+import 'package:ayar_app/widgets/ayar_shimmer.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class FundWalletScreen extends StatelessWidget {
+class FundWalletScreen extends ConsumerStatefulWidget {
   const FundWalletScreen({super.key});
 
   @override
+  ConsumerState<FundWalletScreen> createState() => _FundWalletScreenState();
+}
+
+class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
+  TransactionsResponse? _transactions;
+  bool _loading = false;
+  bool _refreshingTransactions = false;
+  bool _hasLoadedTransactions = false; // Track if we've loaded at least once
+  final _amountController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadFundWalletData();
+    });
+  }
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refreshTransactions() async {
+    if (_refreshingTransactions) return;
+    _refreshingTransactions = true;
+    try {
+      final controller = ref.read(vaultControllerProvider.notifier);
+      final transactions = await controller.loadTransactions(
+        walletTypeId: 1,
+        pageIndex: 0,
+        pageSize: 10,
+      );
+      if (mounted) {
+        setState(() {
+          _transactions = transactions;
+          _hasLoadedTransactions = true;
+        });
+      }
+    } finally {
+      _refreshingTransactions = false;
+    }
+  }
+
+  Future<void> _loadFundWalletData() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    final controller = ref.read(vaultControllerProvider.notifier);
+    try {
+      await controller.load(force: true);
+      final transactions = await controller.loadTransactions(
+        walletTypeId: 1, // Cash wallet
+        pageIndex: 0,
+        pageSize: 10,
+      );
+      if (mounted) {
+        setState(() {
+          _transactions = transactions;
+          _hasLoadedTransactions = true;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final vaultState = ref.watch(vaultControllerProvider);
+    ref.listen<int>(refreshCountdownProvider, (previous, next) {
+      if (previous == null) return;
+      if (next == AyarSizes.refreshCountdownSecs && previous != next) {
+        _loadFundWalletData();
+      }
+    });
+    ref.listen<VaultState>(vaultControllerProvider, (previous, next) {
+      if (_loading) return;
+      if (_refreshingTransactions) return;
+      if (!next.hasLoaded) return;
+      if (next.vault == null) return;
+      if (identical(previous?.vault, next.vault)) return;
+      _refreshTransactions();
+    });
+    final cashWallet = vaultState.vault?.cashWallet;
+    final balance = cashWallet?.balanceFormatted != null
+        ? formatCurrencyForLanguage(context, cashWallet?.balanceFormatted)
+        : '0.000 KWD';
+
+    final transactions = _transactions?.transactions ?? [];
+
     return VaultSectionScaffold(
-      title: 'Fund Wallet',
-      children: const [
+      title: context.tr('Fund Wallet'),
+      onRefresh: _loadFundWalletData,
+      children: [
         _FundBalanceCard(
           amountLabel: 'Balance',
-          amountText: '0.000 KWD',
-          fieldValue: '0.000',
-          fieldSuffix: 'KD',
+          amountText: balance,
+          amountController: _amountController,
         ),
-        SizedBox(height: 20),
+        const SizedBox(height: 14),
         Row(
           children: [
             Expanded(
-              child: _WalletActionButton(label: 'Add Funds', filled: false),
+              child: _WalletActionButton(
+                label: 'Add Funds',
+                filled: false,
+                onTap: () {
+                  final amountText = _amountController.text.trim();
+                  if (amountText.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Please enter an amount'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+                  final amount = double.tryParse(amountText);
+                  if (amount == null || amount <= 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Please enter a valid amount'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+                  AddFundDialog.show(
+                    context,
+                    amount: amount,
+                    onPaymentSuccess: () {
+                      // Clear the amount input field after successful payment
+                      _amountController.clear();
+                    },
+                  );
+                },
+              ),
             ),
-            SizedBox(width: 14),
+            const SizedBox(width: 14),
             Expanded(
-              child: _WalletActionButton(label: 'Withdraw', filled: true),
+              child: _WalletActionButton(
+                label: 'Withdraw',
+                filled: true,
+                onTap: () {
+                  final amountText = _amountController.text.trim();
+                  if (amountText.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Please enter an amount'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+                  final amount = double.tryParse(amountText);
+                  if (amount == null || amount <= 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Please enter a valid amount'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+                  if (cashWallet?.balance != null &&
+                      amount > cashWallet!.balance) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Insufficient balance. Available: ${cashWallet.balance.toStringAsFixed(3)} KD',
+                        ),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+                  WithdrawFundDialog.show(
+                    context,
+                    amount: amount,
+                    availableBalance: cashWallet?.balance,
+                  );
+                },
+              ),
             ),
           ],
         ),
-        SizedBox(height: 28),
+        const SizedBox(height: 20),
         _SectionTitle('Transactions'),
-        SizedBox(height: 16),
-        _FundTransactionCard(
-          amount: '500.450 KD',
-          type: 'Silver Sold',
-          volumeOrBank: '900.405 Gm',
-          time: '10:23:23 PM',
-          date: '18/10/2025',
-          status: 'Credited',
-          isVolume: true,
-          statusColor: Color(0xFF22C55E),
-          statusIcon: Icons.add,
-        ),
-        SizedBox(height: 14),
-        _FundTransactionCard(
-          amount: '500.450 KD',
-          type: 'Withdrawal',
-          volumeOrBank: 'ABK | 3****323',
-          time: '10:23:23 PM',
-          date: '18/10/2025',
-          status: 'Successful',
-          isVolume: false,
-          statusColor: Color(0xFFEF4444),
-          statusIcon: Icons.remove,
-        ),
-        SizedBox(height: 14),
-        _FundTransactionCard(
-          amount: '500.450 KD',
-          type: 'Withdrawal',
-          volumeOrBank: 'ABK | 3****323',
-          time: '10:23:23 PM',
-          date: '18/10/2025',
-          status: 'Under Review',
-          isVolume: false,
-          statusColor: Color(0xFFFACC15),
-          statusIcon: Icons.priority_high_rounded,
-        ),
+        const SizedBox(height: 12),
+        // Show shimmer while loading initially
+        if (!_hasLoadedTransactions && _loading)
+          ..._buildTransactionShimmers()
+        else if (transactions.isEmpty)
+          _buildEmptyState(context)
+        else
+          ...transactions.map(
+            (tx) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _FundTransactionCard.fromTransaction(tx),
+            ),
+          ),
       ],
+    );
+  }
+
+  List<Widget> _buildTransactionShimmers() {
+    return List.generate(
+      3,
+      (index) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: AyarShimmer.box(
+          height: 100,
+          radius: BorderRadius.circular(18),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.receipt_long_outlined,
+            size: 64,
+            color: Colors.white.withOpacity(0.3),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            context.tr('No transactions found'),
+            style: AyarTheme.body.copyWith(
+              color: Colors.white.withOpacity(0.6),
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Your transaction history will appear here',
+            style: AyarTheme.body.copyWith(
+              color: Colors.white.withOpacity(0.4),
+              fontSize: 14,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -75,39 +275,20 @@ class _FundBalanceCard extends StatelessWidget {
   const _FundBalanceCard({
     required this.amountLabel,
     required this.amountText,
-    required this.fieldValue,
-    required this.fieldSuffix,
+    required this.amountController,
   });
 
   final String amountLabel;
   final String amountText;
-  final String fieldValue;
-  final String fieldSuffix;
+  final TextEditingController amountController;
 
   @override
   Widget build(BuildContext context) {
-    final labelStyle = AyarTheme.body.copyWith(
-      color: Colors.white.withOpacity(0.7),
-      letterSpacing: 0.3,
-    );
-
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF3F3B43), Color(0xFF232124)],
-        ),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.55),
-            blurRadius: 30,
-            offset: const Offset(0, 18),
-          ),
-        ],
+        color: const Color(0xFF404040),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,54 +296,78 @@ class _FundBalanceCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                amountLabel.toUpperCase(),
-                style: labelStyle.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                amountLabel,
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20,
+                  height: 18 / 20,
+                  letterSpacing: 0,
+                  color: Colors.white,
                 ),
               ),
               const Spacer(),
               Text(
                 amountText,
-                style: AyarTheme.title.copyWith(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20,
+                  height: 18 / 20,
+                  letterSpacing: 0,
+                  color: Colors.white,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFF1D1B1F),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withOpacity(0.12)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.45),
-                  blurRadius: 24,
-                  offset: const Offset(0, 14),
-                ),
-              ],
+              color: const Color(0xFF312F30),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    fieldValue,
-                    style: AyarTheme.title.copyWith(
-                      fontSize: 26,
-                      letterSpacing: 0.4,
+                  child: TextField(
+                    controller: amountController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: '0.000',
+                      hintStyle: TextStyle(
+                        fontFamily: AyarTheme.primaryFontFamily,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 24,
+                        height: 18 / 24,
+                        letterSpacing: 0,
+                        color: Colors.white70,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    style: TextStyle(
+                      fontFamily: AyarTheme.primaryFontFamily,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 24,
+                      height: 18 / 24,
+                      letterSpacing: 0,
+                      color: Colors.white,
                     ),
                   ),
                 ),
                 Text(
-                  fieldSuffix,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white.withOpacity(0.75),
-                    fontSize: 14,
-                    letterSpacing: 0.4,
+                  'KD',
+                  style: TextStyle(
+                    fontFamily: AyarTheme.primaryFontFamily,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 24,
+                    height: 18 / 24,
+                    letterSpacing: 0,
+                    color: Colors.white,
                   ),
                 ),
               ],
@@ -175,58 +380,66 @@ class _FundBalanceCard extends StatelessWidget {
 }
 
 class _WalletActionButton extends StatelessWidget {
-  const _WalletActionButton({required this.label, this.filled = false});
+  const _WalletActionButton({
+    required this.label,
+    this.filled = false,
+    this.onTap,
+  });
 
   final String label;
   final bool filled;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(20);
 
     return SizedBox(
-      height: 54,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          gradient:
-              filled
-                  ? const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFF9E9A1), Color(0xFFF3DF8A)],
-                  )
-                  : null,
-          color: filled ? null : const Color(0xFF2F2C31),
-          border: Border.all(
-            color: filled ? Colors.transparent : AyarTheme.gold,
-            width: 1.4,
+      height: 48,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        splashColor: filled ? Colors.transparent : null,
+        highlightColor: filled ? Colors.transparent : null,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            gradient:
+                filled
+                    ? const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFF9E9A1), Color(0xFFF3DF8A)],
+                    )
+                    : null,
+            color: filled ? null : const Color(0xFF2F2C31),
+            border: Border.all(
+              color: filled ? Colors.transparent : AyarTheme.gold,
+              width: 1.4,
+            ),
+            boxShadow:
+                filled
+                    ? []
+                    : [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.35),
+                        blurRadius: 16,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
           ),
-          boxShadow:
-              filled
-                  ? [
-                    BoxShadow(
-                      color: AyarTheme.gold.withOpacity(0.4),
-                      blurRadius: 18,
-                      offset: const Offset(0, 10),
-                    ),
-                  ]
-                  : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.35),
-                      blurRadius: 16,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: AyarTheme.body.copyWith(
-              color: filled ? AyarTheme.charcoal : Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: 15,
-              letterSpacing: 0.4,
+          child: Center(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: AyarTheme.primaryFontFamily,
+                fontWeight: FontWeight.w700,
+                fontSize: 24,
+                height: 18 / 24,
+                letterSpacing: 0,
+                color: filled ? AyarTheme.charcoal : Colors.white,
+              ),
             ),
           ),
         ),
@@ -242,9 +455,9 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      text,
+      context.tr(text),
       style: AyarTheme.title.copyWith(
-        fontSize: 18,
+        fontSize: 16,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.6,
       ),
@@ -255,23 +468,112 @@ class _SectionTitle extends StatelessWidget {
 class _FundTransactionCard extends StatelessWidget {
   const _FundTransactionCard({
     required this.amount,
-    required this.type,
-    required this.volumeOrBank,
-    required this.time,
-    required this.date,
+    required this.description,
+    required this.dateTime,
     required this.status,
-    required this.isVolume,
     required this.statusColor,
     required this.statusIcon,
   });
 
+  factory _FundTransactionCard.fromTransaction(WalletTransactionDto tx) {
+    // Parse date/time and combine them
+    String dateTimeStr = 'N/A';
+    if (tx.createdOn != null && tx.createdOn!.isNotEmpty) {
+      try {
+        DateTime? txDate;
+        final dateString = tx.createdOn!.trim();
+
+        // Try parsing with different formats
+        try {
+          txDate = DateTime.parse(dateString);
+        } catch (e) {
+          // Try ISO 8601 with timezone
+          try {
+            txDate = DateTime.parse(dateString.replaceAll('Z', '+00:00'));
+          } catch (e2) {
+            // Try parsing as timestamp (Unix timestamp)
+            if (dateString.contains(RegExp(r'^\d+$'))) {
+              final timestamp = int.tryParse(dateString);
+              if (timestamp != null) {
+                // Check if it's in seconds or milliseconds
+                if (timestamp > 1000000000000) {
+                  txDate = DateTime.fromMillisecondsSinceEpoch(timestamp);
+                } else {
+                  txDate = DateTime.fromMillisecondsSinceEpoch(
+                    timestamp * 1000,
+                  );
+                }
+              }
+            }
+          }
+        }
+
+        if (txDate != null) {
+          final hour = txDate.hour;
+          final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+          final amPm = hour >= 12 ? 'PM' : 'AM';
+          dateTimeStr =
+              '${txDate.day.toString().padLeft(2, '0')}/${txDate.month.toString().padLeft(2, '0')}/${txDate.year} ${hour12.toString().padLeft(2, '0')}:${txDate.minute.toString().padLeft(2, '0')}:${txDate.second.toString().padLeft(2, '0')} $amPm';
+        } else {
+          // If parsing failed, log for debugging and show the raw date string
+          debugPrint('Failed to parse date: $dateString');
+          dateTimeStr = dateString;
+        }
+      } catch (e) {
+        // If all parsing fails, log and show the raw string
+        debugPrint('Error parsing date ${tx.createdOn}: $e');
+        dateTimeStr = tx.createdOn ?? 'N/A';
+      }
+    } else {
+      debugPrint('Transaction ${tx.id} has no createdOn date');
+    }
+
+    // Format amount with sign based on transaction type
+    // Type ID 1 = amount added (+), Type ID 2 = amount withdrawn (-)
+    final transactionTypeId = tx.transactionTypeId ?? 0;
+    final amountValue = tx.transactionAmount ?? 0.0;
+    final sign =
+        transactionTypeId == 1 ? '+' : (transactionTypeId == 2 ? '-' : '');
+    final amount =
+        sign.isNotEmpty
+            ? '$sign ${amountValue.toStringAsFixed(3)} KD'
+            : '${amountValue.toStringAsFixed(3)} KD';
+
+    // Get description
+    final description = tx.description ?? 'Transaction';
+
+    // Determine status and color
+    final status = tx.status ?? 'Pending';
+    Color statusColor;
+    IconData statusIcon;
+    if (status.toLowerCase().contains('success') ||
+        status.toLowerCase().contains('credited') ||
+        status.toLowerCase().contains('completed')) {
+      statusColor = const Color(0xFF22C55E);
+      statusIcon = Icons.add;
+    } else if (status.toLowerCase().contains('failed') ||
+        status.toLowerCase().contains('rejected')) {
+      statusColor = const Color(0xFFEF4444);
+      statusIcon = Icons.remove;
+    } else {
+      statusColor = const Color(0xFFFACC15);
+      statusIcon = Icons.priority_high_rounded;
+    }
+
+    return _FundTransactionCard(
+      amount: amount,
+      description: description,
+      dateTime: dateTimeStr,
+      status: status,
+      statusColor: statusColor,
+      statusIcon: statusIcon,
+    );
+  }
+
   final String amount;
-  final String type;
-  final String volumeOrBank;
-  final String time;
-  final String date;
+  final String description;
+  final String dateTime;
   final String status;
-  final bool isVolume;
   final Color statusColor;
   final IconData statusIcon;
 
@@ -279,58 +581,87 @@ class _FundTransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelStyle = AyarTheme.hint.copyWith(
       color: Colors.white.withOpacity(0.7),
-      fontSize: 11.5,
+      fontSize: 13,
       letterSpacing: 0.2,
       height: 1.3,
     );
     final valueStyle = AyarTheme.body.copyWith(
-      fontSize: 13.5,
+      fontSize: 15,
       color: Colors.white,
       fontWeight: FontWeight.w500,
       height: 1.35,
     );
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFF3D3B3F),
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Expanded(
-            child: _InfoColumn(
-              topLabel: 'Amount',
-              topValue: amount,
-              bottomLabel: 'Time',
-              bottomValue: time,
-              labelStyle: labelStyle,
-              valueStyle: valueStyle,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _InfoColumn(
+                      topLabel: 'Amount',
+                      topValue: amount,
+                      bottomLabel: '',
+                      bottomValue: '',
+                      labelStyle: labelStyle,
+                      valueStyle: valueStyle,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _InfoColumn(
+                      topLabel: 'Description',
+                      topValue: description,
+                      bottomLabel: '',
+                      bottomValue: '',
+                      labelStyle: labelStyle,
+                      valueStyle: valueStyle,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _InfoColumn(
+                      topLabel: 'Date & Time',
+                      topValue: dateTime,
+                      bottomLabel: '',
+                      bottomValue: '',
+                      labelStyle: labelStyle,
+                      valueStyle: valueStyle,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _InfoColumn(
+                      topLabel: 'Status',
+                      topValue: status,
+                      bottomLabel: '',
+                      bottomValue: '',
+                      labelStyle: labelStyle,
+                      valueStyle: valueStyle,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: _InfoColumn(
-              topLabel: 'Type',
-              topValue: type,
-              bottomLabel: 'Date',
-              bottomValue: date,
-              labelStyle: labelStyle,
-              valueStyle: valueStyle,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: _TrailingTransactionInfo(
-              isVolume: isVolume,
-              volumeOrBank: volumeOrBank,
-              status: status,
-              statusColor: statusColor,
-              statusIcon: statusIcon,
-              labelStyle: labelStyle,
-              valueStyle: valueStyle,
-            ),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: _StatusIndicator(color: statusColor, icon: statusIcon),
           ),
         ],
       ),
@@ -361,67 +692,14 @@ class _InfoColumn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(topLabel, style: labelStyle),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(topValue, style: valueStyle),
-        const SizedBox(height: 14),
-        Text(bottomLabel, style: labelStyle),
-        const SizedBox(height: 6),
-        Text(bottomValue, style: valueStyle),
-      ],
-    );
-  }
-}
-
-class _TrailingTransactionInfo extends StatelessWidget {
-  const _TrailingTransactionInfo({
-    required this.isVolume,
-    required this.volumeOrBank,
-    required this.status,
-    required this.statusColor,
-    required this.statusIcon,
-    required this.labelStyle,
-    required this.valueStyle,
-  });
-
-  final bool isVolume;
-  final String volumeOrBank;
-  final String status;
-  final Color statusColor;
-  final IconData statusIcon;
-  final TextStyle labelStyle;
-  final TextStyle valueStyle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(isVolume ? 'Volume' : 'Bank', style: labelStyle),
-                  const SizedBox(height: 6),
-                  Text(
-                    volumeOrBank,
-                    style: valueStyle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            _StatusIndicator(color: statusColor, icon: statusIcon),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Text('Status', style: labelStyle),
-        const SizedBox(height: 6),
-        Text(status, style: valueStyle),
+        if (bottomLabel.isNotEmpty || bottomValue.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(bottomLabel, style: labelStyle),
+          const SizedBox(height: 4),
+          Text(bottomValue, style: valueStyle),
+        ],
       ],
     );
   }
@@ -436,13 +714,13 @@ class _StatusIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 26,
-      width: 26,
+      height: 22,
+      width: 22,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: color, width: 1.2),
       ),
-      child: Icon(icon, size: 14, color: color),
+      child: Icon(icon, size: 12, color: color),
     );
   }
 }

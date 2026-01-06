@@ -3,6 +3,7 @@ import 'package:ayar_app/core/network/api_exception.dart';
 import 'package:ayar_app/core/network/dio_client.dart';
 import 'package:ayar_app/features/collection/model/product_review_models.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProductReviewRepository {
@@ -13,68 +14,45 @@ class ProductReviewRepository {
   Dio get _dio => _ref.read(dioProvider);
 
   /// Gets all reviews for a product.
-  /// Returns an empty list if no reviews exist.
-  Future<List<ProductReview>> getProductReviews(int productId) async {
+  Future<ProductReviewsResponse> getProductReviews(int productId) async {
     try {
       final response = await _dio.get(
-        ApiEndpoints.getProductReviews(productId),
+        ApiEndpoints.getProductReviews,
+        queryParameters: {'productId': productId},
       );
-      final data = response.data;
-      
-      List? reviewsList;
-      if (data is List) {
-        reviewsList = data;
-      } else if (data is Map<String, dynamic>) {
-        reviewsList = data['items'] ?? 
-                      data['Items'] ?? 
-                      data['reviews'] ?? 
-                      data['Reviews'] ??
-                      data['data'];
-      }
-      
-      if (reviewsList is List) {
-        return reviewsList
-            .whereType<Map<String, dynamic>>()
-            .map(ProductReview.fromJson)
-            .toList();
-      }
-      
-      // Return empty list if no reviews found
-      return const <ProductReview>[];
+      final data = _unwrapResponseData(response.data);
+      debugPrint('[ProductReviewRepository] GetProductReviews response: $data');
+      return ProductReviewsResponse.fromResponse(
+        data,
+        fallbackProductId: productId,
+      );
     } on DioException catch (e) {
+      debugPrint('[ProductReviewRepository] GetProductReviews error: $e');
       // If 404 or empty response, return empty list
       if (e.response?.statusCode == 404) {
-        return const <ProductReview>[];
+        return ProductReviewsResponse.fromResponse(
+          const [],
+          fallbackProductId: productId,
+        );
       }
       throw _wrapDioError(e, fallback: 'Failed to load product reviews');
     }
   }
 
   /// Adds a review for a product.
-  /// Returns the created review on success.
-  Future<ProductReview> addProductReview(AddProductReviewRequest request) async {
+  /// Returns true on success.
+  Future<bool> addProductReview(AddProductReviewRequest request) async {
     try {
       final response = await _dio.post(
         ApiEndpoints.addProductReview,
         data: request.toJson(),
       );
-      
-      final data = response.data;
-      if (data is Map<String, dynamic>) {
-        // Some APIs return the review directly, others wrap it
-        final reviewData = data['review'] ?? 
-                          data['Review'] ?? 
-                          data['data'] ?? 
-                          data;
-        if (reviewData is Map<String, dynamic>) {
-          return ProductReview.fromJson(reviewData);
-        }
-      }
-      
-      // If response doesn't contain review, create a minimal one
-      // This handles APIs that just return success
-      throw const ApiException('Unexpected response from AddProductReview');
+
+      final data = _unwrapResponseData(response.data);
+      debugPrint('[ProductReviewRepository] AddProductReview response: $data');
+      return _isSuccessStatus(response.statusCode);
     } on DioException catch (e) {
+      debugPrint('[ProductReviewRepository] AddProductReview error: $e');
       final errorMessage = e.response?.data?['message'] ?? 
                           e.response?.data?['Message'] ??
                           e.message;
@@ -86,27 +64,30 @@ class ProductReviewRepository {
   }
 
   /// Sets the helpfulness of a review (helpful or not helpful).
-  /// Returns true on success.
-  Future<bool> setProductReviewHelpfulness(SetReviewHelpfulnessRequest request) async {
+  /// Returns updated totals on success.
+  Future<ReviewHelpfulnessResponse> setProductReviewHelpfulness(
+    SetReviewHelpfulnessRequest request,
+  ) async {
     try {
       final response = await _dio.post(
         ApiEndpoints.setProductReviewHelpfulness,
         data: request.toJson(),
       );
-      
-      // Most APIs return success status in response
-      final data = response.data;
+
+      final data = _unwrapResponseData(response.data);
+      debugPrint('[ProductReviewRepository] SetReviewHelpfulness response: $data');
+      final success = _isSuccessStatus(response.statusCode);
       if (data is Map<String, dynamic>) {
-        final success = data['success'] ?? 
-                       data['Success'] ?? 
-                       data['isSuccess'] ??
-                       true;
-        return success is bool ? success : true;
+        return ReviewHelpfulnessResponse.fromJson(
+          data,
+          fallbackSuccess: success,
+        );
       }
-      
-      // If no explicit success field, assume success for 2xx status codes
-      return response.statusCode != null && response.statusCode! >= 200 && response.statusCode! < 300;
+      return ReviewHelpfulnessResponse(
+        success: success,
+      );
     } on DioException catch (e) {
+      debugPrint('[ProductReviewRepository] SetReviewHelpfulness error: $e');
       final errorMessage = e.response?.data?['message'] ?? 
                           e.response?.data?['Message'] ??
                           e.message;
@@ -122,9 +103,26 @@ class ProductReviewRepository {
     final message = e.message ?? fallback;
     return ApiException(message, statusCode: status);
   }
+
+  bool _isSuccessStatus(int? statusCode) {
+    return statusCode != null && statusCode >= 200 && statusCode < 300;
+  }
+
+  dynamic _unwrapResponseData(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      final success = data['success'] ?? data['Success'];
+      if (success == false) {
+        final message = data['message'] ?? data['Message'];
+        throw ApiException(
+          message?.toString() ?? 'Request failed',
+        );
+      }
+      return data['data'] ?? data['Data'] ?? data;
+    }
+    return data;
+  }
 }
 
 final productReviewRepositoryProvider = Provider<ProductReviewRepository>(
   (ref) => ProductReviewRepository(ref),
 );
-

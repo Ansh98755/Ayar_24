@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/features/profile/data/address_models.dart';
 import 'package:ayar_app/features/state/controller/state_controller.dart';
@@ -6,7 +9,27 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/country_selector.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// #region agent log
+void _log(String location, String message, Map<String, dynamic> data, {String? hypothesisId}) {
+  try {
+    final logFile = File('/Users/naveenchoudhary/Documents/AyarApp/ayar_app/.cursor/debug.log');
+    final entry = jsonEncode({
+      'timestamp': DateTime.now().millisecondsSinceEpoch,
+      'location': location,
+      'message': message,
+      'data': data,
+      'sessionId': 'debug-session',
+      'runId': 'run1',
+      if (hypothesisId != null) 'hypothesisId': hypothesisId,
+    });
+    logFile.writeAsStringSync('$entry\n', mode: FileMode.append);
+  } catch (_) {}
+}
+// #endregion
 
 class AddressBottomSheet extends ConsumerStatefulWidget {
   const AddressBottomSheet({super.key, this.address});
@@ -39,18 +62,13 @@ class AddressBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
-  late final TextEditingController _fullName;
+  late final TextEditingController _firstName;
+  late final TextEditingController _lastName;
   late final TextEditingController _phone;
-  late final TextEditingController _addressTitle;
-  late final TextEditingController _company;
-  late final TextEditingController _area;
-  late final TextEditingController _block;
-  late final TextEditingController _street;
-  late final TextEditingController _house;
-  late final TextEditingController _apartment;
-  late final TextEditingController _floor;
-  late final TextEditingController _jadda;
   late final TextEditingController _email;
+  late final TextEditingController _city;
+  late final TextEditingController _address1;
+  late final TextEditingController _address2;
   final _formKey = GlobalKey<FormState>();
   bool _submitting = false;
   state_model.State? _selectedState;
@@ -59,41 +77,30 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
   void initState() {
     super.initState();
     final address = widget.address;
-    final prefilledName =
-        [
-          if (address?.firstName?.isNotEmpty == true) address?.firstName,
-          if (address?.lastName?.isNotEmpty == true) address?.lastName,
-        ].whereType<String>().join(' ');
-    _fullName = TextEditingController(text: prefilledName);
+    _firstName = TextEditingController(text: address?.firstName ?? '');
+    _lastName = TextEditingController(text: address?.lastName ?? '');
     _phone = TextEditingController(text: address?.phoneNumber ?? '');
-    _addressTitle = TextEditingController(text: address?.addressLine ?? '');
-    _company = TextEditingController(text: address?.company ?? '');
-    _area = TextEditingController(text: address?.city ?? '');
-    _block = TextEditingController();
-    _street = TextEditingController();
-    _house = TextEditingController();
-    _apartment = TextEditingController();
-    _floor = TextEditingController();
-    _jadda = TextEditingController();
     _email = TextEditingController(text: address?.email ?? '');
+    _city = TextEditingController(text: address?.city ?? '');
+    _address1 = TextEditingController(text: address?.address1 ?? '');
+    _address2 = TextEditingController(text: address?.address2 ?? '');
     
-    // Note: We'll set _selectedState after states are loaded in build method
+    // Reset selected state when adding new address
+    if (address == null) {
+      _selectedState = null;
+    }
+    // Note: We'll set _selectedState from address after states are loaded in build method
   }
 
   @override
   void dispose() {
-    _fullName.dispose();
+    _firstName.dispose();
+    _lastName.dispose();
     _phone.dispose();
-    _addressTitle.dispose();
-    _company.dispose();
-    _area.dispose();
-    _block.dispose();
-    _street.dispose();
-    _house.dispose();
-    _apartment.dispose();
-    _floor.dispose();
-    _jadda.dispose();
     _email.dispose();
+    _city.dispose();
+    _address1.dispose();
+    _address2.dispose();
     super.dispose();
   }
 
@@ -103,10 +110,17 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
     final title = isEdit ? 'Edit Address' : 'Enter New Delivery Address';
     
     // Watch selected country
-    final country = ref.watch(countryControllerProvider).selected;
+    final countryState = ref.watch(countryControllerProvider);
+    final country = countryState.selected;
+    
+    debugPrint('[AddressBottomSheet] Selected country: ${country.name} (id: ${country.id})');
     
     // Watch states for the selected country
     final stateListState = ref.watch(stateListControllerProvider(country.id));
+    
+    debugPrint('[AddressBottomSheet] States loading: ${stateListState.loading}');
+    debugPrint('[AddressBottomSheet] States count: ${stateListState.states.length}');
+    debugPrint('[AddressBottomSheet] States error: ${stateListState.errorMessage}');
     
     // Initialize selected state from address if editing
     if (isEdit && 
@@ -130,147 +144,145 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
     }
     
     return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       decoration: BoxDecoration(
         color: AyarTheme.charcoal,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
       child: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Text(
-                      title,
-                      style: AyarTheme.title.copyWith(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w700,
-                        height: 1,
-                        letterSpacing: 0.2,
-                        color: Colors.white,
-                      ),
+                Text(
+                  title,
+                  style: AyarTheme.title.copyWith(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    height: 1,
+                    letterSpacing: 0.2,
+                    color: Colors.white,
+                  ),
+                ),
+                const Spacer(),
+                IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white70, width: 1.2),
                     ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white70, width: 1.2),
-                        ),
-                        padding: const EdgeInsets.all(6),
-                        child: const Icon(
-                          Icons.close,
-                          color: Colors.white70,
-                          size: 16,
-                        ),
-                      ),
+                    padding: const EdgeInsets.all(6),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white70,
+                      size: 16,
                     ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 24),
-                _AyarInput(
-                  label: 'Full Name',
-                  controller: _fullName,
-                  validator: _required,
-                ),
-                const SizedBox(height: 16),
-                _AyarInput(
-                  label: 'Phone Number',
-                  controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  validator: _required,
-                  prefix: const CountrySelector(),
-                ),
-                const SizedBox(height: 16),
-                _AyarInput(label: 'Address Title', controller: _addressTitle),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StateDropdownField(
+              ],
+            ),
+            const SizedBox(height: 16),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _AyarInput(
+                              label: 'First Name',
+                              controller: _firstName,
+                              validator: _required,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _AyarInput(
+                              label: 'Last Name',
+                              controller: _lastName,
+                              validator: _required,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _AyarInput(
+                        label: 'Phone Number',
+                        controller: _phone,
+                        keyboardType: TextInputType.phone,
+                        validator: _required,
+                        prefix: const CountrySelector(),
+                        maxLength: 8,
+                      ),
+                      const SizedBox(height: 12),
+                      _AyarInput(
+                        label: 'Email',
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: _required,
+                      ),
+                      const SizedBox(height: 12),
+                      _StateDropdownField(
                         label: 'State / Province',
                         selectedState: _selectedState,
                         states: stateListState.states,
                         loading: stateListState.loading,
+                        errorMessage: stateListState.errorMessage,
+                        onRetry: () {
+                          ref.read(stateListControllerProvider(country.id).notifier).refresh();
+                        },
                         onChanged: (state) {
                           setState(() {
                             _selectedState = state;
                           });
                         },
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _AyarInput(label: 'Area', controller: _area),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _AyarInput(label: 'Block', controller: _block),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _AyarInput(label: 'Street', controller: _street),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _AyarInput(
-                        label: 'House / Building No.',
-                        controller: _house,
+                      const SizedBox(height: 12),
+                      _AyarInput(
+                        label: 'City',
+                        controller: _city,
+                        validator: _required,
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _AyarInput(
-                        label: 'Apartment',
-                        controller: _apartment,
+                      const SizedBox(height: 12),
+                      _AyarInput(
+                        label: 'Address 1',
+                        controller: _address1,
+                        validator: _required,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _AyarInput(label: 'Floor', controller: _floor),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _AyarInput(label: 'Jadda', controller: _jadda),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                const SizedBox(height: 24),
-                AyarButton(
-                  label: isEdit ? 'Update Address' : 'Continue',
-                  loading: _submitting,
-                  onPressed: _submitting ? null : _submit,
-                  textStyle: AyarTheme.title.copyWith(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    height: 18 / 28,
-                    letterSpacing: 0,
-                    color: AyarTheme.charcoal,
+                      const SizedBox(height: 12),
+                      _AyarInput(
+                        label: 'Address 2',
+                        controller: _address2,
+                      ),
+                      const SizedBox(height: 16),
+                      AyarButton(
+                        label: isEdit ? 'Update Address' : 'Add Address',
+                        loading: _submitting,
+                        onPressed: _submitting ? null : _submit,
+                        textStyle: AyarTheme.title.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          height: 1,
+                          letterSpacing: 0,
+                          color: AyarTheme.charcoal,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -282,48 +294,68 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
   }
 
   void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+    // #region agent log
+    _log('address_bottom_sheet.dart:_submit', 'Submit button pressed', {
+      'isEdit': widget.address != null,
+      'addressId': widget.address?.id,
+    }, hypothesisId: 'A');
+    // #endregion
+    
+    final isValid = _formKey.currentState!.validate();
+    // #region agent log
+    _log('address_bottom_sheet.dart:_submit', 'Form validation result', {
+      'isValid': isValid,
+    }, hypothesisId: 'A');
+    // #endregion
+    
+    if (!isValid) return;
+    
     setState(() => _submitting = true);
-    final nameParts = _fullName.text.trim().split(' ');
-    final firstName = nameParts.isNotEmpty ? nameParts.first : '';
-    final lastName =
-        nameParts.length > 1 ? nameParts.sublist(1).join(' ') : null;
-    final line1 = _composeAddress();
-    final line2 = _composeAddress2();
+    
+    final countryState = ref.read(countryControllerProvider);
+    final country = countryState.selected;
+    
+    // #region agent log
+    _log('address_bottom_sheet.dart:_submit', 'Form data before request creation', {
+      'firstName': _firstName.text.trim(),
+      'lastName': _lastName.text.trim(),
+      'phoneNumber': _phone.text.trim(),
+      'email': _email.text.trim(),
+      'address1': _address1.text.trim(),
+      'address2': _address2.text.trim(),
+      'city': _city.text.trim(),
+      'selectedStateId': _selectedState?.id,
+      'selectedStateName': _selectedState?.name,
+      'countryId': country.id,
+      'countryName': country.name,
+    }, hypothesisId: 'B,C');
+    // #endregion
+    
     final req = AddressRequest(
       id: widget.address?.id,
-      firstName: firstName,
-      lastName: lastName,
-      email: _email.text.trim().isEmpty ? null : _email.text.trim(),
-      company: _company.text.trim().isNotEmpty ? _company.text.trim() : null,
-      address1: line1.isEmpty ? null : line1,
-      address2: line2.isEmpty ? null : line2,
-      city: _area.text.trim().isEmpty ? null : _area.text.trim(),
-      county: _selectedState?.name,
+      firstName: _firstName.text.trim(),
+      lastName: _lastName.text.trim(),
+      email: _email.text.trim(),
+      countryId: country.id,
       stateProvinceId: _selectedState?.id,
-      zipPostalCode: null,
+      county: _selectedState?.name,
+      city: _city.text.trim(),
+      address1: _address1.text.trim(),
+      address2: _address2.text.trim().isEmpty ? null : _address2.text.trim(),
       phoneNumber: _phone.text.trim(),
     );
+    
+    // #region agent log
+    _log('address_bottom_sheet.dart:_submit', 'AddressRequest created', {
+      'requestJson': req.toJson(),
+    }, hypothesisId: 'D');
+    // #endregion
+    
+    // #region agent log
+    _log('address_bottom_sheet.dart:_submit', 'Popping bottom sheet with request', {}, hypothesisId: 'A');
+    // #endregion
+    
     Navigator.of(context).pop(req);
-  }
-
-  String _composeAddress() {
-    final parts = <String>[
-      if (_addressTitle.text.trim().isNotEmpty) _addressTitle.text.trim(),
-      if (_block.text.trim().isNotEmpty) 'Block ${_block.text.trim()}',
-      if (_street.text.trim().isNotEmpty) 'Street ${_street.text.trim()}',
-      if (_house.text.trim().isNotEmpty) 'House ${_house.text.trim()}',
-    ];
-    return parts.join(', ');
-  }
-
-  String _composeAddress2() {
-    final parts = <String>[
-      if (_apartment.text.trim().isNotEmpty) 'Apartment ${_apartment.text.trim()}',
-      if (_floor.text.trim().isNotEmpty) 'Floor ${_floor.text.trim()}',
-      if (_jadda.text.trim().isNotEmpty) 'Jadda ${_jadda.text.trim()}',
-    ];
-    return parts.join(', ');
   }
 }
 
@@ -334,6 +366,7 @@ class _AyarInput extends StatelessWidget {
     this.keyboardType,
     this.validator,
     this.prefix,
+    this.maxLength,
   });
 
   final String label;
@@ -341,6 +374,7 @@ class _AyarInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final Widget? prefix;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -357,19 +391,24 @@ class _AyarInput extends StatelessWidget {
             letterSpacing: 0,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           validator: validator,
+          maxLength: maxLength,
+          inputFormatters: maxLength != null && keyboardType == TextInputType.phone
+              ? [FilteringTextInputFormatter.digitsOnly]
+              : null,
           style: AyarTheme.body.copyWith(
             color: Colors.white,
-            fontSize: 18,
+            fontSize: 16,
             fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
             filled: true,
             fillColor: const Color(0xFF312F30),
+            counterText: '',
             prefixIcon: prefix != null
                 ? Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -387,7 +426,7 @@ class _AyarInput extends StatelessWidget {
               borderSide: BorderSide(color: AyarTheme.gold.withOpacity(0.6)),
             ),
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           ),
         ),
       ],
@@ -402,6 +441,8 @@ class _StateDropdownField extends StatelessWidget {
     required this.states,
     required this.loading,
     required this.onChanged,
+    this.errorMessage,
+    this.onRetry,
   });
 
   final String label;
@@ -409,6 +450,8 @@ class _StateDropdownField extends StatelessWidget {
   final List<state_model.State> states;
   final bool loading;
   final ValueChanged<state_model.State?> onChanged;
+  final String? errorMessage;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -419,23 +462,27 @@ class _StateDropdownField extends StatelessWidget {
           label,
           style: AyarTheme.hint.copyWith(
             color: Colors.white,
-            fontSize: 20,
+            fontSize: 16,
             fontWeight: FontWeight.w400,
-            height: 20 / 20,
+            height: 1,
             letterSpacing: 0,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: const Color(0xFF312F30),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.white.withOpacity(0.08)),
+            border: Border.all(
+              color: errorMessage != null 
+                  ? Colors.red.withOpacity(0.5) 
+                  : Colors.white.withOpacity(0.08),
+            ),
           ),
           child: loading
               ? const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: 12),
                   child: Center(
                     child: SizedBox(
                       width: 16,
@@ -447,43 +494,62 @@ class _StateDropdownField extends StatelessWidget {
                     ),
                   ),
                 )
-              : DropdownButtonHideUnderline(
-                  child: DropdownButton<state_model.State>(
-                    value: selectedState,
-                    hint: Text(
-                      'Select State',
-                      style: AyarTheme.body.copyWith(color: Colors.white70),
-                    ),
-                    isExpanded: true,
-                    dropdownColor: const Color(0xFF312F30),
-                    icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white),
-                    items: states.isEmpty
-                        ? [
-                            DropdownMenuItem<state_model.State>(
-                              value: null,
-                              enabled: false,
-                              child: Text(
-                                'No states available',
-                                style: AyarTheme.body.copyWith(
-                                  color: Colors.white54,
-                                ),
+              : errorMessage != null
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Failed to load states',
+                              style: AyarTheme.body.copyWith(
+                                color: Colors.red.shade300,
+                                fontSize: 14,
                               ),
                             ),
-                          ]
-                        : states
+                          ),
+                          if (onRetry != null)
+                            GestureDetector(
+                              onTap: onRetry,
+                              child: const Icon(
+                                Icons.refresh,
+                                color: Colors.white70,
+                                size: 20,
+                              ),
+                            ),
+                        ],
+                      ),
+                    )
+                  : DropdownButtonHideUnderline(
+                      child: DropdownButton<state_model.State>(
+                        value: selectedState,
+                        hint: Text(
+                          states.isEmpty ? 'No states available' : 'Select State',
+                          style: AyarTheme.body.copyWith(
+                            color: Colors.white70,
+                            fontSize: 16,
+                          ),
+                        ),
+                        isExpanded: true,
+                        dropdownColor: const Color(0xFF312F30),
+                        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white),
+                        items: states
                             .map(
                               (state) => DropdownMenuItem<state_model.State>(
                                 value: state,
                                 child: Text(
                                   state.name,
-                                  style: AyarTheme.body.copyWith(color: Colors.white),
+                                  style: AyarTheme.body.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                  ),
                                 ),
                               ),
                             )
                             .toList(),
-                    onChanged: states.isEmpty ? null : onChanged,
-                  ),
-                ),
+                        onChanged: states.isEmpty ? null : onChanged,
+                      ),
+                    ),
         ),
       ],
     );

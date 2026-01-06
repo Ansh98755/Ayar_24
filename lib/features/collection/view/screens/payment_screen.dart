@@ -1,9 +1,13 @@
-import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
+import 'package:ayar_app/features/collection/model/checkout_models.dart';
+import 'package:ayar_app/features/collection/repository/checkout_repository.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/utils/currency_formatter.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class PaymentView extends StatefulWidget {
+class PaymentView extends ConsumerStatefulWidget {
   const PaymentView({
     super.key,
     required this.onSubmit,
@@ -14,14 +18,61 @@ class PaymentView extends StatefulWidget {
   final String submitLabel;
 
   @override
-  State<PaymentView> createState() => _PaymentViewState();
+  ConsumerState<PaymentView> createState() => _PaymentViewState();
 }
 
-class _PaymentViewState extends State<PaymentView> {
-  String _selected = kPaymentMethods.first.id;
+class _PaymentViewState extends ConsumerState<PaymentView> {
+  PaymentMethodDto? _selectedMethod;
+  CheckoutPaymentMethodDto? _paymentMethods;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPaymentMethods();
+  }
+
+  Future<void> _loadPaymentMethods() async {
+    try {
+      final checkoutRepo = ref.read(checkoutRepositoryProvider);
+      final methods = await checkoutRepo.getPaymentMethods();
+      if (mounted) {
+        setState(() {
+          _paymentMethods = methods;
+          _loading = false;
+          // Select first selected method or first method
+          if (methods.paymentMethods != null && methods.paymentMethods!.isNotEmpty) {
+            _selectedMethod = methods.paymentMethods!.firstWhere(
+              (m) => m.selected,
+              orElse: () => methods.paymentMethods!.first,
+            );
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  PaymentMethodDto? get selectedPaymentMethod => _selectedMethod;
 
   @override
   Widget build(BuildContext context) {
+    final cart = ref.watch(cartControllerProvider);
+    final subtotal = cart.subtotalValue;
+    final subtotalLabelRaw = cart.subtotalLabel.isNotEmpty 
+        ? cart.subtotalLabel 
+        : '${subtotal.toStringAsFixed(3)} KWD';
+    final subtotalLabel = formatCurrencyForLanguage(context, subtotalLabelRaw);
+    
+    // Calculate delivery fee (if available from shipping method)
+    final deliveryFee = 0.0; // TODO: Get from selected shipping method
+    final grandTotal = subtotal + deliveryFee;
+
+    final methods = _paymentMethods?.paymentMethods ?? [];
+
     return Column(
       children: [
         Expanded(
@@ -34,16 +85,27 @@ class _PaymentViewState extends State<PaymentView> {
                   trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white54, size: 16),
                 ),
                 const SizedBox(height: 16),
-                ...List.generate(kPaymentMethods.length, (index) {
-                  final option = kPaymentMethods[index];
-                  return _PaymentOptionTile(
-                    option: option,
-                    selected: _selected == option.id,
-                    onTap: () => setState(() => _selected = option.id),
-                  );
-                }),
+                if (_loading)
+                  const Center(child: CircularProgressIndicator(color: AyarTheme.gold))
+                else if (methods.isEmpty)
+                  Text(
+                    'No payment methods available',
+                    style: AyarTheme.body.copyWith(color: Colors.white70),
+                  )
+                else
+                  ...methods.map((method) {
+                    return _PaymentOptionTile(
+                      method: method,
+                      selected: _selectedMethod?.paymentMethodSystemName == method.paymentMethodSystemName,
+                      onTap: () => setState(() => _selectedMethod = method),
+                    );
+                  }),
                 const SizedBox(height: 24),
-                _GrandTotalCard(),
+                _GrandTotalCard(
+                  cartTotal: subtotalLabel,
+                  totalItems: cart.totalItems,
+                  deliveryFee: deliveryFee > 0 ? '${deliveryFee.toStringAsFixed(3)} KWD' : null,
+                ),
                 const SizedBox(height: 24),
               ],
             ),
@@ -51,7 +113,10 @@ class _PaymentViewState extends State<PaymentView> {
         ),
         _BottomTotalBar(
           label: 'Grand Total',
-          value: '361.245 KWD',
+          value: formatCurrencyForLanguage(
+            context,
+            '${grandTotal.toStringAsFixed(3)} KWD',
+          ),
           buttonLabel: widget.submitLabel,
           onTap: widget.onSubmit,
         ),
@@ -62,12 +127,12 @@ class _PaymentViewState extends State<PaymentView> {
 
 class _PaymentOptionTile extends StatelessWidget {
   const _PaymentOptionTile({
-    required this.option,
+    required this.method,
     required this.selected,
     required this.onTap,
   });
 
-  final PaymentMethodOption option;
+  final PaymentMethodDto method;
   final bool selected;
   final VoidCallback onTap;
 
@@ -114,17 +179,20 @@ class _PaymentOptionTile extends StatelessWidget {
                     : null,
               ),
               const SizedBox(width: 12),
-              if (option.asset != null) ...[
-                Image.asset(
-                  option.asset!,
+              if (method.logoUrl != null && method.logoUrl!.isNotEmpty) ...[
+                Image.network(
+                  method.logoUrl!,
                   width: 36,
                   height: 24,
                   errorBuilder: (context, error, stackTrace) => Container(
                     width: 36,
                     height: 24,
                     color: Colors.blue,
-                    child: const Center(
-                      child: Text('K-NET', style: TextStyle(fontSize: 8, color: Colors.white)),
+                    child: Center(
+                      child: Text(
+                        method.name ?? 'PAY',
+                        style: const TextStyle(fontSize: 8, color: Colors.white),
+                      ),
                     ),
                   ),
                 ),
@@ -138,21 +206,28 @@ class _PaymentOptionTile extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          option.title,
+                          method.name ?? 'Payment Method',
                           style: AyarTheme.title.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
                         ),
-                        if (option.id == 'wallet')
+                        if (method.walletBalanceFormatted != null)
                           Text(
-                            '540.325 KWD',
+                            method.walletBalanceFormatted!,
                             style: AyarTheme.title.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
                           ),
                       ],
                     ),
-                    if (option.subtitle.isNotEmpty) ...[
+                    if (method.description != null && method.description!.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        option.id == 'wallet' ? 'Available Funds / Inefficient Funds' : option.subtitle,
+                        method.description!,
                         style: AyarTheme.hint.copyWith(fontSize: 12, color: Colors.white54),
+                      ),
+                    ],
+                    if (method.fee != null && method.fee!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Fee: ${method.fee}',
+                        style: AyarTheme.hint.copyWith(fontSize: 11, color: AyarTheme.gold),
                       ),
                     ],
                   ],
@@ -192,6 +267,16 @@ class _CheckoutTile extends StatelessWidget {
 }
 
 class _GrandTotalCard extends StatelessWidget {
+  const _GrandTotalCard({
+    required this.cartTotal,
+    required this.totalItems,
+    this.deliveryFee,
+  });
+
+  final String cartTotal;
+  final int totalItems;
+  final String? deliveryFee;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -201,10 +286,18 @@ class _GrandTotalCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
-        children: const [
-          _TotalRow(label: 'Cart Total', value: 'x 3      360.445 KWD'),
-          SizedBox(height: 12),
-          _TotalRow(label: 'Delivery', value: '-          5.000 KWD'),
+        children: [
+          _TotalRow(
+            label: 'Cart Total',
+            value: 'x $totalItems      ${formatCurrencyForLanguage(context, cartTotal)}',
+          ),
+          if (deliveryFee != null) ...[
+            const SizedBox(height: 12),
+            _TotalRow(
+              label: 'Delivery',
+              value: '-          ${formatCurrencyForLanguage(context, deliveryFee)}',
+            ),
+          ],
         ],
       ),
     );

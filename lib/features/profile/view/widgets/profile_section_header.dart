@@ -15,22 +15,48 @@ class ProfileSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        ProfileCircleButton(
-          icon: Icons.arrow_back_ios_new,
-          tooltip: 'Back',
-          onTap: () => Navigator.of(context).maybePop(),
-          backgroundColor: Colors.white.withOpacity(0.08),
-          iconColor: Colors.white,
-        ),
-        const SizedBox(width: 12),
-        _SectionIcon(icon: icon),
-        const SizedBox(width: 12),
-        const Spacer(),
-        for (final action in actions) ...[const SizedBox(width: 12), action],
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          // Back button
+          ProfileCircleButton(
+            icon: Icons.chevron_left,
+            tooltip: 'Back',
+            onTap: () => Navigator.of(context).maybePop(),
+            backgroundColor: Colors.white.withOpacity(0.08),
+            iconColor: Colors.white,
+            size: 40,
+            iconSize: 28,
+          ),
+          const SizedBox(width: 12),
+          // Section icon
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+            ),
+            child: Icon(icon, color: Colors.white70, size: 24),
+          ),
+          const SizedBox(width: 8),
+          // Title text
+          Text(
+            title,
+            style: AyarTheme.title.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+          const Spacer(),
+          // Action buttons
+          for (final action in actions) ...[
+            action,
+            const SizedBox(width: 8),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -43,6 +69,8 @@ class ProfileCircleButton extends StatelessWidget {
     this.tooltip,
     this.backgroundColor,
     this.iconColor,
+    this.size = 44,
+    this.iconSize = 20,
   });
 
   final IconData icon;
@@ -50,28 +78,28 @@ class ProfileCircleButton extends StatelessWidget {
   final String? tooltip;
   final Color? backgroundColor;
   final Color? iconColor;
+  final double size;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
-    // Figma uses a filled circle for back button
     final button = Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24), // Circular
+        borderRadius: BorderRadius.circular(size / 2),
         child: Ink(
-          width: 44,
-          height: 44,
+          width: size,
+          height: size,
           decoration: BoxDecoration(
             color: backgroundColor ?? Colors.white.withOpacity(0.08),
             shape: BoxShape.circle,
-            // Header buttons in Figma seem to be circles without border or with subtle border
           ),
           child: Center(
             child: Icon(
               icon,
               color: iconColor ?? AyarTheme.textPrimary,
-              size: 20,
+              size: iconSize,
             ),
           ),
         ),
@@ -82,25 +110,5 @@ class ProfileCircleButton extends StatelessWidget {
       return Tooltip(message: tooltip!, child: button);
     }
     return button;
-  }
-}
-
-class _SectionIcon extends StatelessWidget {
-  const _SectionIcon({required this.icon});
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 52,
-      height: 52,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
-      ),
-      child: Icon(icon, color: AyarTheme.gold, size: 26),
-    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/utils/currency_formatter.dart';
 
 class OrderPlacedView extends StatelessWidget {
   const OrderPlacedView({super.key});
@@ -156,7 +157,13 @@ class _OrderDetailsCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Total Paid', style: AyarTheme.body.copyWith(color: Colors.white70)),
-              Text('${order.grandTotal.toStringAsFixed(3)} KWD', style: AyarTheme.title.copyWith(fontSize: 16)),
+              Text(
+                formatCurrencyForLanguage(
+                  context,
+                  '${order.grandTotal.toStringAsFixed(3)} KWD',
+                ),
+                style: AyarTheme.title.copyWith(fontSize: 16),
+              ),
             ],
           ),
         ],
@@ -236,7 +243,10 @@ class _OrderItemRow extends StatelessWidget {
         if (!muted)
           Text('x ${item.quantity}', style: AyarTheme.body.copyWith(color: Colors.white)),
         Text(
-          '${item.total.toStringAsFixed(3)} KWD',
+          formatCurrencyForLanguage(
+            context,
+            '${item.total.toStringAsFixed(3)} KWD',
+          ),
           style: AyarTheme.body.copyWith(color: Colors.white),
         ),
       ],

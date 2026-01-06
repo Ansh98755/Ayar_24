@@ -40,10 +40,10 @@ class _KycScreenState extends ConsumerState<KycScreen> {
     _phoneController = TextEditingController(
       text: '${country.displayDialCode} ${widget.phoneNumber}',
     );
-    _civilIdNumberController = TextEditingController()
-      ..addListener(_onCivilIdChanged);
+    _civilIdNumberController =
+        TextEditingController()..addListener(_onCivilIdChanged);
     _otpController = TextEditingController();
-    
+
     // Load initial status
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(kycControllerProvider.notifier).loadKycStatus();
@@ -68,7 +68,9 @@ class _KycScreenState extends ConsumerState<KycScreen> {
   }
 
   void _onCivilIdChanged() {
-    ref.read(kycControllerProvider.notifier).updateCivilIdNumber(_civilIdNumberController.text);
+    ref
+        .read(kycControllerProvider.notifier)
+        .updateCivilIdNumber(_civilIdNumberController.text);
   }
 
   Future<void> _sendEmailOtp() async {
@@ -95,7 +97,9 @@ class _KycScreenState extends ConsumerState<KycScreen> {
       _showToast('Please enter OTP');
       return;
     }
-    await ref.read(kycControllerProvider.notifier).verifyEmail(_otpController.text);
+    await ref
+        .read(kycControllerProvider.notifier)
+        .verifyEmail(_otpController.text);
   }
 
   void _showToast(String message) {
@@ -108,7 +112,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
       ),
     );
   }
-  
+
   void _showError(String message) {
     showApiErrorDialog(context, message: message);
   }
@@ -125,10 +129,11 @@ class _KycScreenState extends ConsumerState<KycScreen> {
   @override
   Widget build(BuildContext context) {
     final kycState = ref.watch(kycControllerProvider);
-    
+
     // Listen for errors
     ref.listen(kycControllerProvider, (previous, next) {
-      if (next.errorMessage != null && next.errorMessage != previous?.errorMessage) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
         _showError(next.errorMessage!);
       }
     });
@@ -152,8 +157,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
         onPressed = kycState.isValidEmail ? () => _verifyEmail(kycState) : null;
         break;
       case KycStepState.tier1Completed:
-        buttonLabel =
-            'Proceed to Tier 2 Verification'; 
+        buttonLabel = 'Proceed to Tier 2 Verification';
         onPressed = notifier.proceedToTier2;
         break;
       case KycStepState.tier2UploadCivilId:
@@ -204,30 +208,40 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                       // Header
                       Row(
                         children: [
-                          Container(
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: AyarTheme.surface,
-                            ),
-                            child: IconButton(
-                              icon: const Icon(
-                                Icons.arrow_back,
+                          // Pill-shaped back button
+                          InkWell(
+                            borderRadius: BorderRadius.circular(24),
+                            onTap: () => Navigator.of(context).pop(),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AyarTheme.surface,
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back_ios_new_rounded,
                                 color: Colors.white,
-                              ),
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              'Complete Your KYC',
-                              textAlign: TextAlign.center,
-                              style: AyarTheme.title.copyWith(
-                                fontSize: 20,
-                                color: AyarTheme.textPrimary,
+                                size: 18,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 48), // Balance the back button
+                          const Spacer(),
+                          Text(
+                            'Complete Your KYC',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AyarTheme.primaryFontFamily,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 32,
+                              height: 1.0,
+                              letterSpacing: 0,
+                              color: AyarTheme.textPrimary,
+                            ),
+                          ),
+                          const Spacer(),
                         ],
                       ),
 
@@ -247,40 +261,41 @@ class _KycScreenState extends ConsumerState<KycScreen> {
 
                       const SizedBox(height: 32),
 
-                      // Skip Text
-                      if (kycState.step !=
-                          KycStepState.tier2CompletedTier3Requested)
-                        Center(
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0),
-                            child: InkWell(
-                              onTap: () {
-                                ref
-                                    .read(appSessionControllerProvider.notifier)
-                                    .markLoggedIn();
-                                Navigator.of(
-                                  context,
-                                ).pushReplacementNamed(AppRouter.main);
-                              },
-                              child: Text(
-                                'SKIP',
-                                style: AyarTheme.body.copyWith(
-                                  color: AyarTheme.gold,
-                                  letterSpacing: 2,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-
                       // Primary Button
                       AyarButton(
                         label: buttonLabel,
                         onPressed: onPressed,
                         loading: loading,
                       ),
+
+                      const SizedBox(height: 100),
+
+                      // Skip Text (below Verify button)
+                      if (kycState.step !=
+                          KycStepState.tier2CompletedTier3Requested)
+                        Center(
+                          child: InkWell(
+                            onTap: () {
+                              ref
+                                  .read(appSessionControllerProvider.notifier)
+                                  .markLoggedIn();
+                              Navigator.of(
+                                context,
+                              ).pushReplacementNamed(AppRouter.main);
+                            },
+                            child: Text(
+                              'SKIP',
+                              style: TextStyle(
+                                fontFamily: AyarTheme.primaryFontFamily,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 18,
+                                height: 34 / 18,
+                                letterSpacing: 18 * 0.04,
+                                color: AyarTheme.gold,
+                              ),
+                            ),
+                          ),
+                        ),
 
                       const SizedBox(height: 24),
                     ],
@@ -317,14 +332,27 @@ class _ProgressBadge extends StatelessWidget {
             children: [
               Text(
                 _titleForStep(step),
-                style: AyarTheme.body.copyWith(
-                  color: AyarTheme.gold,
-                  letterSpacing: 1.8,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 32,
+                  height: 1.0,
+                  letterSpacing: 0,
+                  color: AyarTheme.textPrimary,
                 ),
               ),
               Text(
                 _subtitleForStep(step),
-                style: AyarTheme.title.copyWith(fontSize: 18),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 32,
+                  height: 1.0,
+                  letterSpacing: 0,
+                  color: AyarTheme.textPrimary,
+                ),
               ),
             ],
           ),
@@ -498,29 +526,54 @@ class _State1Content extends StatelessWidget {
       children: [
         // Phone Section
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.flag,
-              color: AyarTheme.success,
-            ), // Placeholder for Kuwait flag
+            Image.asset(
+              'assets/icons/flag_kuwait.png',
+              height: 28,
+              width: 40,
+              fit: BoxFit.cover,
+            ),
             const SizedBox(width: 8),
-            const Icon(Icons.check_circle, color: AyarTheme.gold, size: 16),
+            Image.asset(
+              'assets/icons/yellow_tick.png',
+              height: 20,
+              width: 20,
+              fit: BoxFit.contain,
+            ),
           ],
         ),
         const SizedBox(height: 8),
-        AyarTextField(controller: phoneController, enabled: false),
+        AyarTextField(
+          controller: phoneController,
+          enabled: false,
+          textStyle: const TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 24,
+            height: 18 / 24,
+            letterSpacing: 0,
+          ),
+        ),
 
         const SizedBox(height: 16),
 
         // Email Section
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.email, color: AyarTheme.textSecondary),
-            const Spacer(),
-            const Icon(
-              Icons.shield_outlined,
-              color: AyarTheme.textSecondary,
-              size: 18,
+            Image.asset(
+              'assets/icons/email_icon.png',
+              height: 32,
+              width: 32,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 8),
+            Image.asset(
+              'assets/icons/tick_icon.png',
+              height: 22,
+              width: 22,
+              fit: BoxFit.contain,
             ),
           ],
         ),
@@ -538,18 +591,35 @@ class _State1Content extends StatelessWidget {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                    : Text(
+                    : const Text(
                       'Send OTP',
-                      style: AyarTheme.body.copyWith(color: AyarTheme.gold),
+                      style: TextStyle(
+                        fontFamily: AyarTheme.primaryFontFamily,
+                        fontWeight: FontWeight.w400,
+                        fontSize: 24,
+                        height: 18 / 24,
+                        letterSpacing: 0,
+                        color: AyarTheme.gold,
+                      ),
                     ),
           ),
+          textStyle: const TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 24,
+            height: 18 / 24,
+            letterSpacing: 0,
+          ),
         ),
-        
+
         const SizedBox(height: 16),
-        
+
         // OTP Section
         if (kycState.lastOtpSentAt != null) ...[
-          const Text('Enter OTP', style: TextStyle(color: AyarTheme.textSecondary)),
+          const Text(
+            'Enter OTP',
+            style: TextStyle(color: AyarTheme.textSecondary),
+          ),
           const SizedBox(height: 8),
           const SizedBox(height: 8),
           AyarTextField(
@@ -558,7 +628,7 @@ class _State1Content extends StatelessWidget {
             keyboardType: TextInputType.number,
             maxLength: 6,
           ),
-        ]
+        ],
       ],
     );
   }
@@ -581,27 +651,73 @@ class _State2Content extends StatelessWidget {
       children: [
         // Phone Section
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.flag, color: AyarTheme.success),
+            Image.asset(
+              'assets/icons/flag_kuwait.png',
+              height: 28,
+              width: 40,
+              fit: BoxFit.cover,
+            ),
             const SizedBox(width: 8),
-            const Icon(Icons.check_circle, color: AyarTheme.gold, size: 16),
+            Image.asset(
+              'assets/icons/yellow_tick.png',
+              height: 20,
+              width: 20,
+              fit: BoxFit.contain,
+            ),
           ],
         ),
         const SizedBox(height: 8),
-        AyarTextField(controller: phoneController, enabled: false),
+        AyarTextField(
+          controller: phoneController,
+          enabled: false,
+          textStyle: const TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 24,
+            height: 18 / 24,
+            letterSpacing: 0,
+          ),
+        ),
 
         const SizedBox(height: 16),
 
         // Email Section
-        const Icon(Icons.email, color: AyarTheme.gold),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              'assets/icons/email_icon.png',
+              height: 32,
+              width: 32,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 8),
+            Image.asset(
+              'assets/icons/tick_icon.png',
+              height: 22,
+              width: 22,
+              fit: BoxFit.contain,
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
         AyarTextField(
           controller: emailController,
           enabled: false,
-          suffix: const Icon(
-            Icons.check_circle,
-            color: AyarTheme.gold,
-            size: 18,
+          suffix: Image.asset(
+            'assets/icons/tick_icon.png',
+            height: 22,
+            width: 22,
+            fit: BoxFit.contain,
+          ),
+          textStyle: const TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 24,
+            height: 18 / 24,
+            letterSpacing: 0,
           ),
         ),
       ],
@@ -629,7 +745,7 @@ class _State3Content extends ConsumerWidget {
     } else {
       status = await Permission.photos.request();
       if (status.isPermanentlyDenied || status.isDenied) {
-         // Fallback for older Android if needed
+        // Fallback for older Android if needed
       }
     }
 
@@ -729,7 +845,6 @@ class _State3Content extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(kycControllerProvider.notifier);
     final civilIdLabel =
         kycState.civilIdFileName?.isNotEmpty == true
             ? kycState.civilIdFileName!
@@ -852,8 +967,8 @@ class _State4Content extends ConsumerWidget {
           keyboardType: TextInputType.number,
           maxLength: 12,
           onChanged: (value) {
-             // Trigger rebuild to update button state if needed, 
-             // though controller listener handles state update.
+            // Trigger rebuild to update button state if needed,
+            // though controller listener handles state update.
           },
         ),
       ],
@@ -883,11 +998,8 @@ class _State5Content extends StatelessWidget {
           style: TextStyle(color: AyarTheme.textPrimary),
           textAlign: TextAlign.center,
         ),
-         const SizedBox(height: 24),
-         AyarTextField(
-          controller: civilIdNumberController,
-          enabled: false,
-        ),
+        const SizedBox(height: 24),
+        AyarTextField(controller: civilIdNumberController, enabled: false),
       ],
     );
   }
@@ -910,14 +1022,35 @@ class _State6And7Content extends StatelessWidget {
       children: [
         // Phone Section
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.flag, color: AyarTheme.success),
+            Image.asset(
+              'assets/icons/flag_kuwait.png',
+              height: 28,
+              width: 40,
+              fit: BoxFit.cover,
+            ),
             const SizedBox(width: 8),
-            const Icon(Icons.check_circle, color: AyarTheme.gold, size: 16),
+            Image.asset(
+              'assets/icons/yellow_tick.png',
+              height: 20,
+              width: 20,
+              fit: BoxFit.contain,
+            ),
           ],
         ),
         const SizedBox(height: 8),
-        AyarTextField(controller: phoneController, enabled: false),
+        AyarTextField(
+          controller: phoneController,
+          enabled: false,
+          textStyle: const TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 24,
+            height: 18 / 24,
+            letterSpacing: 0,
+          ),
+        ),
 
         const SizedBox(height: 16),
 
@@ -933,16 +1066,16 @@ class _State6And7Content extends StatelessWidget {
             size: 18,
           ),
         ),
-        
+
         if (kycState.step == KycStepState.tier2CompletedTier3Requested) ...[
-           const SizedBox(height: 24),
-           const Center(
-             child: Text(
-               'Tier 3 Verification Pending Approval',
-               style: TextStyle(color: AyarTheme.textSecondary),
-             ),
-           ),
-        ]
+          const SizedBox(height: 24),
+          const Center(
+            child: Text(
+              'Tier 3 Verification Pending Approval',
+              style: TextStyle(color: AyarTheme.textSecondary),
+            ),
+          ),
+        ],
       ],
     );
   }

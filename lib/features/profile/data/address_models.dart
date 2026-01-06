@@ -136,7 +136,7 @@ class AddressRequest {
 
   Map<String, dynamic> toJson() {
     return {
-      'Id': id,
+      'Id': id ?? 0,
       'FirstName': firstName,
       'LastName': lastName,
       'Email': email,

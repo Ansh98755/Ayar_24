@@ -43,25 +43,185 @@ class VaultSectionScaffold extends StatelessWidget {
                 onBack: () => Navigator.of(context).maybePop(),
                 showFilter: false,
                 showCart: false,
-                centerContent: SubAppBarCenter(
-                  title: title,
-                  trailingWidget: headerAction,
-                ),
+                centerContent:
+                    title == 'Fund Wallet'
+                        ? SubAppBarCenter(
+                          title: '',
+                          leadingIcon: _FundWalletTitle(),
+                          trailingWidget: headerAction,
+                        )
+                        : title == 'Gold Wallet'
+                        ? SubAppBarCenter(
+                          title: '',
+                          leadingIcon: _GoldWalletTitle(),
+                          trailingWidget: headerAction,
+                        )
+                        : title == 'Silver Wallet'
+                        ? SubAppBarCenter(
+                          title: '',
+                          leadingIcon: _SilverWalletTitle(),
+                          trailingWidget: headerAction,
+                        )
+                        : SubAppBarCenter(
+                          title: title,
+                          trailingWidget: headerAction,
+                        ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: children,
+                physics: const BouncingScrollPhysics(),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: children,
+                  ),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FundWalletTitle extends StatelessWidget {
+  const _FundWalletTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          'assets/icons/line_icon1.png',
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(width: 8),
+        Image.asset(
+          'assets/icons/fund_wallet_icon.png',
+          width: 24,
+          height: 24,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'FUND WALLET',
+          style: TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 28,
+            height: 1.0, // 100% line-height
+            letterSpacing: 0,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Image.asset(
+          'assets/icons/line_icon2.png',
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+        ),
+      ],
+    );
+  }
+}
+
+class _GoldWalletTitle extends StatelessWidget {
+  const _GoldWalletTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          'assets/icons/line_icon1.png',
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(width: 8),
+        Image.asset(
+          'assets/icons/gold_wallet_icon.png',
+          width: 24,
+          height: 24,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'GOLD WALLET',
+          style: TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 28,
+            height: 1.0,
+            letterSpacing: 0,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Image.asset(
+          'assets/icons/line_icon2.png',
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+        ),
+      ],
+    );
+  }
+}
+
+class _SilverWalletTitle extends StatelessWidget {
+  const _SilverWalletTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          'assets/icons/line_icon1.png',
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(width: 8),
+        Image.asset(
+          'assets/icons/silver_wallet_icon.png',
+          width: 24,
+          height: 24,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'SILVER WALLET',
+          style: TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 28,
+            height: 1.0,
+            letterSpacing: 0,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Image.asset(
+          'assets/icons/line_icon2.png',
+          width: 20,
+          height: 20,
+          fit: BoxFit.contain,
+        ),
+      ],
     );
   }
 }

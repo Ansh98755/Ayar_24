@@ -101,6 +101,14 @@ class CustomerInfo {
       dob = DateTime.tryParse('$year-$paddedMonth-$paddedDay');
     }
 
+    // Handle CivilIdDownloadUrl explicitly (API uses PascalCase)
+    String? civilIdDownloadUrl;
+    if (json['CivilIdDownloadUrl'] != null) {
+      civilIdDownloadUrl = json['CivilIdDownloadUrl'].toString();
+    } else if (json['civilIdDownloadUrl'] != null) {
+      civilIdDownloadUrl = json['civilIdDownloadUrl'].toString();
+    }
+
     return CustomerInfo(
       email: readString('email'),
       username: readString('username'),
@@ -120,7 +128,7 @@ class CustomerInfo {
       timeZoneId: readString('timeZoneId'),
       vatNumber: readString('vatNumber'),
       civilId: readString('civilId'),
-      civilIdDownloadUrl: readString('civilIdDownloadUrl'),
+      civilIdDownloadUrl: civilIdDownloadUrl,
       pictureUrl: readString('pictureUrl'),
       dateOfBirth: dob,
       newsletter: readBool('newsletter'),

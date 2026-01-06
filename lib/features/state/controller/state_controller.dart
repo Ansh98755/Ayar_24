@@ -1,5 +1,6 @@
 import 'package:ayar_app/features/state/model/state.dart';
 import 'package:ayar_app/features/state/repository/state_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'state_controller.g.dart';
@@ -63,19 +64,22 @@ class StateListController extends _$StateListController {
 
   /// Refreshes the states for the current country ID.
   Future<void> refresh() async {
-    final countryId = state.states.firstOrNull?.countryId;
-    if (countryId != null) {
-      await _loadStates(countryId);
-    }
+    await _loadStates(countryId);
   }
 
   /// Loads states for a given country ID.
   Future<void> _loadStates(int countryId) async {
+    debugPrint('[StateListController] Loading states for countryId: $countryId');
     state = state.copyWith(loading: true, errorMessage: null);
     
     try {
       final repo = ref.read(stateRepositoryProvider);
       final states = await repo.getStatesByCountryId(countryId);
+      
+      debugPrint('[StateListController] Loaded ${states.length} states');
+      for (final s in states) {
+        debugPrint('[StateListController] State: ${s.id} - ${s.name}');
+      }
       
       // Cache the results
       _cache[countryId] = states;
@@ -85,6 +89,7 @@ class StateListController extends _$StateListController {
         loading: false,
       );
     } catch (error) {
+      debugPrint('[StateListController] Error loading states: $error');
       state = state.copyWith(
         loading: false,
         errorMessage: '$error',

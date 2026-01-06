@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
@@ -25,9 +26,7 @@ class OnboardingTwoScreen extends ConsumerWidget {
     );
     if (result == null || !context.mounted) return;
     if (!result.kycRequired) return;
-    Navigator.of(
-      context,
-    ).pushNamed(
+    Navigator.of(context).pushNamed(
       AppRouter.kyc,
       arguments: KycArguments(phoneNumber: result.phoneNumber),
     );
@@ -55,17 +54,18 @@ class OnboardingTwoScreen extends ConsumerWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final minWidth = math.min(340.0, constraints.maxWidth);
-              final maxWidth = math.min(560.0, constraints.maxWidth);
-              final width = (constraints.maxWidth * 0.96)
-                  .clamp(minWidth, maxWidth)
-                  .toDouble();
-              final minHeight = math.min(560.0, constraints.maxHeight);
-              final maxHeight = math.min(860.0, constraints.maxHeight);
-              final height = (constraints.maxHeight * 0.94)
-                  .clamp(minHeight, maxHeight)
-                  .toDouble();
-              final borderRadius =
-                  (width * 0.12).clamp(36.0, 60.0).toDouble();
+              final maxWidth = math.min(620.0, constraints.maxWidth);
+              final width =
+                  (constraints.maxWidth * 0.96)
+                      .clamp(minWidth, maxWidth)
+                      .toDouble();
+              final minHeight = math.min(520.0, constraints.maxHeight);
+              final maxHeight = math.min(880.0, constraints.maxHeight);
+              final height =
+                  (constraints.maxHeight * 0.94)
+                      .clamp(minHeight, maxHeight)
+                      .toDouble();
+              final borderRadius = (width * 0.12).clamp(36.0, 60.0).toDouble();
               return Center(
                 child: Container(
                   width: width,
@@ -106,21 +106,26 @@ class OnboardingTwoScreen extends ConsumerWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     const SizedBox(height: 8),
-                                    const _RocketArtwork(),
+                                    const _OnboardingGifCarousel(),
                                     const SizedBox(height: 24),
                                     Text(
                                       'WHAT MAKES US DIFFERENT?',
                                       textAlign: TextAlign.center,
-                                      style: AyarTheme.title.copyWith(
-                                        letterSpacing: 0.8,
+                                      style: TextStyle(
+                                        fontFamily: AyarTheme.primaryFontFamily,
+                                        fontWeight: FontWeight.w700,
                                         fontSize: 20,
+                                        // 4% letter-spacing of 20px = 0.8px
+                                        letterSpacing: 20 * 0.04,
+                                        // 100% line-height
+                                        height: 1.0,
                                         color: AyarTheme.textPrimary,
                                       ),
                                     ),
                                     const SizedBox(height: 12),
                                     ConstrainedBox(
                                       constraints: const BoxConstraints(
-                                        maxWidth: 360,
+                                        maxWidth: 420,
                                       ),
                                       child: Column(
                                         crossAxisAlignment:
@@ -131,13 +136,13 @@ class OnboardingTwoScreen extends ConsumerWidget {
                                             text:
                                                 'Real time gold prices every 15 seconds,',
                                           ),
-                                          SizedBox(height: 12),
+                                          SizedBox(height: 8),
                                           _NumberedText(
                                             index: 2,
                                             text:
                                                 'Easy & Instant Gold & Silver Trading,',
                                           ),
-                                          SizedBox(height: 12),
+                                          SizedBox(height: 8),
                                           _NumberedText(
                                             index: 3,
                                             text:
@@ -181,27 +186,43 @@ class _NumberedText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          '$index.',
-          style: AyarTheme.title.copyWith(
-            color: AyarTheme.gold,
-            fontSize: 20,
-            letterSpacing: 0.8,
-            height: 1.05,
+        // Number with fixed width for symmetric alignment
+        SizedBox(
+          width: 28,
+          child: Text(
+            '$index.',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontFamily: AyarTheme.primaryFontFamily,
+              fontWeight: FontWeight.w700,
+              fontSize: 20,
+              // 4% letter-spacing of 20px = 0.8px
+              letterSpacing: 20 * 0.04,
+              // 100% line-height
+              height: 1.0,
+              color: AyarTheme.gold,
+            ),
           ),
         ),
-        const SizedBox(width: 8),
-        Expanded(
+        const SizedBox(width: 10),
+        // Text content with flexible width
+        Flexible(
           child: Text(
             text,
-            textAlign: TextAlign.center,
-            style: AyarTheme.body.copyWith(
-              color: AyarTheme.textPrimary.withOpacity(0.92),
+            textAlign: TextAlign.left,
+            style: TextStyle(
+              fontFamily: AyarTheme.primaryFontFamily,
+              fontWeight: FontWeight.w400,
               fontSize: 20,
-              height: 1.05,
-              letterSpacing: 0.8,
+              // 4% letter-spacing of 20px = 0.8px
+              letterSpacing: 20 * 0.04,
+              // 100% line-height
+              height: 1.0,
+              color: AyarTheme.textPrimary.withOpacity(0.92),
             ),
           ),
         ),
@@ -210,25 +231,77 @@ class _NumberedText extends StatelessWidget {
   }
 }
 
-class _RocketArtwork extends StatelessWidget {
-  const _RocketArtwork();
+class _OnboardingGifCarousel extends StatefulWidget {
+  const _OnboardingGifCarousel();
+
+  @override
+  State<_OnboardingGifCarousel> createState() => _OnboardingGifCarouselState();
+}
+
+class _OnboardingGifCarouselState extends State<_OnboardingGifCarousel> {
+  late final PageController _pageController;
+  late final List<String> _gifAssets;
+  Timer? _timer;
+  int _currentIndex = 0;
+
+  static const _slideDuration = Duration(milliseconds: 600);
+  static const _displayDuration = Duration(seconds: 4);
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    _gifAssets = const [
+      'assets/gif/first.gif',
+      'assets/gif/second.gif',
+      'assets/gif/third.gif',
+    ];
+    _startAutoPlay();
+  }
+
+  void _startAutoPlay() {
+    _timer?.cancel();
+    _timer = Timer.periodic(_displayDuration, (timer) {
+      if (!mounted || _gifAssets.isEmpty) return;
+      final next = (_currentIndex + 1) % _gifAssets.length;
+      setState(() {
+        _currentIndex = next;
+      });
+      _pageController.animateToPage(
+        next,
+        duration: _slideDuration,
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 300,
+      height: 400,
       width: double.infinity,
-      child: Image.asset(
-        'assets/images/onboarding_illustrations2.png',
-        fit: BoxFit.cover,
-        alignment: Alignment.topCenter,
-        errorBuilder: (_, __, ___) {
-          return const Icon(
-            Icons.rocket_launch_outlined,
-            size: 96,
-            color: AyarTheme.gold,
-          );
-        },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: PageView.builder(
+          controller: _pageController,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: _gifAssets.length,
+          itemBuilder: (context, index) {
+            final asset = _gifAssets[index];
+            return Image.asset(
+              asset,
+              fit: BoxFit.contain,
+              alignment: Alignment.center,
+            );
+          },
+        ),
       ),
     );
   }

@@ -7,7 +7,7 @@ part of 'language_controller.dart';
 // **************************************************************************
 
 String _$languageControllerHash() =>
-    r'4ce5e4fa4c20669a5755a9e1bc4c22cb10fa78af';
+    r'c7ac2ef5b34441e4bd6a8bba6fa0b5de53f90158';
 
 /// See also [LanguageController].
 @ProviderFor(LanguageController)

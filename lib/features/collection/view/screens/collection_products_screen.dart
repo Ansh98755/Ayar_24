@@ -1,5 +1,7 @@
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/features/collection/providers/category_providers.dart';
+import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/features/collection/view/screens/product_details_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_product_card.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
@@ -17,21 +19,30 @@ class CollectionProductsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final productsAsync = ref.watch(categoryProductsProvider(category.id));
+    final cart = ref.watch(cartControllerProvider);
+    final cartBadgeCount = cart.isEmpty ? null : cart.totalItems;
+    
     return CollectionSectionScaffold(
       title: category.name,
       child: Column(
         children: [
-          const SubAppBar(
+          SubAppBar(
             searchPlaceholder: 'Search <Collection Name>',
             showFilter: true,
             showCart: true,
+            cartBadgeCount: cartBadgeCount,
+            onCart: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CartScreen()),
+              );
+            },
           ),
           const SizedBox.shrink(),
           Expanded(
             child: productsAsync.when(
               loading:
                   () => GridView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
@@ -69,7 +80,7 @@ class CollectionProductsScreen extends ConsumerWidget {
                   );
                 }
                 return GridView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     mainAxisSpacing: 16,

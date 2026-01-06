@@ -7,7 +7,7 @@ part of 'product_review_controller.dart';
 // **************************************************************************
 
 String _$productReviewControllerHash() =>
-    r'0660115089a3ecf98b980cc5b89d1b99a0014e88';
+    r'c95925b171a5e1a00ed5dd18ebcd44f2c4d548cb';
 
 /// Copied from Dart SDK
 class _SystemHash {

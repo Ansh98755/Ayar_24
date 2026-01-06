@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ayar_app/features/profile/data/delivery_delegate_models.dart';
 import 'package:ayar_app/features/profile/repository/delivery_delegate_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class DeliveryDelegatesState {
@@ -86,41 +87,54 @@ class DeliveryDelegatesController
     required String dialCode,
     String? downloadGuid,
   }) async {
-    if (state.saving) return false;
+    if (state.saving) {
+      debugPrint('[DeliveryDelegatesController] Already saving, skipping');
+      return false;
+    }
+    
+    debugPrint('[DeliveryDelegatesController] Saving delegate - id: $id, fullName: $fullName, phone: $phone');
+    debugPrint('[DeliveryDelegatesController] downloadGuid from param: $downloadGuid');
+    debugPrint('[DeliveryDelegatesController] downloadGuid from state: ${state.lastUploadGuid}');
+    
     state = state.copyWith(saving: true, error: null);
     try {
+      // Use the provided downloadGuid or the one from state (from upload)
+      final guidToUse = downloadGuid ?? state.lastUploadGuid;
+      debugPrint('[DeliveryDelegatesController] Using downloadGuid: $guidToUse');
+      
       final result =
           id == null
               ? await _repo.addDelegate(
                 fullName: fullName,
                 phone: phone,
                 dialCode: dialCode,
-                downloadGuid: downloadGuid ?? state.lastUploadGuid,
+                downloadGuid: guidToUse,
               )
               : await _repo.updateDelegate(
                 id: id,
                 fullName: fullName,
                 phone: phone,
                 dialCode: dialCode,
-                downloadGuid: downloadGuid ?? state.lastUploadGuid,
+                downloadGuid: guidToUse,
               );
 
-      final updated = List<DeliveryDelegate>.from(state.delegates);
-      final existingIndex =
-          updated.indexWhere((element) => element.id == result.id);
-      if (existingIndex >= 0) {
-        updated[existingIndex] = result;
-      } else {
-        updated.insert(0, result);
-      }
+      debugPrint('[DeliveryDelegatesController] Delegate saved successfully - id: ${result.id}');
+      
+      // After successfully adding/updating, refresh the list from server
+      // to ensure we have the latest data
+      debugPrint('[DeliveryDelegatesController] Refreshing delegates list...');
+      await loadDelegates(force: true);
+      debugPrint('[DeliveryDelegatesController] Delegates list refreshed - count: ${state.delegates.length}');
+      
+      // Clear upload state after successful save
       state = state.copyWith(
-        delegates: updated,
         saving: false,
         lastUploadGuid: null,
         lastUploadUrl: null,
       );
       return true;
     } catch (e) {
+      debugPrint('[DeliveryDelegatesController] Error saving delegate: $e');
       state = state.copyWith(saving: false, error: e.toString());
       return false;
     }
@@ -144,10 +158,17 @@ class DeliveryDelegatesController
   }
 
   Future<String?> uploadDocument(File file) async {
-    if (state.uploading) return state.lastUploadGuid;
+    if (state.uploading) {
+      debugPrint('[DeliveryDelegatesController] Already uploading, returning cached guid: ${state.lastUploadGuid}');
+      return state.lastUploadGuid;
+    }
+    
+    debugPrint('[DeliveryDelegatesController] Uploading document: ${file.path}');
     state = state.copyWith(uploading: true, error: null);
     try {
       final response = await _repo.uploadDocument(file);
+      debugPrint('[DeliveryDelegatesController] Upload successful - DownloadGuid: ${response.downloadGuid}, DownloadUrl: ${response.downloadUrl}');
+      
       state = state.copyWith(
         uploading: false,
         lastUploadGuid: response.downloadGuid,
@@ -155,6 +176,7 @@ class DeliveryDelegatesController
       );
       return response.downloadGuid;
     } catch (e) {
+      debugPrint('[DeliveryDelegatesController] Upload failed: $e');
       state = state.copyWith(uploading: false, error: e.toString());
       return null;
     }

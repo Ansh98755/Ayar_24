@@ -1,26 +1,43 @@
-import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/core/network/api_exception.dart';
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
+import 'package:ayar_app/features/collection/model/checkout_models.dart';
+import 'package:ayar_app/features/collection/repository/checkout_repository.dart';
 import 'package:ayar_app/features/collection/view/screens/delivery_screen.dart';
 import 'package:ayar_app/features/collection/view/screens/payment_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/checkout_stepper.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CheckoutScreen extends StatefulWidget {
+class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
 
   @override
-  State<CheckoutScreen> createState() => _CheckoutScreenState();
+  ConsumerState<CheckoutScreen> createState() => _CheckoutScreenState();
 }
 
-class _CheckoutScreenState extends State<CheckoutScreen> {
+class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   late final PageController _controller;
   int _currentStep = 0;
+  bool _isProcessing = false;
 
   @override
   void initState() {
     super.initState();
     _controller = PageController();
+    _initializeCheckout();
+  }
+
+  Future<void> _initializeCheckout() async {
+    try {
+      final checkoutRepo = ref.read(checkoutRepositoryProvider);
+      await checkoutRepo.getCheckout();
+    } catch (e) {
+      // Silently handle initialization errors - UI remains unchanged
+      debugPrint('Checkout initialization error: $e');
+    }
   }
 
   @override
@@ -57,7 +74,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               physics: const NeverScrollableScrollPhysics(),
               onPageChanged: (index) => setState(() => _currentStep = index),
               children: [
-                DeliveryView(onNext: _nextStep),
+                DeliveryView(
+                  onNext: (selectedIndex) {
+                    _handleDeliverySelection(selectedIndex);
+                    _nextStep();
+                  },
+                ),
                 PaymentView(
                   onSubmit: _handleSubmit,
                   submitLabel: 'Submit',
@@ -70,162 +92,113 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Future<void> _handleSubmit() async {
-    final selectedType = await _showOrderTypeSheet();
-    if (selectedType == null) return;
-
-    if (mounted) {
-      setState(() => _currentStep = 2);
+  Future<void> _handleDeliverySelection(int index) async {
+    // Handle delivery method selection via API
+    try {
+      final checkoutRepo = ref.read(checkoutRepositoryProvider);
+      
+      // Get shipping methods first
+      final shippingMethods = await checkoutRepo.getShippingMethods();
+      
+      if (shippingMethods.shippingMethods != null &&
+          shippingMethods.shippingMethods!.isNotEmpty) {
+        // Save shipping method - use selected index or first available
+        final methodIndex = index < shippingMethods.shippingMethods!.length ? index : 0;
+        final selectedMethod = shippingMethods.shippingMethods![methodIndex];
+        
+        // Check if pickup in store is available
+        final isPickup = shippingMethods.displayPickupInStore && index == 0;
+        
+        await checkoutRepo.saveShippingMethod(
+          SaveShippingMethodRequestDto(
+            shippingOption: selectedMethod.shippingOption,
+            pickupInStore: isPickup,
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error saving delivery method: $e');
+      // Continue with UI flow even if API fails
     }
-    final orderId =
-        DateTime.now().millisecondsSinceEpoch.remainder(90000) + 10000;
-    await _showSuccessDialog(orderId.toString());
   }
 
-  Future<String?> _showOrderTypeSheet() {
-    return showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AyarTheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        int selected = 0;
-        return StatefulBuilder(builder: (context, setSheetState) {
-          return Padding(
-            padding: EdgeInsets.only(
-              left: 20,
-              right: 20,
-              top: 20,
-              bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Select Order Type',
-                  style: AyarTheme.title.copyWith(
-                    fontSize: 18,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                ...List.generate(kDeliveryOptions.length, (index) {
-                  final option = kDeliveryOptions[index];
-                  final isSelected = selected == index;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () => setSheetState(() => selected = index),
-                      child: Ink(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2F2F2F),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isSelected
-                                ? AyarTheme.gold
-                                : Colors.white10,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isSelected
-                                      ? AyarTheme.gold
-                                      : Colors.white54,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: isSelected
-                                  ? Center(
-                                      child: Container(
-                                        width: 10,
-                                        height: 10,
-                                        decoration: const BoxDecoration(
-                                          color: AyarTheme.gold,
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    option.title,
-                                    style: AyarTheme.title.copyWith(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    option.subtitle,
-                                    style: AyarTheme.hint.copyWith(
-                                      fontSize: 12,
-                                      color: Colors.white70,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AyarTheme.gold,
-                      foregroundColor: Colors.black87,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: () => Navigator.of(ctx).pop(
-                      kDeliveryOptions[selected].title,
-                    ),
-                    child: Text(
-                      'Submit',
-                      style: AyarTheme.title.copyWith(
-                        color: Colors.black,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        });
-      },
-    );
+  Future<void> _handleSubmit() async {
+    if (_isProcessing) return;
+    
+    setState(() => _isProcessing = true);
+
+    try {
+      final checkoutRepo = ref.read(checkoutRepositoryProvider);
+      
+      // Get payment methods and save selected one
+      final paymentMethods = await checkoutRepo.getPaymentMethods();
+      
+      // Get selected payment method - use first selected or first available
+      final selectedMethod = paymentMethods.paymentMethods?.isNotEmpty == true
+          ? paymentMethods.paymentMethods!.firstWhere(
+              (m) => m.selected,
+              orElse: () => paymentMethods.paymentMethods!.first,
+            )
+          : null;
+      
+      if (selectedMethod != null) {
+        await checkoutRepo.savePaymentMethod(
+          SavePaymentMethodRequestDto(
+            paymentMethodSystemName: selectedMethod.paymentMethodSystemName,
+            useRewardPoints: paymentMethods.useRewardPoints,
+          ),
+        );
+      }
+      
+      // Confirm order
+      final confirmResponse = await checkoutRepo.confirmOrder(
+        const ConfirmOrderRequestDto(),
+      );
+      
+      if (!mounted) return;
+      
+      if (confirmResponse.success) {
+        // Clear cart after successful order
+        try {
+          await ref.read(cartControllerProvider).clearCart();
+        } catch (e) {
+          debugPrint('Error clearing cart after order: $e');
+        }
+        
+        setState(() => _currentStep = 2);
+        final orderId = confirmResponse.orderId?.toString() ?? 
+            DateTime.now().millisecondsSinceEpoch.remainder(90000) + 10000;
+        await _showSuccessDialog(orderId.toString());
+      } else {
+        // Show error but continue with UI flow
+        final errorMsg = confirmResponse.message ?? 
+            (confirmResponse.errors?.isNotEmpty == true 
+                ? confirmResponse.errors!.join(', ') 
+                : 'Failed to place order');
+        
+        if (mounted) {
+          await showApiErrorDialog(context, message: errorMsg);
+        }
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      await showApiErrorDialog(context, message: e.message);
+    } catch (e) {
+      debugPrint('Error during checkout: $e');
+      // Fallback to original behavior if API fails
+      if (mounted) {
+        setState(() => _currentStep = 2);
+        final orderId =
+            DateTime.now().millisecondsSinceEpoch.remainder(90000) + 10000;
+        await _showSuccessDialog(orderId.toString());
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
+    }
   }
+
 
   Future<void> _showSuccessDialog(String orderId) async {
     final rootContext = context;

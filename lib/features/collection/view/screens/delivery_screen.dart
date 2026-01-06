@@ -1,22 +1,65 @@
-import 'package:ayar_app/features/collection/data/collection_static_data.dart';
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
+import 'package:ayar_app/features/collection/model/checkout_models.dart';
+import 'package:ayar_app/features/collection/repository/checkout_repository.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/utils/currency_formatter.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class DeliveryView extends StatefulWidget {
+class DeliveryView extends ConsumerStatefulWidget {
   const DeliveryView({super.key, required this.onNext});
 
-  final VoidCallback onNext;
+  final void Function(int selectedIndex) onNext;
 
   @override
-  State<DeliveryView> createState() => _DeliveryViewState();
+  ConsumerState<DeliveryView> createState() => _DeliveryViewState();
 }
 
-class _DeliveryViewState extends State<DeliveryView> {
+class _DeliveryViewState extends ConsumerState<DeliveryView> {
   int _selected = 0;
+  CheckoutShippingMethodDto? _shippingMethods;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadShippingMethods();
+  }
+
+  Future<void> _loadShippingMethods() async {
+    try {
+      final checkoutRepo = ref.read(checkoutRepositoryProvider);
+      final methods = await checkoutRepo.getShippingMethods();
+      if (mounted) {
+        setState(() {
+          _shippingMethods = methods;
+          _loading = false;
+          // Select first selected method or first method
+          if (methods.shippingMethods != null && methods.shippingMethods!.isNotEmpty) {
+            final selectedIndex = methods.shippingMethods!.indexWhere((m) => m.selected);
+            _selected = selectedIndex >= 0 ? selectedIndex : 0;
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final cart = ref.watch(cartControllerProvider);
+    final subtotal = cart.subtotalValue;
+    final subtotalLabelRaw = cart.subtotalLabel.isNotEmpty 
+        ? cart.subtotalLabel 
+        : '${subtotal.toStringAsFixed(3)} KWD';
+    final subtotalLabel = formatCurrencyForLanguage(context, subtotalLabelRaw);
+
+    final methods = _shippingMethods?.shippingMethods ?? [];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -30,20 +73,30 @@ class _DeliveryViewState extends State<DeliveryView> {
           style: AyarTheme.hint.copyWith(color: Colors.white70, fontSize: 14),
         ),
         const SizedBox(height: 12),
-        ...List.generate(kDeliveryOptions.length, (index) {
-          final option = kDeliveryOptions[index];
-          return _DeliveryOptionTile(
-            option: option,
-            isSelected: _selected == index,
-            onTap: () => setState(() => _selected = index),
-          );
-        }),
+        if (_loading)
+          const Center(child: CircularProgressIndicator(color: AyarTheme.gold))
+        else if (methods.isEmpty)
+          Text(
+            'No shipping methods available',
+            style: AyarTheme.body.copyWith(color: Colors.white70),
+          )
+        else
+          ...List.generate(methods.length, (index) {
+            final method = methods[index];
+            return _DeliveryOptionTile(
+              title: method.name,
+              description: method.description ?? '',
+              fee: method.fee,
+              isSelected: _selected == index,
+              onTap: () => setState(() => _selected = index),
+            );
+          }),
         const Spacer(),
         _BottomTotalBar(
           label: 'Total item price',
-          value: '120.445 KWD',
+          value: subtotalLabel,
           buttonLabel: 'Proceed',
-          onTap: widget.onNext,
+          onTap: () => widget.onNext(_selected),
         ),
       ],
     );
@@ -77,12 +130,16 @@ class _CheckoutTile extends StatelessWidget {
 
 class _DeliveryOptionTile extends StatelessWidget {
   const _DeliveryOptionTile({
-    required this.option,
+    required this.title,
+    required this.description,
+    this.fee,
     required this.isSelected,
     required this.onTap,
   });
 
-  final DeliveryOption option;
+  final String title;
+  final String description;
+  final String? fee;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -133,14 +190,21 @@ class _DeliveryOptionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      option.title,
+                      title,
                       style: AyarTheme.title.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      option.subtitle,
+                      description,
                       style: AyarTheme.hint.copyWith(fontSize: 12, color: Colors.white54),
                     ),
+                    if (fee != null && fee!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Fee: $fee',
+                        style: AyarTheme.hint.copyWith(fontSize: 11, color: AyarTheme.gold),
+                      ),
+                    ],
                   ],
                 ),
               ),

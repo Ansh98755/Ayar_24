@@ -20,7 +20,7 @@ class AuthFlowState {
   final int secondsLeft;
   final String? errorMessage;
 
-  bool get isPhoneValid => validators.isValidPhone(phoneNumber);
+  bool get isPhoneValid => validators.isValidKuwaitPhone(phoneNumber);
   bool get isOtpComplete =>
       inlineBoxes ? otpCode.length == 6 : otpCode.length >= 4;
   bool get canResend => secondsLeft == 0;

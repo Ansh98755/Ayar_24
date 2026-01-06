@@ -7,7 +7,7 @@ part of 'state_controller.dart';
 // **************************************************************************
 
 String _$stateListControllerHash() =>
-    r'ed0239fb818667d618146bf11852357684c2a3fe';
+    r'961142f6eb70feb2801fc092025958135b1fdc9d';
 
 /// Copied from Dart SDK
 class _SystemHash {

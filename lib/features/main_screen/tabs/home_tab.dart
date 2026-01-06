@@ -83,7 +83,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AyarSpacing.lg,
+                    horizontal: 10,
                     vertical: AyarSpacing.xs,
                   ),
                   child: Row(
@@ -112,7 +112,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                       error != null
                           ? Padding(
                             padding: const EdgeInsetsDirectional.symmetric(
-                              horizontal: AyarSpacing.lg,
+                              horizontal: 10,
                               vertical: AyarSpacing.sm,
                             ),
                             child: _ErrorBanner(
@@ -125,9 +125,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
               ),
               SliverPadding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
-                  AyarSpacing.lg,
+                  10,
                   AyarSpacing.md,
-                  AyarSpacing.lg,
+                  10,
                   AyarSpacing.sm,
                 ),
                 sliver: SliverToBoxAdapter(
@@ -146,9 +146,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
               ),
               SliverPadding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
-                  AyarSpacing.lg,
+                  10,
                   AyarSpacing.md,
-                  AyarSpacing.lg,
+                  10,
                   AyarSpacing.lg,
                 ),
                 sliver: SliverToBoxAdapter(
@@ -172,9 +172,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
               ),
               SliverPadding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
-                  AyarSpacing.lg,
+                  10,
                   AyarSpacing.md,
-                  AyarSpacing.lg,
+                  10,
                   AyarSpacing.xl,
                 ),
                 sliver: Consumer(

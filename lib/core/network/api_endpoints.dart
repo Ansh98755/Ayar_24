@@ -15,8 +15,9 @@ class ApiEndpoints {
   static const String currentLanguage = '/api/app/Common/Current';
   static String setLanguage(int id) => '/api/app/Common/SetLanguage/$id';
   static const String getAllCountries = '/api/app/Common/GetAllCountries';
-  static String getStatesByCountryId(int countryId) =>
-      '/api/app/Common/GetStatesByCountryId/$countryId';
+  static String getStatesByCountryId(int countryId, {bool addSelectStateItem = false}) {
+    return '/api/app/Common/GetStatesByCountryId?countryId=$countryId&addSelectStateItem=$addSelectStateItem';
+  }
   static const String getFaqs = '/api/app/Common/GetFaqs';
   static const String calculateMetalPrice =
       '/api/app/Common/CalculateMetalPrice';
@@ -57,9 +58,48 @@ class ApiEndpoints {
       '/api/app/Customer/DeleteAddress/$id';
 
   // Product Reviews
-  static String getProductReviews(int productId) =>
-      '/api/app/Product/GetProductReviews/$productId';
+  static const String getProductReviews = '/api/app/Product/GetProductReviews';
   static const String addProductReview = '/api/app/Product/AddProductReview';
   static const String setProductReviewHelpfulness =
       '/api/app/Product/SetProductReviewHelpfulness';
+
+  // Checkout
+  static const String checkoutGet = '/api/app/Checkout/GetCheckout';
+  static const String checkoutSaveBillingAddress =
+      '/api/app/Checkout/SaveBillingAddress';
+  static const String checkoutGetShippingAddress =
+      '/api/app/Checkout/GetShippingAddress';
+  static const String checkoutSaveShippingAddress =
+      '/api/app/Checkout/SaveShippingAddress';
+  static const String checkoutGetShippingMethods =
+      '/api/app/Checkout/GetShippingMethods';
+  static const String checkoutSaveShippingMethod =
+      '/api/app/Checkout/SaveShippingMethod';
+  static const String checkoutGetPaymentMethods =
+      '/api/app/Checkout/GetPaymentMethods';
+  static const String checkoutSavePaymentMethod =
+      '/api/app/Checkout/SavePaymentMethod';
+  static const String checkoutConfirmOrder = '/api/app/Checkout/ConfirmOrder';
+
+  // Vault
+  static const String vaultGet = '/api/app/Vault/GetVault';
+  static const String vaultGetLiveMetalPrice = '/api/app/Vault/GetLiveMetalPrice';
+  static const String vaultBuyGold = '/api/app/Vault/BuyGold';
+  static const String vaultSellGold = '/api/app/Vault/SellGold';
+  static const String vaultBuySilver = '/api/app/Vault/BuySilver';
+  static const String vaultSellSilver = '/api/app/Vault/SellSilver';
+  static const String vaultAddFund = '/api/app/Vault/AddFund';
+  static const String vaultWithdrawFund = '/api/app/Vault/WithdrawFund';
+  static const String vaultCheckPaymentStatus = '/api/app/Vault/CheckPaymentStatus';
+  static const String vaultGetCustomerBankAccounts =
+      '/api/app/Vault/GetCustomerBankAccounts';
+  static const String vaultGetPaymentOptions = '/api/app/Vault/GetPaymentOptions';
+  static const String vaultGetTransactions = '/api/app/Vault/GetTransactions';
+  static const String vaultSendOtp = '/api/app/Vault/SendVaultOTP';
+
+  // GoldGPT Chat
+  static const String goldGptChat = '/api/chat';
+  static const String goldGptChatHistory = '/api/chat/history';
+  static String goldGptChatSession(String sessionId) =>
+      '/api/chat/session/$sessionId';
 }

@@ -1,7 +1,6 @@
 import 'package:ayar_app/features/profile/controller/delivery_delegates_controller.dart';
 import 'package:ayar_app/features/profile/data/delivery_delegate_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/delegate_bottom_sheet.dart';
-import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -67,13 +66,27 @@ class _DeliveryDelegatesScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Icon(
+                Icons.lock_outline,
+                color: AyarTheme.gold.withOpacity(0.8),
+                size: 48,
+              ),
+              const SizedBox(height: 16),
               Text(
                 'Login required to manage delegates.',
-                style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+                style: AyarTheme.title.copyWith(fontSize: 18),
+                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
+              Text(
+                'Add, edit, or delete your delivery delegates after signing in.',
+                style: AyarTheme.body,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
               AyarButton(
                 label: 'Login',
+                expanded: false,
                 onPressed: () => _promptLogin(context),
               ),
             ],
@@ -99,87 +112,51 @@ class _DeliveryDelegatesScreenState
         ),
       ],
       child: state.loading && state.delegates.isEmpty
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator(color: AyarTheme.gold))
           : RefreshIndicator(
+              color: AyarTheme.gold,
               onRefresh: () =>
                   ref
                       .read(deliveryDelegatesControllerProvider.notifier)
                       .loadDelegates(force: true),
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                padding: const EdgeInsets.only(bottom: 32),
-                itemBuilder: (context, index) {
-                  if (state.delegates.isEmpty) {
-                    return const ProfileEmptyState(
-                      title: 'No Delegates Added',
-                      message:
-                          'Start by adding a delegate to handle deliveries.',
-                    );
-                  }
-                  final delegate = state.delegates[index];
-                  return ProfileSectionCard(
-                    onTap: () => _openBottomSheet(context, delegate: delegate),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
-                            color: Colors.white.withOpacity(0.08),
+              child: state.delegates.isEmpty
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
                           ),
-                          child: Icon(Icons.badge, color: AyarTheme.gold),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Delegate Name', style: AyarTheme.hint),
-                              Text(
-                                delegate.fullName,
-                                style: AyarTheme.body.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text('Contact', style: AyarTheme.hint),
-                              Text(
-                                delegate.phone,
-                                style: AyarTheme.body.copyWith(
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: _DelegateEmptyState(
+                                onAdd: () => _openBottomSheet(context)),
                           ),
-                        ),
-                        TextButton(
-                          onPressed: () =>
+                        );
+                      },
+                    )
+                  : ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.only(bottom: 32),
+                      itemBuilder: (context, index) {
+                        final delegate = state.delegates[index];
+                        final isPrimary = index == 0;
+                        return _DelegateCard(
+                          delegate: delegate,
+                          isPrimary: isPrimary,
+                          onEdit: () =>
                               _openBottomSheet(context, delegate: delegate),
-                          style: TextButton.styleFrom(
-                            backgroundColor: Colors.white.withOpacity(0.08),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          child: const Text('Edit'),
-                        ),
-                      ],
+                          onRemove: () => ref
+                              .read(deliveryDelegatesControllerProvider.notifier)
+                              .deleteDelegate(delegate.id),
+                        );
+                      },
+                      separatorBuilder: (_, __) => const SizedBox(height: 16),
+                      itemCount: state.delegates.length,
                     ),
-                  );
-                },
-                separatorBuilder: (_, __) => const SizedBox(height: 18),
-                itemCount: state.delegates.isEmpty
-                    ? 1
-                    : state.delegates.length,
-              ),
             ),
     );
   }
@@ -187,8 +164,8 @@ class _DeliveryDelegatesScreenState
   void _openBottomSheet(
     BuildContext context, {
     DeliveryDelegate? delegate,
-  }) {
-    DelegateBottomSheet.show(
+  }) async {
+    await DelegateBottomSheet.show(
       context,
       delegate: delegate,
       onDeleted: delegate == null
@@ -196,6 +173,182 @@ class _DeliveryDelegatesScreenState
           : () => ref
               .read(deliveryDelegatesControllerProvider.notifier)
               .deleteDelegate(delegate.id),
+    );
+    
+    // Refresh the list after the sheet closes (in case delegate was added/updated)
+    if (mounted) {
+      ref.read(deliveryDelegatesControllerProvider.notifier).loadDelegates(force: true);
+    }
+  }
+}
+
+class _DelegateCard extends StatelessWidget {
+  const _DelegateCard({
+    required this.delegate,
+    required this.isPrimary,
+    required this.onEdit,
+    required this.onRemove,
+  });
+
+  final DeliveryDelegate delegate;
+  final bool isPrimary;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Delegate Name column
+          Expanded(
+            child: _LabeledValue(
+              label: 'Delegate Name',
+              value: delegate.fullName,
+            ),
+          ),
+          const SizedBox(width: 12),
+          // Contact column with Edit button
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _LabeledValue(
+                    label: 'Contact',
+                    value: delegate.phone,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: TextButton(
+                    onPressed: onEdit,
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.white.withOpacity(0.08),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      minimumSize: Size.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                    child: const Text(
+                      'Edit',
+                      style: TextStyle(fontSize: 11),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LabeledValue extends StatelessWidget {
+  const _LabeledValue({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Label: 18px, line-height 18px
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 18,
+            height: 1.0, // line-height 18px / fontSize 18px = 1.0
+            letterSpacing: 0,
+            color: Colors.white54,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 4),
+        // Value: 20px, line-height 18px
+        Text(
+          value,
+          style: TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontWeight: FontWeight.w400,
+            fontSize: 20,
+            height: 0.9, // line-height 18px / fontSize 20px = 0.9
+            letterSpacing: 0,
+            color: Colors.white,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+}
+
+class _DelegateEmptyState extends StatelessWidget {
+  const _DelegateEmptyState({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          'Oops!',
+          style: AyarTheme.title.copyWith(
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+            color: Colors.white70,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'No Delegates Found!',
+          style: AyarTheme.title.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+            color: Colors.white54,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 40),
+        Icon(
+          Icons.local_shipping_outlined,
+          size: 120,
+          color: AyarTheme.gold.withOpacity(0.6),
+        ),
+        const SizedBox(height: 40),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 40),
+          child: AyarButton(
+            label: 'Add Delegate',
+            onPressed: onAdd,
+            expanded: true,
+          ),
+        ),
+      ],
     );
   }
 }

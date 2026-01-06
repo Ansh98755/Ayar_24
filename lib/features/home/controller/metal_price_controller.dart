@@ -79,7 +79,7 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
       if (_refreshing) return;
       final next = state.secondsLeft - 1;
       if (next <= 0) {
-        refresh();
+        refresh(suppressLogs: true);
       } else {
         state = state.copyWith(secondsLeft: next);
       }
@@ -89,7 +89,10 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
     });
   }
 
-  Future<void> refresh({bool manual = true}) async {
+  Future<void> refresh({
+    bool manual = true,
+    bool suppressLogs = false,
+  }) async {
     if (_refreshing) return;
     _refreshing = true;
     state = state.copyWith(
@@ -98,7 +101,9 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
       secondsLeft: AyarSizes.refreshCountdownSecs,
     );
     try {
-      final latest = await _repo.getLatestMetalPrices();
+      final latest = await _repo.getLatestMetalPrices(
+        suppressLogs: suppressLogs,
+      );
       _latest
         ..[MetalType.gold] = latest.gold
         ..[MetalType.silver] = latest.silver;
@@ -107,6 +112,7 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
         metal: state.currentChartMetal,
         range: state.currentChartRange,
         silent: true,
+        suppressLogs: suppressLogs,
       );
       state = state.copyWith(loadingLatest: false, clearError: true);
     } catch (error) {
@@ -125,6 +131,7 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
     required MetalType metal,
     required ChartRange range,
     bool silent = false,
+    bool suppressLogs = false,
   }) async {
     if (!silent) {
       state = state.copyWith(loadingHistory: true);
@@ -133,6 +140,7 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
       final history = await _repo.getMetalPriceHistory(
         metal: metal,
         range: range,
+        suppressLogs: suppressLogs,
       );
       final chartPoints = _toChartPoints(history, range);
       final existing = Map<ChartRange, List<ChartPoint>>.from(

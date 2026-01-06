@@ -1,3 +1,4 @@
+import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
@@ -35,7 +36,7 @@ class ProfileSectionScaffold extends StatelessWidget {
           children: [
             AyarAppBar(
               onRefresh: onRefresh,
-              refreshLabel: refreshLabel ?? 'Refreshed Prices in 15 Secs',
+              refreshLabel: refreshLabel ?? context.tr('Refreshed Prices in 15 Secs'),
               countdownSeconds: countdownSeconds,
             ),
             Padding(

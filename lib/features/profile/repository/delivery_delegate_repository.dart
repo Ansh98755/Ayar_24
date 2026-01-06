@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:ayar_app/core/network/dio_client.dart';
 import 'package:ayar_app/features/profile/data/delivery_delegate_models.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final deliveryDelegateRepositoryProvider =
@@ -41,16 +42,27 @@ class DeliveryDelegateRepository {
     String dialCode = '965',
     String? downloadGuid,
   }) async {
+    final formattedPhone = _formatPhone(phone, dialCode);
     final payload = {
-      'FullName': fullName,
-      'Phone': _formatPhone(phone, dialCode),
+      'id': 0,
+      'fullName': fullName,
+      'phone': formattedPhone,
       if (downloadGuid != null && downloadGuid.isNotEmpty)
-        'DownloadGuid': downloadGuid,
+        'downloadGuid': downloadGuid,
     };
+    
+    debugPrint('[DeliveryDelegateRepository] Adding delegate');
+    debugPrint('[DeliveryDelegateRepository] Endpoint: /api/app/Customer/DeliveryDelegateAdd');
+    debugPrint('[DeliveryDelegateRepository] Payload: $payload');
+    
     final response = await _dio.post(
       '/api/app/Customer/DeliveryDelegateAdd',
       data: payload,
     );
+    
+    debugPrint('[DeliveryDelegateRepository] Add delegate response status: ${response.statusCode}');
+    debugPrint('[DeliveryDelegateRepository] Add delegate response data: ${response.data}');
+    
     return _parseSingle(response.data, 'Failed to add delegate');
   }
 
@@ -92,20 +104,29 @@ class DeliveryDelegateRepository {
   }
 
   Future<DelegateFileUploadResponse> uploadDocument(File file) async {
+    debugPrint('[DeliveryDelegateRepository] Uploading document: ${file.path}');
     final fileName = file.path.split('/').last;
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(file.path, filename: fileName),
     });
+    
+    debugPrint('[DeliveryDelegateRepository] Upload endpoint: /api/app/Customer/UploadDeliveryDelegateFile');
     final response = await _dio.post(
       '/api/app/Customer/UploadDeliveryDelegateFile',
       data: formData,
     );
+    
+    debugPrint('[DeliveryDelegateRepository] Upload response status: ${response.statusCode}');
+    debugPrint('[DeliveryDelegateRepository] Upload response data: ${response.data}');
+    
     final data = response.data;
     if (data is Map<String, dynamic>) {
       final parsed = DelegateFileUploadResponse.fromJson(data);
       if (!parsed.success) {
+        debugPrint('[DeliveryDelegateRepository] Upload failed: ${parsed.message}');
         throw Exception(parsed.message ?? 'Failed to upload document');
       }
+      debugPrint('[DeliveryDelegateRepository] Upload successful - DownloadGuid: ${parsed.downloadGuid}, DownloadUrl: ${parsed.downloadUrl}');
       return parsed;
     }
     throw const FormatException('Unexpected response for upload');

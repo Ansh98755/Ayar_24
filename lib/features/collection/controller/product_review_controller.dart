@@ -7,6 +7,11 @@ part 'product_review_controller.g.dart';
 class ProductReviewState {
   const ProductReviewState({
     required this.reviews,
+    this.totalReviews = 0,
+    this.averageRating = 0.0,
+    this.allowCustomerReviews = true,
+    this.canAddNewReview = true,
+    this.canCurrentCustomerLeaveReview = true,
     this.loading = false,
     this.errorMessage,
     this.submitting = false,
@@ -14,13 +19,26 @@ class ProductReviewState {
   });
 
   final List<ProductReview> reviews;
+  final int totalReviews;
+  final double averageRating;
+  final bool allowCustomerReviews;
+  final bool canAddNewReview;
+  final bool canCurrentCustomerLeaveReview;
   final bool loading;
   final String? errorMessage;
   final bool submitting;
   final String? submitError;
 
+  bool get canAddReview =>
+      allowCustomerReviews && canAddNewReview && canCurrentCustomerLeaveReview;
+
   ProductReviewState copyWith({
     List<ProductReview>? reviews,
+    int? totalReviews,
+    double? averageRating,
+    bool? allowCustomerReviews,
+    bool? canAddNewReview,
+    bool? canCurrentCustomerLeaveReview,
     bool? loading,
     Object? errorMessage = _sentinel,
     bool? submitting,
@@ -28,6 +46,12 @@ class ProductReviewState {
   }) {
     return ProductReviewState(
       reviews: reviews ?? this.reviews,
+      totalReviews: totalReviews ?? this.totalReviews,
+      averageRating: averageRating ?? this.averageRating,
+      allowCustomerReviews: allowCustomerReviews ?? this.allowCustomerReviews,
+      canAddNewReview: canAddNewReview ?? this.canAddNewReview,
+      canCurrentCustomerLeaveReview:
+          canCurrentCustomerLeaveReview ?? this.canCurrentCustomerLeaveReview,
       loading: loading ?? this.loading,
       errorMessage:
           identical(errorMessage, _sentinel)
@@ -74,10 +98,15 @@ class ProductReviewController extends _$ProductReviewController {
     
     try {
       final repo = ref.read(productReviewRepositoryProvider);
-      final reviews = await repo.getProductReviews(productId);
+      final response = await repo.getProductReviews(productId);
       
       state = state.copyWith(
-        reviews: reviews,
+        reviews: response.reviews,
+        totalReviews: response.totalReviews,
+        averageRating: response.averageRating,
+        allowCustomerReviews: response.allowCustomerReviews,
+        canAddNewReview: response.canAddNewReview,
+        canCurrentCustomerLeaveReview: response.canCurrentCustomerLeaveReview,
         loading: false,
       );
     } catch (error) {
@@ -94,19 +123,14 @@ class ProductReviewController extends _$ProductReviewController {
     
     try {
       final repo = ref.read(productReviewRepositoryProvider);
-      final newReview = await repo.addProductReview(request);
+      final success = await repo.addProductReview(request);
+      state = state.copyWith(submitting: false, submitError: null);
+
+      if (success) {
+        await _loadReviews(request.productId);
+      }
       
-      // Add the new review to the list and refresh
-      final updatedReviews = [newReview, ...state.reviews];
-      state = state.copyWith(
-        reviews: updatedReviews,
-        submitting: false,
-      );
-      
-      // Optionally refresh to get the full list from server
-      await _loadReviews(request.productId);
-      
-      return true;
+      return success;
     } catch (error) {
       state = state.copyWith(
         submitting: false,
@@ -120,32 +144,24 @@ class ProductReviewController extends _$ProductReviewController {
   Future<bool> setHelpfulness(int reviewId, bool wasHelpful) async {
     try {
       final repo = ref.read(productReviewRepositoryProvider);
-      final success = await repo.setProductReviewHelpfulness(
+      final response = await repo.setProductReviewHelpfulness(
         SetReviewHelpfulnessRequest(
-          reviewId: reviewId,
+          productReviewId: reviewId,
           wasHelpful: wasHelpful,
         ),
       );
       
-      if (success) {
+      if (response.success) {
         // Update the review in the list
         final updatedReviews = state.reviews.map((review) {
           if (review.id == reviewId) {
-            return ProductReview(
-              id: review.id,
-              productId: review.productId,
-              customerId: review.customerId,
-              customerName: review.customerName,
-              reviewText: review.reviewText,
-              rating: review.rating,
-              isApproved: review.isApproved,
-              createdOnUtc: review.createdOnUtc,
-              helpfulnessTotalYes: wasHelpful 
-                  ? (review.helpfulnessTotalYes ?? 0) + 1
-                  : review.helpfulnessTotalYes,
-              helpfulnessTotalNo: !wasHelpful
-                  ? (review.helpfulnessTotalNo ?? 0) + 1
-                  : review.helpfulnessTotalNo,
+            final totalYes = response.totalYes ??
+                (review.helpfulnessTotalYes ?? 0) + (wasHelpful ? 1 : 0);
+            final totalNo = response.totalNo ??
+                (review.helpfulnessTotalNo ?? 0) + (!wasHelpful ? 1 : 0);
+            return review.copyWith(
+              helpfulnessTotalYes: totalYes,
+              helpfulnessTotalNo: totalNo,
               helpfulnessYes: wasHelpful ? true : review.helpfulnessYes,
               helpfulnessNo: !wasHelpful ? true : review.helpfulnessNo,
             );
@@ -156,11 +172,10 @@ class ProductReviewController extends _$ProductReviewController {
         state = state.copyWith(reviews: updatedReviews);
       }
       
-      return success;
+      return response.success;
     } catch (error) {
       // Silently fail helpfulness updates - not critical
       return false;
     }
   }
 }
-

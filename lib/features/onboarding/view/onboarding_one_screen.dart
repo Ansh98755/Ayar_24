@@ -28,13 +28,13 @@ class OnboardingOneScreen extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final minWidth = math.min(340.0, constraints.maxWidth);
-              final maxWidth = math.min(560.0, constraints.maxWidth);
+              final maxWidth = math.min(620.0, constraints.maxWidth);
               final panelWidth =
                   (constraints.maxWidth * 0.96)
                       .clamp(minWidth, maxWidth)
                       .toDouble();
-              final minHeight = math.min(560.0, constraints.maxHeight);
-              final maxHeight = math.min(860.0, constraints.maxHeight);
+              final minHeight = math.min(520.0, constraints.maxHeight);
+              final maxHeight = math.min(880.0, constraints.maxHeight);
               final panelHeight =
                   (constraints.maxHeight * 0.94)
                       .clamp(minHeight, maxHeight)

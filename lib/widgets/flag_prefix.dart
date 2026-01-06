@@ -60,7 +60,40 @@ class FlagPrefix extends StatelessWidget {
       );
     }
     final upperIso = isoCode.toUpperCase();
-    if (upperIso == 'KW') return const _KuwaitFlag(width: 28, height: 18);
+    
+    // Use image assets for UK and Kuwait flags
+    if (upperIso == 'KW') {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: Image.asset(
+          'assets/icons/flag_kuwait.png',
+          width: 28,
+          height: 18,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const _KuwaitFlag(width: 28, height: 18),
+        ),
+      );
+    }
+    
+    if (upperIso == 'GB' || upperIso == 'UK') {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: Image.asset(
+          'assets/icons/flag_uk.png',
+          width: 28,
+          height: 18,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) {
+            final emoji = _isoToEmoji(upperIso);
+            if (emoji != null) {
+              return Text(emoji, style: const TextStyle(fontSize: 20));
+            }
+            return _IsoBadge(iso: upperIso);
+          },
+        ),
+      );
+    }
+    
     final emoji = _isoToEmoji(upperIso);
     if (emoji != null) {
       return Text(

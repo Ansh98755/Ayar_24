@@ -1,6 +1,8 @@
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/features/collection/providers/category_providers.dart';
+import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/features/collection/view/screens/collection_products_screen.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
@@ -19,6 +21,11 @@ class CollectionTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Ensure cart is loaded
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => ref.read(cartControllerProvider).ensureLoaded(),
+    );
+    
     final categoriesAsync = ref.watch(rootCategoriesProvider);
     return Column(
       children: [
@@ -37,7 +44,7 @@ class CollectionTab extends ConsumerWidget {
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Row(
                       children: [
                         Expanded(
@@ -63,7 +70,15 @@ class CollectionTab extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        _TrailingCartButton(onTap: () {}),
+                        _TrailingCartButton(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const CartScreen(),
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -89,7 +104,7 @@ class CollectionTab extends ConsumerWidget {
 
   SliverPadding _loadingGrid() {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
       sliver: SliverGrid(
         delegate: SliverChildBuilderDelegate(
           (context, index) => const _CollectionShimmer(),
@@ -142,7 +157,7 @@ class CollectionTab extends ConsumerWidget {
     List<CategorySummary> categories,
   ) {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
       sliver: SliverGrid(
         delegate: SliverChildBuilderDelegate((context, index) {
           final category = categories[index];
@@ -168,13 +183,16 @@ class CollectionTab extends ConsumerWidget {
   }
 }
 
-class _TrailingCartButton extends StatelessWidget {
+class _TrailingCartButton extends ConsumerWidget {
   const _TrailingCartButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cart = ref.watch(cartControllerProvider);
+    final badgeCount = cart.isEmpty ? null : cart.totalItems;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -184,11 +202,40 @@ class _TrailingCartButton extends StatelessWidget {
           color: Colors.white.withOpacity(0.08),
           shape: BoxShape.circle,
         ),
-        // cart icon – you can swap with your custom icon later
-        child: const Icon(
-          Icons.shopping_cart_outlined,
-          color: Colors.white70,
-          size: 18,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Icon(
+              Icons.shopping_cart_outlined,
+              color: Colors.white70,
+              size: 18,
+            ),
+            if ((badgeCount ?? 0) > 0)
+              Positioned(
+                right: -4,
+                top: -4,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: AyarTheme.gold,
+                    shape: BoxShape.circle,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 16,
+                    minHeight: 16,
+                  ),
+                  child: Text(
+                    '$badgeCount',
+                    textAlign: TextAlign.center,
+                    style: AyarTheme.hint.copyWith(
+                      fontSize: 9,
+                      color: AyarTheme.charcoal,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );

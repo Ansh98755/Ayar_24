@@ -1,72 +1,202 @@
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
+import 'package:ayar_app/features/vault/controller/vault_controller.dart';
 import 'package:ayar_app/features/vault/view/screens/screens.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/utils/currency_formatter.dart';
+import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/price_trend_icon.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class VaultTab extends StatefulWidget {
+class VaultTab extends ConsumerStatefulWidget {
   const VaultTab({super.key});
 
   @override
-  State<VaultTab> createState() => _VaultTabState();
+  ConsumerState<VaultTab> createState() => _VaultTabState();
 }
 
-class _VaultTabState extends State<VaultTab> {
-  bool _toggle = false;
+class _VaultTabState extends ConsumerState<VaultTab> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(vaultControllerProvider.notifier).load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final vaultState = ref.watch(vaultControllerProvider);
+    final vault = vaultState.vault;
+    final livePrices = vaultState.livePrices;
+    final isLoading = vaultState.loading && !vaultState.hasLoaded;
+
+    // Extract data from API responses
+    final cashWallet = vault?.cashWallet;
+    final goldWallet = vault?.goldWallet;
+    final silverWallet = vault?.silverWallet;
+
+    // Format balances
+    final cashBalance = cashWallet?.balanceFormatted != null
+        ? formatCurrencyForLanguage(context, cashWallet?.balanceFormatted)
+        : '0.000 KWD';
+    final cashMovement =
+        cashWallet?.recentTransactionAmount != null
+            ? '${cashWallet!.recentTransactionAmount! >= 0 ? '+' : ''}${cashWallet.recentTransactionAmount!.toStringAsFixed(3)}'
+            : '+ 0.000';
+    final cashTotalCredit =
+        cashWallet?.totalCredit.toStringAsFixed(3) ?? '0.000';
+    final cashTotalDebit = cashWallet?.totalDebit.toStringAsFixed(3) ?? '0.000';
+    final cashTotalWithdraw =
+        cashTotalDebit; // Assuming withdraw is part of debit
+
+    // Gold wallet data
+    final goldBalance = goldWallet?.balanceFormatted != null
+        ? formatCurrencyForLanguage(context, goldWallet?.balanceFormatted)
+        : '0.000 gm';
+    final goldPerOunceRaw =
+        goldWallet?.buyPriceFormatted ??
+        livePrices?.gold.buyPrice ??
+        '0.000 \$';
+    final goldPerOunce = formatCurrencyForLanguage(context, goldPerOunceRaw);
+    final goldBuyPriceRaw =
+        goldWallet?.buyPriceFormatted ??
+        livePrices?.gold.buyPrice ??
+        '0.000 KD';
+    final goldBuyPrice = formatCurrencyForLanguage(context, goldBuyPriceRaw);
+    final goldSellPriceRaw =
+        goldWallet?.sellPriceFormatted ??
+        livePrices?.gold.sellPrice ??
+        '0.000 KD';
+    final goldSellPrice = formatCurrencyForLanguage(context, goldSellPriceRaw);
+    final goldPriceIncreased =
+        goldWallet?.hasPriceIncreased ?? livePrices?.gold.increased ?? false;
+
+    // Silver wallet data
+    final silverBalance = silverWallet?.balanceFormatted != null
+        ? formatCurrencyForLanguage(context, silverWallet?.balanceFormatted)
+        : '0.000 gm';
+    final silverPerOunceRaw =
+        silverWallet?.buyPriceFormatted ??
+        livePrices?.silver.buyPrice ??
+        '0.000 \$';
+    final silverPerOunce = formatCurrencyForLanguage(context, silverPerOunceRaw);
+    final silverBuyPriceRaw =
+        silverWallet?.buyPriceFormatted ??
+        livePrices?.silver.buyPrice ??
+        '0.000 KD';
+    final silverBuyPrice = formatCurrencyForLanguage(context, silverBuyPriceRaw);
+    final silverSellPriceRaw =
+        silverWallet?.sellPriceFormatted ??
+        livePrices?.silver.sellPrice ??
+        '0.000 KD';
+    final silverSellPrice = formatCurrencyForLanguage(context, silverSellPriceRaw);
+    final silverPriceIncreased =
+        silverWallet?.hasPriceIncreased ??
+        livePrices?.silver.increased ??
+        false;
+
     return Column(
       children: [
         MainScreenAppBar(
-          onRefresh: () => setState(() => _toggle = !_toggle),
+          onRefresh:
+              () =>
+                  ref.read(vaultControllerProvider.notifier).load(force: true),
         ),
         Expanded(
-          child: CustomScrollView(
-            key: const PageStorageKey('vault-tab'),
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                sliver: SliverList(
-                  delegate: SliverChildListDelegate([
-                    _FundCard(
-                      balance: _toggle ? '630.450 KD' : '625.450 KD',
-                      movement: _toggle ? '+ 431.425' : '+ 431.225',
-                      onDetails: () =>
-                          _openVaultScreen(context, const FundWalletScreen()),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: constraints.maxWidth,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Show shimmer cards while loading initially
+                        if (isLoading) ...[
+                          AyarShimmer.box(
+                            height: 160,
+                            radius: BorderRadius.circular(24),
+                          ),
+                          const SizedBox(height: 12),
+                          AyarShimmer.box(
+                            height: 160,
+                            radius: BorderRadius.circular(24),
+                          ),
+                          const SizedBox(height: 12),
+                          AyarShimmer.box(
+                            height: 160,
+                            radius: BorderRadius.circular(24),
+                          ),
+                        ] else ...[
+                          _FundCard(
+                            balance: cashBalance,
+                            movement: cashMovement,
+                            totalCredit: cashTotalCredit,
+                            totalDebit: cashTotalDebit,
+                            totalWithdraw: cashTotalWithdraw,
+                            onDetails:
+                                () => _openVaultScreen(
+                                  context,
+                                  const FundWalletScreen(),
+                                ),
+                          ),
+                          const SizedBox(height: 12),
+                          _PreciousCard(
+                            title: 'Gold Wallet',
+                            asset: 'assets/images/cards/gold_wallet_card.png',
+                            available: goldBalance,
+                            perOunce: goldPerOunce,
+                            buyPrice: goldBuyPrice,
+                            sellPrice: goldSellPrice,
+                            priceIncreased: goldPriceIncreased,
+                            onDetails:
+                                () => _openVaultScreen(
+                                  context,
+                                  const GoldWalletScreen(),
+                                ),
+                            actionLabel: 'Add Gold',
+                            actionIconAsset:
+                                'assets/icons/add_gold_card_icon.png',
+                            textColor: Colors.black87,
+                            labelColor: Colors.black54,
+                            detailButtonBg: Colors.black.withOpacity(0.05),
+                            detailButtonText: Colors.black87,
+                            detailButtonIconColor: Colors.black87,
+                          ),
+                          const SizedBox(height: 12),
+                          _PreciousCard(
+                            title: 'Silver Wallet',
+                            asset: 'assets/images/cards/silver_wallet_card.png',
+                            available: silverBalance,
+                            perOunce: silverPerOunce,
+                            buyPrice: silverBuyPrice,
+                            sellPrice: silverSellPrice,
+                            priceIncreased: silverPriceIncreased,
+                            onDetails:
+                                () => _openVaultScreen(
+                                  context,
+                                  const SilverWalletScreen(),
+                                ),
+                            actionLabel: 'Add Silver',
+                            actionIconAsset: 'assets/icons/add_silver_icon.png',
+                            textColor: Colors.black87,
+                            labelColor: Colors.black54,
+                            detailButtonBg: Colors.black.withOpacity(0.05),
+                            detailButtonText: Colors.white70,
+                            detailButtonIconColor: Colors.white70,
+                          ),
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    _PreciousCard(
-                      title: 'Gold Wallet',
-                      asset: 'assets/images/cards/gold_wallet_card.png',
-                      available: '0.450 Gm',
-                      perOunce: '4351.221 \$',
-                      onDetails: () =>
-                          _openVaultScreen(context, const GoldWalletScreen()),
-                      actionLabel: 'Add Gold',
-                      textColor: Colors.black87,
-                      labelColor: Colors.black54,
-                      detailButtonBg: Colors.black.withOpacity(0.05),
-                      detailButtonText: Colors.black87,
-                      detailButtonIconColor: Colors.black87,
-                    ),
-                    const SizedBox(height: 16),
-                    _PreciousCard(
-                      title: 'Silver Wallet',
-                      asset: 'assets/images/cards/silver_wallet_card.png',
-                      available: '0.450 Gm',
-                      perOunce: '4351.221 \$',
-                      onDetails: () => _openVaultScreen(
-                        context,
-                        const SilverWalletScreen(),
-                      ),
-                      actionLabel: 'Add Silver',
-                    ),
-                    const SizedBox(height: 120),
-                  ]),
+                  ),
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ],
@@ -83,10 +213,16 @@ class _FundCard extends StatelessWidget {
     required this.balance,
     required this.movement,
     required this.onDetails,
+    this.totalCredit = '0.000',
+    this.totalDebit = '0.000',
+    this.totalWithdraw = '0.000',
   });
 
   final String balance;
   final String movement;
+  final String totalCredit;
+  final String totalDebit;
+  final String totalWithdraw;
   final VoidCallback onDetails;
 
   @override
@@ -106,8 +242,9 @@ class _FundCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AyarTheme.title.copyWith(
-                    fontSize: 18,
+                    fontSize: 24,
                     color: Colors.white,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -118,10 +255,11 @@ class _FundCard extends StatelessWidget {
                   Text(
                     balance,
                     style: AyarTheme.title.copyWith(
-                      fontSize: 20,
+                      fontSize: 24,
                       color: Colors.white,
                     ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     'Available',
                     style: AyarTheme.body.copyWith(
@@ -133,64 +271,73 @@ class _FundCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Recent Transaction',
-            style: AyarTheme.body.copyWith(color: Colors.white70),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            movement,
-            style: AyarTheme.title.copyWith(fontSize: 16, color: Colors.white),
+          const SizedBox(height: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Recent Transaction',
+                style: AyarTheme.body.copyWith(color: Colors.white70),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                movement,
+                style: AyarTheme.title.copyWith(
+                  fontSize: 16,
+                  color: Colors.white,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.zero,
-            child: Row(
-              children: [
-                _VaultActionCircle(
-                  label: 'Add Funds',
-                  icon: Icons.account_balance_wallet_rounded,
-                  iconColor: AyarTheme.charcoal,
-                  circleBackground: Colors.white,
-                  size: 46,
-                  labelStyle: AyarTheme.hint.copyWith(
-                    color: Colors.white70,
-                    fontSize: 10,
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _VaultActionCircle(
+                label: 'Add Funds',
+                iconAsset: 'assets/icons/fund_wallet_icon.png',
+                iconColor: const Color(0xFF4ADE80), // Light green
+                circleBackground: Colors.transparent,
+                borderColor: const Color(0xFF4ADE80).withOpacity(0.3),
+                size: 40,
+                labelStyle: AyarTheme.hint.copyWith(
+                  color: Colors.white70,
+                  fontSize: 11,
                 ),
-                const SizedBox(width: 12),
-                _VaultStatCircle(
-                  label: 'Total Credit',
-                  value: '43.500',
-                  size: 46,
-                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
-                ),
-                const SizedBox(width: 12),
-                _VaultStatCircle(
-                  label: 'Total Debit',
-                  value: '43.500',
-                  size: 46,
-                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
-                ),
-                const SizedBox(width: 12),
-                _VaultStatCircle(
-                  label: 'Total Withdraw',
-                  value: '43.500',
-                  size: 46,
-                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
-                ),
-                const SizedBox(width: 12),
-                _VaultDetailButton(
+              ),
+              const SizedBox(width: 16),
+              _VaultStatCircle(
+                label: 'Total Credit',
+                value: totalCredit,
+                size: 40,
+                labelStyle: AyarTheme.hint.copyWith(fontSize: 11),
+              ),
+              const SizedBox(width: 8),
+              _VaultStatCircle(
+                label: 'Total Debit',
+                value: totalDebit,
+                size: 40,
+                labelStyle: AyarTheme.hint.copyWith(fontSize: 11),
+              ),
+              const SizedBox(width: 8),
+              _VaultStatCircle(
+                label: 'Total Withdraw',
+                value: totalWithdraw,
+                size: 40,
+                labelStyle: AyarTheme.hint.copyWith(fontSize: 11),
+              ),
+              const Spacer(),
+              SizedBox(
+                height: 40,
+                child: _VaultDetailButton(
                   onPressed: onDetails,
                   compact: true,
                   backgroundColor: Colors.white.withOpacity(0.18),
                   textColor: Colors.white,
                   iconColor: Colors.white,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -206,19 +353,27 @@ class _PreciousCard extends StatelessWidget {
     required this.perOunce,
     required this.onDetails,
     required this.actionLabel,
+    this.actionIconAsset,
     this.textColor = Colors.white,
     this.labelColor,
     this.detailButtonBg,
     this.detailButtonText,
     this.detailButtonIconColor,
+    this.buyPrice = '0.000',
+    this.sellPrice = '0.000',
+    this.priceIncreased = false,
   });
 
   final String title;
   final String asset;
   final String available;
   final String perOunce;
+  final String buyPrice;
+  final String sellPrice;
+  final bool priceIncreased;
   final VoidCallback onDetails;
   final String actionLabel;
+  final String? actionIconAsset;
   final Color textColor;
   final Color? labelColor;
   final Color? detailButtonBg;
@@ -242,22 +397,24 @@ class _PreciousCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AyarTheme.title.copyWith(
-                    fontSize: 18,
+                    fontSize: 24,
                     color: textColor,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 5),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     available,
                     style: AyarTheme.title.copyWith(
-                      fontSize: 20,
+                      fontSize: 24,
                       color: textColor,
                     ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     'Available',
                     style: AyarTheme.body.copyWith(
@@ -269,7 +426,7 @@ class _PreciousCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -279,70 +436,72 @@ class _PreciousCard extends StatelessWidget {
                   color: labelColor ?? Colors.white70,
                 ),
               ),
-              const SizedBox(height: 4),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    perOunce,
-                    style: AyarTheme.title.copyWith(
-                      fontSize: 21,
-                      color: textColor,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  PriceTrendIcon(up: true, size: 18, key: ValueKey('vault-oz')),
-                ],
+              const SizedBox(height: 2),
+              Text(
+                perOunce,
+                style: AyarTheme.title.copyWith(
+                  fontSize: 21,
+                  color: textColor,
+                  height: 1.0,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.zero,
-            child: Row(
-              children: [
-                _VaultActionCircle(
-                  label: actionLabel,
-                  icon: Icons.account_balance_rounded,
-                  iconColor: AyarTheme.charcoal,
-                  circleBackground: Colors.white.withOpacity(0.9),
-                  size: 46,
-                  labelStyle: AyarTheme.hint.copyWith(
-                    color: labelColor ?? Colors.white70,
-                    fontSize: 10,
-                  ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _VaultActionCircle(
+                label: actionLabel,
+                iconAsset: actionIconAsset,
+                iconColor: AyarTheme.charcoal,
+                circleBackground: Colors.white.withOpacity(0.9),
+                size: 40,
+                labelStyle: AyarTheme.hint.copyWith(
+                  color: labelColor ?? Colors.white70,
+                  fontSize: 11,
                 ),
-                const SizedBox(width: 10),
-                _VaultStatCircle(
-                  label: 'Buy Price',
-                  value: '43.500',
-                  size: 46,
-                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
+              ),
+              const SizedBox(width: 24),
+              _VaultStatCircle(
+                label: 'Buy Price',
+                value: buyPrice.split(' ').first, // Extract number part
+                size: 40,
+                textColor: textColor,
+                labelColor: labelColor,
+                priceIncreased: priceIncreased,
+                labelStyle: AyarTheme.hint.copyWith(
+                  fontSize: 11,
+                  color: labelColor ?? Colors.white70,
                 ),
-                const SizedBox(width: 10),
-                _VaultStatCircle(
-                  label: 'Sell Price',
-                  value: '43.500',
-                  size: 46,
-                  labelStyle: AyarTheme.hint.copyWith(fontSize: 10),
+              ),
+              const SizedBox(width: 16),
+              _VaultStatCircle(
+                label: 'Sell Price',
+                value: sellPrice.split(' ').first, // Extract number part
+                size: 40,
+                textColor: textColor,
+                labelColor: labelColor,
+                priceIncreased: priceIncreased,
+                labelStyle: AyarTheme.hint.copyWith(
+                  fontSize: 11,
+                  color: labelColor ?? Colors.white70,
                 ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  height: 46,
-                  child: _VaultDetailButton(
-                    onPressed: onDetails,
-                    compact: true,
-                    backgroundColor:
-                        detailButtonBg ?? Colors.white.withOpacity(0.2),
-                    textColor:
-                        detailButtonText ?? Colors.black.withOpacity(0.75),
-                    iconColor:
-                        detailButtonIconColor ?? Colors.black.withOpacity(0.6),
-                  ),
+              ),
+              const Spacer(),
+              SizedBox(
+                height: 40,
+                child: _VaultDetailButton(
+                  onPressed: onDetails,
+                  compact: true,
+                  backgroundColor:
+                      detailButtonBg ?? Colors.white.withOpacity(0.2),
+                  textColor: detailButtonText ?? Colors.black.withOpacity(0.75),
+                  iconColor:
+                      detailButtonIconColor ?? Colors.black.withOpacity(0.6),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -365,7 +524,7 @@ class _VaultCardBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = BorderRadius.circular(30);
+    final borderRadius = BorderRadius.circular(24);
     final overlayBase = overlayColor ?? Colors.black.withOpacity(0.55);
     final startOpacity =
         (overlayBase.opacity * 1.25).clamp(0.0, 1.0).toDouble();
@@ -396,7 +555,7 @@ class _VaultCardBackground extends StatelessWidget {
             ),
             border: Border.all(color: Colors.white.withOpacity(0.06)),
           ),
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(10),
           child: child,
         ),
       ),
@@ -411,17 +570,21 @@ class _VaultCardBackground extends StatelessWidget {
 class _VaultActionCircle extends StatelessWidget {
   const _VaultActionCircle({
     required this.label,
-    required this.icon,
+    this.icon,
+    this.iconAsset,
     this.iconColor = AyarTheme.gold,
     this.circleBackground,
+    this.borderColor,
     this.size = 52,
     this.labelStyle,
   });
 
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final String? iconAsset;
   final Color iconColor;
   final Color? circleBackground;
+  final Color? borderColor;
   final double size;
   final TextStyle? labelStyle;
 
@@ -436,9 +599,22 @@ class _VaultActionCircle extends StatelessWidget {
           decoration: BoxDecoration(
             color: circleBackground ?? Colors.white.withOpacity(0.15),
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withOpacity(0.2)),
+            border: Border.all(
+              color: borderColor ?? Colors.white.withOpacity(0.2),
+              width: 1.5,
+            ),
           ),
-          child: Center(child: Icon(icon, color: iconColor, size: 18)),
+          child: Center(
+            child:
+                iconAsset != null
+                    ? Image.asset(
+                      iconAsset!,
+                      width: 20,
+                      height: 20,
+                      color: iconColor,
+                    )
+                    : Icon(icon ?? Icons.payment, color: iconColor, size: 18),
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -459,16 +635,36 @@ class _VaultStatCircle extends StatelessWidget {
     required this.label,
     required this.value,
     this.size = 52,
+    this.textColor,
+    this.labelColor,
+    this.priceIncreased,
     this.labelStyle,
   });
 
   final String label;
   final String value;
   final double size;
+  final Color? textColor;
+  final Color? labelColor;
+  final bool? priceIncreased;
   final TextStyle? labelStyle;
 
   @override
   Widget build(BuildContext context) {
+    // Parse value to split integer and decimal parts
+    // Format: "43.500" or "1,651.800"
+    String integerPart = '';
+    String decimalPart = '';
+
+    if (value.contains('.')) {
+      final parts = value.split('.');
+      integerPart = parts[0];
+      decimalPart = '.${parts.length > 1 ? parts[1] : '000'}';
+    } else {
+      integerPart = value;
+      decimalPart = '.000';
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -481,14 +677,35 @@ class _VaultStatCircle extends StatelessWidget {
             border: Border.all(color: Colors.white.withOpacity(0.2)),
           ),
           child: Center(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AyarTheme.title.copyWith(
-                color: Colors.white,
-                fontSize: 14,
-              ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  integerPart,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AyarTheme.title.copyWith(
+                    color: textColor ?? Colors.white,
+                    fontSize: 13,
+                    height: 1.0,
+                  ),
+                ),
+                Text(
+                  decimalPart,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AyarTheme.title.copyWith(
+                    color: textColor ?? Colors.white,
+                    fontSize: 13,
+                    height: 1.0,
+                  ),
+                ),
+                if (priceIncreased != null) ...[
+                  const SizedBox(height: 2),
+                  PriceTrendIcon(up: priceIncreased!, size: 10),
+                ],
+              ],
             ),
           ),
         ),
@@ -532,7 +749,7 @@ class _VaultDetailButton extends StatelessWidget {
           horizontal: compact ? 12 : 18,
           vertical: compact ? 8 : 10,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

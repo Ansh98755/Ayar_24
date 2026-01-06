@@ -116,41 +116,59 @@ class _CustomCenterContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget inner = Row(
-      children: [
-        if (content.leadingIcon != null) ...[
-          content.leadingIcon!,
-          const SizedBox(width: 8),
-        ],
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+    // If title is empty and leadingIcon is provided, it's a custom title widget
+    final isCustomTitle = content.title.isEmpty && content.leadingIcon != null;
+    
+    final Widget inner = isCustomTitle
+        ? Stack(
+            alignment: Alignment.center,
             children: [
-              Text(
-                content.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: AyarTheme.title.copyWith(fontSize: 28),
-              ),
-              if (content.subtitle != null)
-                Text(
-                  content.subtitle!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AyarTheme.hint.copyWith(fontSize: 11),
+              // Custom title widget (e.g., Fund Wallet with icon and lines) - centered
+              content.leadingIcon!,
+              // Trailing widget positioned to the right
+              if (content.trailingWidget != null)
+                Positioned(
+                  right: 0,
+                  child: content.trailingWidget!,
                 ),
             ],
-          ),
-        ),
-        if (content.trailingWidget != null) ...[
-          const SizedBox(width: 12),
-          content.trailingWidget!,
-        ],
-      ],
-    );
+          )
+        : Row(
+            children: [
+              // Standard title with optional leading icon
+              if (content.leadingIcon != null) ...[
+                content.leadingIcon!,
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      content.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AyarTheme.title.copyWith(fontSize: 28),
+                    ),
+                    if (content.subtitle != null)
+                      Text(
+                        content.subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AyarTheme.hint.copyWith(fontSize: 11),
+                      ),
+                  ],
+                ),
+              ),
+              if (content.trailingWidget != null) ...[
+                const SizedBox(width: 12),
+                content.trailingWidget!,
+              ],
+            ],
+          );
 
     return Container(
       height: 46,

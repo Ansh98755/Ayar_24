@@ -243,7 +243,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                         hintText: 'Phone No.',
                         prefix: const CountrySelector(),
                         isPhone: true,
-                        maxLength: 15,
+                        maxLength: 8,
                         backgroundColor: const Color(0xFFF312F30),
                         borderless: true,
                         onChanged: (value) {

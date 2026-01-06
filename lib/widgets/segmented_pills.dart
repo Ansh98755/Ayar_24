@@ -66,20 +66,14 @@ class _SegmentedPillState extends State<_SegmentedPill> {
       },
       child: AnimatedContainer(
         duration: AyarDurations.fast,
-        constraints: const BoxConstraints(
-          minHeight: 28,
-          minWidth: 50,
-        ),
+        constraints: const BoxConstraints(minHeight: 24, minWidth: 38),
         padding: const EdgeInsets.symmetric(
-          horizontal: AyarSpacing.sm,
-          vertical: AyarSpacing.xs * 0.8,
+          horizontal: AyarSpacing.xs,
+          vertical: AyarSpacing.xxs,
         ),
         alignment: AlignmentDirectional.center,
         decoration: BoxDecoration(
-          color:
-              widget.selected
-                  ? AyarTheme.gold
-                  : Colors.transparent,
+          color: widget.selected ? AyarTheme.gold : Colors.transparent,
           borderRadius: BorderRadius.circular(AyarRadii.md),
           border: Border.all(
             color:

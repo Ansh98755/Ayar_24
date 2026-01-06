@@ -5,7 +5,7 @@ import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
-import 'package:ayar_app/widgets/api_error_dialog.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BankAccountBottomSheet extends ConsumerStatefulWidget {
@@ -52,14 +52,16 @@ class _BankAccountBottomSheetState
   void initState() {
     super.initState();
     final account = widget.account;
+    // Only pre-fill data when editing, not when adding new
     _holderController =
         TextEditingController(text: account?.accountHolderName ?? '');
-    _phoneController = TextEditingController();
+    _phoneController = TextEditingController(text: '');
     _accountNumberController =
         TextEditingController(text: account?.accountNumber ?? '');
     _swiftController = TextEditingController(text: account?.swiftCode ?? '');
     _ibanController = TextEditingController(text: account?.iban ?? '');
     _confirmIbanController = TextEditingController(text: account?.iban ?? '');
+    // Reset selected bank when adding new account
     _selectedBankId = account?.bankId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final loggedIn =
@@ -162,6 +164,7 @@ class _BankAccountBottomSheetState
                 controller: _phoneController,
                 prefix: const CountrySelector(),
                 keyboardType: TextInputType.phone,
+                maxLength: 8,
               ),
               const SizedBox(height: 12),
               _BankDropdown(
@@ -280,6 +283,7 @@ class _AyarInput extends StatelessWidget {
     this.keyboardType,
     this.prefix,
     this.textCapitalization = TextCapitalization.none,
+    this.maxLength,
   });
 
   final String label;
@@ -287,6 +291,7 @@ class _AyarInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final Widget? prefix;
   final TextCapitalization textCapitalization;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -304,8 +309,13 @@ class _AyarInput extends StatelessWidget {
             controller: controller,
             keyboardType: keyboardType,
             textCapitalization: textCapitalization,
+            maxLength: maxLength,
+            inputFormatters: maxLength != null && keyboardType == TextInputType.phone
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : null,
             decoration: InputDecoration(
               border: InputBorder.none,
+              counterText: '',
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,

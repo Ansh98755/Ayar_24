@@ -1,13 +1,14 @@
 import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/country/controller/country_controller.dart';
+import 'package:ayar_app/features/country/model/country.dart';
 import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
 import 'package:ayar_app/features/profile/data/customer_info_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
-import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
-import 'package:ayar_app/widgets/country_selector.dart';
+import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class MyProfileScreen extends ConsumerStatefulWidget {
@@ -33,36 +34,67 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     final infoState = ref.watch(customerInfoControllerProvider);
     final info = infoState.info;
 
-    Widget content;
+    return Scaffold(
+      backgroundColor: AyarTheme.charcoal,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Main Ayar App Bar
+            const AyarAppBar(
+              showBellIcon: false,
+              showGoldGptIcon: false,
+            ),
+            // Simple app bar with only back button
+            _ProfileAppBar(
+              onEdit: info == null || infoState.requiresAuth || infoState.loading
+                  ? null
+                  : () => _openEditSheet(info),
+            ),
+            // Content
+            Expanded(
+              child: _buildContent(infoState, info, country),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContent(
+    CustomerInfoState infoState,
+    CustomerInfo? info,
+    Country country,
+  ) {
     if (infoState.requiresAuth) {
-      content = _ProfileAuthMessage(onLogin: () async {
+      return _ProfileAuthMessage(onLogin: () async {
         final router = ref.read(appRouterProvider);
         await router.openLoginSheet(context: context);
         if (!mounted) return;
         ref.read(customerInfoControllerProvider.notifier).load(force: true);
       });
-    } else if (infoState.loading && info == null) {
-      content = const Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 60),
-          child: CircularProgressIndicator(color: AyarTheme.gold),
-        ),
+    }
+
+    if (infoState.loading && info == null) {
+      return const Center(
+        child: CircularProgressIndicator(color: AyarTheme.gold),
       );
-    } else if (infoState.error != null && info == null) {
-      content = Center(
+    }
+
+    if (infoState.error != null && info == null) {
+      return Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 60),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, color: AyarTheme.danger),
-              const SizedBox(height: 8),
+              Icon(Icons.error_outline, color: AyarTheme.danger, size: 48),
+              const SizedBox(height: 12),
               Text(
                 infoState.error!,
                 style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               AyarButton(
                 label: 'Retry',
                 expanded: false,
@@ -74,129 +106,133 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           ),
         ),
       );
-    } else {
-      final resolvedInfo =
-          info ??
-          CustomerInfo(
-            firstName: '—',
-            lastName: '',
-            phone: '${country.displayDialCode} —',
-            email: '—',
-          );
-      content = SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ProfileSectionCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  CircleAvatar(
-                    radius: 48,
-                    backgroundColor: Colors.white.withOpacity(0.05),
-                    backgroundImage:
-                        resolvedInfo.pictureUrl?.isNotEmpty == true
-                            ? NetworkImage(resolvedInfo.pictureUrl!)
-                            : null,
-                    onBackgroundImageError:
-                        resolvedInfo.pictureUrl != null ? (_, __) {} : null,
-                    child:
-                        resolvedInfo.pictureUrl?.isNotEmpty == true
-                            ? null
-                            : const Icon(Icons.person, color: AyarTheme.gold),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    resolvedInfo.fullName,
-                    style: AyarTheme.title.copyWith(fontSize: 20),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    resolvedInfo.verificationLabel,
-                    style: AyarTheme.body.copyWith(color: AyarTheme.gold),
-                  ),
-                  const SizedBox(height: 20),
-                  const ProfileDotDivider(),
-                  const SizedBox(height: 24),
-                  ProfileInfoField(
-                    label: 'Full Name',
-                    value: resolvedInfo.fullName,
-                  ),
-                  const SizedBox(height: 16),
-                  ProfileInfoField(
-                    label: 'Phone Number',
-                    value: resolvedInfo.phone ?? '${country.displayDialCode} —',
-                    leading: const CountrySelector(enableSelection: false),
-                  ),
-                  const SizedBox(height: 16),
-                  ProfileInfoField(
-                    label: 'Contact',
-                    value: resolvedInfo.email ?? 'Not provided',
-                  ),
-                  const SizedBox(height: 16),
-                  ProfileInfoField(
-                    label: 'Civil ID Number',
-                    value: resolvedInfo.civilId ?? 'Not provided',
-                  ),
-                  const SizedBox(height: 20),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Civil ID',
-                      style: AyarTheme.hint.copyWith(color: Colors.white70),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: Container(
-                      height: 180,
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Color(0xFF404040), Color(0xFF333333)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                      ),
-                      child:
-                          resolvedInfo.civilIdDownloadUrl?.isNotEmpty == true
-                              ? Image.network(
-                                resolvedInfo.civilIdDownloadUrl!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => _CivilIdPlaceholder(
-                                  label: 'Unable to load Civil ID preview',
-                                ),
-                              )
-                              : const _CivilIdPlaceholder(
-                                label: 'Civil ID Preview',
-                              ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-          ],
-        ),
-      );
     }
 
-    return ProfileSectionScaffold(
-      title: 'My Profile',
-      icon: Icons.person_outline,
-      actions: [
-        IconButton(
-          onPressed: info == null || infoState.requiresAuth || infoState.loading
-              ? null
-              : () => _openEditSheet(info),
-          icon: const Icon(Icons.edit, color: AyarTheme.gold),
-          tooltip: 'Edit profile',
-        ),
-      ],
-      child: content,
+    final resolvedInfo = info ??
+        CustomerInfo(
+          firstName: '—',
+          lastName: '',
+          phone: '${country.displayDialCode} —',
+          email: '—',
+        );
+
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const SizedBox(height: 20),
+          // Profile Avatar with gold border
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AyarTheme.gold, width: 3),
+            ),
+            child: CircleAvatar(
+              radius: 56,
+              backgroundColor: const Color(0xFF2A2A2A),
+              backgroundImage: resolvedInfo.pictureUrl?.isNotEmpty == true
+                  ? NetworkImage(resolvedInfo.pictureUrl!)
+                  : null,
+              onBackgroundImageError:
+                  resolvedInfo.pictureUrl != null ? (_, __) {} : null,
+              child: resolvedInfo.pictureUrl?.isNotEmpty == true
+                  ? null
+                  : Icon(Icons.person, color: AyarTheme.gold, size: 52),
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Name
+          Text(
+            resolvedInfo.fullName,
+            style: AyarTheme.title.copyWith(fontSize: 22),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          // Verification Status
+          Text(
+            resolvedInfo.verificationLabel,
+            style: AyarTheme.body.copyWith(
+              color: AyarTheme.gold,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 24),
+          // Dotted Divider
+          const ProfileDotDivider(),
+          const SizedBox(height: 24),
+          // Full Name Field
+          _ProfileField(
+            label: 'Full Name',
+            value: resolvedInfo.fullName,
+          ),
+          const SizedBox(height: 20),
+          // Phone Number Field
+          _ProfileField(
+            label: 'Phone Number',
+            child: Row(
+              children: [
+                // Country flag
+                Container(
+                  width: 48,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: Colors.white,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: _buildCountryFlag(country.iso),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    resolvedInfo.phone ?? '—',
+                    style: AyarTheme.body.copyWith(
+                      color: Colors.white,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Contact/Email Field
+          _ProfileField(
+            label: 'Contact',
+            value: resolvedInfo.email ?? 'Not provided',
+          ),
+          const SizedBox(height: 20),
+          // Civil ID Number Field
+          _ProfileField(
+            label: 'Civil ID Number',
+            value: resolvedInfo.civilId ?? 'Not provided',
+          ),
+          const SizedBox(height: 20),
+          // Civil ID Label
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Civil ID',
+              style: AyarTheme.body.copyWith(
+                color: Colors.white70,
+                fontSize: 14,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Civil ID Image Preview
+          _CivilIdPreview(
+            civilIdUrl: resolvedInfo.civilIdDownloadUrl,
+            civilIdNumber: resolvedInfo.civilId,
+          ),
+          const SizedBox(height: 40),
+        ],
+      ),
     );
   }
 
@@ -225,6 +261,99 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
       ));
     }
   }
+
+  Widget _buildCountryFlag(String iso) {
+    final upperIso = iso.toUpperCase();
+    
+    // Use image assets for UK and Kuwait flags
+    if (upperIso == 'KW') {
+      return Image.asset(
+        'assets/icons/flag_kuwait.png',
+        width: 48,
+        height: 32,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Center(
+          child: Text(
+            _isoToFlagEmoji(iso),
+            style: const TextStyle(fontSize: 20),
+          ),
+        ),
+      );
+    }
+    
+    if (upperIso == 'GB' || upperIso == 'UK') {
+      return Image.asset(
+        'assets/icons/flag_uk.png',
+        width: 48,
+        height: 32,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Center(
+          child: Text(
+            _isoToFlagEmoji(iso),
+            style: const TextStyle(fontSize: 20),
+          ),
+        ),
+      );
+    }
+    
+    // Fallback to emoji for other countries
+    return Center(
+      child: Text(
+        _isoToFlagEmoji(iso),
+        style: const TextStyle(fontSize: 20),
+      ),
+    );
+  }
+}
+
+String _isoToFlagEmoji(String iso) {
+  if (iso.length != 2) return '🏳️';
+  final upper = iso.toUpperCase();
+  final first = upper.codeUnitAt(0) - 0x41 + 0x1F1E6;
+  final second = upper.codeUnitAt(1) - 0x41 + 0x1F1E6;
+  return String.fromCharCodes([first, second]);
+}
+
+class _ProfileAppBar extends StatelessWidget {
+  const _ProfileAppBar({this.onEdit});
+
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      child: Row(
+        children: [
+          // Back button
+          IconButton(
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.08),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.chevron_left,
+                color: Colors.white,
+                size: 28,
+              ),
+            ),
+          ),
+          const Spacer(),
+          // Edit button (optional)
+          if (onEdit != null)
+            IconButton(
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit, color: AyarTheme.gold),
+              tooltip: 'Edit profile',
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ProfileAuthMessage extends StatelessWidget {
@@ -236,12 +365,16 @@ class _ProfileAuthMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 60, horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.lock_outline, color: AyarTheme.gold.withOpacity(0.8)),
-            const SizedBox(height: 12),
+            Icon(
+              Icons.lock_outline,
+              color: AyarTheme.gold.withOpacity(0.8),
+              size: 52,
+            ),
+            const SizedBox(height: 16),
             Text(
               'Please sign in to view your profile',
               style: AyarTheme.title.copyWith(fontSize: 18),
@@ -250,10 +383,10 @@ class _ProfileAuthMessage extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Your personal details will appear here after you log in.',
-              style: AyarTheme.body,
+              style: AyarTheme.body.copyWith(color: Colors.white70),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             AyarButton(
               label: 'Sign in',
               expanded: false,
@@ -266,22 +399,190 @@ class _ProfileAuthMessage extends StatelessWidget {
   }
 }
 
-class _CivilIdPlaceholder extends StatelessWidget {
-  const _CivilIdPlaceholder({required this.label});
+class _CivilIdPreview extends StatelessWidget {
+  const _CivilIdPreview({
+    this.civilIdUrl,
+    this.civilIdNumber,
+  });
 
-  final String label;
+  final String? civilIdUrl;
+  final String? civilIdNumber;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        label,
-        style: AyarTheme.body.copyWith(
-          color: Colors.white70,
-          letterSpacing: 0.2,
-        ),
-        textAlign: TextAlign.center,
+    final hasImage = civilIdUrl != null && civilIdUrl!.isNotEmpty;
+
+    return Container(
+      height: 200,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: const Color(0xFF2E2E2E),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
       ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: hasImage
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Civil ID Image
+                  Image.network(
+                    civilIdUrl!,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        color: const Color(0xFF2E2E2E),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AyarTheme.gold,
+                            value: loadingProgress.expectedTotalBytes != null
+                                ? loadingProgress.cumulativeBytesLoaded /
+                                    loadingProgress.expectedTotalBytes!
+                                : null,
+                          ),
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return _buildPlaceholder(
+                        label: 'Unable to load Civil ID',
+                        showNumber: civilIdNumber,
+                      );
+                    },
+                  ),
+                  // Civil ID Number overlay (if available)
+                  if (civilIdNumber != null && civilIdNumber!.isNotEmpty)
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withOpacity(0.8),
+                            ],
+                          ),
+                        ),
+                        child: Text(
+                          'ID: $civilIdNumber',
+                          style: AyarTheme.body.copyWith(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              )
+            : _buildPlaceholder(
+                label: 'No Civil ID uploaded',
+                showNumber: civilIdNumber,
+              ),
+      ),
+    );
+  }
+
+  Widget _buildPlaceholder({
+    required String label,
+    String? showNumber,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF5D6C8D), Color(0xFF2E3B52)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.credit_card,
+              color: Colors.white38,
+              size: 48,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              label,
+              style: AyarTheme.body.copyWith(
+                color: Colors.white70,
+                fontSize: 14,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (showNumber != null && showNumber.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'ID: $showNumber',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white54,
+                  fontSize: 12,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileField extends StatelessWidget {
+  const _ProfileField({
+    required this.label,
+    this.value,
+    this.child,
+  });
+
+  final String label;
+  final String? value;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AyarTheme.body.copyWith(
+            color: Colors.white70,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFF2E2E2E),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: child ??
+              Text(
+                value ?? '',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white,
+                  fontSize: 16,
+                ),
+              ),
+        ),
+      ],
     );
   }
 }
@@ -389,6 +690,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                   label: 'Phone',
                   keyboardType: TextInputType.phone,
                   validator: _required,
+                  maxLength: 8,
                 ),
                 const SizedBox(height: 12),
                 _Input(controller: _street1, label: 'Street Address'),
@@ -444,28 +746,35 @@ class _Input extends StatelessWidget {
     required this.label,
     this.keyboardType,
     this.validator,
+    this.maxLength,
   });
 
   final TextEditingController controller;
   final String label;
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AyarTheme.hint.copyWith(color: Colors.white70)),
+        Text(label, style: AyarTheme.body.copyWith(color: Colors.white70)),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           validator: validator,
+          maxLength: maxLength,
+          inputFormatters: maxLength != null && keyboardType == TextInputType.phone
+              ? [FilteringTextInputFormatter.digitsOnly]
+              : null,
           style: AyarTheme.body.copyWith(color: Colors.white),
           decoration: InputDecoration(
             filled: true,
             fillColor: Colors.white.withOpacity(0.04),
+            counterText: '',
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),

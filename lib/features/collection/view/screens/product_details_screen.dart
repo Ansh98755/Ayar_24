@@ -258,9 +258,12 @@ class _ProductHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // For now, use single image. Can be extended to support multiple images
-    final images = product.imageUrl.isNotEmpty ? [product.imageUrl] : [];
-    final imageCount = images.length > 0 ? 3 : 0; // Simulate 3 images for carousel
+    // Get images from product - use pictureUrls if available, otherwise fall back to imageUrl
+    final images = product.pictureUrls.isNotEmpty 
+        ? product.pictureUrls 
+        : (product.imageUrl.isNotEmpty ? [product.imageUrl] : <String>[]);
+    // Only show indicators if there are multiple images
+    final imageCount = images.length;
 
     return Stack(
       children: [
@@ -268,7 +271,7 @@ class _ProductHero extends StatelessWidget {
           borderRadius: BorderRadius.circular(26),
           child: AspectRatio(
             aspectRatio: 1,
-            child: product.imageUrl.isEmpty
+            child: images.isEmpty
                 ? Container(
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
@@ -285,28 +288,57 @@ class _ProductHero extends StatelessWidget {
                       ),
                     ),
                   )
-                : Image.network(
-                    product.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) {
-                      return Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFFF7E3A0), Color(0xFFE2BE70)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.auto_awesome,
-                            size: 72,
-                            color: Colors.white,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                : imageCount > 1
+                    ? PageView.builder(
+                        itemCount: imageCount,
+                        onPageChanged: onPageChanged,
+                        itemBuilder: (context, index) {
+                          return Image.network(
+                            images[index],
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) {
+                              return Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [Color(0xFFF7E3A0), Color(0xFFE2BE70)],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                ),
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.auto_awesome,
+                                    size: 72,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      )
+                    : Image.network(
+                        images[0],
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) {
+                          return Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [Color(0xFFF7E3A0), Color(0xFFE2BE70)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                            ),
+                            child: const Center(
+                              child: Icon(
+                                Icons.auto_awesome,
+                                size: 72,
+                                color: Colors.white,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
           ),
         ),
         // Share icon overlay
@@ -365,11 +397,13 @@ class _SpecificationsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Get actual weight and karat from product model when available
-    // For now using placeholder values
-    final productId = 'BN-${product.id.toString().padLeft(6, '0')}';
-    final weight = '24.65 Gm'; // Placeholder - should come from product model
-    final karat = '18K'; // Placeholder - should come from product model
+    // Use specification attributes when available and fall back gracefully.
+    final productId =
+        (product.sku != null && product.sku!.isNotEmpty)
+            ? product.sku!
+            : 'BN-${product.id.toString().padLeft(6, '0')}';
+    final weight = product.weightLabel ?? '24.65 Gm';
+    final karat = product.karatLabel ?? '18K';
 
     final items = [
       {'label': 'Product ID', 'value': productId},
@@ -532,4 +566,3 @@ class _CircleIconButton extends StatelessWidget {
     );
   }
 }
-

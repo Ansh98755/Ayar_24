@@ -38,21 +38,32 @@ class CartItemModel {
         value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
     return CartItemModel(
-      id: _int(json['Id']),
-      productId: _int(json['ProductId']),
-      productName: json['ProductName'] as String? ?? '',
-      productSeName: json['ProductSeName'] as String?,
-      sku: json['Sku'] as String?,
-      pictureUrl: json['PictureUrl'] as String?,
-      unitPrice: json['UnitPrice'] as String?,
-      unitPriceValue: _double(json['UnitPriceValue']),
-      subTotal: json['SubTotal'] as String?,
-      subTotalValue: _double(json['SubTotalValue']),
-      quantity: _int(json['Quantity']),
-      attributeInfo: json['AttributeInfo'] as String?,
-      allowItemEditing: json['AllowItemEditing'] as bool? ?? false,
+      id: _int(json['Id'] ?? json['id']),
+      productId: _int(json['ProductId'] ?? json['productId']),
+      productName:
+          json['ProductName'] as String? ??
+          json['productName'] as String? ??
+          '',
+      productSeName:
+          json['ProductSeName'] as String? ??
+          json['productSeName'] as String?,
+      sku: json['Sku'] as String? ?? json['sku'] as String?,
+      pictureUrl:
+          json['PictureUrl'] as String? ?? json['pictureUrl'] as String?,
+      unitPrice: json['UnitPrice'] as String? ?? json['unitPrice'] as String?,
+      unitPriceValue:
+          _double(json['UnitPriceValue'] ?? json['unitPriceValue']),
+      subTotal: json['SubTotal'] as String? ?? json['subTotal'] as String?,
+      subTotalValue: _double(json['SubTotalValue'] ?? json['subTotalValue']),
+      quantity: _int(json['Quantity'] ?? json['quantity']),
+      attributeInfo:
+          json['AttributeInfo'] as String? ?? json['attributeInfo'] as String?,
+      allowItemEditing:
+          json['AllowItemEditing'] as bool? ??
+          json['allowItemEditing'] as bool? ??
+          false,
       warnings:
-          (json['Warnings'] as List?)
+          (json['Warnings'] as List? ?? json['warnings'] as List?)
               ?.whereType<String>()
               .toList(growable: false) ??
           const <String>[],
@@ -101,7 +112,7 @@ class CartDto {
         value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
     final items =
-        (json['Items'] as List?)
+        (json['Items'] as List? ?? json['items'] as List?)
             ?.whereType<Map<String, dynamic>>()
             .map(CartItemModel.fromJson)
             .toList(growable: false) ??
@@ -109,18 +120,26 @@ class CartDto {
 
     return CartDto(
       items: items,
-      subTotal: json['SubTotal'] as String? ?? '',
-      subTotalValue: _double(json['SubTotalValue']),
-      orderTotal: json['OrderTotal'] as String? ?? '',
-      orderTotalValue: _double(json['OrderTotalValue']),
-      totalProducts: _int(json['TotalProducts']),
-      isEditable: json['IsEditable'] as bool? ?? false,
+      subTotal:
+          json['SubTotal'] as String? ?? json['subTotal'] as String? ?? '',
+      subTotalValue: _double(json['SubTotalValue'] ?? json['subTotalValue']),
+      orderTotal:
+          json['OrderTotal'] as String? ?? json['orderTotal'] as String? ?? '',
+      orderTotalValue:
+          _double(json['OrderTotalValue'] ?? json['orderTotalValue']),
+      totalProducts: _int(json['TotalProducts'] ?? json['totalProducts']),
+      isEditable:
+          json['IsEditable'] as bool? ??
+          json['isEditable'] as bool? ??
+          false,
       warnings:
-          (json['Warnings'] as List?)
+          (json['Warnings'] as List? ?? json['warnings'] as List?)
               ?.whereType<String>()
               .toList(growable: false) ??
           const <String>[],
-      minOrderSubtotalWarning: json['MinOrderSubtotalWarning'] as String?,
+      minOrderSubtotalWarning:
+          json['MinOrderSubtotalWarning'] as String? ??
+          json['minOrderSubtotalWarning'] as String?,
     );
   }
 }
@@ -158,7 +177,7 @@ class CartSummaryDto {
         value is num ? value.toInt() : int.tryParse('$value') ?? 0;
 
     final items =
-        (json['Items'] as List?)
+        (json['Items'] as List? ?? json['items'] as List?)
             ?.whereType<Map<String, dynamic>>()
             .map(CartItemModel.fromJson)
             .toList(growable: false) ??
@@ -166,12 +185,17 @@ class CartSummaryDto {
 
     return CartSummaryDto(
       items: items,
-      totalProducts: _int(json['TotalProducts']),
-      subTotal: json['SubTotal'] as String?,
-      subTotalValue: _double(json['SubTotalValue']),
+      totalProducts: _int(json['TotalProducts'] ?? json['totalProducts']),
+      subTotal: json['SubTotal'] as String? ?? json['subTotal'] as String?,
+      subTotalValue: _double(json['SubTotalValue'] ?? json['subTotalValue']),
       displayShoppingCartButton:
-          json['DisplayShoppingCartButton'] as bool? ?? false,
-      displayCheckoutButton: json['DisplayCheckoutButton'] as bool? ?? false,
+          json['DisplayShoppingCartButton'] as bool? ??
+          json['displayShoppingCartButton'] as bool? ??
+          false,
+      displayCheckoutButton:
+          json['DisplayCheckoutButton'] as bool? ??
+          json['displayCheckoutButton'] as bool? ??
+          false,
     );
   }
 }

@@ -1,118 +1,186 @@
+import 'package:ayar_app/features/language/controller/language_controller.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
+import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/utils/i18n.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class LanguageScreen extends StatefulWidget {
+class LanguageScreen extends ConsumerStatefulWidget {
   const LanguageScreen({super.key});
 
   @override
-  State<LanguageScreen> createState() => _LanguageScreenState();
+  ConsumerState<LanguageScreen> createState() => _LanguageScreenState();
 }
 
 class _LanguageChoice {
   const _LanguageChoice({
-    required this.code,
+    required this.lang,
     required this.flag,
     required this.label,
   });
 
-  final String code;
+  final AppLang lang;
   final String flag;
   final String label;
 }
 
 const List<_LanguageChoice> _languageChoices = [
-  _LanguageChoice(code: 'en', flag: '🇬🇧', label: 'English'),
-  _LanguageChoice(code: 'ar', flag: '🇰🇼', label: 'العربي'),
+  _LanguageChoice(lang: AppLang.en, flag: '🇬🇧', label: 'English'),
+  _LanguageChoice(lang: AppLang.ar, flag: '🇰🇼', label: 'العربي'),
 ];
 
-class _LanguageScreenState extends State<LanguageScreen> {
-  String _selected = _languageChoices.first.code;
+class _LanguageScreenState extends ConsumerState<LanguageScreen> {
+  late AppLang _selected;
 
-  void _onSwitch() {
-    final selected = _languageChoices.firstWhere(
-      (choice) => choice.code == _selected,
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Language switched to ${selected.label}'),
-        duration: const Duration(seconds: 2),
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    // Initialize with current language from controller
+    _selected = ref.read(languageControllerProvider);
+  }
+
+  void _onSwitch() async {
+    final controller = ref.read(languageControllerProvider.notifier);
+    await controller.select(_selected);
+    
+    if (mounted) {
+      final selectedChoice = _languageChoices.firstWhere(
+        (choice) => choice.lang == _selected,
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _selected == AppLang.ar 
+                ? 'تم تغيير اللغة إلى ${selectedChoice.label}'
+                : 'Language switched to ${selectedChoice.label}',
+          ),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AyarTheme.gold,
+        ),
+      );
+      // Pop back to profile after switching
+      Navigator.of(context).pop();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Watch for external language changes
+    final currentLang = ref.watch(languageControllerProvider);
+    final l10n = context.l10n;
+    
     return ProfileSectionScaffold(
-      title: 'Switch Language',
+      title: l10n.translate('Switch Language'),
       icon: Icons.translate,
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(12, 16, 12, 40),
-        child: Column(
-          children: [
-            const SizedBox(height: 8),
-            RichText(
-              textAlign: TextAlign.center,
-              text: context.l10n.translateSpan(
-                TextSpan(
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white70,
-                    height: 1.6,
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                children: [
+                  const SizedBox(height: 40),
+                  // English text
+                  Text(
+                    l10n.translate('In what language would like to experience the'),
+                    style: AyarTheme.body.copyWith(
+                      color: Colors.white70,
+                      fontSize: 16,
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  children: [
-                    const TextSpan(
-                      text: 'In what language would like to experience the\n',
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.translate('WORLD OF GOLD?'),
+                    style: AyarTheme.title.copyWith(
+                      color: AyarTheme.gold,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.5,
                     ),
-                    TextSpan(
-                      text: 'WORLD OF GOLD?\n',
-                      style: AyarTheme.title.copyWith(
-                        color: AyarTheme.gold,
-                        letterSpacing: 1,
-                      ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  // Arabic text (always show in Arabic)
+                  Text(
+                    'بأي لغة ترغب بتجربة',
+                    style: AyarTheme.body.copyWith(
+                      color: Colors.white70,
+                      fontSize: 16,
+                      height: 1.5,
                     ),
-                    const TextSpan(text: 'بأي لغة ترغب في تجربة\n'),
-                    TextSpan(
-                      text: 'عالم الذهب؟',
-                      style: AyarTheme.body.copyWith(
-                        color: AyarTheme.gold,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'عالم الذهب؟',
+                    style: AyarTheme.title.copyWith(
+                      color: AyarTheme.gold,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 32),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (int i = 0; i < _languageChoices.length; i++) ...[
-                  _LanguageOptionButton(
-                    option: _languageChoices[i],
-                    selected: _selected == _languageChoices[i].code,
-                    onTap:
-                        () => setState(() {
-                          _selected = _languageChoices[i].code;
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 56),
+                  // Language options
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _LanguageOptionButton(
+                        option: _languageChoices[0],
+                        selected: _selected == _languageChoices[0].lang,
+                        onTap: () => setState(() {
+                          _selected = _languageChoices[0].lang;
                         }),
+                      ),
+                      const SizedBox(width: 48),
+                      _LanguageOptionButton(
+                        option: _languageChoices[1],
+                        selected: _selected == _languageChoices[1].lang,
+                        onTap: () => setState(() {
+                          _selected = _languageChoices[1].lang;
+                        }),
+                      ),
+                    ],
                   ),
-                  if (i + 1 < _languageChoices.length)
-                    const SizedBox(width: 32),
+                  const SizedBox(height: 24),
+                  // Current language indicator
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      currentLang == AppLang.ar 
+                          ? 'اللغة الحالية: ${currentLang.label}'
+                          : 'Current: ${currentLang.label}',
+                      style: AyarTheme.body.copyWith(
+                        color: Colors.white54,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
                 ],
-              ],
-            ),
-            const SizedBox(height: 40),
-            SizedBox(
-              width: 180,
-              child: AyarButton(
-                label: 'Switch',
-                onPressed: _onSwitch,
-                expanded: false,
               ),
             ),
-          ],
-        ),
+          ),
+          // Switch button at bottom
+          Padding(
+            padding: const EdgeInsets.fromLTRB(40, 16, 40, 32),
+            child: SizedBox(
+              width: double.infinity,
+              child: AyarButton(
+                label: l10n.translate('Switch'),
+                onPressed: _selected != currentLang ? _onSwitch : null,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -137,38 +205,41 @@ class _LanguageOptionButton extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
-            width: 96,
-            height: 96,
+            width: 130,
+            height: 130,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF2F2F32),
+              color: const Color(0xFF2A2A2A),
               border: Border.all(
-                color: selected ? AyarTheme.gold : Colors.white24,
-                width: 2.5,
+                color: selected ? AyarTheme.gold : const Color(0xFF3A3A3A),
+                width: 3,
               ),
-              boxShadow:
-                  selected
-                      ? [
-                        BoxShadow(
-                          color: AyarTheme.gold.withOpacity(0.35),
-                          blurRadius: 18,
-                          offset: const Offset(0, 12),
-                        ),
-                      ]
-                      : null,
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: AyarTheme.gold.withOpacity(0.25),
+                        blurRadius: 20,
+                        spreadRadius: 2,
+                      ),
+                    ]
+                  : null,
             ),
             child: Center(
-              child: Text(option.flag, style: const TextStyle(fontSize: 40)),
+              child: Text(
+                option.flag,
+                style: const TextStyle(fontSize: 64),
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         Text(
           option.label,
           textAlign: TextAlign.center,
           style: AyarTheme.body.copyWith(
             color: Colors.white,
-            fontWeight: FontWeight.w600,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ],

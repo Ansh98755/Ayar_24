@@ -22,6 +22,7 @@ class AyarTextField extends StatelessWidget {
     this.inputFormatters,
     this.backgroundColor,
     this.borderless = false,
+    this.textStyle,
   });
 
   final TextEditingController controller;
@@ -41,6 +42,7 @@ class AyarTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final Color? backgroundColor;
   final bool borderless;
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +51,9 @@ class AyarTextField extends StatelessWidget {
       if (isPhone) FilteringTextInputFormatter.digitsOnly,
       ...(inputFormatters ?? const <TextInputFormatter>[]),
     ];
+    
+    // Automatically set maxLength to 8 for phone fields if not explicitly provided
+    final effectiveMaxLength = maxLength ?? (isPhone ? 8 : null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,12 +64,12 @@ class AyarTextField extends StatelessWidget {
           enabled: enabled,
           obscureText: obscureText,
           onChanged: onChanged,
-          maxLength: maxLength,
+          maxLength: effectiveMaxLength,
           keyboardType: isPhone ? TextInputType.phone : keyboardType,
           textInputAction: textInputAction,
           inputFormatters: effectiveFormatters,
           textAlign: textAlign ?? TextAlign.start,
-          style: AyarTheme.body.copyWith(
+          style: (textStyle ?? AyarTheme.body).copyWith(
             color: enabled ? AyarTheme.textPrimary : AyarTheme.textSecondary,
           ),
           decoration: InputDecoration(

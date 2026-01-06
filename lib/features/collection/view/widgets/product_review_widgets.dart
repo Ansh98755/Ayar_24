@@ -16,6 +16,12 @@ class ProductReviewsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reviewState = ref.watch(productReviewControllerProvider(productId));
+    final canAddReview = reviewState.canAddReview;
+    final totalReviews = reviewState.totalReviews;
+    final averageRating = reviewState.averageRating;
+    final headerLabel =
+        totalReviews > 0 ? 'Reviews ($totalReviews)' : 'Reviews';
+    final addReviewColor = canAddReview ? AyarTheme.gold : Colors.white38;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -24,19 +30,37 @@ class ProductReviewsSection extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Reviews',
+              headerLabel,
               style: AyarTheme.title.copyWith(fontSize: 20),
             ),
             TextButton.icon(
-              onPressed: () => _showAddReviewSheet(context, ref, productId),
-              icon: const Icon(Icons.add, size: 18, color: AyarTheme.gold),
+              onPressed:
+                  canAddReview
+                      ? () => _showAddReviewSheet(context, ref, productId)
+                      : null,
+              icon: Icon(Icons.add, size: 18, color: addReviewColor),
               label: Text(
                 'Add Review',
-                style: AyarTheme.body.copyWith(color: AyarTheme.gold),
+                style: AyarTheme.body.copyWith(color: addReviewColor),
               ),
             ),
           ],
         ),
+        if (!reviewState.loading && totalReviews > 0) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              _StarRating(
+                rating: averageRating.round().clamp(0, 5).toInt(),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${averageRating.toStringAsFixed(1)} ($totalReviews)',
+                style: AyarTheme.hint.copyWith(color: Colors.white70),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         if (reviewState.loading)
           const Center(
@@ -51,7 +75,10 @@ class ProductReviewsSection extends ConsumerWidget {
             onRetry: () => ref.read(productReviewControllerProvider(productId).notifier).refresh(),
           )
         else if (reviewState.reviews.isEmpty)
-          _EmptyReviewsState(onAddReview: () => _showAddReviewSheet(context, ref, productId))
+          _EmptyReviewsState(
+            canAddReview: canAddReview,
+            onAddReview: () => _showAddReviewSheet(context, ref, productId),
+          )
         else
           ...reviewState.reviews.map((review) => Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -130,11 +157,43 @@ class ProductReviewCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (review.title != null && review.title!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              review.title!,
+              style: AyarTheme.title.copyWith(fontSize: 15),
+            ),
+          ],
           if (review.reviewText != null && review.reviewText!.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
               review.reviewText!,
               style: AyarTheme.body,
+            ),
+          ],
+          if (review.replyText != null && review.replyText!.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.04),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white.withOpacity(0.06)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Ayar reply',
+                    style: AyarTheme.hint.copyWith(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    review.replyText!,
+                    style: AyarTheme.body.copyWith(color: Colors.white70),
+                  ),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: 12),
@@ -248,9 +307,13 @@ class _ReviewError extends StatelessWidget {
 }
 
 class _EmptyReviewsState extends StatelessWidget {
-  const _EmptyReviewsState({required this.onAddReview});
+  const _EmptyReviewsState({
+    required this.onAddReview,
+    required this.canAddReview,
+  });
 
   final VoidCallback onAddReview;
+  final bool canAddReview;
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +342,7 @@ class _EmptyReviewsState extends StatelessWidget {
           AyarButton(
             label: 'Write a Review',
             expanded: false,
-            onPressed: onAddReview,
+            onPressed: canAddReview ? onAddReview : null,
           ),
         ],
       ),
@@ -298,12 +361,14 @@ class AddReviewBottomSheet extends ConsumerStatefulWidget {
 
 class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
   final _formKey = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
   final _reviewController = TextEditingController();
   int _selectedRating = 5;
   bool _submitting = false;
 
   @override
   void dispose() {
+    _titleController.dispose();
     _reviewController.dispose();
     super.dispose();
   }
@@ -357,6 +422,27 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
+                  controller: _titleController,
+                  maxLines: 1,
+                  style: AyarTheme.body.copyWith(color: Colors.white),
+                  decoration: InputDecoration(
+                    labelText: 'Review Title (optional)',
+                    labelStyle: AyarTheme.hint.copyWith(color: Colors.white70),
+                    filled: true,
+                    fillColor: Colors.white.withOpacity(0.04),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      borderSide: BorderSide(color: AyarTheme.gold.withOpacity(0.6)),
+                    ),
+                    contentPadding: const EdgeInsets.all(16),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
                   controller: _reviewController,
                   maxLines: 5,
                   style: AyarTheme.body.copyWith(color: Colors.white),
@@ -378,9 +464,6 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Please write a review';
-                    }
-                    if (value.trim().length < 10) {
-                      return 'Review must be at least 10 characters';
                     }
                     return null;
                   },
@@ -409,10 +492,12 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
+    final title = _titleController.text.trim();
     final request = AddProductReviewRequest(
       productId: widget.productId,
       rating: _selectedRating,
       reviewText: _reviewController.text.trim(),
+      title: title.isEmpty ? null : title,
     );
 
     ref.read(productReviewControllerProvider(widget.productId).notifier)
@@ -460,4 +545,3 @@ class _RatingSelector extends StatelessWidget {
     );
   }
 }
-

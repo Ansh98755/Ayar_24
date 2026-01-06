@@ -14,6 +14,8 @@ class AyarAppBar extends ConsumerWidget {
     this.onGoldTap,
     this.refreshLabel = 'Refreshed Prices in 15 Secs',
     this.countdownSeconds,
+    this.showBellIcon = true,
+    this.showGoldGptIcon = true,
   });
 
   final VoidCallback? onRefresh;
@@ -21,6 +23,8 @@ class AyarAppBar extends ConsumerWidget {
   final VoidCallback? onGoldTap;
   final String refreshLabel;
   final int? countdownSeconds;
+  final bool showBellIcon;
+  final bool showGoldGptIcon;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,15 +47,18 @@ class AyarAppBar extends ConsumerWidget {
             _LogoLockup(),
             const SizedBox(width: 10),
             Expanded(child: _RefreshPill(label: pillLabel, onTap: onRefresh)),
-            const SizedBox(width: 5),
-            _AppBarIconButton(
-              asset: 'assets/icons/notification_icon.svg',
-              semanticLabel: 'Notifications',
-              onTap: onBellTap ?? () => NotificationLauncher.open(context),
-            ),
-            _GoldGptButton(
-              onTap: onGoldTap ?? () => GoldGptBottomSheet.show(context),
-            ),
+            if (showBellIcon) ...[
+              const SizedBox(width: 5),
+              _AppBarIconButton(
+                asset: 'assets/icons/notification_icon.svg',
+                semanticLabel: 'Notifications',
+                onTap: onBellTap ?? () => NotificationLauncher.open(context),
+              ),
+            ],
+            if (showGoldGptIcon)
+              _GoldGptButton(
+                onTap: onGoldTap ?? () => GoldGptBottomSheet.show(context),
+              ),
           ],
         ),
       ),

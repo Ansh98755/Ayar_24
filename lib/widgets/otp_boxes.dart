@@ -10,6 +10,8 @@ class OtpBoxes extends StatefulWidget {
     this.length = 6,
     this.controller,
     this.focusNode,
+    this.activeBorderColor,
+    this.inactiveBorderColor,
   });
 
   final ValueChanged<String> onCompleted;
@@ -17,6 +19,8 @@ class OtpBoxes extends StatefulWidget {
   final int length;
   final TextEditingController? controller;
   final FocusNode? focusNode;
+  final Color? activeBorderColor;
+  final Color? inactiveBorderColor;
 
   @override
   State<OtpBoxes> createState() => _OtpBoxesState();
@@ -119,6 +123,13 @@ class _OtpBoxesState extends State<OtpBoxes>
                             _focusNode.hasFocus &&
                             _controller.text.length == index,
                         pulse: _pulseController,
+                        activeBorderColor:
+                            widget.activeBorderColor ?? AyarTheme.gold,
+                        inactiveBorderColor:
+                            widget.inactiveBorderColor ??
+                            AyarTheme.outline.withOpacity(
+                              index < _controller.text.length ? 0.6 : 0.35,
+                            ),
                       ),
                     ),
                   ),
@@ -150,12 +161,16 @@ class _AnimatedDigitBox extends StatelessWidget {
     required this.digit,
     required this.highlighted,
     required this.pulse,
+    required this.activeBorderColor,
+    required this.inactiveBorderColor,
   });
 
   final double dimension;
   final String digit;
   final bool highlighted;
   final AnimationController pulse;
+  final Color activeBorderColor;
+  final Color inactiveBorderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -178,10 +193,8 @@ class _AnimatedDigitBox extends StatelessWidget {
               border: Border.all(
                 color:
                     highlighted
-                        ? AyarTheme.gold
-                        : AyarTheme.outline.withOpacity(
-                          digit.isEmpty ? 0.35 : 0.6,
-                        ),
+                        ? activeBorderColor
+                        : inactiveBorderColor,
                 width: highlighted ? 2 : 1,
               ),
             ),

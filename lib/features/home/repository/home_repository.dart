@@ -39,22 +39,27 @@ class HomeRepository {
 
       final items = <QuickBuyItem>[];
       for (final entry in data.whereType<Map<String, dynamic>>()) {
-        final rawId = entry['Id'];
+        final rawId = entry['Id'] ?? entry['id'];
         final categoryId =
             rawId is int ? rawId : int.tryParse('$rawId') ?? 0;
 
         final picture =
             entry['PictureModel'] as Map<String, dynamic>? ??
+            entry['pictureModel'] as Map<String, dynamic>? ??
             const <String, dynamic>{};
-        final thumbnailUrl = picture['ImageUrl'] as String? ?? '';
+        final thumbnailUrl =
+            picture['ImageUrl'] as String? ??
+            picture['imageUrl'] as String? ??
+            '';
 
-        final rawName = entry['Name'] as String? ?? '';
+        final rawName =
+            entry['Name'] as String? ?? entry['name'] as String? ?? '';
         final label = _normalizeLabel(rawName);
 
         String brand = '';
         final products = <CategoryProduct>[];
 
-        final featured = entry['FeaturedProducts'];
+        final featured = entry['FeaturedProducts'] ?? entry['featuredProducts'];
         if (featured is List && featured.isNotEmpty) {
           for (final p in featured) {
             if (p is Map<String, dynamic>) {
@@ -62,7 +67,9 @@ class HomeRepository {
                 // Prefer product name or fall back to category name
                 brand =
                     (p['Name'] as String?) ??
+                    (p['name'] as String?) ??
                     (p['CategoryName'] as String?) ??
+                    (p['categoryName'] as String?) ??
                     '';
               }
               products.add(CategoryProduct.fromJson(p));

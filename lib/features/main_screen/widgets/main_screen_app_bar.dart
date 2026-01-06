@@ -11,6 +11,8 @@ class MainScreenAppBar extends StatelessWidget {
     this.countdownSeconds,
     this.topSpacing = AyarSpacing.md,
     this.bottomSpacing = 0,
+    this.showBellIcon = true,
+    this.showGoldGptIcon = true,
   });
 
   final VoidCallback? onRefresh;
@@ -19,6 +21,8 @@ class MainScreenAppBar extends StatelessWidget {
   final int? countdownSeconds;
   final double topSpacing;
   final double bottomSpacing;
+  final bool showBellIcon;
+  final bool showGoldGptIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,8 @@ class MainScreenAppBar extends StatelessWidget {
         onBellTap: onBellTap,
         onGoldTap: onGoldTap,
         countdownSeconds: countdownSeconds,
+        showBellIcon: showBellIcon,
+        showGoldGptIcon: showGoldGptIcon,
       ),
     );
   }
