@@ -37,7 +37,7 @@ class _Ayar24AccountsScreenState extends ConsumerState<Ayar24AccountsScreen> {
 
     return ProfileSectionScaffold(
       title: 'Ayar 24 Bank Accounts',
-      icon: Icons.account_balance_rounded,
+      iconAssetPath: 'assets/icons/profile/Ayar24accounts.png',
       child: state.loading && state.accounts.isEmpty
           ? const Center(
               child: CircularProgressIndicator(color: AyarTheme.gold),

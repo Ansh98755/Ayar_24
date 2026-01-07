@@ -10,7 +10,7 @@ class OrderHistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSectionScaffold(
       title: 'Order History',
-      icon: Icons.receipt_long_outlined,
+      iconAssetPath: 'assets/icons/profile/order_history.png',
       child: kOrderHistory.isEmpty
           ? _OrderEmptyState()
           : ListView.builder(

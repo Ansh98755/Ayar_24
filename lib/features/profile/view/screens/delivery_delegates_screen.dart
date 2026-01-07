@@ -61,7 +61,7 @@ class _DeliveryDelegatesScreenState
     if (!loggedIn) {
       return ProfileSectionScaffold(
         title: 'Delivery Delegates',
-        icon: Icons.local_shipping_outlined,
+        iconAssetPath: 'assets/icons/profile/delivery_delegate.png',
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -103,7 +103,7 @@ class _DeliveryDelegatesScreenState
 
     return ProfileSectionScaffold(
       title: 'Delivery Delegates',
-      icon: Icons.local_shipping_outlined,
+      iconAssetPath: 'assets/icons/profile/delivery_delegate.png',
       actions: [
         ProfileCircleButton(
           icon: Icons.person_add_alt_1,

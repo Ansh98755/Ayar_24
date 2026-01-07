@@ -16,8 +16,21 @@ class CustomerInfoRepository {
     try {
       final response = await _dio.get(ApiEndpoints.getCustomerInfo);
       final data = response.data;
+      
+      // Handle wrapped response structure: { "data": { ... } }
+      Map<String, dynamic>? customerData;
       if (data is Map<String, dynamic>) {
-        return CustomerInfo.fromJson(data);
+        // Check if response is wrapped in a "data" field
+        if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
+          customerData = data['data'] as Map<String, dynamic>;
+        } else {
+          // Response is not wrapped, use data directly
+          customerData = data;
+        }
+      }
+      
+      if (customerData != null) {
+        return CustomerInfo.fromJson(customerData);
       }
       throw const ApiException('Unexpected response for GetCustomerInfo');
     } on DioException catch (e) {
@@ -34,8 +47,21 @@ class CustomerInfoRepository {
         data: request.toJson(),
       );
       final data = response.data;
+      
+      // Handle wrapped response structure: { "data": { ... } }
+      Map<String, dynamic>? customerData;
       if (data is Map<String, dynamic>) {
-        return CustomerInfo.fromJson(data);
+        // Check if response is wrapped in a "data" field
+        if (data.containsKey('data') && data['data'] is Map<String, dynamic>) {
+          customerData = data['data'] as Map<String, dynamic>;
+        } else {
+          // Response is not wrapped, use data directly
+          customerData = data;
+        }
+      }
+      
+      if (customerData != null) {
+        return CustomerInfo.fromJson(customerData);
       }
       throw const ApiException('Unexpected response for UpdateCustomerInfo');
     } on DioException catch (e) {

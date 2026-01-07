@@ -48,19 +48,19 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
     if (mounted) {
       final selectedChoice = _languageChoices.firstWhere(
         (choice) => choice.lang == _selected,
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
           content: Text(
             _selected == AppLang.ar 
                 ? 'تم تغيير اللغة إلى ${selectedChoice.label}'
                 : 'Language switched to ${selectedChoice.label}',
           ),
-          duration: const Duration(seconds: 2),
+        duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           backgroundColor: AyarTheme.gold,
-        ),
-      );
+      ),
+    );
       // Pop back to profile after switching
       Navigator.of(context).pop();
     }
@@ -74,23 +74,23 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
     
     return ProfileSectionScaffold(
       title: l10n.translate('Switch Language'),
-      icon: Icons.translate,
+      iconAssetPath: 'assets/icons/profile/switch_language.png',
       child: Column(
         children: [
           Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                children: [
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          children: [
                   const SizedBox(height: 40),
                   // English text
                   Text(
                     l10n.translate('In what language would like to experience the'),
-                    style: AyarTheme.body.copyWith(
-                      color: Colors.white70,
+                  style: AyarTheme.body.copyWith(
+                    color: Colors.white70,
                       fontSize: 16,
                       height: 1.5,
-                    ),
+                  ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
@@ -118,8 +118,8 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'عالم الذهب؟',
-                    style: AyarTheme.title.copyWith(
-                      color: AyarTheme.gold,
+                      style: AyarTheme.title.copyWith(
+                        color: AyarTheme.gold,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                     ),
@@ -136,7 +136,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                         onTap: () => setState(() {
                           _selected = _languageChoices[0].lang;
                         }),
-                      ),
+                    ),
                       const SizedBox(width: 48),
                       _LanguageOptionButton(
                         option: _languageChoices[1],
@@ -163,12 +163,12 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                         color: Colors.white54,
                         fontSize: 13,
                       ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
           // Switch button at bottom
           Padding(
             padding: const EdgeInsets.fromLTRB(40, 16, 40, 32),
@@ -178,9 +178,9 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                 label: l10n.translate('Switch'),
                 onPressed: _selected != currentLang ? _onSwitch : null,
               ),
+              ),
             ),
-          ),
-        ],
+          ],
       ),
     );
   }
@@ -215,14 +215,14 @@ class _LanguageOptionButton extends StatelessWidget {
                 width: 3,
               ),
               boxShadow: selected
-                  ? [
-                      BoxShadow(
+                      ? [
+                        BoxShadow(
                         color: AyarTheme.gold.withOpacity(0.25),
                         blurRadius: 20,
                         spreadRadius: 2,
-                      ),
-                    ]
-                  : null,
+                        ),
+                      ]
+                      : null,
             ),
             child: Center(
               child: Text(

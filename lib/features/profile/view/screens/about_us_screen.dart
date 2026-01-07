@@ -10,7 +10,7 @@ class AboutUsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSectionScaffold(
       title: 'About Us',
-      icon: Icons.info_outline,
+      iconAssetPath: 'assets/icons/profile/about_us.png',
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 32),

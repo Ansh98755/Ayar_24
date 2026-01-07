@@ -76,7 +76,7 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
       _MenuData(
         'Verification Status',
         _builders.verificationStatus,
-        assetPath: '$iconBase/my_profile.png',
+        assetPath: 'assets/icons/verification_status.png',
       ),
       _MenuData(
         'My Bank Accounts',
@@ -112,29 +112,29 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
       _MenuData(
         'Terms & Conditions',
         _builders.terms,
-        assetPath: '$iconBase/about_us.png',
+        assetPath: '$iconBase/termsconditions.png',
       ),
       _MenuData(
         'Privacy Policy',
         _builders.privacy,
-        assetPath: '$iconBase/about_us.png',
+        assetPath: '$iconBase/privacy_policy.png',
       ),
     ];
     final trailingItems = [
       _MenuData(
         'Language',
         _builders.language,
-        assetPath: '$iconBase/about_us.png',
+        assetPath: '$iconBase/switch_language.png',
       ),
       _MenuData(
         'Security',
         _builders.security,
-        assetPath: '$iconBase/about_us.png',
+        assetPath: '$iconBase/security.png',
       ),
       _MenuData(
         'Devices',
         _builders.devices,
-        assetPath: '$iconBase/about_us.png',
+        assetPath: 'assets/icons/devices.png',
       ),
     ];
 
@@ -190,7 +190,7 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                                   i < trailingItems.length;
                                   i++
                                 ) ...[
-                                  _ProfileMenuTile(
+                                  _TrailingMenuTile(
                                     data: trailingItems[i],
                                     width: itemWidth,
                                     height: tileHeight,
@@ -256,17 +256,14 @@ class _ProfileInfoHeader extends StatelessWidget {
 
     final CustomerInfo? info = state.info;
     if (info != null) {
-      final badges = _buildBadges(info);
       return ProfileHeaderCard(
         name: info.fullName,
         subtitle: info.verificationLabel,
-        badges: badges,
+        badges: const [], // Removed phone number and email badges
         avatarUrl: info.pictureUrl,
-        trailing: IconButton(
-          onPressed: onRetry,
-          icon: const Icon(Icons.refresh, color: AyarTheme.gold),
-          tooltip: 'Refresh profile',
-        ),
+        tier1Verified: info.tier1Verified,
+        tier2Verified: info.tier2Verified,
+        tier3Approved: info.tier3Approved,
       );
     }
 
@@ -277,13 +274,6 @@ class _ProfileInfoHeader extends StatelessWidget {
     );
   }
 
-  List<String> _buildBadges(CustomerInfo info) {
-    final badges = <String>[];
-    if (info.phone?.isNotEmpty ?? false) badges.add(info.phone!);
-    if (info.email?.isNotEmpty ?? false) badges.add(info.email!);
-    if (info.username?.isNotEmpty ?? false) badges.add('@${info.username}');
-    return badges;
-  }
 }
 
 class _ProfileHeaderLoading extends StatelessWidget {
@@ -433,10 +423,9 @@ class _ProfileScreenBuilders {
 }
 
 class _ProfileMenuGrid extends StatelessWidget {
-  const _ProfileMenuGrid({required this.items, this.trailingRowCount = 0});
+  const _ProfileMenuGrid({required this.items});
 
   final List<_MenuData> items;
-  final int trailingRowCount;
 
   @override
   Widget build(BuildContext context) {
@@ -448,13 +437,7 @@ class _ProfileMenuGrid extends StatelessWidget {
         final double containerCardWidth =
             (constraints.maxWidth - spacing - spacing * 2) / 2;
 
-        final int trailingCount =
-            trailingRowCount > 0 && items.length >= trailingRowCount
-                ? trailingRowCount
-                : 0;
-        final int regularLength = items.length - trailingCount;
-        final List<_MenuData> allPrimaryItems =
-            items.take(regularLength).toList();
+        final List<_MenuData> allPrimaryItems = items;
 
         // Split into first 6 items (to be wrapped in black container) and remaining items (Ayar24 Accounts to Privacy Policy)
         final int firstSixCount = 6;
@@ -462,17 +445,6 @@ class _ProfileMenuGrid extends StatelessWidget {
             allPrimaryItems.take(firstSixCount).toList();
         final List<_MenuData> secondContainerItems =
             allPrimaryItems.skip(firstSixCount).toList();
-
-        final List<_MenuData> trailingItems =
-            trailingCount == 0
-                ? const <_MenuData>[]
-                : items.sublist(regularLength);
-        final double trailingWidth =
-            trailingItems.isEmpty
-                ? 0
-                : (constraints.maxWidth -
-                        (trailingItems.length - 1) * spacing) /
-                    trailingItems.length;
 
         return Column(
           children: [
@@ -577,23 +549,6 @@ class _ProfileMenuGrid extends StatelessWidget {
                 ),
               ),
             ],
-            if (trailingItems.isNotEmpty &&
-                (firstSixItems.isNotEmpty || secondContainerItems.isNotEmpty))
-              SizedBox(height: spacing),
-            if (trailingItems.isNotEmpty)
-              Row(
-                children: [
-                  for (int i = 0; i < trailingItems.length; i++) ...[
-                    _ProfileMenuTile(
-                      data: trailingItems[i],
-                      width: trailingWidth,
-                      height: tileHeight,
-                      onTap: () => _openSection(context, trailingItems[i]),
-                    ),
-                    if (i + 1 < trailingItems.length) SizedBox(width: spacing),
-                  ],
-                ],
-              ),
           ],
         );
       },
@@ -644,11 +599,18 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                     end: Alignment.bottomRight,
                   ),
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.logout_rounded,
-                    color: Color(0xFFE05B4C),
-                    size: 30,
+                child: Center(
+                  child: Image.asset(
+                    'assets/icons/logout_icon.png',
+                    width: 30,
+                    height: 30,
+                    errorBuilder: (_, __, ___) {
+                      return const Icon(
+                        Icons.logout_rounded,
+                        color: Color(0xFFE05B4C),
+                        size: 30,
+                      );
+                    },
                   ),
                 ),
               ),
@@ -768,26 +730,25 @@ class _ProfileMenuTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: 40,
-                      height: 40,
+                      width: 28,
+                      height: 28,
                       child:
                           data.assetPath != null
-                              ? Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: Image.asset(
+                              ? Image.asset(
                                   data.assetPath!,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) {
                                     return const Icon(
                                       Icons.image_not_supported_outlined,
                                       color: Colors.white54,
+                                      size: 24,
                                     );
                                   },
-                                ),
-                              )
+                                )
                               : const Icon(
                                 Icons.image_outlined,
                                 color: Colors.white70,
+                                size: 24,
                               ),
                     ),
                     Icon(
@@ -800,6 +761,105 @@ class _ProfileMenuTile extends StatelessWidget {
                 if (height <= 80) const SizedBox(height: 2) else const Spacer(),
                 Align(
                   alignment: Alignment.bottomLeft,
+                  child: Text(
+                    context.tr(data.title),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AyarTheme.body.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TrailingMenuTile extends StatelessWidget {
+  const _TrailingMenuTile({
+    required this.data,
+    required this.width,
+    required this.height,
+    required this.onTap,
+  });
+
+  final _MenuData data;
+  final double width;
+  final double height;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFF2E2E2E),
+          borderRadius: BorderRadius.circular(AyarRadii.lg),
+          border: Border.all(color: Colors.white.withOpacity(0.05)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.35),
+              blurRadius: 20,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AyarRadii.lg),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: 28,
+                      height: 28,
+                      child:
+                          data.assetPath != null
+                              ? Image.asset(
+                                  data.assetPath!,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) {
+                                    return const Icon(
+                                      Icons.image_not_supported_outlined,
+                                      color: Colors.white54,
+                                      size: 24,
+                                    );
+                                  },
+                                )
+                              : const Icon(
+                                Icons.image_outlined,
+                                color: Colors.white70,
+                                size: 24,
+                              ),
+                    ),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      size: 16,
+                      color: Colors.white.withOpacity(0.5),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Flexible(
                   child: Text(
                     context.tr(data.title),
                     maxLines: 1,
@@ -840,7 +900,18 @@ class _LogoutBar extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.logout_rounded, color: Color(0xFFE05B4C)),
+            Image.asset(
+              'assets/icons/logout_icon.png',
+              width: 20,
+              height: 20,
+              errorBuilder: (_, __, ___) {
+                return const Icon(
+                  Icons.logout_rounded,
+                  color: Color(0xFFE05B4C),
+                  size: 20,
+                );
+              },
+            ),
             const SizedBox(width: 8),
             Text(
               context.tr('Log Out'),

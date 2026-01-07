@@ -5,6 +5,7 @@ import 'package:ayar_app/features/profile/controller/delivery_delegates_controll
 import 'package:ayar_app/features/profile/data/delivery_delegate_models.dart';
 import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/utils/url_helper.dart';
 import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
@@ -478,7 +479,7 @@ class _CivilIdPreview extends StatelessWidget {
                           )
                           : downloadUrl != null
                           ? Image.network(
-                            downloadUrl!,
+                            UrlHelper.buildFullUrl(downloadUrl),
                             fit: BoxFit.cover,
                             loadingBuilder: (context, child, loadingProgress) {
                               if (loadingProgress == null) return child;

@@ -8,10 +8,10 @@ import 'package:ayar_app/features/kyc/data/models/kyc_response_models.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
-import 'package:ayar_app/widgets/star_pattern_background.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 
 class VerificationStatusScreen extends ConsumerStatefulWidget {
@@ -95,23 +95,26 @@ class _VerificationStatusScreenState
     final status = statusState.status;
     final rawPhone = status?.phone ?? infoState.info?.phone ?? '';
     final normalizedPhone = _normalizePhone(rawPhone);
-    final phoneForKyc =
-        normalizedPhone.isNotEmpty ? normalizedPhone : rawPhone;
+    final phoneForKyc = normalizedPhone.isNotEmpty ? normalizedPhone : rawPhone;
 
     if (sessionLoading) {
       return ProfileSectionScaffold(
         title: 'Verification Status',
-        icon: Icons.verified_user_outlined,
+        iconAssetPath: 'assets/icons/verification_status.png',
         onRefresh: _refreshStatus,
-        child: const Center(child: CircularProgressIndicator(color: AyarTheme.gold)),
+        backgroundImagePath: 'assets/onboarding_screen_background.png',
+        child: const Center(
+          child: CircularProgressIndicator(color: AyarTheme.gold),
+        ),
       );
     }
 
     if (statusState.requiresAuth || !loggedIn) {
       return ProfileSectionScaffold(
         title: 'Verification Status',
-        icon: Icons.verified_user_outlined,
+        iconAssetPath: 'assets/icons/verification_status.png',
         onRefresh: _refreshStatus,
+        backgroundImagePath: 'assets/onboarding_screen_background.png',
         actions: [
           IconButton(
             onPressed: () => _promptLogin(context),
@@ -126,17 +129,21 @@ class _VerificationStatusScreenState
     if (statusState.loading && status == null) {
       return ProfileSectionScaffold(
         title: 'Verification Status',
-        icon: Icons.verified_user_outlined,
+        iconAssetPath: 'assets/icons/verification_status.png',
         onRefresh: _refreshStatus,
-        child: const Center(child: CircularProgressIndicator(color: AyarTheme.gold)),
+        backgroundImagePath: 'assets/onboarding_screen_background.png',
+        child: const Center(
+          child: CircularProgressIndicator(color: AyarTheme.gold),
+        ),
       );
     }
 
     if (statusState.error != null && status == null) {
       return ProfileSectionScaffold(
         title: 'Verification Status',
-        icon: Icons.verified_user_outlined,
+        iconAssetPath: 'assets/icons/verification_status.png',
         onRefresh: _refreshStatus,
+        backgroundImagePath: 'assets/onboarding_screen_background.png',
         child: _ErrorCard(message: statusState.error!, onRetry: _refreshStatus),
       );
     }
@@ -144,8 +151,9 @@ class _VerificationStatusScreenState
     if (status == null) {
       return ProfileSectionScaffold(
         title: 'Verification Status',
-        icon: Icons.verified_user_outlined,
+        iconAssetPath: 'assets/icons/verification_status.png',
         onRefresh: _refreshStatus,
+        backgroundImagePath: 'assets/onboarding_screen_background.png',
         child: _ErrorCard(
           message: 'Verification status unavailable',
           onRetry: _refreshStatus,
@@ -154,62 +162,66 @@ class _VerificationStatusScreenState
     }
 
     final phoneDisplay = rawPhone.isNotEmpty ? rawPhone : '+965 12345678';
-    final emailDisplay = infoState.info?.email?.isNotEmpty == true
-        ? infoState.info!.email!
-        : 'mhakimkwt@gmail.com';
+    final emailDisplay =
+        infoState.info?.email?.isNotEmpty == true
+            ? infoState.info!.email!
+            : 'mhakimkwt@gmail.com';
     final countryIso = countryState.selected.iso;
+
+    const backgroundPath = 'assets/onboarding_screen_background.png';
+    if (kDebugMode) {
+      print(
+        '[VerificationStatusScreen] Main content state - setting backgroundImagePath: $backgroundPath',
+      );
+    }
 
     return ProfileSectionScaffold(
       title: 'Verification Status',
-      icon: Icons.verified_user_outlined,
+      iconAssetPath: 'assets/icons/verification_status.png',
       onRefresh: _refreshStatus,
+      backgroundImagePath: backgroundPath,
       child: RefreshIndicator(
         onRefresh: _refreshStatus,
         color: AyarTheme.gold,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: StarPatternBackground(
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(
-                parent: BouncingScrollPhysics(),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-                child: Column(
-                  children: [
-                    // Tier Badge with curved gold line
-                    _TierBadge(status: status),
-                    const SizedBox(height: 80),
-                    // Phone verification section
-                    _PhoneVerificationItem(
-                      countryIso: countryIso,
-                      phoneNumber: phoneDisplay,
-                      verified: status.tier1Verified,
-                    ),
-                    const SizedBox(height: 48),
-                    // Email verification section
-                    _EmailVerificationItem(
-                      email: emailDisplay,
-                      verified: status.tier1Verified,
-                    ),
-                    const SizedBox(height: 80),
-                    // CTA Button
-                    SizedBox(
-                      width: double.infinity,
-                      child: AyarButton(
-                        label: _tierCtaLabel(status),
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(
-                            AppRouter.kyc,
-                            arguments: KycArguments(phoneNumber: phoneForKyc),
-                          );
-                        },
-                        loading: statusState.loading,
-                      ),
-                    ),
-                  ],
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
+            child: Column(
+              children: [
+                // Tier Badge with curved gold line
+                _TierBadge(status: status),
+                const SizedBox(height: 80),
+                // Phone verification section
+                _PhoneVerificationItem(
+                  countryIso: countryIso,
+                  phoneNumber: phoneDisplay,
+                  verified: status.tier1Verified,
                 ),
-              ),
+                const SizedBox(height: 48),
+                // Email verification section
+                _EmailVerificationItem(
+                  email: emailDisplay,
+                  verified: status.tier1Verified,
+                ),
+                const SizedBox(height: 80),
+                // CTA Button
+                SizedBox(
+                  width: double.infinity,
+                  child: AyarButton(
+                    label: _tierCtaLabel(status),
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(
+                        AppRouter.kyc,
+                        arguments: KycArguments(phoneNumber: phoneForKyc),
+                      );
+                    },
+                    loading: statusState.loading,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -249,11 +261,7 @@ class _LoginPrompt extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            AyarButton(
-              label: 'Login',
-              onPressed: onLogin,
-              expanded: false,
-            ),
+            AyarButton(label: 'Login', onPressed: onLogin, expanded: false),
           ],
         ),
       ),
@@ -319,9 +327,7 @@ class _TierBadge extends StatelessWidget {
         SizedBox(
           width: 140,
           height: 50,
-          child: CustomPaint(
-            painter: _GoldCurvePainter(),
-          ),
+          child: CustomPaint(painter: _GoldCurvePainter()),
         ),
         const SizedBox(height: 12),
         Text(
@@ -350,11 +356,12 @@ class _TierBadge extends StatelessWidget {
 class _GoldCurvePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AyarTheme.gold
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5
-      ..strokeCap = StrokeCap.round;
+    final paint =
+        Paint()
+          ..color = AyarTheme.gold
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.5
+          ..strokeCap = StrokeCap.round;
 
     final path = Path();
     final rect = Rect.fromCenter(
@@ -425,20 +432,13 @@ class _PhoneVerificationItem extends StatelessWidget {
             ),
             // Verification badge
             if (verified)
-              Positioned(
-                right: -10,
-                bottom: -6,
-                child: _VerificationBadge(),
-              ),
+              Positioned(right: -10, bottom: -6, child: _VerificationBadge()),
           ],
         ),
         const SizedBox(height: 20),
         Text(
           phoneNumber,
-          style: AyarTheme.body.copyWith(
-            color: Colors.white,
-            fontSize: 18,
-          ),
+          style: AyarTheme.body.copyWith(color: Colors.white, fontSize: 18),
         ),
       ],
     );
@@ -446,10 +446,7 @@ class _PhoneVerificationItem extends StatelessWidget {
 }
 
 class _EmailVerificationItem extends StatelessWidget {
-  const _EmailVerificationItem({
-    required this.email,
-    required this.verified,
-  });
+  const _EmailVerificationItem({required this.email, required this.verified});
 
   final String email;
   final bool verified;
@@ -463,27 +460,16 @@ class _EmailVerificationItem extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             // Email icon
-            Icon(
-              Icons.mail,
-              size: 56,
-              color: AyarTheme.gold,
-            ),
+            Icon(Icons.mail, size: 56, color: AyarTheme.gold),
             // Verification badge
             if (verified)
-              Positioned(
-                right: -10,
-                bottom: -6,
-                child: _VerificationBadge(),
-              ),
+              Positioned(right: -10, bottom: -6, child: _VerificationBadge()),
           ],
         ),
         const SizedBox(height: 20),
         Text(
           email,
-          style: AyarTheme.body.copyWith(
-            color: Colors.white,
-            fontSize: 18,
-          ),
+          style: AyarTheme.body.copyWith(color: Colors.white, fontSize: 18),
         ),
       ],
     );
@@ -499,10 +485,7 @@ class _VerificationBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AyarTheme.gold,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: const Color(0xFF2A2A2A),
-          width: 2.5,
-        ),
+        border: Border.all(color: const Color(0xFF2A2A2A), width: 2.5),
         boxShadow: [
           BoxShadow(
             color: AyarTheme.gold.withOpacity(0.4),
@@ -511,11 +494,7 @@ class _VerificationBadge extends StatelessWidget {
           ),
         ],
       ),
-      child: const Icon(
-        Icons.check,
-        size: 16,
-        color: Colors.black,
-      ),
+      child: const Icon(Icons.check, size: 16, color: Colors.black),
     );
   }
 }

@@ -5,9 +5,11 @@ import 'package:ayar_app/features/profile/controller/customer_info_controller.da
 import 'package:ayar_app/features/profile/data/customer_info_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/utils/url_helper.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,11 +47,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               showGoldGptIcon: false,
             ),
             // Simple app bar with only back button
-            _ProfileAppBar(
-              onEdit: info == null || infoState.requiresAuth || infoState.loading
-                  ? null
-                  : () => _openEditSheet(info),
-            ),
+            const _ProfileAppBar(),
             // Content
             Expanded(
               child: _buildContent(infoState, info, country),
@@ -146,18 +144,26 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           const SizedBox(height: 16),
           // Name
           Text(
-            resolvedInfo.fullName,
-            style: AyarTheme.title.copyWith(fontSize: 22),
+            _capitalizeWords(resolvedInfo.fullName),
+            style: TextStyle(
+              fontFamily: AyarTheme.primaryFontFamily,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
           // Verification Status
           Text(
             resolvedInfo.verificationLabel,
-            style: AyarTheme.body.copyWith(
+            style: TextStyle(
+              fontFamily: AyarTheme.primaryFontFamily,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
               color: AyarTheme.gold,
-              fontSize: 15,
             ),
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
           // Dotted Divider
@@ -218,9 +224,12 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
             alignment: Alignment.centerLeft,
             child: Text(
               'Civil ID',
-              style: AyarTheme.body.copyWith(
+              style: TextStyle(
+                fontFamily: AyarTheme.primaryFontFamily,
+                fontSize: 20,
+                fontWeight: FontWeight.w400,
                 color: Colors.white70,
-                fontSize: 14,
+                height: 1.0, // line-height: 20px / font-size: 20px = 1.0
               ),
             ),
           ),
@@ -236,30 +245,12 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     );
   }
 
-  Future<void> _openEditSheet(CustomerInfo info) async {
-    final result = await showModalBottomSheet<CustomerInfoUpdateRequest?>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          ),
-          child: _EditProfileSheet(info: info),
-        );
-      },
-    );
-    if (!mounted || result == null) return;
-    final error = await ref
-        .read(customerInfoControllerProvider.notifier)
-        .update(result);
-    if (!mounted) return;
-    if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(error),
-      ));
-    }
+  String _capitalizeWords(String text) {
+    if (text.isEmpty) return text;
+    return text.split(' ').map((word) {
+      if (word.isEmpty) return word;
+      return word[0].toUpperCase() + word.substring(1).toLowerCase();
+    }).join(' ');
   }
 
   Widget _buildCountryFlag(String iso) {
@@ -315,9 +306,7 @@ String _isoToFlagEmoji(String iso) {
 }
 
 class _ProfileAppBar extends StatelessWidget {
-  const _ProfileAppBar({this.onEdit});
-
-  final VoidCallback? onEdit;
+  const _ProfileAppBar();
 
   @override
   Widget build(BuildContext context) {
@@ -342,14 +331,6 @@ class _ProfileAppBar extends StatelessWidget {
               ),
             ),
           ),
-          const Spacer(),
-          // Edit button (optional)
-          if (onEdit != null)
-            IconButton(
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit, color: AyarTheme.gold),
-              tooltip: 'Edit profile',
-            ),
         ],
       ),
     );
@@ -411,6 +392,16 @@ class _CivilIdPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasImage = civilIdUrl != null && civilIdUrl!.isNotEmpty;
+    
+    // Debug logging
+    if (kDebugMode) {
+      debugPrint('[CivilIdPreview] civilIdUrl: $civilIdUrl');
+      debugPrint('[CivilIdPreview] hasImage: $hasImage');
+      if (civilIdUrl != null && civilIdUrl!.isNotEmpty) {
+        final fullUrl = UrlHelper.buildFullUrl(civilIdUrl);
+        debugPrint('[CivilIdPreview] fullUrl: $fullUrl');
+      }
+    }
 
     return Container(
       height: 200,
@@ -428,7 +419,7 @@ class _CivilIdPreview extends StatelessWidget {
                 children: [
                   // Civil ID Image
                   Image.network(
-                    civilIdUrl!,
+                    UrlHelper.buildFullUrl(civilIdUrl),
                     fit: BoxFit.cover,
                     loadingBuilder: (context, child, loadingProgress) {
                       if (loadingProgress == null) return child;
@@ -560,9 +551,12 @@ class _ProfileField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AyarTheme.body.copyWith(
+          style: TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontSize: 20,
+            fontWeight: FontWeight.w400,
             color: Colors.white70,
-            fontSize: 14,
+            height: 1.0, // line-height: 20px / font-size: 20px = 1.0
           ),
         ),
         const SizedBox(height: 10),

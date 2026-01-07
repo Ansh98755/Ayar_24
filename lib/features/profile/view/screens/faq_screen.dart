@@ -32,7 +32,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
 
     return ProfileSectionScaffold(
       title: 'FAQs',
-      icon: Icons.question_answer_outlined,
+      iconAssetPath: 'assets/icons/profile/FAQ.png',
       onRefresh: _reload,
       child: RefreshIndicator(
         color: AyarTheme.gold,

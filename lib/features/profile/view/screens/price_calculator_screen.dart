@@ -117,7 +117,7 @@ class _PriceCalculatorScreenState extends ConsumerState<PriceCalculatorScreen> {
 
     return ProfileSectionScaffold(
       title: 'Price Calculator',
-      icon: Icons.calculate_outlined, // This icon will be handled by the specialized header logic we just saw, but we are effectively overriding the header content now.
+      iconAssetPath: 'assets/icons/profile/price+calculator.png',
       actions: [
         _PerOunceAction(
           value: perOunce,
@@ -287,7 +287,7 @@ class _MetalToggle extends StatelessWidget {
             label: 'Gold Prices',
             selected: isGold,
             onTap: () => onChanged(true),
-            assetPath: 'assets/icons/gold_prices_icon.png',
+            assetPath: 'assets/icons/price_calculator_gold.png',
           ),
         ),
         const SizedBox(width: 12),
@@ -296,7 +296,7 @@ class _MetalToggle extends StatelessWidget {
             label: 'Silver Prices',
             selected: !isGold,
             onTap: () => onChanged(false),
-            assetPath: 'assets/icons/silver_prices_icon.png',
+            assetPath: 'assets/icons/price_calculator_silver.png',
           ),
         ),
       ],
@@ -474,7 +474,7 @@ class _PriceTile extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _PriceRow(label: 'Buy Price', value: price.buy),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           _PriceRow(label: 'Sell Price', value: price.sell),
         ],
       ),
@@ -502,13 +502,13 @@ class _PriceRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AyarTheme.hint.copyWith(
+            style: AyarTheme.body.copyWith(
               fontSize: 16,
-              fontWeight: FontWeight.w400,
-              color: const Color(0xFF9C9C9C),
-              height: 18 / 16,
+              fontWeight: FontWeight.w500,
+              color: Colors.white.withOpacity(0.7),
             ),
           ),
+          const SizedBox(width: 10),
           Flexible(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -520,15 +520,14 @@ class _PriceRow extends StatelessWidget {
                       '${value.toStringAsFixed(3)} KD',
                       translate: false,
                       style: AyarTheme.body.copyWith(
-                        color: const Color(0xFFFBE896),
+                        fontSize: 22,
                         fontWeight: FontWeight.w700,
-                        fontSize: 20,
-                        height: 18 / 20,
+                        color: AyarTheme.gold,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 2),
                 const PriceTrendIcon(up: true, size: 16),
               ],
             ),

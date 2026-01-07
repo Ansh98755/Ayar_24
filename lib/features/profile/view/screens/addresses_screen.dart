@@ -33,9 +33,9 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
     final saving = addressState.saving;
     final items = addressState.items;
 
-    return ProfileSectionScaffold(
-      title: 'Addresses',
-      icon: Icons.location_on_outlined,
+      return ProfileSectionScaffold(
+        title: 'Addresses',
+        iconAssetPath: 'assets/icons/profile/addresses.png',
       actions: [
         Tooltip(
           message: 'Add Address',

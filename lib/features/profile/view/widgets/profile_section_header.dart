@@ -4,12 +4,14 @@ import 'package:ayar_app/ui/ayar_material.dart';
 class ProfileSectionHeader extends StatelessWidget {
   const ProfileSectionHeader({
     super.key,
-    required this.icon,
+    this.icon,
+    this.iconAssetPath,
     required this.title,
     this.actions = const <Widget>[],
-  });
+  }) : assert(icon != null || iconAssetPath != null, 'Either icon or iconAssetPath must be provided');
 
-  final IconData icon;
+  final IconData? icon;
+  final String? iconAssetPath;
   final String title;
   final List<Widget> actions;
 
@@ -29,25 +31,42 @@ class ProfileSectionHeader extends StatelessWidget {
             size: 40,
             iconSize: 28,
           ),
-          const SizedBox(width: 12),
-          // Section icon
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-            ),
-            child: Icon(icon, color: Colors.white70, size: 24),
-          ),
-          const SizedBox(width: 8),
-          // Title text
-          Text(
-            title,
-            style: AyarTheme.title.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
+          const Spacer(),
+          // Section icon and title grouped together and centered
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Section icon (asset image or icon) - standardized size
+              if (iconAssetPath != null)
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: Image.asset(
+                    iconAssetPath!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                )
+              else if (icon != null)
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: Icon(icon, color: Colors.white70, size: 24),
+                ),
+              const SizedBox(width: 10),
+              // Title text with updated typography
+              Text(
+                title,
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800, // Extra Bold
+                  color: Colors.white,
+                  height: 34 / 28, // line-height: 34px / font-size: 28px
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
           const Spacer(),
           // Action buttons

@@ -55,7 +55,7 @@ class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
     if (!loggedIn) {
       return ProfileSectionScaffold(
         title: 'My Bank Accounts',
-        icon: Icons.credit_card_outlined,
+        iconAssetPath: 'assets/icons/profile/mybank_accounts.png',
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -97,7 +97,7 @@ class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
 
     return ProfileSectionScaffold(
       title: 'My Bank Accounts',
-      icon: Icons.credit_card_outlined,
+      iconAssetPath: 'assets/icons/profile/mybank_accounts.png',
       actions: [
         ProfileCircleButton(
           icon: Icons.add_card,

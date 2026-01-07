@@ -85,7 +85,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
   Widget build(BuildContext context) {
     return ProfileSectionScaffold(
       title: 'Devices',
-      icon: Icons.desktop_mac_outlined,
+      iconAssetPath: 'assets/icons/devices.png',
       child: _devices.isEmpty
           ? _DevicesEmptyState()
           : ListView.separated(

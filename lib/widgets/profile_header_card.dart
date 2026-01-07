@@ -9,6 +9,9 @@ class ProfileHeaderCard extends StatelessWidget {
     this.badges = const [],
     this.avatarUrl,
     this.trailing,
+    this.tier1Verified = false,
+    this.tier2Verified = false,
+    this.tier3Approved = false,
   });
 
   final String name;
@@ -16,6 +19,9 @@ class ProfileHeaderCard extends StatelessWidget {
   final List<String> badges;
   final String? avatarUrl;
   final Widget? trailing;
+  final bool tier1Verified;
+  final bool tier2Verified;
+  final bool tier3Approved;
 
   @override
   Widget build(BuildContext context) {
@@ -47,13 +53,28 @@ class ProfileHeaderCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // User Name with 28px font size
                 Text(
                   name,
-                  style: AyarTheme.title.copyWith(fontSize: 18),
+                  style: TextStyle(
+                    fontFamily: AyarTheme.primaryFontFamily,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                // Verification Status with Icons
+                if (tier1Verified || tier2Verified || tier3Approved) ...[
+                  const SizedBox(height: 8),
+                  _VerificationStatus(
+                    tier1Verified: tier1Verified,
+                    tier2Verified: tier2Verified,
+                    tier3Approved: tier3Approved,
+                  ),
+                ],
+                if (subtitle != null && subtitle!.isNotEmpty && !tier1Verified && !tier2Verified && !tier3Approved) ...[
                   const SizedBox(height: 6),
                   Text(
                     subtitle!,
@@ -83,6 +104,72 @@ class ProfileHeaderCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _VerificationStatus extends StatelessWidget {
+  const _VerificationStatus({
+    required this.tier1Verified,
+    required this.tier2Verified,
+    required this.tier3Approved,
+  });
+
+  final bool tier1Verified;
+  final bool tier2Verified;
+  final bool tier3Approved;
+
+  String get _verificationText {
+    if (tier3Approved) return 'Tier 3 Verified';
+    if (tier2Verified) return 'Tier 2 Verified';
+    if (tier1Verified) return 'Tier 1 Verified';
+    return '';
+  }
+
+  List<String> get _tierIcons {
+    final icons = <String>[];
+    if (tier1Verified) icons.add('assets/icons/tier1.png');
+    if (tier2Verified) icons.add('assets/icons/tier2.png');
+    if (tier3Approved) icons.add('assets/icons/tier3.png');
+    return icons;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final icons = _tierIcons;
+    if (icons.isEmpty) return const SizedBox.shrink();
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        // Verification Text
+        Text(
+          _verificationText,
+          style: TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        // Tier Icons
+        if (icons.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          ...icons.map((iconPath) => Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Image.asset(
+                  iconPath,
+                  width: 24,
+                  height: 24,
+                  errorBuilder: (_, __, ___) => const SizedBox(
+                    width: 24,
+                    height: 24,
+                  ),
+                ),
+              )),
+        ],
+      ],
     );
   }
 }

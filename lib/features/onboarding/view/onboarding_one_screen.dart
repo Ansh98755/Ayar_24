@@ -4,6 +4,7 @@ import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter/foundation.dart';
 
 class OnboardingOneScreen extends StatelessWidget {
   const OnboardingOneScreen({super.key});
@@ -15,17 +16,93 @@ class OnboardingOneScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AyarTheme.charcoal,
-      body: SafeArea(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF302E2E), Color(0xFF201E1E)],
+      backgroundColor: AyarTheme.charcoal, // Always charcoal to match other screens
+      body: Stack(
+        children: [
+          // Background image covering full screen width and height (from SafeArea start)
+          SafeArea(
+            child: Builder(
+              builder: (context) {
+                final screenWidth = MediaQuery.of(context).size.width;
+                final screenHeight = MediaQuery.of(context).size.height;
+                final safeAreaTop = MediaQuery.of(context).padding.top;
+                
+                if (kDebugMode) {
+                  print('[OnboardingOneScreen] Rendering background image');
+                  print('[OnboardingOneScreen] Screen size: ${screenWidth}x${screenHeight}, SafeArea top: $safeAreaTop');
+                }
+                
+                return Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Stack(
+                    children: [
+                      SizedBox(
+                        width: screenWidth,
+                        height: screenHeight - safeAreaTop,
+                        child: Image.asset(
+                          'assets/onboarding_screen_background.png',
+                          fit: BoxFit.cover,
+                          width: screenWidth,
+                          height: screenHeight - safeAreaTop,
+                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                            if (kDebugMode) {
+                              if (wasSynchronouslyLoaded) {
+                                print('[OnboardingOneScreen] Image loaded synchronously');
+                              } else if (frame != null) {
+                                print('[OnboardingOneScreen] Image frame loaded successfully');
+                              } else {
+                                print('[OnboardingOneScreen] Image frame is null (still loading)');
+                              }
+                            }
+                            if (frame == null && !wasSynchronouslyLoaded) {
+                              return Container(
+                                color: AyarTheme.charcoal.withOpacity(0.5),
+                                child: Center(
+                                  child: CircularProgressIndicator(color: AyarTheme.gold),
+                                ),
+                              );
+                            }
+                            return child;
+                          },
+                          errorBuilder: (context, error, stackTrace) {
+                            if (kDebugMode) {
+                              print('[OnboardingOneScreen] ERROR loading image: $error');
+                            }
+                            return Container(
+                              color: AyarTheme.charcoal,
+                            );
+                          },
+                        ),
+                      ),
+                      // Semi-transparent overlay to improve readability
+                      Positioned.fill(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                AyarTheme.charcoal.withOpacity(0.3),
+                                AyarTheme.charcoal.withOpacity(0.5),
+                                AyarTheme.charcoal.withOpacity(0.7),
+                              ],
+                              stops: const [0.0, 0.5, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
-          child: LayoutBuilder(
+          // Content above background
+          SafeArea(
+            child: LayoutBuilder(
             builder: (context, constraints) {
               final minWidth = math.min(340.0, constraints.maxWidth);
               final maxWidth = math.min(620.0, constraints.maxWidth);
@@ -112,7 +189,8 @@ class OnboardingOneScreen extends StatelessWidget {
               );
             },
           ),
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -146,7 +146,7 @@ class SecurityScreen extends ConsumerWidget {
 
     return ProfileSectionScaffold(
       title: 'Security',
-      icon: Icons.lock_outline,
+      iconAssetPath: 'assets/icons/profile/security.png',
       child: settings.isLoading
           ? const Center(
               child: CircularProgressIndicator(color: AyarTheme.gold))

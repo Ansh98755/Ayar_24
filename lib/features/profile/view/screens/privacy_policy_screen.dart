@@ -10,7 +10,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSectionScaffold(
       title: 'Privacy Policy',
-      icon: Icons.privacy_tip_outlined,
+      iconAssetPath: 'assets/icons/profile/privacy_policy.png',
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 32),

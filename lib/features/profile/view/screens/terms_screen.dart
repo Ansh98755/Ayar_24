@@ -10,7 +10,7 @@ class TermsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSectionScaffold(
       title: 'Terms & Conditions',
-      icon: Icons.description_outlined,
+      iconAssetPath: 'assets/icons/profile/termsconditions.png',
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 32),
