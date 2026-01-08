@@ -181,14 +181,6 @@ class _GoldGptBottomSheetState extends ConsumerState<GoldGptBottomSheet> {
     _handleSend(action.prompt);
   }
 
-  void _showChatHistory(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _ChatHistorySheet(),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(goldGptControllerProvider);
@@ -235,19 +227,6 @@ class _GoldGptBottomSheetState extends ConsumerState<GoldGptBottomSheet> {
                   ],
                 ),
                 const Spacer(),
-                IconButton(
-                  onPressed: () {
-                    ref.read(goldGptControllerProvider.notifier).clearChat();
-                    setState(() => _showActions = true);
-                  },
-                  icon: const Icon(Icons.add_comment, color: Colors.white70),
-                  tooltip: 'New Chat',
-                ),
-                IconButton(
-                  onPressed: () => _showChatHistory(context),
-                  icon: const Icon(Icons.history, color: Colors.white70),
-                  tooltip: 'Chat History',
-                ),
                 IconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                   icon: const Icon(Icons.close, color: Colors.white70),
@@ -1092,130 +1071,4 @@ const List<_QuickAction> _quickActions = [
     'Show me trending gold products from Ayar.',
   ),
 ];
-
-class _ChatHistorySheet extends ConsumerWidget {
-  const _ChatHistorySheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(goldGptControllerProvider);
-    final controller = ref.read(goldGptControllerProvider.notifier);
-
-    // Load history on first build
-    if (!state.loadingHistory && state.chatHistory.isEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        controller.loadChatHistory();
-      });
-    }
-
-    return Container(
-      constraints: const BoxConstraints(maxHeight: 500),
-      decoration: BoxDecoration(
-        color: AyarTheme.charcoal,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                Text(
-                  'Chat History',
-                  style: AyarTheme.title.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Spacer(),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close, color: Colors.white70),
-                ),
-              ],
-            ),
-          ),
-          if (state.loadingHistory)
-            const Padding(
-              padding: EdgeInsets.all(40),
-              child: CircularProgressIndicator(color: AyarTheme.gold),
-            )
-          else if (state.chatHistory.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(40),
-              child: Text(
-                'No chat history found',
-                style: AyarTheme.body.copyWith(color: Colors.white54),
-              ),
-            )
-          else
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: state.chatHistory.length,
-                padding: const EdgeInsets.only(bottom: 20),
-                itemBuilder: (context, index) {
-                  final session = state.chatHistory[index];
-                  // Check if session ID is valid
-                  final isValidSession = session.sessionId.isNotEmpty &&
-                      session.sessionId.toLowerCase() != 'null';
-                  
-                  return ListTile(
-                    leading: const Icon(Icons.chat_bubble_outline,
-                        color: AyarTheme.gold),
-                    title: Text(
-                      session.title ?? 'Chat Session',
-                      style: AyarTheme.body.copyWith(
-                        color: isValidSession ? Colors.white : Colors.white54,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: session.timestamp != null
-                        ? Text(
-                            _formatTimestamp(session.timestamp!),
-                            style: AyarTheme.hint.copyWith(
-                              color: Colors.white54,
-                            ),
-                          )
-                        : null,
-                    enabled: isValidSession,
-                    onTap: isValidSession
-                        ? () {
-                            Navigator.of(context).pop();
-                            controller.loadChatSession(session.sessionId);
-                          }
-                        : null,
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  String _formatTimestamp(String timestamp) {
-    try {
-      final date = DateTime.parse(timestamp);
-      final now = DateTime.now();
-      final difference = now.difference(date);
-
-      if (difference.inDays == 0) {
-        if (difference.inHours == 0) {
-          return '${difference.inMinutes} minutes ago';
-        }
-        return '${difference.inHours} hours ago';
-      } else if (difference.inDays == 1) {
-        return 'Yesterday';
-      } else if (difference.inDays < 7) {
-        return '${difference.inDays} days ago';
-      } else {
-        return '${date.day}/${date.month}/${date.year}';
-      }
-    } catch (e) {
-      return timestamp;
-    }
-  }
-}
 

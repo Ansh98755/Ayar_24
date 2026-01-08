@@ -2,12 +2,15 @@ import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/cart_models.dart';
 import 'package:ayar_app/features/collection/view/screens/checkout_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
+import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/ui/ayar_material.dart' hide Text;
 import 'package:ayar_app/utils/currency_formatter.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
@@ -21,8 +24,96 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => ref.read(cartControllerProvider).ensureLoaded(),
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(cartControllerProvider).ensureLoaded();
+      // Ensure customer info is loaded for verification check
+      ref.read(customerInfoControllerProvider.notifier).load();
+    });
+  }
+
+  Future<void> _showVerificationRequiredDialog() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: AyarTheme.charcoal,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            'Verification Required',
+            style: AyarTheme.title.copyWith(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'To proceed with checkout, you need to complete Tier 1 and Tier 2 verification.',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white70,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Please complete your verification in the Profile section to continue.',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white70,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(
+                'OK',
+                style: AyarTheme.body.copyWith(
+                  color: AyarTheme.gold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  bool _isUserVerified() {
+    final customerInfo = ref.read(customerInfoControllerProvider).info;
+    if (customerInfo == null) return false;
+    return customerInfo.tier1Verified && customerInfo.tier2Verified;
+  }
+
+  void _handleCheckout() {
+    // Check if user is logged in
+    final session = ref.read(appSessionControllerProvider);
+    if (session.valueOrNull?.loggedIn != true) {
+      showApiErrorDialog(
+        context,
+        message: 'Please login to proceed with checkout.',
+      );
+      return;
+    }
+
+    // Check verification status
+    if (!_isUserVerified()) {
+      _showVerificationRequiredDialog();
+      return;
+    }
+
+    // Proceed to checkout
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const CheckoutScreen()),
     );
   }
 
@@ -147,12 +238,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             padding: EdgeInsets.zero, // No extra padding, CollectionSectionScaffold provides 20px
             child: AyarButton(
               label: 'Complete Order >>>',
-              onPressed:
-                  cart.isEmpty
-                      ? null
-                      : () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const CheckoutScreen()),
-                      ),
+              onPressed: cart.isEmpty ? null : _handleCheckout,
               loading: isUpdating,
             ),
           ),

@@ -10,6 +10,7 @@ export 'privacy_policy_screen.dart';
 export 'language_screen.dart';
 export 'my_profile_screen.dart';
 export 'order_history_screen.dart';
+export 'order_details_screen.dart';
 export 'price_calculator_screen.dart';
 export 'security_screen.dart';
 export 'verification_status_screen.dart';

@@ -102,4 +102,9 @@ class ApiEndpoints {
   static const String goldGptChatHistory = '/api/chat/history';
   static String goldGptChatSession(String sessionId) =>
       '/api/chat/session/$sessionId';
+
+  // Order
+  static const String getCustomerOrders = '/api/app/Order/GetCustomerOrders';
+  static String getOrderDetails(int orderId) =>
+      '/api/app/Order/GetOrderDetails/$orderId';
 }

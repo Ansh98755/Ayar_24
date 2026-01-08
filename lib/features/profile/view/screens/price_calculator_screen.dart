@@ -344,8 +344,8 @@ class _ToggleButton extends StatelessWidget {
                 width: 22,
                 height: 22,
                 fit: BoxFit.contain,
-                color: selected ? AyarTheme.charcoal : AyarTheme.gold,
-                colorBlendMode: BlendMode.srcIn,
+                // Remove color tinting to preserve original icon colors
+                // Icons will display in their natural gold/silver colors
               ),
               const SizedBox(width: 8),
               Text(

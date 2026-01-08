@@ -4,13 +4,15 @@ import 'package:ayar_app/features/vault/view/dialogs/buy_metal_dialog.dart';
 import 'package:ayar_app/features/vault/view/dialogs/sell_metal_dialog.dart';
 import 'package:ayar_app/features/vault/view/widgets/vault_section_scaffold.dart';
 import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
+import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
 import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/theme/ayar_tokens.dart';
-import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/ui/ayar_material.dart' hide Text;
 import 'package:ayar_app/utils/currency_formatter.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SilverWalletScreen extends ConsumerStatefulWidget {
@@ -98,6 +100,68 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
     );
   }
 
+  bool _isTier3Verified() {
+    final customerInfo = ref.read(customerInfoControllerProvider).info;
+    return customerInfo?.tier3Approved ?? false;
+  }
+
+  Future<void> _showTier3VerificationDialog() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: AyarTheme.charcoal,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            'Tier 3 Verification Required',
+            style: AyarTheme.title.copyWith(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'To buy or sell gold/silver in the vault, you need to complete Tier 3 verification.',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white70,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Please complete your Tier 3 verification in the Profile section to continue.',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white70,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(
+                'OK',
+                style: AyarTheme.body.copyWith(
+                  color: AyarTheme.gold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _onBuyTap({
     required double weight,
     required double buyPricePerGram,
@@ -107,6 +171,13 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
       _showValidationError('Please enter weight to buy');
       return;
     }
+
+    // Check Tier3 verification
+    if (!_isTier3Verified()) {
+      _showTier3VerificationDialog();
+      return;
+    }
+
     final totalAmount = weight * buyPricePerGram;
     BuyMetalDialog.show(
       context,
@@ -138,6 +209,13 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
       );
       return;
     }
+
+    // Check Tier3 verification
+    if (!_isTier3Verified()) {
+      _showTier3VerificationDialog();
+      return;
+    }
+
     final totalAmount = weight * sellPricePerGram;
     SellMetalDialog.show(
       context,
@@ -147,6 +225,10 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
       weight: weight,
       totalAmount: totalAmount,
       availableBalance: availableBalance,
+      onSellSuccess: () {
+        // Clear the weight input field after successful sell
+        _weightController.clear();
+      },
     );
   }
 

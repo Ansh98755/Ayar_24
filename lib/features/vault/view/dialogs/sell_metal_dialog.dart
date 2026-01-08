@@ -17,6 +17,7 @@ class SellMetalDialog extends ConsumerStatefulWidget {
     required this.weight,
     required this.totalAmount,
     this.availableBalance,
+    this.onSellSuccess,
   });
 
   final String metalType; // 'Gold' or 'Silver'
@@ -25,6 +26,7 @@ class SellMetalDialog extends ConsumerStatefulWidget {
   final double weight;
   final double totalAmount;
   final double? availableBalance;
+  final VoidCallback? onSellSuccess;
 
   static Future<void> show(
     BuildContext context, {
@@ -34,6 +36,7 @@ class SellMetalDialog extends ConsumerStatefulWidget {
     required double weight,
     required double totalAmount,
     double? availableBalance,
+    VoidCallback? onSellSuccess,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -46,6 +49,7 @@ class SellMetalDialog extends ConsumerStatefulWidget {
         weight: weight,
         totalAmount: totalAmount,
         availableBalance: availableBalance,
+        onSellSuccess: onSellSuccess,
       ),
     );
   }
@@ -132,6 +136,10 @@ class _SellMetalDialogState extends ConsumerState<SellMetalDialog> {
           );
           // Refresh vault data
           ref.read(vaultControllerProvider.notifier).load(force: true);
+          // Clear input fields if callback provided
+          if (widget.onSellSuccess != null) {
+            widget.onSellSuccess!();
+          }
         } else {
           showApiErrorDialog(
             context,
@@ -192,66 +200,6 @@ class _SellMetalDialogState extends ConsumerState<SellMetalDialog> {
                   style: AyarTheme.body.copyWith(color: Colors.white70),
                 ),
               ],
-              const SizedBox(height: 24),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2F2C31),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Weight:',
-                          style: AyarTheme.body.copyWith(color: Colors.white70),
-                        ),
-                        Text(
-                          '${widget.weight.toStringAsFixed(3)} gm',
-                          style: AyarTheme.body.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Price per gram:',
-                          style: AyarTheme.body.copyWith(color: Colors.white70),
-                        ),
-                        Text(
-                          widget.sellPriceFormatted,
-                          style: AyarTheme.body.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ],
-                    ),
-                    const Divider(color: Colors.white24, height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'You will receive:',
-                          style: AyarTheme.body.copyWith(
-                            color: Colors.white70,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          '${widget.totalAmount.toStringAsFixed(3)} KD',
-                          style: AyarTheme.title.copyWith(
-                            fontSize: 18,
-                            color: AyarTheme.gold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,

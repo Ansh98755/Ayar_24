@@ -48,9 +48,21 @@ class CollectionTab extends ConsumerWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Divider(
-                            color: Colors.white.withOpacity(0.25),
-                            thickness: 1,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              return Align(
+                                alignment: Alignment.centerRight,
+                                child: SizedBox(
+                                  width: constraints.maxWidth,
+                                  child: Image.asset(
+                                    'assets/icons/collection_left_icon.png',
+                                    height: 20,
+                                    fit: BoxFit.fitWidth,
+                                    alignment: Alignment.centerRight,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -64,9 +76,21 @@ class CollectionTab extends ConsumerWidget {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Divider(
-                            color: Colors.white.withOpacity(0.25),
-                            thickness: 1,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              return Align(
+                                alignment: Alignment.centerLeft,
+                                child: SizedBox(
+                                  width: constraints.maxWidth,
+                                  child: Image.asset(
+                                    'assets/icons/collection_right_icon.png',
+                                    height: 20,
+                                    fit: BoxFit.fitWidth,
+                                    alignment: Alignment.centerLeft,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(width: 12),

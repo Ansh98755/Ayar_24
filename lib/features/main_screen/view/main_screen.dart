@@ -16,7 +16,6 @@ class MainScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final index = ref.watch(mainNavigationControllerProvider);
-    final direction = Directionality.of(context);
     final notifier = ref.read(mainNavigationControllerProvider.notifier);
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
@@ -35,7 +34,7 @@ class MainScreen extends ConsumerWidget {
                 children: List.generate(_navItems.length, (i) {
                   final item = _navItems[i];
                   final active = i == index;
-                  final color = active ? AyarTheme.gold : AyarTheme.textSecondary;
+                  const iconSize = 24.0;
                   return Expanded(
                     child: Semantics(
                       selected: active,
@@ -47,10 +46,11 @@ class MainScreen extends ConsumerWidget {
                         splashColor: Colors.transparent,
                         highlightColor: Colors.transparent,
                         child: Center(
-                          child: Icon(
-                            item.iconFor(direction),
-                            color: color,
-                            size: active ? 32 : 28,
+                          child: Image.asset(
+                            active ? item.activeAssetPath : item.inactiveAssetPath,
+                            width: iconSize,
+                            height: iconSize,
+                            fit: BoxFit.contain,
                           ),
                         ),
                       ),
@@ -67,17 +67,16 @@ class MainScreen extends ConsumerWidget {
 }
 
 class _NavItem {
-  const _NavItem(this.icon, this.label);
+  const _NavItem(this.activeAssetPath, this.inactiveAssetPath, this.label);
 
-  final IconData icon;
+  final String activeAssetPath;
+  final String inactiveAssetPath;
   final String label;
-
-  IconData iconFor(TextDirection direction) => icon;
 }
 
 const _navItems = [
-  _NavItem(Icons.home_filled, 'Home'),
-  _NavItem(Icons.shopping_cart_outlined, 'Collection'),
-  _NavItem(Icons.lock_outline, 'Vault'),
-  _NavItem(Icons.person_outline, 'Me'),
+  _NavItem('assets/icons/active_home.png', 'assets/icons/home.png', 'Home'),
+  _NavItem('assets/icons/active_cart.png', 'assets/icons/cart.png', 'Collection'),
+  _NavItem('assets/icons/active_vault.png', 'assets/icons/vault.png', 'Vault'),
+  _NavItem('assets/icons/active_profile.png', 'assets/icons/profile.png', 'Me'),
 ];

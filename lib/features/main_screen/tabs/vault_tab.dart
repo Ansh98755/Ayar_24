@@ -454,9 +454,10 @@ class _PreciousCard extends StatelessWidget {
               _VaultActionCircle(
                 label: actionLabel,
                 iconAsset: actionIconAsset,
-                iconColor: AyarTheme.charcoal,
+                // iconColor omitted to preserve original icon colors (no tinting)
                 circleBackground: Colors.white.withOpacity(0.9),
                 size: 40,
+                onTap: onDetails, // Make icon clickable to open wallet screen
                 labelStyle: AyarTheme.hint.copyWith(
                   color: labelColor ?? Colors.white70,
                   fontSize: 11,
@@ -572,50 +573,66 @@ class _VaultActionCircle extends StatelessWidget {
     required this.label,
     this.icon,
     this.iconAsset,
-    this.iconColor = AyarTheme.gold,
+    this.iconColor,
     this.circleBackground,
     this.borderColor,
     this.size = 52,
     this.labelStyle,
+    this.onTap,
   });
 
   final String label;
   final IconData? icon;
   final String? iconAsset;
-  final Color iconColor;
+  final Color? iconColor;
   final Color? circleBackground;
   final Color? borderColor;
   final double size;
   final TextStyle? labelStyle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final circle = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: circleBackground ?? Colors.white.withOpacity(0.15),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: borderColor ?? Colors.white.withOpacity(0.2),
+          width: 1.5,
+        ),
+      ),
+      child: Center(
+        child:
+            iconAsset != null
+                ? (iconColor != null
+                    ? Image.asset(
+                        iconAsset!,
+                        width: 20,
+                        height: 20,
+                        color: iconColor,
+                      )
+                    : Image.asset(
+                        iconAsset!,
+                        width: 20,
+                        height: 20,
+                        // No color parameter to preserve original icon colors
+                      ))
+                : Icon(icon ?? Icons.payment, color: iconColor ?? AyarTheme.gold, size: 18),
+      ),
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: circleBackground ?? Colors.white.withOpacity(0.15),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: borderColor ?? Colors.white.withOpacity(0.2),
-              width: 1.5,
-            ),
-          ),
-          child: Center(
-            child:
-                iconAsset != null
-                    ? Image.asset(
-                      iconAsset!,
-                      width: 20,
-                      height: 20,
-                      color: iconColor,
-                    )
-                    : Icon(icon ?? Icons.payment, color: iconColor, size: 18),
-          ),
-        ),
+        onTap != null
+            ? GestureDetector(
+                onTap: onTap,
+                child: circle,
+              )
+            : circle,
         const SizedBox(height: 6),
         Text(
           label,

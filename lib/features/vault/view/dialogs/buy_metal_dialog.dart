@@ -126,23 +126,130 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
     return OtpInputDialog.show(context);
   }
 
-  IconData _getPaymentIcon(String? paymentMethod) {
-    if (paymentMethod == null) return Icons.payment;
-    final method = paymentMethod.toLowerCase();
-    if (method.contains('card') ||
-        method.contains('credit') ||
-        method.contains('debit')) {
-      return Icons.credit_card;
-    } else if (method.contains('wallet')) {
-      return Icons.account_balance_wallet;
-    } else if (method.contains('bank') || method.contains('transfer')) {
-      return Icons.account_balance;
-    } else if (method.contains('cash')) {
-      return Icons.money;
-    } else if (method.contains('knet') || method.contains('k-net')) {
-      return Icons.payment;
-    }
-    return Icons.payment;
+  Widget _buildPaymentOptionCard({
+    required String title,
+    required bool isSelected,
+    required VoidCallback onTap,
+    required bool showLogo,
+    String? balance,
+    bool isInsufficient = false,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2F2C31),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.1),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            // Radio Button
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white70,
+                  width: 1.5,
+                ),
+              ),
+              child: isSelected
+                  ? Center(
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: const BoxDecoration(
+                          color: AyarTheme.gold,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(width: 12),
+            // Logo placeholder (for K-NET)
+            if (showLogo) ...[
+              Container(
+                width: 60,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Center(
+                  child: Text(
+                    'K-NET',
+                    style: AyarTheme.body.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            // Title and Balance
+            Expanded(
+              child: title.toLowerCase().contains('wallet') || balance != null
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: AyarTheme.body.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                          ),
+                        ),
+                        if (balance != null)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                balance,
+                                style: AyarTheme.body.copyWith(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                isInsufficient
+                                    ? 'Insufficient Funds'
+                                    : 'Available Funds',
+                                style: AyarTheme.body.copyWith(
+                                  fontSize: 12,
+                                  color: Colors.white70,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    )
+                  : Text(
+                      title,
+                      style: AyarTheme.body.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -295,15 +402,8 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(
-                    'Buy ${widget.metalType}',
-                    style: AyarTheme.title.copyWith(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: Container(
@@ -321,82 +421,15 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2F2C31),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Weight:',
-                          style: AyarTheme.body.copyWith(color: Colors.white70),
-                        ),
-                        Text(
-                          '${widget.weight.toStringAsFixed(3)} gm',
-                          style: AyarTheme.body.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Price per gram:',
-                          style: AyarTheme.body.copyWith(color: Colors.white70),
-                        ),
-                        Text(
-                          widget.buyPriceFormatted,
-                          style: AyarTheme.body.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Divider(color: Colors.white24, height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Total Amount:',
-                          style: AyarTheme.body.copyWith(
-                            color: Colors.white70,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          '${widget.totalAmount.toStringAsFixed(3)} KD',
-                          style: AyarTheme.title.copyWith(
-                            fontSize: 18,
-                            color: AyarTheme.gold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
               Text(
-                'Payment Method',
-                style: AyarTheme.body.copyWith(
+                'Payment Options',
+                style: AyarTheme.title.copyWith(
+                  fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16,
+                  color: AyarTheme.gold,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
               if (_loadingPaymentOptions)
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 32),
@@ -440,173 +473,43 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                   ),
                 )
               else
-                // Payment Options List
-                ...List.generate(_paymentOptions.length, (index) {
-                  final option = _paymentOptions[index];
-                  final isSelected = _selectedPaymentMethod == option;
-                  final isAvailable = option.isAvailable;
-
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: index < _paymentOptions.length - 1 ? 10 : 0,
-                    ),
-                    child: InkWell(
-                      onTap:
-                          isAvailable
-                              ? () => setState(
-                                () => _selectedPaymentMethod = option,
-                              )
-                              : null,
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color:
-                              isSelected
-                                  ? AyarTheme.gold.withOpacity(0.1)
-                                  : const Color(0xFF2F2C31),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color:
-                                isSelected
-                                    ? AyarTheme.gold
-                                    : (isAvailable
-                                        ? Colors.white.withOpacity(0.1)
-                                        : Colors.white.withOpacity(0.05)),
-                            width: isSelected ? 2 : 1,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            // Payment Icon
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                _getPaymentIcon(option.paymentMethod),
-                                color:
-                                    isSelected
-                                        ? AyarTheme.gold
-                                        : (isAvailable
-                                            ? Colors.white70
-                                            : Colors.white38),
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            // Payment Details
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          option.name ??
-                                              option.paymentMethod ??
-                                              'Unknown Payment',
-                                          style: AyarTheme.body.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 15,
-                                            color:
-                                                isAvailable
-                                                    ? Colors.white
-                                                    : Colors.white54,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      if (!isAvailable) ...[
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 3,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.red.withOpacity(0.2),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            'Unavailable',
-                                            style: AyarTheme.body.copyWith(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.red.shade300,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  if (option.description != null &&
-                                      option.description!.isNotEmpty) ...[
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      option.description!,
-                                      style: AyarTheme.body.copyWith(
-                                        color: Colors.white54,
-                                        fontSize: 13,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                  if (option.walletBalanceFormatted !=
-                                      null) ...[
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'Balance: ${option.walletBalanceFormatted}',
-                                      style: AyarTheme.body.copyWith(
-                                        color: AyarTheme.gold.withOpacity(0.8),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            // Selection Indicator
-                            Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color:
-                                    isSelected
-                                        ? AyarTheme.gold
-                                        : Colors.transparent,
-                                border: Border.all(
-                                  color:
-                                      isSelected
-                                          ? AyarTheme.gold
-                                          : Colors.white38,
-                                  width: 2,
-                                ),
-                              ),
-                              child:
-                                  isSelected
-                                      ? const Icon(
-                                        Icons.check,
-                                        color: AyarTheme.charcoal,
-                                        size: 16,
-                                      )
-                                      : null,
-                            ),
-                          ],
-                        ),
+                // Payment Options Cards - Dynamic from API
+                Column(
+                  children: _paymentOptions
+                      .where((option) => option.isAvailable)
+                      .map((option) {
+                    final isSelected = _selectedPaymentMethod == option;
+                    final isKnet = option.paymentMethod?.toLowerCase().contains('knet') == true ||
+                        option.paymentMethod?.toLowerCase().contains('k-net') == true ||
+                        option.name?.toLowerCase().contains('knet') == true ||
+                        option.name?.toLowerCase().contains('k-net') == true;
+                    final isWallet = option.paymentMethod?.toLowerCase().contains('wallet') == true ||
+                        option.name?.toLowerCase().contains('wallet') == true ||
+                        option.walletBalanceFormatted != null;
+                    
+                    final title = option.name ?? option.paymentMethod ?? 'Payment Method';
+                    final walletBalance = isWallet ? option.walletBalanceFormatted : null;
+                    final isInsufficient = isWallet &&
+                        option.walletBalance != null &&
+                        option.walletBalance! < widget.totalAmount;
+                    
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: _paymentOptions.indexOf(option) < _paymentOptions.length - 1 ? 12 : 0,
                       ),
-                    ),
-                  );
-                }),
+                      child: _buildPaymentOptionCard(
+                        title: title,
+                        isSelected: isSelected,
+                        onTap: () {
+                          setState(() => _selectedPaymentMethod = option);
+                        },
+                        showLogo: isKnet,
+                        balance: walletBalance,
+                        isInsufficient: isInsufficient,
+                      ),
+                    );
+                  }).toList(),
+                ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -626,7 +529,7 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                             color: AyarTheme.charcoal,
                           )
                           : Text(
-                            'Buy ${widget.metalType}',
+                            'Proceed',
                             style: AyarTheme.body.copyWith(
                               fontWeight: FontWeight.w700,
                               fontSize: 16,

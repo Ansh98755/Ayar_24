@@ -5,25 +5,122 @@ import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/features/collection/view/screens/product_details_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_product_card.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
+import 'package:ayar_app/features/collection/view/widgets/product_filter_bottom_sheet.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CollectionProductsScreen extends ConsumerWidget {
+class CollectionProductsScreen extends ConsumerStatefulWidget {
   const CollectionProductsScreen({super.key, required this.category});
 
   final CategorySummary category;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final productsAsync = ref.watch(categoryProductsProvider(category.id));
+  ConsumerState<CollectionProductsScreen> createState() =>
+      _CollectionProductsScreenState();
+}
+
+class _CollectionProductsScreenState
+    extends ConsumerState<CollectionProductsScreen> {
+  ProductFilterData? _filterData;
+
+  RangeValues _calculatePriceRange(List<CategoryProduct> products) {
+    if (products.isEmpty) return const RangeValues(0.0, 10000.0);
+    final prices = products.map((p) => p.price).toList();
+    final min = prices.reduce((a, b) => a < b ? a : b);
+    final max = prices.reduce((a, b) => a > b ? a : b);
+    return RangeValues(min, max);
+  }
+
+  RangeValues _calculateWeightRange(List<CategoryProduct> products) {
+    if (products.isEmpty) return const RangeValues(0.0, 1000.0);
+    final weights = products
+        .map((p) {
+          final weightStr = p.weightLabel;
+          if (weightStr == null) return null;
+          return double.tryParse(
+            weightStr.replaceAll(RegExp(r'[^0-9.]'), ''),
+          );
+        })
+        .whereType<double>()
+        .toList();
+    if (weights.isEmpty) return const RangeValues(0.0, 1000.0);
+    final min = weights.reduce((a, b) => a < b ? a : b);
+    final max = weights.reduce((a, b) => a > b ? a : b);
+    return RangeValues(min, max);
+  }
+
+  List<CategoryProduct> _applyFilters(List<CategoryProduct> products) {
+    var filtered = List<CategoryProduct>.from(products);
+
+    if (_filterData == null) return filtered;
+
+    // Apply price filter
+    filtered = filtered.where((product) {
+      return product.price >= _filterData!.priceRange.start &&
+          product.price <= _filterData!.priceRange.end;
+    }).toList();
+
+    // Apply weight filter
+    if (_filterData!.weightRange.start > 0 ||
+        _filterData!.weightRange.end < 1000) {
+      filtered = filtered.where((product) {
+        final weightStr = product.weightLabel;
+        if (weightStr == null) return false;
+        final weight = double.tryParse(
+          weightStr.replaceAll(RegExp(r'[^0-9.]'), ''),
+        );
+        if (weight == null) return false;
+        return weight >= _filterData!.weightRange.start &&
+            weight <= _filterData!.weightRange.end;
+      }).toList();
+    }
+
+    // Apply sorting
+    if (_filterData!.dateSort != null) {
+      // Note: Products don't have date field, so date sort might not be applicable
+      // This would need to be implemented based on actual product model
+    }
+
+    if (_filterData!.priceSort != null) {
+      filtered.sort((a, b) {
+        if (_filterData!.priceSort == PriceSortOption.highToLow) {
+          return b.price.compareTo(a.price);
+        } else {
+          return a.price.compareTo(b.price);
+        }
+      });
+    }
+
+    if (_filterData!.weightSort != null) {
+      filtered.sort((a, b) {
+        final weightA = double.tryParse(
+          a.weightLabel?.replaceAll(RegExp(r'[^0-9.]'), '') ?? '0',
+        ) ?? 0;
+        final weightB = double.tryParse(
+          b.weightLabel?.replaceAll(RegExp(r'[^0-9.]'), '') ?? '0',
+        ) ?? 0;
+        if (_filterData!.weightSort == WeightSortOption.highToLow) {
+          return weightB.compareTo(weightA);
+        } else {
+          return weightA.compareTo(weightB);
+        }
+      });
+    }
+
+    return filtered;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final productsAsync = ref.watch(categoryProductsProvider(widget.category.id));
     final cart = ref.watch(cartControllerProvider);
     final cartBadgeCount = cart.isEmpty ? null : cart.totalItems;
     
     return CollectionSectionScaffold(
-      title: category.name,
+      title: widget.category.name,
       child: Column(
         children: [
           SubAppBar(
@@ -31,6 +128,30 @@ class CollectionProductsScreen extends ConsumerWidget {
             showFilter: true,
             showCart: true,
             cartBadgeCount: cartBadgeCount,
+            onFilter: () async {
+              final productsAsync = ref.read(categoryProductsProvider(widget.category.id));
+              final products = productsAsync.valueOrNull ?? [];
+              final priceRange = _calculatePriceRange(products);
+              final weightRange = _calculateWeightRange(products);
+              
+              final result = await ProductFilterBottomSheet.show(
+                context,
+                initialPriceRange: _filterData?.priceRange ?? priceRange,
+                initialWeightRange: _filterData?.weightRange ?? weightRange,
+                initialDateSort: _filterData?.dateSort,
+                initialPriceSort: _filterData?.priceSort,
+                initialWeightSort: _filterData?.weightSort,
+                priceMin: priceRange.start,
+                priceMax: priceRange.end,
+                weightMin: weightRange.start,
+                weightMax: weightRange.end,
+              );
+              if (result != null) {
+                setState(() {
+                  _filterData = result;
+                });
+              }
+            },
             onCart: () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const CartScreen()),
@@ -69,10 +190,13 @@ class CollectionProductsScreen extends ConsumerWidget {
                     ),
                   ),
               data: (products) {
-                if (products.isEmpty) {
+                final filteredProducts = _applyFilters(products);
+                if (filteredProducts.isEmpty) {
                   return Center(
                     child: Text(
-                      'No products found in this category.',
+                      products.isEmpty
+                          ? 'No products found in this category.'
+                          : 'No products match the selected filters.',
                       style: AyarTheme.body.copyWith(
                         color: AyarTheme.textPrimary,
                       ),
@@ -87,9 +211,9 @@ class CollectionProductsScreen extends ConsumerWidget {
                     crossAxisSpacing: 16,
                     childAspectRatio: 0.98, // Width/Height = 196/200 = 0.98
                   ),
-                  itemCount: products.length,
+                  itemCount: filteredProducts.length,
                   itemBuilder: (context, index) {
-                    final product = products[index];
+                    final product = filteredProducts[index];
                     return CollectionProductCard(
                       product: product,
                       onTap: () {

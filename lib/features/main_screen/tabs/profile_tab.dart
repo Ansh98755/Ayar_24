@@ -1,7 +1,9 @@
 import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
 import 'package:ayar_app/features/profile/data/customer_info_models.dart';
 import 'package:ayar_app/features/profile/view/screens/screens.dart';
@@ -140,7 +142,11 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
 
     return Column(
       children: [
-        const MainScreenAppBar(showBellIcon: false, showGoldGptIcon: false),
+        MainScreenAppBar(
+          onRefresh: () => _loadCustomerInfo(force: true),
+          onBellTap: () => NotificationLauncher.open(context),
+          onGoldTap: () => GoldGptBottomSheet.show(context),
+        ),
         Expanded(
           child: CustomScrollView(
             key: const PageStorageKey('profile-tab'),
