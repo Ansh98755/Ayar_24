@@ -4,6 +4,7 @@ import 'package:ayar_app/features/kyc/data/models/kyc_response_models.dart';
 import 'package:ayar_app/features/kyc/data/repository/kyc_repository.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/utils/validators.dart' as validators;
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'kyc_controller.g.dart';
@@ -121,6 +122,7 @@ class KycController extends _$KycController {
 
   bool _ensureToken() {
     if (_token == null || _token!.isEmpty) {
+      debugPrint('[KYC] Missing auth token.');
       state = state.copyWith(errorMessage: 'You are not logged in.');
       return false;
     }
@@ -169,12 +171,28 @@ class KycController extends _$KycController {
   }
 
   Future<bool> sendOtp() async {
-    if (!state.isValidEmail || state.sending || state.isLoading) return false;
+    final email = state.email.trim();
+    debugPrint(
+      '[KYC SEND EMAIL OTP] Start - email=${_maskEmail(email)} valid=${state.isValidEmail}',
+    );
+    if (!state.isValidEmail) {
+      debugPrint('[KYC SEND EMAIL OTP] Invalid email.');
+      return false;
+    }
+    if (state.sending || state.isLoading) {
+      debugPrint(
+        '[KYC SEND EMAIL OTP] Skipped - sending=${state.sending} loading=${state.isLoading}',
+      );
+      return false;
+    }
     if (!_ensureToken()) return false;
     final token = _token!;
     state = state.copyWith(sending: true, errorMessage: null);
     try {
-      final response = await _repository.sendEmailOtp(token, state.email);
+      final response = await _repository.sendEmailOtp(token, email);
+      debugPrint(
+        '[KYC SEND EMAIL OTP] Parsed response - success=${response.success} message=${response.message}',
+      );
       if (response.success) {
         state = state.copyWith(sending: false, lastOtpSentAt: DateTime.now());
         return true;
@@ -186,18 +204,33 @@ class KycController extends _$KycController {
         return false;
       }
     } catch (e) {
+      debugPrint('[KYC SEND EMAIL OTP] Error: $e');
       state = state.copyWith(sending: false, errorMessage: e.toString());
       return false;
     }
   }
 
   Future<void> verifyEmail(String otp) async {
-    if (!state.isValidEmail) return;
+    final email = state.email.trim();
+    debugPrint(
+      '[KYC VERIFY EMAIL OTP] Start - email=${_maskEmail(email)} otpLength=${otp.trim().length}',
+    );
+    if (!state.isValidEmail) {
+      debugPrint('[KYC VERIFY EMAIL OTP] Invalid email.');
+      return;
+    }
     if (!_ensureToken()) return;
     final token = _token!;
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
-      final response = await _repository.verifyEmailOtp(token, otp);
+      final response = await _repository.verifyEmailOtp(
+        token,
+        otp: otp,
+        email: email,
+      );
+      debugPrint(
+        '[KYC VERIFY EMAIL OTP] Parsed response - success=${response.success} message=${response.message}',
+      );
       if (response.success) {
         state = state.copyWith(
           isLoading: false,
@@ -210,6 +243,7 @@ class KycController extends _$KycController {
         );
       }
     } catch (e) {
+      debugPrint('[KYC VERIFY EMAIL OTP] Error: $e');
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
@@ -324,5 +358,19 @@ class KycController extends _$KycController {
 
   void reset() {
     state = const KycState();
+  }
+
+  String _maskEmail(String email) {
+    final trimmed = email.trim();
+    if (trimmed.isEmpty) return '';
+    final parts = trimmed.split('@');
+    if (parts.length != 2) return '***';
+    final name = parts[0];
+    final domain = parts[1];
+    final visible =
+        name.isEmpty
+            ? '*'
+            : (name.length == 1 ? name : name.substring(0, 2));
+    return '$visible***@$domain';
   }
 }

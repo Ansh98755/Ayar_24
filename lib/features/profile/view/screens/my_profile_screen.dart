@@ -12,6 +12,7 @@ import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MyProfileScreen extends ConsumerStatefulWidget {
   const MyProfileScreen({super.key});
@@ -468,7 +469,7 @@ class _CivilIdPreview extends StatelessWidget {
                           'ID: $civilIdNumber',
                           style: AyarTheme.body.copyWith(
                             color: Colors.white,
-                            fontSize: 12,
+                            fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
                             fontWeight: FontWeight.w500,
                           ),
                           textAlign: TextAlign.center,
@@ -511,7 +512,7 @@ class _CivilIdPreview extends StatelessWidget {
               label,
               style: AyarTheme.body.copyWith(
                 color: Colors.white70,
-                fontSize: 14,
+                fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
               ),
               textAlign: TextAlign.center,
             ),
@@ -521,7 +522,7 @@ class _CivilIdPreview extends StatelessWidget {
                 'ID: $showNumber',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white54,
-                  fontSize: 12,
+                  fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
                 ),
                 textAlign: TextAlign.center,
               ),

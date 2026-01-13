@@ -1,6 +1,7 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class OtpBoxes extends StatefulWidget {
   const OtpBoxes({
@@ -198,7 +199,10 @@ class _AnimatedDigitBox extends StatelessWidget {
                 width: highlighted ? 2 : 1,
               ),
             ),
-            child: Text(digit, style: AyarTheme.title.copyWith(fontSize: 20)),
+            child: Text(
+              digit,
+              style: AyarTheme.title.copyWith(fontSize: 24.sp), // Increased from 20 to 24.sp for better visibility
+            ),
           ),
         );
       },

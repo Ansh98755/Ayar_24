@@ -13,6 +13,7 @@ import 'package:ayar_app/utils/currency_formatter.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class GoldWalletScreen extends ConsumerStatefulWidget {
@@ -131,7 +132,7 @@ class _GoldWalletScreenState extends ConsumerState<GoldWalletScreen> {
                 'To buy or sell gold/silver in the vault, you need to complete Tier 3 verification.',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white70,
-                  fontSize: 14,
+                  fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
                 ),
               ),
               const SizedBox(height: 12),
@@ -139,7 +140,7 @@ class _GoldWalletScreenState extends ConsumerState<GoldWalletScreen> {
                 'Please complete your Tier 3 verification in the Profile section to continue.',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white70,
-                  fontSize: 14,
+                  fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
                 ),
               ),
             ],
@@ -408,7 +409,7 @@ class _GoldWalletScreenState extends ConsumerState<GoldWalletScreen> {
             'Your gold transaction history will appear here',
             style: AyarTheme.body.copyWith(
               color: Colors.white.withOpacity(0.4),
-              fontSize: 14,
+              fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
             ),
             textAlign: TextAlign.center,
           ),
@@ -564,7 +565,7 @@ class _PriceActionCard extends StatelessWidget {
                   label,
                   style: AyarTheme.body.copyWith(
                     color: Colors.white.withOpacity(0.7),
-                    fontSize: 13,
+                    fontSize: 15.sp, // Increased from 13 to 15.sp for better visibility
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -572,7 +573,7 @@ class _PriceActionCard extends StatelessWidget {
                 Text(
                   priceFormatted,
                   style: AyarTheme.body.copyWith(
-                    fontSize: 14,
+                    fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
                     fontWeight: FontWeight.w700,
                     color: AyarTheme.gold,
                   ),
@@ -608,7 +609,7 @@ class _PriceActionCard extends StatelessWidget {
                     style: AyarTheme.body.copyWith(
                       color: buttonFilled ? AyarTheme.charcoal : Colors.white,
                       fontWeight: FontWeight.w600,
-                      fontSize: 14,
+                      fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
                     ),
                   ),
                 ),
@@ -739,7 +740,7 @@ class _TradeTransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelStyle = AyarTheme.hint.copyWith(
       color: Colors.white.withOpacity(0.7),
-      fontSize: 13,
+      fontSize: 15.sp, // Increased from 13 to 15.sp for better visibility
       letterSpacing: 0.2,
       height: 1.3,
     );

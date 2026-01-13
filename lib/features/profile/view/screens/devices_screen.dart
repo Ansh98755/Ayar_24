@@ -1,6 +1,7 @@
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class DevicesScreen extends StatefulWidget {
   const DevicesScreen({super.key});
@@ -156,7 +157,7 @@ class _DeviceCard extends StatelessWidget {
                   device.lastActivity,
                   style: AyarTheme.body.copyWith(
                     color: Colors.white70,
-                    fontSize: 13,
+                    fontSize: 16.sp, // Increased from 13 to 16.sp for better visibility
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -167,7 +168,7 @@ class _DeviceCard extends StatelessWidget {
                         device.location,
                         style: AyarTheme.body.copyWith(
                           color: Colors.white70,
-                          fontSize: 13,
+                          fontSize: 16.sp, // Increased from 13 to 16.sp for better visibility
                         ),
                       ),
                     ),
@@ -176,14 +177,14 @@ class _DeviceCard extends StatelessWidget {
                         '  |  ',
                         style: AyarTheme.body.copyWith(
                           color: Colors.white54,
-                          fontSize: 13,
+                          fontSize: 16.sp, // Increased from 13 to 16.sp for better visibility
                         ),
                       ),
                       Text(
                         'This Device',
                         style: AyarTheme.body.copyWith(
                           color: Colors.white70,
-                          fontSize: 13,
+                          fontSize: 16.sp, // Increased from 13 to 16.sp for better visibility
                           fontWeight: FontWeight.w500,
                         ),
                       ),

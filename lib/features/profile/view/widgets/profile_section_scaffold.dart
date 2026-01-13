@@ -4,6 +4,7 @@ import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'profile_section_header.dart';
 
@@ -117,7 +118,7 @@ class ProfileSectionScaffold extends StatelessWidget {
                                         padding: const EdgeInsets.all(8.0),
                                         child: Text(
                                           'Path: $backgroundImagePath',
-                                          style: TextStyle(color: Colors.red, fontSize: 10),
+                                          style: TextStyle(color: Colors.red, fontSize: 14.sp), // Increased from 10 to 14.sp
                                           textAlign: TextAlign.center,
                                         ),
                                       ),
@@ -125,7 +126,7 @@ class ProfileSectionScaffold extends StatelessWidget {
                                         padding: const EdgeInsets.all(8.0),
                                         child: Text(
                                           error.toString(),
-                                          style: TextStyle(color: Colors.red, fontSize: 10),
+                                          style: TextStyle(color: Colors.red, fontSize: 14.sp), // Increased from 10 to 14.sp
                                           textAlign: TextAlign.center,
                                         ),
                                       ),

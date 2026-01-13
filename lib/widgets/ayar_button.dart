@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 enum AyarButtonVariant { solid, outline }
 
@@ -137,12 +138,14 @@ class _AnimatedLabel extends StatelessWidget {
                 label,
                 key: const ValueKey('label'),
                 textAlign: TextAlign.center,
-                style: textStyle?.copyWith(color: color) ?? AyarTheme.title.copyWith(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  height: 18 / 24,
-                  color: color,
-                ),
+                style:
+                    textStyle?.copyWith(color: color) ??
+                    AyarTheme.title.copyWith(
+                      fontSize: 24.sp, // Responsive font size
+                      fontWeight: FontWeight.w700,
+                      height: 18 / 24,
+                      color: color,
+                    ),
               ),
     );
   }

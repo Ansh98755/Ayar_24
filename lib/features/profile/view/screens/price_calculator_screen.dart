@@ -9,6 +9,7 @@ import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/price_trend_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PriceCalculatorScreen extends ConsumerStatefulWidget {
   const PriceCalculatorScreen({super.key});
@@ -237,7 +238,7 @@ class _PerOunceAction extends StatelessWidget {
         children: [
           Text(
             'Per Ounce',
-            style: AyarTheme.hint.copyWith(fontSize: 11, height: 1),
+            style: AyarTheme.hint.copyWith(fontSize: 16.sp, height: 1), // Increased from 11 to 16.sp
           ),
           const SizedBox(height: 4),
           Row(

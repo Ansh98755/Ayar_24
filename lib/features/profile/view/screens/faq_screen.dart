@@ -5,6 +5,7 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FaqScreen extends ConsumerStatefulWidget {
   const FaqScreen({super.key});
@@ -41,16 +42,16 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: EdgeInsets.only(bottom: 32.h), // Responsive padding
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Section title
               Text(
                 'Frequently Asked Questions',
-                style: AyarTheme.title.copyWith(fontSize: 18),
+                style: AyarTheme.title.copyWith(fontSize: 20.sp), // Increased from 18 to 20.sp
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h), // Responsive spacing
               // Content
               _buildContent(state),
             ],
@@ -64,10 +65,10 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
     if (state.loading && state.items.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 60),
+        padding: EdgeInsets.symmetric(vertical: 60.h), // Responsive padding
         decoration: BoxDecoration(
           color: AyarTheme.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r), // Responsive border radius
           border: Border.all(color: Colors.white.withOpacity(0.05)),
         ),
         child: const Center(
@@ -82,24 +83,24 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: AyarTheme.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r), // Responsive border radius
           border: Border.all(color: Colors.white.withOpacity(0.05)),
         ),
         child: Column(
           children: [
-            Icon(Icons.error_outline, color: AyarTheme.danger, size: 48),
-            const SizedBox(height: 12),
+            Icon(Icons.error_outline, color: AyarTheme.danger, size: 48.w), // Responsive icon size
+            SizedBox(height: 12.h), // Responsive spacing
             Text(
               'Unable to load FAQs',
-              style: AyarTheme.title.copyWith(fontSize: 18),
+              style: AyarTheme.title.copyWith(fontSize: 20.sp), // Increased from 18 to 20.sp
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h), // Responsive spacing
             Text(
               state.error!,
               style: AyarTheme.body.copyWith(color: Colors.white70),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h), // Responsive spacing
             AyarButton(
               label: 'Retry',
               expanded: false,
@@ -117,18 +118,18 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: AyarTheme.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.r), // Responsive border radius
           border: Border.all(color: Colors.white.withOpacity(0.05)),
         ),
         child: Column(
           children: [
-            Icon(Icons.help_outline, color: AyarTheme.gold.withOpacity(0.5), size: 48),
-            const SizedBox(height: 12),
+            Icon(Icons.help_outline, color: AyarTheme.gold.withOpacity(0.5), size: 48.w), // Responsive icon size
+            SizedBox(height: 12.h), // Responsive spacing
             Text(
               'No FAQs Found',
-              style: AyarTheme.title.copyWith(fontSize: 18),
+              style: AyarTheme.title.copyWith(fontSize: 20.sp), // Increased from 18 to 20.sp
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h), // Responsive spacing
             Text(
               'No questions were returned from the server.',
               style: AyarTheme.body.copyWith(color: Colors.white54),
@@ -142,7 +143,7 @@ class _FaqScreenState extends ConsumerState<FaqScreen> {
     return Container(
       decoration: BoxDecoration(
         color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r), // Responsive border radius
         border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
       child: Column(
@@ -181,7 +182,7 @@ class _FaqTileState extends State<_FaqTile> {
     return InkWell(
       onTap: () => setState(() => _expanded = !_expanded),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16.w), // Responsive padding
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -189,11 +190,11 @@ class _FaqTileState extends State<_FaqTile> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 28,
-                  height: 28,
+                  width: 28.w, // Responsive width
+                  height: 28.h, // Responsive height
                   decoration: BoxDecoration(
                     color: AyarTheme.gold.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(8.r), // Responsive border radius
                   ),
                   child: Center(
                     child: Text(
@@ -201,12 +202,12 @@ class _FaqTileState extends State<_FaqTile> {
                       style: AyarTheme.body.copyWith(
                         color: AyarTheme.gold,
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        fontSize: 16.sp, // Increased from 14 to 16.sp
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12.w), // Responsive spacing
                 Expanded(
                   child: Text(
                     widget.entry.question,
@@ -217,19 +218,20 @@ class _FaqTileState extends State<_FaqTile> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w), // Responsive spacing
                 Icon(
                   _expanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
                   color: Colors.white54,
+                  size: 24.w, // Responsive icon size
                 ),
               ],
             ),
             if (_expanded) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h), // Responsive spacing
               Padding(
-                padding: const EdgeInsets.only(left: 40),
+                padding: EdgeInsets.only(left: 40.w), // Responsive padding
                 child: Text(
                   widget.entry.answer,
                   translate: false,

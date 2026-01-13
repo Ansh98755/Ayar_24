@@ -1,6 +1,7 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CollectionSectionScaffold extends StatelessWidget {
   const CollectionSectionScaffold({
@@ -10,6 +11,7 @@ class CollectionSectionScaffold extends StatelessWidget {
     this.actions = const <Widget>[],
     this.onRefresh,
     this.showBackButton = true,
+    this.onBack,
   });
 
   final String? title;
@@ -17,6 +19,7 @@ class CollectionSectionScaffold extends StatelessWidget {
   final List<Widget> actions;
   final VoidCallback? onRefresh;
   final bool showBackButton;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +32,38 @@ class CollectionSectionScaffold extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 0),
             child: AyarAppBar(onRefresh: onRefresh),
           ),
+          if (showBackButton || title != null)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              child: Row(
+                children: [
+                  if (showBackButton)
+                    IconButton(
+                      onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: Colors.white,
+                        size: 20.w,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints(),
+                    ),
+                  if (showBackButton && title != null)
+                    SizedBox(width: 8.w),
+                  if (title != null)
+                    Expanded(
+                      child: Text(
+                        title!,
+                        style: AyarTheme.title.copyWith(fontSize: 24.sp),
+                      ),
+                    ),
+                  ...actions,
+                ],
+              ),
+            ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: child,
             ),
           ),

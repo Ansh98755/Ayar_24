@@ -51,10 +51,24 @@ class KycGenericResponse {
   KycGenericResponse({required this.success, this.message});
 
   factory KycGenericResponse.fromJson(Map<String, dynamic> json) {
+    final rawMessage = json['message'];
     return KycGenericResponse(
       success: json['success'] ?? false,
-      message: json['message'],
+      message: _parseMessage(rawMessage),
     );
+  }
+
+  static String? _parseMessage(Object? rawMessage) {
+    if (rawMessage == null) return null;
+    if (rawMessage is String) return rawMessage;
+    if (rawMessage is Map) {
+      final result = rawMessage['Result'] ?? rawMessage['result'];
+      if (result is String && result.isNotEmpty) {
+        return result;
+      }
+      return rawMessage.toString();
+    }
+    return rawMessage.toString();
   }
 }
 

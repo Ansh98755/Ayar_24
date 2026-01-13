@@ -2,6 +2,7 @@ import 'package:ayar_app/features/notifications/data/notification_data.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -19,7 +20,7 @@ class NotificationsScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w), // Responsive padding
               child: AyarAppBar(onBellTap: () {}),
             ),
             Padding(
@@ -33,28 +34,28 @@ class NotificationsScreen extends StatelessWidget {
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8.w), // Responsive spacing
                   Text(
                     'Notifications',
-                    style: AyarTheme.title.copyWith(fontSize: 22),
+                    style: AyarTheme.title.copyWith(fontSize: 24.sp), // Increased from 22 to 24.sp
                   ),
                   const Spacer(),
                   const Icon(Icons.notifications_none, color: AyarTheme.gold),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h), // Responsive spacing
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: 20.w), // Responsive padding
                 child: Column(
                   children: [
                     const _NotificationHero(),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h), // Responsive spacing
                     Expanded(
                       child: ListView.separated(
                         itemCount: kNotifications.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, __) => SizedBox(height: 12.h), // Responsive spacing
                         itemBuilder: (context, index) {
                           final notification = kNotifications[index];
                           return _NotificationCard(item: notification);
@@ -78,26 +79,26 @@ class _NotificationHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(24.w), // Responsive padding
       decoration: BoxDecoration(
         color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(28.r), // Responsive border radius
         border: Border.all(color: Colors.white.withOpacity(0.08)),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.notifications_active,
             color: AyarTheme.gold,
-            size: 48,
+            size: 48.w, // Responsive icon size
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h), // Responsive spacing
           Text(
             'You haven\'t gotten any notifications yet!',
-            style: AyarTheme.title.copyWith(fontSize: 18),
+            style: AyarTheme.title.copyWith(fontSize: 20.sp), // Increased from 18 to 20.sp
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h), // Responsive spacing
           Text(
             'We\'ll alert you when something cool happens.',
             style: AyarTheme.body,
@@ -117,22 +118,22 @@ class _NotificationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.w), // Responsive padding
       decoration: BoxDecoration(
         color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22.r), // Responsive border radius
         border: Border.all(color: Colors.white.withOpacity(0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(item.title, style: AyarTheme.title.copyWith(fontSize: 16)),
-          const SizedBox(height: 6),
+          Text(item.title, style: AyarTheme.title.copyWith(fontSize: 18.sp)), // Increased from 16 to 18.sp
+          SizedBox(height: 6.h), // Responsive spacing
           Text(item.message, style: AyarTheme.body),
-          const SizedBox(height: 6),
+          SizedBox(height: 6.h), // Responsive spacing
           Text(
             _formatTimestamp(item.timestamp),
-            style: AyarTheme.hint.copyWith(fontSize: 12),
+            style: AyarTheme.hint.copyWith(fontSize: 14.sp), // Increased from 12 to 14.sp
           ),
         ],
       ),

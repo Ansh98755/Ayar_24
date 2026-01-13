@@ -38,6 +38,7 @@ dependencies:
   shared_preferences: ^2.2.2
   dio: ^5.0.0
   fl_chart: ^0.66.0
+  flutter_screenutil: ^5.9.0
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
@@ -57,6 +58,7 @@ dev_dependencies:
   build_runner: ^2.4.8
   riverpod_generator: ^2.5.1
   flutter_launcher_icons: ^0.13.1
+  device_preview: ^1.2.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -86,6 +88,7 @@ flutter:
     - assets/icons/profile/
     - assets/fonts/
     - assets/gif/
+    - 'assets/devider_below_order number.png'
     - assets/onboarding_screen_background.png
 
   # An image asset can refer to one or more resolution-specific "variants", see

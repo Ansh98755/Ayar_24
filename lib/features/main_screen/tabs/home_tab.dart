@@ -15,6 +15,7 @@ import 'package:ayar_app/widgets/ayar_line_chart.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/segmented_pills.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 class HomeTab extends ConsumerStatefulWidget {
@@ -40,15 +41,12 @@ class _HomeTabState extends ConsumerState<HomeTab> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<CartController>(
-      cartControllerProvider,
-      (previous, next) {
-        final message = next.errorMessage;
-        if (message != null && message != previous?.errorMessage) {
-          showApiErrorDialog(context, message: message);
-        }
-      },
-    );
+    ref.listen<CartController>(cartControllerProvider, (previous, next) {
+      final message = next.errorMessage;
+      if (message != null && message != previous?.errorMessage) {
+        showApiErrorDialog(context, message: message);
+      }
+    });
     final mediaQuery = MediaQuery.of(context);
     final metalState = ref.watch(metalPriceControllerProvider);
     final data = metalState.data;
@@ -82,9 +80,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
               SliverToBoxAdapter(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: AyarSpacing.xs,
+                  padding: EdgeInsets.symmetric(
+                    horizontal:
+                        10.w, // Responsive padding based on Figma design (440x956)
+                    vertical: AyarSpacing.xs.h,
                   ),
                   child: Row(
                     children: [
@@ -111,9 +110,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                   child:
                       error != null
                           ? Padding(
-                            padding: const EdgeInsetsDirectional.symmetric(
-                              horizontal: 10,
-                              vertical: AyarSpacing.sm,
+                            padding: EdgeInsetsDirectional.symmetric(
+                              horizontal:
+                                  10.w, // Responsive padding based on Figma design
+                              vertical: AyarSpacing.sm.h,
                             ),
                             child: _ErrorBanner(
                               message: error,
@@ -124,11 +124,11 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  10,
-                  AyarSpacing.md,
-                  10,
-                  AyarSpacing.sm,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  10.w, // Responsive padding based on Figma design (440x956)
+                  AyarSpacing.md.h,
+                  10.w,
+                  AyarSpacing.sm.h,
                 ),
                 sliver: SliverToBoxAdapter(
                   child:
@@ -145,11 +145,11 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  10,
-                  AyarSpacing.md,
-                  10,
-                  AyarSpacing.lg,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  10.w, // Responsive padding based on Figma design (440x956)
+                  AyarSpacing.md.h,
+                  10.w,
+                  AyarSpacing.lg.h,
                 ),
                 sliver: SliverToBoxAdapter(
                   child: AnimatedSwitcher(
@@ -163,7 +163,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                               selectedRange: selectedRange,
                               onRangeChanged:
                                   (range) => ref
-                                      .read(metalPriceControllerProvider.notifier)
+                                      .read(
+                                        metalPriceControllerProvider.notifier,
+                                      )
                                       .setChartSelection(selectedMetal, range),
                               points: chartPoints,
                             ),
@@ -171,11 +173,11 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  10,
-                  AyarSpacing.md,
-                  10,
-                  AyarSpacing.xl,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  10.w, // Responsive padding based on Figma design (440x956)
+                  AyarSpacing.md.h,
+                  10.w,
+                  AyarSpacing.xl.h,
                 ),
                 sliver: Consumer(
                   builder: (context, ref, _) {
@@ -190,11 +192,14 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                             ),
                           ),
                       error:
-                          (_, __) =>
-                              const SliverToBoxAdapter(child: SizedBox.shrink()),
+                          (_, __) => const SliverToBoxAdapter(
+                            child: SizedBox.shrink(),
+                          ),
                       data: (items) {
                         if (items.isEmpty) {
-                          return const SliverToBoxAdapter(child: SizedBox.shrink());
+                          return const SliverToBoxAdapter(
+                            child: SizedBox.shrink(),
+                          );
                         }
                         return SliverGrid(
                           gridDelegate:
@@ -204,7 +209,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                                 crossAxisSpacing: AyarSpacing.md,
                                 childAspectRatio: 0.9,
                               ),
-                          delegate: SliverChildBuilderDelegate((context, index) {
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
                             final item = items[index];
                             return QuickBuyCategoryCard(item: item);
                           }, childCount: items.length),
@@ -216,7 +224,8 @@ class _HomeTabState extends ConsumerState<HomeTab> {
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: mediaQuery.viewPadding.bottom + AyarSizes.bottomSpacer,
+                  height:
+                      mediaQuery.viewPadding.bottom + AyarSizes.bottomSpacer,
                 ),
               ),
             ],
@@ -234,9 +243,15 @@ class _DualCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        AyarShimmer.box(height: 60, radius: BorderRadius.circular(12)),
-        const SizedBox(height: AyarSpacing.md),
-        AyarShimmer.box(height: 60, radius: BorderRadius.circular(12)),
+        AyarShimmer.box(
+          height: 60.h,
+          radius: BorderRadius.circular(12.r),
+        ), // Responsive based on Figma design
+        SizedBox(height: AyarSpacing.md.h),
+        AyarShimmer.box(
+          height: 60.h,
+          radius: BorderRadius.circular(12.r),
+        ), // Responsive based on Figma design
       ],
     );
   }
@@ -250,15 +265,15 @@ class _QuoteCardSkeleton extends StatelessWidget {
     return Row(
       children: [
         AyarShimmer.box(
-          width: 340,
-          height: 116,
-          radius: BorderRadius.circular(18),
+          width: 340.w, // Responsive width based on Figma design (440x956)
+          height: 116.h, // Responsive height based on Figma design
+          radius: BorderRadius.circular(18.r), // Responsive radius
         ),
-        const SizedBox(width: AyarSpacing.sm),
+        SizedBox(width: AyarSpacing.sm.w),
         AyarShimmer.box(
-          width: 340,
-          height: 116,
-          radius: BorderRadius.circular(18),
+          width: 340.w, // Responsive width based on Figma design
+          height: 116.h, // Responsive height based on Figma design
+          radius: BorderRadius.circular(18.r), // Responsive radius
         ),
       ],
     );
@@ -288,17 +303,23 @@ class _ChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spots = _toSpots(points);
+    final minY = _minY(spots);
     return Container(
-      padding: const EdgeInsets.all(AyarSpacing.lg),
+      padding: EdgeInsets.only(
+        left: AyarSpacing.sm.w, // Reduced left padding to stretch graph
+        right: AyarSpacing.lg.w,
+        top: AyarSpacing.lg.w,
+        bottom: AyarSpacing.lg.w,
+      ), // Responsive padding based on Figma design
       decoration: BoxDecoration(
         color: const Color(0xFF353535),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(14.r), // Responsive radius
         border: Border.all(color: AyarTheme.outline.withOpacity(0.25)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.25),
-            blurRadius: 28,
-            offset: const Offset(0, 16),
+            blurRadius: 28.r, // Responsive blur radius
+            offset: Offset(0, 16.h), // Responsive offset
           ),
         ],
       ),
@@ -315,7 +336,7 @@ class _ChartCard extends StatelessWidget {
                   style: AyarTheme.hint.copyWith(
                     color: AyarTheme.textSecondary,
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                    fontSize: 12.sp,
                   ),
                 ),
               ),
@@ -326,7 +347,7 @@ class _ChartCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AyarSpacing.lg),
+          SizedBox(height: AyarSpacing.lg.h), // Responsive spacing
           SizedBox(
             height: AyarSizes.chartVisualHeight,
             child: LineChart(
@@ -354,19 +375,27 @@ class _ChartCard extends StatelessWidget {
                   getDrawingHorizontalLine:
                       (_) => FlLine(
                         color: AyarTheme.outline.withOpacity(0.25),
-                        strokeWidth: 1,
+                        strokeWidth: 1.w, // Responsive stroke width
                       ),
                   getDrawingVerticalLine:
                       (_) => FlLine(
                         color: AyarTheme.outline.withOpacity(0.18),
-                        strokeWidth: 1,
+                        strokeWidth: 1.w, // Responsive stroke width
                       ),
                 ),
                 borderData: FlBorderData(
                   show: true,
-                  border: Border.all(
-                    color: AyarTheme.outline.withOpacity(0.4),
-                    width: 1,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: Colors.white.withOpacity(0.7),
+                      width: 2.w,
+                    ), // Only show positive X-axis (bottom)
+                    left: BorderSide(
+                      color: Colors.white.withOpacity(0.7),
+                      width: 2.w,
+                    ), // Only show positive Y-axis (left)
+                    top: BorderSide.none, // Hide top axis
+                    right: BorderSide.none, // Hide right axis
                   ),
                 ),
                 titlesData: FlTitlesData(
@@ -379,18 +408,26 @@ class _ChartCard extends StatelessWidget {
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      reservedSize: 40,
+                      reservedSize:
+                          60.h, // Increased to accommodate rotated text
                       interval: (spots.length / 4).clamp(1, 6).toDouble(),
                       getTitlesWidget: (value, _) {
                         final idx = value.toInt();
                         if (idx < 0 || idx >= points.length)
                           return const SizedBox.shrink();
+                        // Hide the first label (at origin) to prevent overlap with Y-axis
+                        if (idx == 0) return const SizedBox.shrink();
                         return Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            points[idx].label,
-                            style: AyarTheme.hint.copyWith(fontSize: 10),
-                            textAlign: TextAlign.center,
+                          padding: EdgeInsets.only(top: 8.h),
+                          child: Transform.rotate(
+                            angle:
+                                -0.785, // Rotate -45 degrees for better visibility
+                            alignment: Alignment.center,
+                            child: Text(
+                              points[idx].label,
+                              style: AyarTheme.hint.copyWith(fontSize: 16.sp),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         );
                       },
@@ -399,12 +436,27 @@ class _ChartCard extends StatelessWidget {
                   leftTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      reservedSize: 54,
+                      reservedSize:
+                          50.w, // Reduced from 80.w to stretch graph and use more width
                       interval: _yInterval(spots),
                       getTitlesWidget: (value, _) {
+                        final maxY = _maxY(spots);
+                        // Hide the bottom-most label (at origin) to prevent overlap with X-axis
+                        if ((value - minY).abs() < 0.001) {
+                          return const SizedBox.shrink();
+                        }
+                        // Hide the top-most label if it's too close to maxY to prevent overlap
+                        if ((value - maxY).abs() < 0.001) {
+                          return const SizedBox.shrink();
+                        }
                         return Text(
-                          '${value.toStringAsFixed(3)} KD',
-                          style: AyarTheme.hint.copyWith(fontSize: 10),
+                          '${value.toStringAsFixed(3)}\nKD',
+                          style: AyarTheme.hint.copyWith(
+                            fontSize: 16.sp,
+                            height:
+                                0.9, // Compact line height for minimal spacing
+                          ),
+                          textAlign: TextAlign.center,
                         );
                       },
                     ),
@@ -416,7 +468,7 @@ class _ChartCard extends StatelessWidget {
                     isCurved: true,
                     preventCurveOverShooting: true,
                     color: AyarTheme.gold,
-                    barWidth: 2.4,
+                    barWidth: 2.4.w, // Responsive bar width
                     curveSmoothness: 0.18,
                     isStrokeCapRound: true,
                     belowBarData: BarAreaData(
@@ -434,10 +486,10 @@ class _ChartCard extends StatelessWidget {
                       show: true,
                       getDotPainter:
                           (_, __, ___, ____) => FlDotCirclePainter(
-                            radius: 3,
+                            radius: 3.w, // Responsive dot radius
                             color: AyarTheme.gold,
                             strokeColor: Colors.white,
-                            strokeWidth: 1,
+                            strokeWidth: 1.w, // Responsive stroke width
                           ),
                     ),
                   ),
@@ -474,7 +526,9 @@ class _ChartCard extends StatelessWidget {
     final minVal = _minY(spots);
     final maxVal = _maxY(spots);
     final range = (maxVal - minVal).clamp(0.05, double.infinity);
-    return range / 4;
+    // Use range / 3 instead of range / 4 to reduce number of labels and prevent overlap
+    // This will show approximately 4 labels (min, and 3 intervals) instead of 5
+    return range / 3;
   }
 }
 
@@ -487,14 +541,20 @@ class _ErrorBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AyarSpacing.lg,
-        vertical: AyarSpacing.md,
+      padding: EdgeInsets.symmetric(
+        horizontal:
+            AyarSpacing.lg.w, // Responsive padding based on Figma design
+        vertical: AyarSpacing.md.h,
       ),
       decoration: BoxDecoration(
         color: AyarTheme.danger.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(AyarRadii.lg),
-        border: Border.all(color: AyarTheme.danger.withOpacity(0.5)),
+        borderRadius: BorderRadius.circular(
+          AyarRadii.lg.r,
+        ), // Responsive radius
+        border: Border.all(
+          color: AyarTheme.danger.withOpacity(0.5),
+          width: 1.5.w, // Responsive border width
+        ),
       ),
       child: Row(
         children: [

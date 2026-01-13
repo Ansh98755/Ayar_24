@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SubAppBar extends StatelessWidget {
   const SubAppBar({
@@ -158,7 +159,7 @@ class _CustomCenterContent extends StatelessWidget {
                         content.subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AyarTheme.hint.copyWith(fontSize: 11),
+                        style: AyarTheme.hint.copyWith(fontSize: 14.sp), // Increased from 11 to 14.sp for better visibility
                       ),
                   ],
                 ),

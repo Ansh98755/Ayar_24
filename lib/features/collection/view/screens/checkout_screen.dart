@@ -56,15 +56,38 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     setState(() => _currentStep = 1);
   }
 
+  void _previousStep() {
+    if (_currentStep <= 0) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    _controller.animateToPage(
+      _currentStep - 1,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeInOut,
+    );
+    setState(() => _currentStep = _currentStep - 1);
+  }
+
   @override
   Widget build(BuildContext context) {
     String title = 'Delivery';
     if (_currentStep == 1) title = 'Payment';
     if (_currentStep == 2) title = 'Order Placed';
 
-    return CollectionSectionScaffold(
-      title: title,
-      child: Column(
+    return WillPopScope(
+      onWillPop: () async {
+        if (_currentStep > 0) {
+          _previousStep();
+          return false; // Prevent default back behavior
+        }
+        return true; // Allow default back behavior on first step
+      },
+      child: CollectionSectionScaffold(
+        title: title,
+        showBackButton: true,
+        onBack: _previousStep,
+        child: Column(
         children: [
           CheckoutStepper(activeStep: _currentStep),
           const SizedBox(height: 24),
@@ -88,6 +111,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

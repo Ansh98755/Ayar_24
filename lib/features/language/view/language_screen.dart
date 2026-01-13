@@ -8,6 +8,7 @@ import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/star_pattern_background.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LanguageScreen extends ConsumerStatefulWidget {
   const LanguageScreen({super.key});
@@ -58,9 +59,9 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                 child: Container(
                   width: panelWidth,
                   height: panelHeight,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 26,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 24.w, // Responsive padding
+                    vertical: 26.h, // Responsive padding
                   ),
                   decoration: AyarTheme.panelDecoration(
                     borderRadius: borderRadius,
@@ -75,151 +76,180 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                   ).copyWith(
                     border: Border.all(color: AyarTheme.gold.withOpacity(0.6)),
                   ),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Calculate responsive spacing based on available height
+                      final availableHeight = constraints.maxHeight;
+                      final isCompact = availableHeight < 600;
+                      final isVeryCompact = availableHeight < 520;
+
+                      // Responsive spacing
+                      final welcomeSpacing =
+                          isVeryCompact ? 16.0 : (isCompact ? 22.0 : 30.0);
+                      final logoSpacing =
+                          isVeryCompact ? 16.0 : (isCompact ? 20.0 : 24.0);
+                      final textSpacing = isVeryCompact ? 4.0 : 6.0;
+                      final arabicSpacing =
+                          isVeryCompact ? 16.0 : (isCompact ? 22.0 : 30.0);
+                      final bottomSpacing =
+                          isVeryCompact ? 40.0 : (isCompact ? 60.0 : 120.0);
+
+                      return Column(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                // "WELCOME TO" - Sakkal Majalla, 700, 24px, 17% letter-spacing, uppercase
-                                Text(
-                                  'WELCOME TO',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AyarTheme.primaryFontFamily,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 24,
-                                    letterSpacing:
-                                        24 * 0.17, // 17% of 24px = 4.08px
-                                    height: 1.0, // 100% line-height
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(height: 30),
-                                const _AyarLogo(),
-                                const SizedBox(height: 24),
-                                // "In what language would like to experience the" - Sakkal Majalla, 400, 22px, 4% letter-spacing
-                                Text(
-                                  'In what language would like to experience the',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AyarTheme.primaryFontFamily,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 22,
-                                    letterSpacing:
-                                        22 * 0.04, // 4% of 22px = 0.88px
-                                    height: 1.0, // 100% line-height
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                // "WORLD OF GOLD?" - Sakkal Majalla, 700, 22px, 4% letter-spacing
-                                Text(
-                                  'WORLD OF GOLD?',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AyarTheme.primaryFontFamily,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 22,
-                                    letterSpacing:
-                                        22 * 0.04, // 4% of 22px = 0.88px
-                                    height: 1.0, // 100% line-height
-                                    color: AyarTheme.gold,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                // Arabic text - Swissra-Normal/Bold, 18px, 30px line-height
-                                Text.rich(
-                                  TextSpan(
-                                    style: TextStyle(
-                                      // Swissra-Normal fallback to system Arabic font
-                                      fontFamily:
-                                          null, // Use system font for Arabic
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 18,
-                                      height:
-                                          30 /
-                                          18, // 30px line-height for 18px font = 1.67
-                                      letterSpacing: 0,
-                                      color: AyarTheme.gold,
-                                    ),
+                                Flexible(
+                                  fit: FlexFit.loose,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      TextSpan(
-                                        text: 'بأي لغة أرغب في تجربة ',
+                                      // "WELCOME TO" - Sakkal Majalla, 700, 24px, 17% letter-spacing, uppercase
+                                      Text(
+                                        'WELCOME TO',
+                                        textAlign: TextAlign.center,
                                         style: TextStyle(
-                                          fontWeight:
-                                              FontWeight.w400, // Swissra-Normal
+                                          fontFamily:
+                                              AyarTheme.primaryFontFamily,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 26.sp, // Increased from 24 to 26.sp for better visibility
+                                          letterSpacing:
+                                              26.sp * 0.17, // 17% letter spacing
+                                          height: 1.0, // 100% line-height
+                                          color: Colors.white,
                                         ),
                                       ),
-                                      TextSpan(
-                                        text: 'عالم الذهب؟',
+                                      SizedBox(height: welcomeSpacing),
+                                      const _AyarLogo(),
+                                      SizedBox(height: logoSpacing),
+                                      // "In what language would like to experience the" - Sakkal Majalla, 400, 22px, 4% letter-spacing
+                                      Text(
+                                        'In what language would like to experience the',
+                                        textAlign: TextAlign.center,
                                         style: TextStyle(
-                                          fontWeight:
-                                              FontWeight.w700, // Swissra-Bold
+                                          fontFamily:
+                                              AyarTheme.primaryFontFamily,
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 24.sp, // Increased from 22 to 24.sp for better visibility
+                                          letterSpacing:
+                                              24.sp * 0.04, // 4% letter spacing
+                                          height: 1.0, // 100% line-height
+                                          color: Colors.white,
                                         ),
+                                      ),
+                                      SizedBox(height: textSpacing),
+                                      // "WORLD OF GOLD?" - Sakkal Majalla, 700, 22px, 4% letter-spacing
+                                      Text(
+                                        'WORLD OF GOLD?',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily:
+                                              AyarTheme.primaryFontFamily,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 24.sp, // Increased from 22 to 24.sp for better visibility
+                                          letterSpacing:
+                                              24.sp * 0.04, // 4% letter spacing
+                                          height: 1.0, // 100% line-height
+                                          color: AyarTheme.gold,
+                                        ),
+                                      ),
+                                      SizedBox(height: textSpacing),
+                                      // Arabic text - Swissra-Normal/Bold, 18px, 30px line-height
+                                      Text.rich(
+                                        TextSpan(
+                                          style: TextStyle(
+                                            // Swissra-Normal fallback to system Arabic font
+                                            fontFamily:
+                                                null, // Use system font for Arabic
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 20.sp, // Increased from 18 to 20.sp for better visibility
+                                            height:
+                                                30 /
+                                                20, // Adjusted line-height
+                                            letterSpacing: 0,
+                                            color: AyarTheme.gold,
+                                          ),
+                                          children: [
+                                            TextSpan(
+                                              text: 'بأي لغة أرغب في تجربة ',
+                                              style: TextStyle(
+                                                fontWeight:
+                                                    FontWeight
+                                                        .w400, // Swissra-Normal
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: 'عالم الذهب؟',
+                                              style: TextStyle(
+                                                fontWeight:
+                                                    FontWeight
+                                                        .w700, // Swissra-Bold
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        translate: false,
+                                      ),
+                                      SizedBox(height: arabicSpacing),
+                                    ],
+                                  ),
+                                ),
+
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.w, // Responsive padding
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      _LanguageOption(
+                                        label: 'English',
+                                        asset: 'assets/icons/flag_uk.png',
+                                        fallback: const _UkFlag(),
+                                        selected: _selected == AppLang.en,
+                                        onTap:
+                                            () => setState(
+                                              () => _selected = AppLang.en,
+                                            ),
+                                      ),
+                                      const SizedBox(width: 50),
+                                      _LanguageOption(
+                                        label: 'العربي',
+                                        asset: 'assets/icons/flag_kuwait.png',
+                                        fallback: const _KuwaitFlag(),
+                                        selected: _selected == AppLang.ar,
+                                        onTap:
+                                            () => setState(
+                                              () => _selected = AppLang.ar,
+                                            ),
                                       ),
                                     ],
                                   ),
-                                  textAlign: TextAlign.center,
-                                  translate: false,
                                 ),
-                                SizedBox(height: 30),
                               ],
                             ),
+                          ),
 
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  _LanguageOption(
-                                    label: 'English',
-                                    asset: 'assets/icons/flag_uk.png',
-                                    fallback: const _UkFlag(),
-                                    selected: _selected == AppLang.en,
-                                    onTap:
-                                        () => setState(
-                                          () => _selected = AppLang.en,
-                                        ),
-                                  ),
-                                  const SizedBox(width: 50),
-                                  _LanguageOption(
-                                    label: 'العربي',
-                                    asset: 'assets/icons/flag_kuwait.png',
-                                    fallback: const _KuwaitFlag(),
-                                    selected: _selected == AppLang.ar,
-                                    onTap:
-                                        () => setState(
-                                          () => _selected = AppLang.ar,
-                                        ),
-                                  ),
-                                ],
-                              ),
+                          SizedBox(height: bottomSpacing),
+                          AyarButton(
+                            label: 'Next',
+                            variant: AyarButtonVariant.outline,
+                            onPressed: _goNext,
+                            textStyle: TextStyle(
+                              fontFamily:
+                                  AyarTheme.primaryFontFamily, // Sakkal Majalla
+                              fontWeight: FontWeight.w700,
+                              fontSize: 26.sp, // Increased from 24 to 26.sp for better visibility
+                              height: 1.0, // 100% line-height
+                              letterSpacing: 0,
                             ),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: 120),
-                      AyarButton(
-                        label: 'Next',
-                        variant: AyarButtonVariant.outline,
-                        onPressed: _goNext,
-                        textStyle: TextStyle(
-                          fontFamily:
-                              AyarTheme.primaryFontFamily, // Sakkal Majalla
-                          fontWeight: FontWeight.w700,
-                          fontSize: 24,
-                          height: 1.0, // 100% line-height
-                          letterSpacing: 0,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
+                          ),
+                          SizedBox(height: 8.h), // Responsive spacing
+                        ],
+                      );
+                    },
                   ),
                 ),
               );
@@ -256,29 +286,29 @@ class _LanguageOption extends StatelessWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            width: 108,
-            height: 108,
+            width: 108.w, // Responsive width
+            height: 108.h, // Responsive height
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color:
                   selected
                       ? AyarTheme.gold
                       : AyarTheme.surface.withOpacity(0.3),
-              border: Border.all(color: borderColor, width: selected ? 2 : 1.2),
+              border: Border.all(color: borderColor, width: selected ? 2.w : 1.2.w), // Responsive border width
               boxShadow:
                   selected
                       ? [
                         BoxShadow(
                           color: AyarTheme.gold.withOpacity(0.25),
-                          blurRadius: 16,
-                          spreadRadius: 1,
+                          blurRadius: 16.r, // Responsive blur radius
+                          spreadRadius: 1.w, // Responsive spread radius
                         ),
                       ]
                       : [],
             ),
             child: Center(child: _FlagImage(asset: asset, fallback: fallback)),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h), // Responsive spacing
           Text(
             label,
             textAlign: TextAlign.center,
@@ -290,7 +320,7 @@ class _LanguageOption extends StatelessWidget {
                       : null, // System font for Arabic (Swissra-Bold fallback)
               fontWeight:
                   label == 'English' ? FontWeight.w700 : FontWeight.w400,
-              fontSize: label == 'English' ? 24 : 16,
+              fontSize: label == 'English' ? 26.sp : 18.sp, // Increased font sizes for better visibility
               height: 1.0, // 100% line-height
               letterSpacing: 0,
               color: AyarTheme.textPrimary,
@@ -311,8 +341,8 @@ class _FlagImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 72,
-      height: 48,
+      width: 72.w, // Responsive width
+      height: 48.h, // Responsive height
       child: Image.asset(
         asset,
         fit: BoxFit.contain,

@@ -2,6 +2,7 @@ import 'package:ayar_app/features/profile/data/profile_static_data.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -53,7 +54,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                               style: AyarTheme.body.copyWith(
                                 color: AyarTheme.gold,
                                 fontWeight: FontWeight.w600,
-                                fontSize: 14,
+                                fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
                               ),
                             ),
                           ),

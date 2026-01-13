@@ -10,6 +10,7 @@ import 'package:ayar_app/widgets/payment_success_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BuyMetalDialog extends ConsumerStatefulWidget {
   const BuyMetalDialog({
@@ -187,7 +188,7 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                   child: Text(
                     'K-NET',
                     style: AyarTheme.body.copyWith(
-                      fontSize: 10,
+                      fontSize: 16.sp, // Increased from 10 to 16.sp for better visibility
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
@@ -229,7 +230,7 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                                     ? 'Insufficient Funds'
                                     : 'Available Funds',
                                 style: AyarTheme.body.copyWith(
-                                  fontSize: 12,
+                                  fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
                                   color: Colors.white70,
                                 ),
                               ),
@@ -466,7 +467,7 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                         textAlign: TextAlign.center,
                         style: AyarTheme.body.copyWith(
                           color: Colors.white70,
-                          fontSize: 14,
+                          fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
                         ),
                       ),
                     ],

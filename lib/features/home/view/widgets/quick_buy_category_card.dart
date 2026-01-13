@@ -4,6 +4,7 @@ import 'package:ayar_app/features/home/repository/home_repository.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class QuickBuyCategoryCard extends ConsumerStatefulWidget {
   const QuickBuyCategoryCard({super.key, required this.item});
@@ -15,8 +16,7 @@ class QuickBuyCategoryCard extends ConsumerStatefulWidget {
       _QuickBuyCategoryCardState();
 }
 
-class _QuickBuyCategoryCardState
-    extends ConsumerState<QuickBuyCategoryCard> {
+class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
   int _currentIndex = 0;
 
   Widget _buildImage(CategoryProduct? currentProduct) {
@@ -26,15 +26,15 @@ class _QuickBuyCategoryCardState
             : widget.item.thumbnailUrl;
 
     if (imageUrl.isEmpty) {
-      return const Icon(
+      return Icon(
         Icons.image_not_supported_outlined,
         color: Colors.grey,
-        size: 16,
+        size: 16.w, // Responsive icon size
       );
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(6.r), // Responsive radius
       child: Image.network(
         imageUrl,
         fit: BoxFit.contain,
@@ -42,12 +42,12 @@ class _QuickBuyCategoryCardState
           if (loadingProgress == null) {
             return child;
           }
-          return const Center(
+          return Center(
             child: SizedBox(
-              width: 10,
-              height: 10,
+              width: 10.w, // Responsive width
+              height: 10.h, // Responsive height
               child: CircularProgressIndicator(
-                strokeWidth: 1.5,
+                strokeWidth: 1.5.w, // Responsive stroke width
                 color: AyarTheme.gold,
               ),
             ),
@@ -76,9 +76,9 @@ class _QuickBuyCategoryCardState
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF4A4A4A), // Dark grey background from Figma
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r), // Responsive radius
       ),
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 5.w), // Responsive padding
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -88,144 +88,173 @@ class _QuickBuyCategoryCardState
               children: [
                 // Left Arrow
                 InkWell(
-                  onTap: products.length > 1
-                      ? () {
-                          setState(() {
-                            _currentIndex =
-                                (_currentIndex - 1 + products.length) %
-                                products.length;
-                          });
-                        }
-                      : null,
+                  onTap:
+                      products.length > 1
+                          ? () {
+                            setState(() {
+                              _currentIndex =
+                                  (_currentIndex - 1 + products.length) %
+                                  products.length;
+                            });
+                          }
+                          : null,
                   child: Padding(
-                    padding: const EdgeInsets.only(right: 4),
+                    padding: EdgeInsets.only(right: 4.w), // Responsive padding
                     child: Icon(
                       Icons.arrow_back_ios_rounded,
-                      color: products.length > 1 ? Colors.white70 : Colors.white10,
-                      size: 16,
+                      color:
+                          products.length > 1 ? Colors.white70 : Colors.white10,
+                      size: 16.w, // Responsive icon size
                     ),
                   ),
                 ),
 
                 // Content
                 Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Text Info
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              widget.item.label,
-                              style: AyarTheme.title.copyWith(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Container(
-                              height: 1,
-                              width: 30,
-                              color: AyarTheme.gold.withOpacity(0.5),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              currentProduct?.name.isNotEmpty == true
-                                  ? currentProduct!.name
-                                  : widget.item.brand,
-                              style: AyarTheme.hint.copyWith(
-                                color: Colors.white70,
-                                fontSize: 9,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 6),
-                            if (currentProduct != null)
-                              Text(
-                                '${currentProduct.price.toStringAsFixed(3)} KD',
-                                style: AyarTheme.title.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 4.h), // Responsive padding
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Text Info (Left side)
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  widget.item.label,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: AyarTheme.primaryFontFamily,
+                                    color: Colors.white,
+                                    fontSize: 24.sp,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.0, // 100% line-height
+                                    letterSpacing: 0,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      // Image
-                      if (products.isNotEmpty || widget.item.thumbnailUrl.isNotEmpty)
-                        Container(
-                          width: 60,
-                          height: 80,
-                          margin: const EdgeInsets.only(left: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFDF8E8),
-                            borderRadius: BorderRadius.circular(8),
+                                SizedBox(height: 10.h), // Responsive spacing
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 4.w, // Responsive padding
+                                  ),
+                                  child: Image.asset(
+                                    'assets/images/quick_buy_divider.png',
+                                    height: 1.h, // Responsive height
+                                    fit: BoxFit.fill,
+                                  ),
+                                ),
+                                SizedBox(height: 8.h), // Responsive spacing
+                                Text(
+                                  currentProduct?.name.isNotEmpty == true
+                                      ? currentProduct!.name
+                                      : widget.item.brand,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: AyarTheme.primaryFontFamily,
+                                    color: Colors.white70,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.0, // 100% line-height
+                                    letterSpacing: 0,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                SizedBox(height: 5.h), // Responsive spacing
+                                if (currentProduct != null)
+                                  Text(
+                                    '${currentProduct.price.toStringAsFixed(3)} KD',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: AyarTheme.primaryFontFamily,
+                                      color: Colors.white,
+                                      fontSize: 19.sp,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.0, // 100% line-height
+                                      letterSpacing: 0,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                              ],
+                            ),
                           ),
-                          padding: const EdgeInsets.all(4),
-                          child: _buildImage(currentProduct),
                         ),
-                    ],
+                        // Image (Right side - reduced height)
+                        if (products.isNotEmpty ||
+                            widget.item.thumbnailUrl.isNotEmpty)
+                          Container(
+                            width: 60.w, // Responsive width
+                            height: 80.h, // Responsive height
+                            margin: EdgeInsets.only(left: 4.w), // Responsive margin
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFDF8E8),
+                              borderRadius: BorderRadius.circular(8.r), // Responsive radius
+                            ),
+                            padding: EdgeInsets.all(4.w), // Responsive padding
+                            child: _buildImage(currentProduct),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
 
                 // Right Arrow
                 InkWell(
-                  onTap: products.length > 1
-                      ? () {
-                          setState(() {
-                            _currentIndex = (_currentIndex + 1) % products.length;
-                          });
-                        }
-                      : null,
+                  onTap:
+                      products.length > 1
+                          ? () {
+                            setState(() {
+                              _currentIndex =
+                                  (_currentIndex + 1) % products.length;
+                            });
+                          }
+                          : null,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 4),
+                    padding: EdgeInsets.only(left: 4.w), // Responsive padding
                     child: Icon(
                       Icons.arrow_forward_ios_rounded,
-                      color: products.length > 1 ? Colors.white70 : Colors.white10,
-                      size: 16,
+                      color:
+                          products.length > 1 ? Colors.white70 : Colors.white10,
+                      size: 16.w, // Responsive icon size
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          
-          const SizedBox(height: 4),
 
-          // Dots Indicator (max 3, based on featured products count)
+          SizedBox(height: 4.h), // Responsive spacing
+
+          // Dots Indicator - show all dots for better visibility and immediate feedback
           if (products.length > 1)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                products.length > 3 ? 3 : products.length,
-                (index) {
-                  // Map currentIndex into one of the visible dots
-                  final int activeDot;
-                  if (products.length <= 3) {
-                    activeDot = _currentIndex;
-                  } else {
-                    final double groupSize = products.length / 3;
-                    activeDot = (_currentIndex / groupSize).floor().clamp(0, 2);
-                  }
-                  final isActive = index == activeDot;
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  width: isActive ? 5 : 3,
-                  height: isActive ? 5 : 3,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isActive ? AyarTheme.gold : Colors.white24,
-                  ),
-                );
-              }),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(products.length, (index) {
+                  final isActive = index == _currentIndex;
+                  return Container(
+                    margin: EdgeInsets.symmetric(horizontal: 2.w), // Reduced margin to prevent overflow
+                    width: isActive ? 8.w : 6.w, // Responsive width
+                    height: isActive ? 8.h : 6.h, // Responsive height
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isActive ? AyarTheme.gold : Colors.white24,
+                    ),
+                  );
+                }),
+              ),
             ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6.h), // Responsive spacing
 
           // Action area: cart + buy-now or quantity stepper
           Row(
@@ -240,44 +269,53 @@ class _QuickBuyCategoryCardState
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: IconButton(
-                      onPressed: currentProduct != null
-                          ? () {
-                              if (cart.isUpdating) return;
-                              ref
-                                  .read(cartControllerProvider)
-                                  .incrementProduct(
-                                    currentProduct,
-                                    context: context,
-                                  );
-                            }
-                          : null,
-                      icon: const Icon(
+                      onPressed:
+                          currentProduct != null
+                              ? () {
+                                // Capture product at the time of tap to avoid stale references
+                                final product =
+                                    products.isNotEmpty
+                                        ? products[_currentIndex %
+                                            products.length]
+                                        : null;
+                                if (product == null) return;
+                                // Optimistic update - no need to check isUpdating
+                                // UI updates immediately, API call happens in background
+                                ref
+                                    .read(cartControllerProvider)
+                                    .incrementProduct(
+                                      product,
+                                      context: context,
+                                    );
+                              }
+                              : null,
+                      icon: Icon(
                         Icons.shopping_cart_outlined,
                         color: AyarTheme.charcoal,
-                        size: 20,
+                        size: 20.w, // Responsive icon size
                       ),
-                      constraints: const BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
+                      constraints: BoxConstraints(
+                        minWidth: 40.w, // Responsive min width
+                        minHeight: 40.h, // Responsive min height
                       ),
                       padding: EdgeInsets.zero,
                     ),
                   ),
                   if (currentQuantity > 0)
                     Positioned(
-                      right: -2,
-                      top: -2,
+                      right: -2.w, // Responsive offset
+                      top: -2.h, // Responsive offset
                       child: Container(
-                        width: 16,
-                        height: 16,
+                        width: 16.w, // Responsive width
+                        height: 16.h, // Responsive height
                         decoration: const BoxDecoration(
                           color: AyarTheme.charcoal,
                           shape: BoxShape.circle,
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Icon(
                             Icons.check,
-                            size: 10,
+                            size: 10.w, // Responsive icon size
                             color: AyarTheme.gold,
                           ),
                         ),
@@ -285,91 +323,128 @@ class _QuickBuyCategoryCardState
                     ),
                 ],
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w), // Responsive spacing
               // Right side: Buy Now (when empty) or quantity controls (when added)
               Expanded(
                 child:
                     currentQuantity == 0
                         ? OutlinedButton(
-                            onPressed: currentProduct != null
-                                ? () {
-                                    if (cart.isUpdating) return;
+                          onPressed:
+                              currentProduct != null
+                                  ? () {
+                                    // Capture product at the time of tap to avoid stale references
+                                    final product =
+                                        products.isNotEmpty
+                                            ? products[_currentIndex %
+                                                products.length]
+                                            : null;
+                                    if (product == null) return;
+                                    // Optimistic update - no need to check isUpdating
+                                    // UI updates immediately, API call happens in background
                                     ref
                                         .read(cartControllerProvider)
                                         .addProduct(
-                                          currentProduct,
+                                          product,
                                           quantity: 1,
                                           context: context,
                                         );
                                   }
-                                : null,
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.white38),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 12),
-                              foregroundColor: Colors.white,
+                                  : null,
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Colors.white38, width: 1.5.w), // Responsive border width
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r), // Responsive radius
                             ),
-                            child: const Text(
-                              'Buy Now',
-                              style: TextStyle(
-                                fontFamily: 'Cinzel',
-                                fontWeight: FontWeight.w600,
-                              ),
+                            padding: EdgeInsets.symmetric(vertical: 12.h), // Responsive padding
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Text(
+                            'Buy Now',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AyarTheme.primaryFontFamily,
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.w700,
+                              height: 1.0, // 100% line-height
+                              letterSpacing: 0,
                             ),
-                          )
+                          ),
+                        )
                         : Container(
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF3B3B3B),
-                              borderRadius: BorderRadius.circular(12),
+                          height: 40.h, // Responsive height
+                          decoration: BoxDecoration(
+                            color: const Color(
+                              0xFF4A4A4A,
+                            ), // Match card background color
+                            borderRadius: BorderRadius.circular(12.r), // Responsive radius
+                            border: Border.all(
+                              color: const Color(0xFFA0A0A0),
+                              width: 1.w, // Responsive border width
                             ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                            ),
-                            child: Row(
-                              children: [
-                                _QuickQtyButton(
-                                  icon: Icons.remove,
-                                  onTap: () {
-                                    if (currentProduct == null) return;
-                                    if (cart.isUpdating) return;
-                                    ref
-                                        .read(cartControllerProvider)
-                                        .decrementProduct(
-                                          currentProduct,
-                                          context: context,
-                                        );
-                                  },
-                                ),
-                                Expanded(
-                                  child: Center(
-                                    child: Text(
-                                      '$currentQuantity',
-                                      style: AyarTheme.title.copyWith(
-                                        fontSize: 14,
-                                      ),
+                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 8.w), // Responsive padding
+                          child: Row(
+                            children: [
+                              _QuickQtyButton(
+                                icon: Icons.remove,
+                                isMinus: true,
+                                onTap: () {
+                                  // Capture product at the time of tap to avoid stale references
+                                  final product =
+                                      products.isNotEmpty
+                                          ? products[_currentIndex %
+                                              products.length]
+                                          : null;
+                                  if (product == null) return;
+                                  // Optimistic update - no need to check isUpdating
+                                  // UI updates immediately, API call happens in background
+                                  ref
+                                      .read(cartControllerProvider)
+                                      .decrementProduct(
+                                        product,
+                                        context: context,
+                                      );
+                                },
+                              ),
+                              Expanded(
+                                child: Center(
+                                  child: Text(
+                                    '$currentQuantity',
+                                    style: TextStyle(
+                                      fontFamily: AyarTheme.primaryFontFamily,
+                                      color: Colors.white,
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.0,
+                                      letterSpacing: 0,
                                     ),
                                   ),
                                 ),
-                                _QuickQtyButton(
-                                  icon: Icons.add,
-                                  onTap: () {
-                                    if (currentProduct == null) return;
-                                    if (cart.isUpdating) return;
-                                    ref
-                                        .read(cartControllerProvider)
-                                        .incrementProduct(
-                                          currentProduct,
-                                          context: context,
-                                        );
-                                  },
-                                ),
-                              ],
-                            ),
+                              ),
+                              _QuickQtyButton(
+                                icon: Icons.add,
+                                isMinus: false,
+                                onTap: () {
+                                  // Capture product at the time of tap to avoid stale references
+                                  final product =
+                                      products.isNotEmpty
+                                          ? products[_currentIndex %
+                                              products.length]
+                                          : null;
+                                  if (product == null) return;
+                                  // Optimistic update - no need to check isUpdating
+                                  // UI updates immediately, API call happens in background
+                                  ref
+                                      .read(cartControllerProvider)
+                                      .incrementProduct(
+                                        product,
+                                        context: context,
+                                      );
+                                },
+                              ),
+                            ],
                           ),
+                        ),
               ),
             ],
           ),
@@ -380,26 +455,45 @@ class _QuickBuyCategoryCardState
 }
 
 class _QuickQtyButton extends StatelessWidget {
-  const _QuickQtyButton({required this.icon, required this.onTap});
+  const _QuickQtyButton({
+    required this.icon,
+    required this.onTap,
+    this.isMinus = false,
+  });
 
   final IconData icon;
   final VoidCallback onTap;
+  final bool isMinus;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 32,
-      height: 32,
+      width: 32.w, // Responsive width
+      height: 32.h, // Responsive height
       child: Material(
-        color: Colors.white.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(10),
+        color:
+            isMinus
+                ? const Color(0xFF696969) // Lighter gray for minus button
+                : Colors.transparent, // Transparent for plus button
+        shape: const CircleBorder(),
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          customBorder: const CircleBorder(),
           onTap: onTap,
-          child: Icon(
-            icon,
-            size: 18,
-            color: Colors.white,
+          child: Container(
+            decoration:
+                isMinus
+                    ? null
+                    : BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AyarTheme.gold, width: 1.w), // Responsive border width
+                    ),
+            child: Center(
+              child: Icon(
+                icon,
+                size: 18.w, // Responsive icon size
+                color: isMinus ? Colors.white : AyarTheme.gold,
+              ),
+            ),
           ),
         ),
       ),

@@ -112,13 +112,8 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
         dialCode: country.normalizedDialCode,
       );
       await session.setAuthToken(result.token);
-      final kycCheck = await checkKycRequirement(
-        ref: ref,
-        token: result.token,
-      );
-      if (!kycCheck.kycRequired) {
-        await session.markLoggedIn();
-      }
+      await session.markLoggedIn();
+      final kycCheck = await checkKycRequirement(ref: ref, token: result.token);
       if (!mounted) return;
       Navigator.of(context).pop(
         LoginSheetResult(
@@ -146,7 +141,13 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
     final countryState = ref.watch(countryControllerProvider);
     final country = countryState.selected;
     final media = MediaQuery.of(context);
-    final height = media.size.height * 0.72;
+    final keyboardHeight = media.viewInsets.bottom;
+    final maxHeight = media.size.height * 0.72;
+    final availableHeight = media.size.height - keyboardHeight;
+    final height =
+        keyboardHeight > 0
+            ? math.min(availableHeight * 0.9, maxHeight)
+            : maxHeight;
     final isOtpStage = _stage == _QuickLoginStage.otp;
     final Widget primaryButton =
         isOtpStage
@@ -167,13 +168,14 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
-        height: height,
+        constraints: BoxConstraints(maxHeight: height),
         decoration: const BoxDecoration(
           color: Color(0xFF404040),
           borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 74,
@@ -184,11 +186,13 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            Expanded(
+            Flexible(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.only(bottom: keyboardHeight > 0 ? 20 : 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'QUICK LOGIN',
@@ -241,7 +245,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                       AyarTextField(
                         controller: _phoneController,
                         hintText: 'Phone No.',
-                        prefix: const CountrySelector(),
+                        prefix: const CountrySelector(showDialCode: false),
                         isPhone: true,
                         maxLength: 8,
                         backgroundColor: const Color(0xFFF312F30),

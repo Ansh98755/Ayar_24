@@ -49,49 +49,51 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
       child: RefreshIndicator(
         color: AyarTheme.gold,
         onRefresh: _reload,
-        child: state.loading && state.orders.isEmpty
-            ? const Center(
+        child: Builder(
+          builder: (context) {
+            if (state.loading && state.orders.isEmpty) {
+              return const Center(
                 child: CircularProgressIndicator(color: AyarTheme.gold),
-              )
-            : state.orders.isEmpty
-                ? const _OrderEmptyState()
-                : ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
+              );
+            }
+            if (state.orders.isEmpty) {
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: const _OrderEmptyState(),
                     ),
-                    padding: const EdgeInsets.only(bottom: 32),
-                    itemCount: state.orders.length + 1, // +1 for title
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Text(
-                            'Order History',
-                            style: AyarTheme.title.copyWith(fontSize: 18),
-                          ),
-                        );
-                      }
-                      final order = state.orders[index - 1];
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          bottom: index < state.orders.length ? 16 : 0,
-                        ),
-                        child: _OrderCard(
-                          order: order,
-                          index: index - 1,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => OrderDetailsScreen(
-                                  orderId: order.id,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
-                  ),
+                  );
+                },
+              );
+            }
+            return ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: const EdgeInsets.only(bottom: 24),
+              itemCount: state.orders.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 14),
+              itemBuilder: (context, index) {
+                final order = state.orders[index];
+                return _OrderCard(
+                  order: order,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => OrderDetailsScreen(orderId: order.id),
+                      ),
+                    );
+                  },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -100,99 +102,90 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
 class _OrderCard extends StatelessWidget {
   const _OrderCard({
     required this.order,
-    required this.index,
     required this.onTap,
   });
 
   final OrderDto order;
-  final int index;
   final VoidCallback onTap;
 
-  String _getProductName() {
-    if (order.items != null && order.items!.isNotEmpty) {
-      return order.items!.first.productName;
-    }
-    return 'Order #${order.orderNumber}';
+  String get _orderNumberLabel {
+    final raw = order.displayOrderNumber;
+    final resolved = raw.isEmpty ? order.id.toString() : raw;
+    return resolved.startsWith('#') ? resolved : '#$resolved';
   }
+
+  String get _orderAmount {
+    if (order.orderTotal.trim().isNotEmpty) return order.orderTotal;
+    return '${order.orderTotalValue.toStringAsFixed(3)} KWD';
+  }
+
+  TextStyle get _titleStyle => TextStyle(
+    fontFamily: AyarTheme.primaryFontFamily,
+    fontWeight: FontWeight.w700,
+    fontSize: 24,
+    height: 32 / 24,
+    letterSpacing: 0,
+    color: Colors.white,
+  );
+
+  TextStyle get _metaStyle => TextStyle(
+    fontFamily: AyarTheme.primaryFontFamily,
+    fontWeight: FontWeight.w400,
+    fontSize: 22,
+    height: 32 / 22,
+    letterSpacing: 0,
+    color: Colors.white,
+  );
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
         decoration: BoxDecoration(
-          color: AyarTheme.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withOpacity(0.05)),
+          color: const Color(0xFF3D3D3D),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Product preview image
-            _ProductPreview(
-              index: index,
-              imageUrl: order.items?.firstOrNull?.pictureUrl,
-            ),
-            const SizedBox(width: 16),
-            // Order details
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _getProductName(),
-                    style: AyarTheme.body.copyWith(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    'Order Number: $_orderNumberLabel',
+                    style: _titleStyle,
+                    textAlign: TextAlign.start,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Order #${order.orderNumber}',
-                    style: AyarTheme.body.copyWith(
-                      color: Colors.white54,
-                      fontSize: 13,
-                    ),
-                  ),
-                  if (order.fulfillmentType != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      'Type: ${order.fulfillmentType}',
-                      style: AyarTheme.body.copyWith(
-                        color: Colors.white54,
-                        fontSize: 13,
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _OrderMeta(
+                          label: 'Status:',
+                          value: order.displayStatus,
+                          textStyle: _metaStyle,
+                        ),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: order.statusColor.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      order.orderStatus,
-                      style: AyarTheme.body.copyWith(
-                        color: order.statusColor,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                      const SizedBox(width: 24),
+                      Expanded(
+                        child: _OrderMeta(
+                          label: 'Amount:',
+                          value: _orderAmount,
+                          textStyle: _metaStyle,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            Icon(Icons.chevron_right, color: Colors.white30),
+            Icon(Icons.chevron_right, color: Colors.white38, size: 26),
           ],
         ),
       ),
@@ -200,70 +193,34 @@ class _OrderCard extends StatelessWidget {
   }
 }
 
-class _ProductPreview extends StatelessWidget {
-  const _ProductPreview({
-    required this.index,
-    this.imageUrl,
+class _OrderMeta extends StatelessWidget {
+  const _OrderMeta({
+    required this.label,
+    required this.value,
+    required this.textStyle,
   });
 
-  final int index;
-  final String? imageUrl;
+  final String label;
+  final String value;
+  final TextStyle textStyle;
 
   @override
   Widget build(BuildContext context) {
-    final gradients = [
-      [const Color(0xFF5A4F3E), const Color(0xFF2A2520)],
-      [const Color(0xFF444C4F), const Color(0xFF1E2224)],
-      [const Color(0xFF5E4550), const Color(0xFF2A1E24)],
-    ];
-    final gradient = gradients[index % gradients.length];
-
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
-      return Container(
-        width: 64,
-        height: 64,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: AyarTheme.surface,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textStyle,
+          textAlign: TextAlign.start,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: Image.network(
-            imageUrl!,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  gradient: LinearGradient(
-                    colors: gradient,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: Icon(
-                  Icons.auto_awesome,
-                  color: AyarTheme.gold.withOpacity(0.7),
-                ),
-              );
-            },
-          ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: textStyle,
+          textAlign: TextAlign.start,
         ),
-      );
-    }
-
-    return Container(
-      width: 64,
-      height: 64,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        gradient: LinearGradient(
-          colors: gradient,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: Icon(Icons.auto_awesome, color: AyarTheme.gold.withOpacity(0.7)),
+      ],
     );
   }
 }
@@ -273,34 +230,37 @@ class _OrderEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          'Oops!',
-          style: AyarTheme.title.copyWith(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: Colors.white70,
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'Oops!',
+            style: AyarTheme.title.copyWith(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              color: Colors.white60,
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'No Order History Found!',
-          style: AyarTheme.title.copyWith(
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            color: Colors.white54,
+          const SizedBox(height: 6),
+          Text(
+            'No Order History Found!',
+            style: AyarTheme.title.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: Colors.white54,
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 24),
-        Icon(
-          Icons.receipt_long_outlined,
-          size: 80,
-          color: AyarTheme.gold.withOpacity(0.5),
-        ),
-      ],
+          const SizedBox(height: 28),
+          Image.asset(
+            'assets/images/no_address_found.png',
+            width: 240,
+            fit: BoxFit.contain,
+          ),
+        ],
+      ),
     );
   }
 }

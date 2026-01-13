@@ -14,6 +14,7 @@ import 'package:flutter/material.dart' as flutter;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class DelegateBottomSheet extends ConsumerStatefulWidget {
   const DelegateBottomSheet({super.key, this.delegate, this.onDeleted});
@@ -162,7 +163,7 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
                           textAlign: TextAlign.left,
                           text: context.l10n.translateSpan(
                             TextSpan(
-                              style: AyarTheme.body.copyWith(fontSize: 14),
+                              style: AyarTheme.body.copyWith(fontSize: 18.sp), // Increased from 14 to 18.sp
                               children: const [
                                 TextSpan(text: 'I accept to the '),
                                 TextSpan(
@@ -526,7 +527,7 @@ class _CivilIdPreview extends StatelessWidget {
                       uploadError!,
                       style: AyarTheme.body.copyWith(
                         color: Colors.white,
-                        fontSize: 12,
+                        fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
                       ),
                       textAlign: flutter.TextAlign.center,
                       maxLines: 2,

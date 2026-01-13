@@ -219,9 +219,9 @@ class _TrailingCartButton extends ConsumerWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(20),
       child: Ink(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.08),
           shape: BoxShape.circle,
@@ -232,7 +232,7 @@ class _TrailingCartButton extends ConsumerWidget {
             const Icon(
               Icons.shopping_cart_outlined,
               color: Colors.white70,
-              size: 18,
+              size: 24, // Increased from 18 to 24 for better visibility
             ),
             if ((badgeCount ?? 0) > 0)
               Positioned(

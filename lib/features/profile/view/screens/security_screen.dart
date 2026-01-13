@@ -3,6 +3,7 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 // Security settings keys for persistence
 class SecurityKeys {
@@ -280,7 +281,7 @@ class _SecuritySection extends StatelessWidget {
               title,
               style: AyarTheme.body.copyWith(
                 color: Colors.white54,
-                fontSize: 14,
+                fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
               ),
             ),
           ),

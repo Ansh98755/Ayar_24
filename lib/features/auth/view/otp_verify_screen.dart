@@ -13,6 +13,7 @@ import 'package:ayar_app/widgets/country_selector.dart';
 import 'package:ayar_app/widgets/otp_boxes.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
   const OtpVerifyScreen({
@@ -147,12 +148,12 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
         dialCode: country.normalizedDialCode,
       );
       await session.setAuthToken(result.token);
+      await session.markLoggedIn();
       final kycCheck = await checkKycRequirement(
         ref: ref,
         token: result.token,
       );
       if (!kycCheck.kycRequired) {
-        await session.markLoggedIn();
         if (!mounted) return;
         Navigator.of(context).pushNamedAndRemoveUntil(
           AppRouter.main,
@@ -219,7 +220,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h), // Responsive spacing
         RichText(
           textAlign: TextAlign.center,
           text: context.l10n.translateSpan(
@@ -236,7 +237,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
                   child: InkWell(
                     onTap: _editPhone,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 4),
+                      padding: EdgeInsets.only(left: 4.w), // Responsive padding
                       child: Text(
                         'Edit Here',
                         style: AyarTheme.body.copyWith(
@@ -251,7 +252,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h), // Responsive spacing
         AnimatedBuilder(
           animation: _shakeAnimation,
           builder: (context, child) {
@@ -283,7 +284,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16.h), // Responsive spacing
                       AyarTextField(
                         controller: _fieldController,
                         hintText: 'Enter OTP',
@@ -292,7 +293,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
                     ],
                   ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24.h), // Responsive spacing
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -331,7 +332,7 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: 24.w), // Responsive padding
               child: content,
             ),
           ),

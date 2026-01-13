@@ -119,6 +119,8 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
       state = state.copyWith(loadingLatest: false, error: '$error');
     } finally {
       _refreshing = false;
+      // Ensure countdown is reset and timer continues after refresh
+      state = state.copyWith(secondsLeft: AyarSizes.refreshCountdownSecs);
     }
   }
 
@@ -175,7 +177,126 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
               ? (spotEntry.hasPriceIncreased ? PriceTrend.up : PriceTrend.down)
               : (delta > 0 ? PriceTrend.up : PriceTrend.down);
 
-      final stats = entries.take(4).map(_toStatItem).toList(growable: false);
+      // For gold, show ALL karat-based entries (24K, 22K, 21K, 18K, etc.), exclude weight/gm entries
+      List<MetalPriceEntry> filteredEntries;
+      if (metal == MetalType.gold) {
+        // Get ALL karat entries - no limit
+        // API returns format like "Karat 24 (Gm)" - explicitly allow this format
+        // SIMPLE APPROACH: include any entry that has "karat" + number, regardless of "(Gm)" suffix
+        final karatEntries = entries.where((entry) {
+          final lower = entry.purityType.toLowerCase().trim();
+          
+          // Exclude purchase/sell entries only
+          if (lower.contains('purchase') || lower.contains('sell')) {
+            return false;
+          }
+          
+          // SIMPLE CHECK: Does it contain "karat" followed by a number?
+          // This will match "Karat 24 (Gm)" format from API - the "(Gm)" suffix is ignored
+          // Pattern: "karat" + optional whitespace + digits (e.g., "karat 24", "karat24", "Karat 24 (Gm)")
+          // This matches the API response format: "Karat 24 (Gm)", "Karat 22 (Gm)", etc.
+          final hasKaratPattern = RegExp(r'karat\s*\d+').hasMatch(lower);
+          if (hasKaratPattern) {
+            // Include all entries with "Karat XX" pattern, including "(Gm)" format
+            // The "(Gm)" is just part of the API format and doesn't exclude the entry
+            return true;
+          }
+          
+          // Also check for standard "XXK" format (e.g., "24K", "22K", "21K", "18K")
+          // Exclude "XXkg", "XXkm" - only match "XXk" where k is standalone karat marker
+          if (RegExp(r'\d+\s*k(?!g|m|\w)').hasMatch(lower) || 
+              RegExp(r'^\d+\s*k$').hasMatch(lower.trim())) {
+            return true;
+          }
+          
+          return false;
+        }).toList();
+        
+        // Sort karat entries by karat value (descending: 24K, 22K, 21K, 18K, etc.)
+        if (karatEntries.isNotEmpty) {
+          karatEntries.sort((a, b) {
+            final aKarat = _extractKaratValue(a.purityType);
+            final bKarat = _extractKaratValue(b.purityType);
+            return bKarat.compareTo(aKarat); // Descending order (highest first)
+          });
+        }
+        
+        // If we found karat entries, use ALL of them. Otherwise, use any entries that aren't purchase/sell/gm
+        if (karatEntries.isNotEmpty) {
+          filteredEntries = karatEntries;
+        } else {
+          // Fallback: get any entries that look like karat entries (including "(Gm)" format)
+          filteredEntries = entries.where((entry) {
+            final lower = entry.purityType.toLowerCase().trim();
+            final hasKaratPattern = RegExp(r'karat\s*\d+|\d+\s*k').hasMatch(lower);
+            if (!hasKaratPattern || lower.contains('purchase') || lower.contains('sell')) {
+              return false;
+            }
+            // Allow "(gm)" format - it's part of API response
+            if (lower.contains('(gm)') || lower.contains('(kg)') || lower.contains('(gm') || lower.contains('(kg')) {
+              return true;
+            }
+            // Exclude standalone weight-related words
+            return !RegExp(r'\bgm\b').hasMatch(lower) && 
+                   !RegExp(r'\bgram\b').hasMatch(lower) &&
+                   !RegExp(r'\bweight\b').hasMatch(lower) &&
+                   !RegExp(r'\bbalance\b').hasMatch(lower) &&
+                   !RegExp(r'\bavailable\b').hasMatch(lower);
+          }).toList();
+        }
+      } else {
+        // For silver, keep limit of 4
+        filteredEntries = entries.take(4).toList();
+      }
+      
+      // Convert to stats and ensure we have valid entries - NO LIMIT for gold, keep limit for silver
+      final tempStats = filteredEntries.map(_toStatItem).where((stat) {
+        // Filter out empty titles and ensure value is valid
+        // IMPORTANT: Only filter truly empty/invalid values, not valid prices
+        return stat.title.isNotEmpty && 
+               stat.value.isNotEmpty && 
+               stat.value.trim() != '0.000 KD' && // Only exclude actual zero values
+               stat.title.trim() != '-';
+      }).toList(growable: false);
+      
+      // If no valid stats found for gold, try less strict filtering
+      List<StatsItem> finalStats;
+      if (tempStats.isEmpty && metal == MetalType.gold) {
+        // Try with less strict filtering - allow "(Gm)" format from API
+        final lessFiltered = entries
+            .where((entry) {
+              final lower = entry.purityType.toLowerCase().trim();
+              // Check for karat pattern (handles "Karat 24 (Gm)" format - already lowercased)
+              final hasKaratPattern = RegExp(r'karat\s*\d+|\d+\s*k').hasMatch(lower);
+              if (!hasKaratPattern || lower.contains('purchase') || lower.contains('sell')) {
+                return false;
+              }
+              // Explicitly allow "(gm)" format - it's part of API response like "Karat 24 (Gm)"
+              if (lower.contains('(gm)') || lower.contains('(kg)') || lower.contains('(gm') || lower.contains('(kg')) {
+                return true;
+              }
+              // Exclude standalone weight-related words, but not when in parentheses
+              return !RegExp(r'\bgm\b').hasMatch(lower) && 
+                     !RegExp(r'\bgram\b').hasMatch(lower) &&
+                     !RegExp(r'\bweight\b').hasMatch(lower) &&
+                     !RegExp(r'\bbalance\b').hasMatch(lower) &&
+                     !RegExp(r'\bavailable\b').hasMatch(lower);
+            })
+            .map((entry) => StatsItem(
+                  title: _formatPurityFallback(entry.purityType),
+                  value: _formatValue(entry.numericValue),
+                ))
+            .where((stat) => stat.title.isNotEmpty)
+            .toList(growable: false);
+        
+        finalStats = lessFiltered.isEmpty 
+            ? [StatsItem(title: '24K', value: _formatValue(spotPrice))] 
+            : lessFiltered;
+      } else {
+        finalStats = tempStats;
+      }
+      
+      final stats = finalStats;
       final buyQuote = _quoteFromEntries(
         entries,
         isSell: false,
@@ -218,7 +339,7 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
 
       next[metal] = MetalDashboardData(
         spot: spot,
-        stats: stats.isEmpty ? [StatsItem(title: '-', value: '-')] : stats,
+        stats: stats.isNotEmpty ? stats : [StatsItem(title: '24K', value: _formatValue(spotPrice))],
         buyQuote: buyQuote,
         sellQuote: sellQuote,
         chartSeries: chartSeries,
@@ -235,13 +356,98 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
   );
 
   String _formatPurity(String purity) {
-    final lower = purity.toLowerCase();
-    if (lower.contains('purchase')) return 'Buy Price';
-    if (lower.contains('sell')) return 'Sell Price';
-    return purity;
+    return _formatPurityFallback(purity);
+  }
+  
+  String _formatPurityFallback(String purity) {
+    if (purity.isEmpty) return '';
+    
+    final lower = purity.toLowerCase().trim();
+    // Don't show purchase/sell labels in stats, only show karat labels
+    if (lower.contains('purchase') || lower.contains('sell')) return '';
+    
+    // Extract karat value (e.g., "24K", "22K") from the purity string
+    // Handle formats like:
+    // - "Karat 24 (Gm)" -> "24K"
+    // - "24K", "24 K", "24k"
+    // - "Gold 24K", "24K Gold"
+    // - "24 Karat", etc.
+    
+    // First try to match "Karat XX" or "Karat XX (Gm)" format (API response format)
+    // Convert to lowercase for case-insensitive matching
+    var match = RegExp(r'karat\s*(\d+)').firstMatch(lower);
+    if (match != null) {
+      return '${match.group(1)}K';
+    }
+    
+    // Try standard patterns: "24K", "24 K", etc. - use lowercase for matching
+    match = RegExp(r'(\d+)\s*k(?:arat)?\b').firstMatch(lower);
+    if (match == null) {
+      match = RegExp(r'\b(\d+)\s*k').firstMatch(lower);
+    }
+    if (match == null) {
+      match = RegExp(r'(\d+)\s*k').firstMatch(lower);
+    }
+    
+    if (match != null) {
+      return '${match.group(1)}K';
+    }
+    
+    // If it already looks like a karat value (e.g., "24K"), return it directly
+    final trimmed = purity.trim();
+    if (RegExp(r'^\d+k$').hasMatch(lower.trim())) {
+      return trimmed.toUpperCase();
+    }
+    
+    // If the string contains a number and 'k', try to extract it more aggressively
+    if (lower.contains('k') && RegExp(r'\d').hasMatch(lower)) {
+      final numberMatch = RegExp(r'(\d+)').firstMatch(lower);
+      if (numberMatch != null) {
+        final karat = numberMatch.group(1);
+        // Only return if it's a reasonable karat value (e.g., 18-24)
+        if (karat != null) {
+          final karatNum = int.tryParse(karat);
+          if (karatNum != null && karatNum >= 18 && karatNum <= 24) {
+            return '${karat}K';
+          }
+        }
+      }
+    }
+    
+    // If no karat pattern found, return empty to filter it out
+    return '';
   }
 
-  String _formatValue(double value) => '${value.toStringAsFixed(3)} KD';
+  String _formatValue(double value) {
+    // Ensure value is formatted as price in KD, no units like "gm"
+    return '${value.toStringAsFixed(3)} KD';
+  }
+  
+  int _extractKaratValue(String purity) {
+    // Extract numeric karat value for sorting (e.g., "Karat 24 (Gm)" -> 24, "24K" -> 24, "22K" -> 22)
+    final lower = purity.toLowerCase().trim();
+    // First try "Karat XX" format (API response format) - use lowercase for matching
+    var match = RegExp(r'karat\s*(\d+)').firstMatch(lower);
+    if (match != null) {
+      return int.tryParse(match.group(1) ?? '0') ?? 0;
+    }
+    
+    // Try standard patterns: "24K", "24 K", etc. - use lowercase for matching
+    match = RegExp(r'(\d+)\s*k').firstMatch(lower);
+    if (match != null) {
+      return int.tryParse(match.group(1) ?? '0') ?? 0;
+    }
+    
+    // Try alternative patterns - extract first number that's a valid karat value
+    final numberMatch = RegExp(r'(\d+)').firstMatch(purity);
+    if (numberMatch != null) {
+      final karat = int.tryParse(numberMatch.group(1) ?? '0');
+      if (karat != null && karat >= 18 && karat <= 24) {
+        return karat;
+      }
+    }
+    return 0; // Default for non-karat entries
+  }
 
   QuoteValue _quoteFromEntries(
     List<MetalPriceEntry> entries, {
@@ -299,7 +505,10 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
     switch (range) {
       case ChartRange.tenMinutes:
       case ChartRange.oneHour:
-        return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+        final hour12 = time.hour % 12 == 0 ? 12 : time.hour % 12;
+        final minute = time.minute.toString().padLeft(2, '0');
+        final suffix = time.hour >= 12 ? 'PM' : 'AM';
+        return '$hour12:$minute $suffix';
       case ChartRange.sixHours:
         final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
         final suffix = time.hour >= 12 ? 'PM' : 'AM';
@@ -309,8 +518,9 @@ class MetalPriceNotifier extends StateNotifier<MetalPriceState> {
         const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         return days[(time.weekday - 1).clamp(0, 6)];
       case ChartRange.twelveHours:
-        // TODO: Handle this case.
-        throw UnimplementedError();
+        final hour12 = time.hour % 12 == 0 ? 12 : time.hour % 12;
+        final suffix = time.hour >= 12 ? 'PM' : 'AM';
+        return '$hour12 $suffix';
     }
   }
 

@@ -7,6 +7,7 @@ import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MainScreen extends ConsumerWidget {
   const MainScreen({super.key});
@@ -22,19 +23,19 @@ class MainScreen extends ConsumerWidget {
       body: IndexedStack(index: index, children: _tabs),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: EdgeInsets.symmetric(horizontal: 10.w), // Responsive padding
           child: Material(
             color: AyarTheme.surface,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r), // Responsive border radius
             clipBehavior: Clip.antiAlias,
             child: SizedBox(
-              height: 72,
+              height: 72.h, // Responsive height
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: List.generate(_navItems.length, (i) {
                   final item = _navItems[i];
                   final active = i == index;
-                  const iconSize = 24.0;
+                  final iconSize = 24.w; // Responsive icon size
                   return Expanded(
                     child: Semantics(
                       selected: active,
@@ -42,7 +43,7 @@ class MainScreen extends ConsumerWidget {
                       button: true,
                       child: InkWell(
                         onTap: () => notifier.setIndex(i),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16.r), // Responsive border radius
                         splashColor: Colors.transparent,
                         highlightColor: Colors.transparent,
                         child: Center(

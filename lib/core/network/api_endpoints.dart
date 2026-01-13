@@ -104,7 +104,7 @@ class ApiEndpoints {
       '/api/chat/session/$sessionId';
 
   // Order
-  static const String getCustomerOrders = '/api/app/Order/GetCustomerOrders';
+  static const String getCustomerOrders = '/api/app/Order/CustomerOrders';
   static String getOrderDetails(int orderId) =>
-      '/api/app/Order/GetOrderDetails/$orderId';
+      '/api/app/Order/OrderDetails?orderId=$orderId';
 }

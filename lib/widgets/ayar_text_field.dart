@@ -1,6 +1,7 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AyarTextField extends StatelessWidget {
   const AyarTextField({
@@ -71,14 +72,17 @@ class AyarTextField extends StatelessWidget {
           textAlign: textAlign ?? TextAlign.start,
           style: (textStyle ?? AyarTheme.body).copyWith(
             color: enabled ? AyarTheme.textPrimary : AyarTheme.textSecondary,
+            fontSize: (textStyle?.fontSize ?? 18.sp), // Increased from default to 18.sp for better visibility
           ),
           decoration: InputDecoration(
             counterText: '',
             hintText: hintText,
-            hintStyle: AyarTheme.hint,
+            hintStyle: AyarTheme.hint.copyWith(
+              fontSize: 16.sp, // Increased hint text size for better visibility
+            ),
             filled: true,
             fillColor: backgroundColor ?? AyarTheme.surface,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            contentPadding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h), // Responsive padding
             prefixIcon: prefix == null
                 ? null
                 : Padding(
@@ -128,7 +132,10 @@ class AyarTextField extends StatelessWidget {
                   ),
                 ),
             errorText: errorText,
-            errorStyle: AyarTheme.hint.copyWith(color: AyarTheme.warning),
+            errorStyle: AyarTheme.hint.copyWith(
+              color: AyarTheme.warning,
+              fontSize: 14.sp, // Increased error text size for better visibility
+            ),
           ),
         ),
       ],

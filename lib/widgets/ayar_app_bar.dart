@@ -5,6 +5,7 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AyarAppBar extends ConsumerWidget {
   const AyarAppBar({
@@ -136,7 +137,7 @@ class _RefreshPillState extends State<_RefreshPill> {
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
-                      fontSize: 18,
+                      fontSize: 21.sp,
                     ),
                     children: [
                       TextSpan(text: '${parts.prefix} '),
@@ -144,7 +145,7 @@ class _RefreshPillState extends State<_RefreshPill> {
                         TextSpan(
                           text: parts.highlight,
                           style: AyarTheme.title.copyWith(
-                            fontSize: 18,
+                            fontSize: 21.sp,
                             color: AyarTheme.gold,
                           ),
                         ),

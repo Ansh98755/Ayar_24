@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class GoldGptBottomSheet extends ConsumerStatefulWidget {
   const GoldGptBottomSheet({super.key});
@@ -727,7 +728,7 @@ class _ChartWidget extends StatelessWidget {
                           child: Text(
                             value.toStringAsFixed(1),
                             style: AyarTheme.hint.copyWith(
-                              fontSize: 10,
+                              fontSize: 16.sp, // Increased from 10 to 16.sp for better visibility
                               color: Colors.white54,
                             ),
                           ),
@@ -807,7 +808,7 @@ class _ImageWidget extends StatelessWidget {
               'Generated: ${image.prompt}',
               style: AyarTheme.hint.copyWith(
                 color: Colors.white70,
-                fontSize: 11,
+                fontSize: 16.sp, // Increased from 11 to 16.sp for better visibility
               ),
             ),
           const SizedBox(height: 8),
@@ -904,7 +905,7 @@ class _SearchResultsWidget extends StatelessWidget {
                   'Search: ${search.query}',
                   style: AyarTheme.hint.copyWith(
                     color: Colors.white70,
-                    fontSize: 11,
+                    fontSize: 16.sp, // Increased from 11 to 16.sp for better visibility
                   ),
                 ),
               ],
@@ -934,7 +935,7 @@ class _SearchResultsWidget extends StatelessWidget {
                           result.title!,
                           style: AyarTheme.body.copyWith(
                             color: AyarTheme.gold,
-                            fontSize: 12,
+                            fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -944,7 +945,7 @@ class _SearchResultsWidget extends StatelessWidget {
                           result.snippet!,
                           style: AyarTheme.hint.copyWith(
                             color: Colors.white70,
-                            fontSize: 11,
+                            fontSize: 16.sp, // Increased from 11 to 16.sp for better visibility
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

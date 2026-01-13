@@ -11,6 +11,7 @@ import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class DeliveryDelegatesScreen extends ConsumerStatefulWidget {
   const DeliveryDelegatesScreen({super.key});
@@ -243,9 +244,9 @@ class _DelegateCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Edit',
-                      style: TextStyle(fontSize: 11),
+                      style: TextStyle(fontSize: 16.sp), // Increased from 11 to 16.sp for better visibility
                     ),
                   ),
                 ),

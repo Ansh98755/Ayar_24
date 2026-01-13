@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProductDetailsScreen extends ConsumerStatefulWidget {
   const ProductDetailsScreen({super.key, required this.product});
@@ -140,22 +141,22 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h), // Responsive padding
               child: Row(
                 children: [
                   _CircleIconButton(
                     icon: Icons.arrow_back,
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w), // Responsive spacing
                   Expanded(
                     child: Text(
                       'Product Details',
-                      style: AyarTheme.title.copyWith(fontSize: 20),
+                      style: AyarTheme.title.copyWith(fontSize: 22.sp), // Increased from 20 to 22.sp
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w), // Responsive spacing
                   _CircleIconButton(
                     icon: Icons.shopping_cart_outlined,
                     onTap: () {
@@ -171,11 +172,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
             // Scrollable content
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: 16.w), // Responsive padding
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h), // Responsive spacing
                     _ProductHero(
                       product: product,
                       currentIndex: _currentImageIndex,
@@ -184,31 +185,31 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                         setState(() => _currentImageIndex = index);
                       },
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16.h), // Responsive spacing
                     Text(
                       product.name,
                       style: AyarTheme.title.copyWith(
-                        fontSize: 24,
+                        fontSize: 26.sp, // Increased from 24 to 26.sp
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h), // Responsive spacing
                     if (product.shortDescription != null &&
                         product.shortDescription!.isNotEmpty)
                       Text(
                         product.shortDescription!,
                         style: AyarTheme.body.copyWith(
-                          fontSize: 15,
+                          fontSize: 17.sp, // Increased from 15 to 17.sp
                           color: Colors.white70,
                         ),
                       ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24.h), // Responsive spacing
                     _SpecificationsGrid(product: product),
-                    const SizedBox(height: 32),
+                    SizedBox(height: 32.h), // Responsive spacing
                     const Divider(color: Colors.white24),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24.h), // Responsive spacing
                     ProductReviewsSection(productId: product.id),
-                    const SizedBox(height: 100), // Space for bottom bar
+                    SizedBox(height: 100.h), // Space for bottom bar - Responsive spacing
                   ],
                 ),
               ),
@@ -348,16 +349,16 @@ class _ProductHero extends StatelessWidget {
           child: GestureDetector(
             onTap: onShare,
             child: Container(
-              width: 40,
-              height: 40,
+              width: 40.w, // Responsive width
+              height: 40.h, // Responsive height
               decoration: BoxDecoration(
                 color: Colors.black.withOpacity(0.3),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.share_outlined,
                 color: Colors.white,
-                size: 20,
+                size: 20.w, // Responsive icon size
               ),
             ),
           ),
@@ -365,16 +366,16 @@ class _ProductHero extends StatelessWidget {
         // Carousel indicators
         if (imageCount > 1)
           Positioned(
-            bottom: 12,
+            bottom: 12.h, // Responsive bottom position
             left: 0,
             right: 0,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(imageCount, (index) {
                 return Container(
-                  width: 8,
-                  height: 8,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  width: 8.w, // Responsive width
+                  height: 8.h, // Responsive height
+                  margin: EdgeInsets.symmetric(horizontal: 4.w), // Responsive margin
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: index == currentIndex
@@ -416,11 +417,11 @@ class _SpecificationsGrid extends StatelessWidget {
         final entry = items[index];
         return Expanded(
           child: Container(
-            margin: EdgeInsets.only(right: index == items.length - 1 ? 0 : 10),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            margin: EdgeInsets.only(right: index == items.length - 1 ? 0 : 10.w), // Responsive margin
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h), // Responsive padding
             decoration: BoxDecoration(
               color: AyarTheme.surface,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(18.r), // Responsive border radius
               border: Border.all(color: Colors.white.withOpacity(0.08)),
             ),
             child: Column(
@@ -430,17 +431,17 @@ class _SpecificationsGrid extends StatelessWidget {
                   entry['label']!,
                   style: AyarTheme.hint.copyWith(
                     color: Colors.white70,
-                    fontSize: 13,
+                    fontSize: 15.sp, // Increased from 13 to 15.sp
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h), // Responsive spacing
                 Text(
                   entry['value']!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AyarTheme.body.copyWith(
                     color: Colors.white,
-                    fontSize: 15,
+                    fontSize: 17.sp, // Increased from 15 to 17.sp
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -467,7 +468,7 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h), // Responsive padding
       decoration: BoxDecoration(
         color: AyarTheme.charcoal,
         border: Border(
@@ -486,15 +487,15 @@ class _BottomBar extends StatelessWidget {
                   Text(
                     'Price',
                     style: AyarTheme.hint.copyWith(
-                      fontSize: 13,
+                      fontSize: 15.sp, // Increased from 13 to 15.sp
                       color: Colors.white70,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2.h), // Responsive spacing
                   Text(
                     '${price.toStringAsFixed(3)} KWD',
                     style: AyarTheme.title.copyWith(
-                      fontSize: 20,
+                      fontSize: 22.sp, // Increased from 20 to 22.sp
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -532,8 +533,8 @@ class _CircleIconButton extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 40.w, // Responsive width
+            height: 40.h, // Responsive height
             decoration: BoxDecoration(
               color: AyarTheme.surface,
               shape: BoxShape.circle,

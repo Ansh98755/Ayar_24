@@ -2,6 +2,7 @@ import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CollectionProductCard extends StatelessWidget {
   const CollectionProductCard({super.key, required this.product, this.onTap});
@@ -57,7 +58,7 @@ class CollectionProductCard extends StatelessWidget {
                             '${product.price.toStringAsFixed(3)} KWD',
                             style: TextStyle(
                               fontFamily: AyarTheme.primaryFontFamily,
-                              fontSize: 18,
+                              fontSize: 20.sp, // Increased from 18 to 20.sp for better visibility
                               fontWeight: FontWeight.w700,
                               height: 1.0, // line-height: 100%
                               letterSpacing: 0,
@@ -69,7 +70,7 @@ class CollectionProductCard extends StatelessWidget {
                             _formatProductDetails(product),
                             style: TextStyle(
                               fontFamily: AyarTheme.primaryFontFamily,
-                              fontSize: 14,
+                              fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
                               fontWeight: FontWeight.w400,
                               height: 8 / 14, // line-height: 8px
                               letterSpacing: 0,

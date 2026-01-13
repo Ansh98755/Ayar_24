@@ -9,11 +9,13 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
+import 'package:ayar_app/widgets/otp_boxes.dart';
 import 'package:ayar_app/widgets/star_pattern_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class KycScreen extends ConsumerStatefulWidget {
   const KycScreen({super.key, required this.phoneNumber});
@@ -38,7 +40,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
       ..addListener(_onEmailChanged);
     final country = ref.read(countryControllerProvider).selected;
     _phoneController = TextEditingController(
-      text: '${country.displayDialCode} ${widget.phoneNumber}',
+      text: _formatDisplayPhone(country.displayDialCode, widget.phoneNumber),
     );
     _civilIdNumberController =
         TextEditingController()..addListener(_onCivilIdChanged);
@@ -71,6 +73,23 @@ class _KycScreenState extends ConsumerState<KycScreen> {
     ref
         .read(kycControllerProvider.notifier)
         .updateCivilIdNumber(_civilIdNumberController.text);
+  }
+
+  String _formatDisplayPhone(String dialCode, String phoneNumber) {
+    final normalizedDial = dialCode.replaceAll(RegExp(r'\s+'), '');
+    final normalizedNumber = phoneNumber.replaceAll(RegExp(r'\s+'), '').trim();
+    if (normalizedNumber.isEmpty) return normalizedDial;
+    if (normalizedNumber.startsWith(normalizedDial)) {
+      final rest = normalizedNumber.substring(normalizedDial.length);
+      return rest.isEmpty ? normalizedDial : '$normalizedDial $rest';
+    }
+    final dialWithoutPlus = normalizedDial.replaceFirst('+', '');
+    if (dialWithoutPlus.isNotEmpty &&
+        normalizedNumber.startsWith(dialWithoutPlus)) {
+      final rest = normalizedNumber.substring(dialWithoutPlus.length);
+      return rest.isEmpty ? normalizedDial : '$normalizedDial $rest';
+    }
+    return '$normalizedDial $normalizedNumber';
   }
 
   Future<void> _sendEmailOtp() async {
@@ -108,7 +127,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
         content: Text(message),
         backgroundColor: AyarTheme.surface,
         behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
+        margin: EdgeInsets.all(16.w), // Responsive margin
       ),
     );
   }
@@ -140,7 +159,10 @@ class _KycScreenState extends ConsumerState<KycScreen> {
 
     final countryState = ref.watch(countryControllerProvider);
     final country = countryState.selected;
-    final expectedPhone = '${country.displayDialCode} ${widget.phoneNumber}';
+    final expectedPhone = _formatDisplayPhone(
+      country.displayDialCode,
+      widget.phoneNumber,
+    );
     if (_phoneController.text != expectedPhone) {
       _phoneController.text = expectedPhone;
     }
@@ -213,7 +235,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                             borderRadius: BorderRadius.circular(24),
                             onTap: () => Navigator.of(context).pop(),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric( // Responsive padding
                                 horizontal: 10,
                                 vertical: 8,
                               ),
@@ -245,9 +267,9 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                         ],
                       ),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: 24.h), // Responsive spacing
                       _ProgressBadge(step: kycState.step),
-                      const SizedBox(height: 32),
+                      SizedBox(height: 32.h), // Responsive spacing
 
                       // Content Column
                       _KycStageContent(
@@ -259,7 +281,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                         onSendEmailOtp: _sendEmailOtp,
                       ),
 
-                      const SizedBox(height: 32),
+                      SizedBox(height: 32.h), // Responsive spacing
 
                       // Primary Button
                       AyarButton(
@@ -268,7 +290,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                         loading: loading,
                       ),
 
-                      const SizedBox(height: 100),
+                      SizedBox(height: 100.h), // Responsive spacing
 
                       // Skip Text (below Verify button)
                       if (kycState.step !=
@@ -297,7 +319,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                           ),
                         ),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: 24.h), // Responsive spacing
                     ],
                   ),
                 ),
@@ -318,13 +340,13 @@ class _ProgressBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 160,
-      height: 160,
+      width: 160.w, // Responsive width
+      height: 160.h, // Responsive height
       child: Stack(
         alignment: Alignment.center,
         children: [
           CustomPaint(
-            size: const Size.square(160),
+            size: Size.square(160.w), // Responsive size
             painter: _RingPainter(step: step),
           ),
           Column(
@@ -543,7 +565,7 @@ class _State1Content extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: phoneController,
           enabled: false,
@@ -556,7 +578,7 @@ class _State1Content extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h), // Responsive spacing
 
         // Email Section
         Row(
@@ -577,7 +599,7 @@ class _State1Content extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: emailController,
           hintText: 'mhakimkwt@gmail.com',
@@ -612,7 +634,7 @@ class _State1Content extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h), // Responsive spacing
 
         // OTP Section
         if (kycState.lastOtpSentAt != null) ...[
@@ -620,13 +642,11 @@ class _State1Content extends StatelessWidget {
             'Enter OTP',
             style: TextStyle(color: AyarTheme.textSecondary),
           ),
-          const SizedBox(height: 8),
-          const SizedBox(height: 8),
-          AyarTextField(
+          SizedBox(height: 8.h), // Responsive spacing
+          SizedBox(height: 8.h), // Responsive spacing
+          OtpBoxes(
             controller: otpController,
-            hintText: '123456',
-            keyboardType: TextInputType.number,
-            maxLength: 6,
+            onCompleted: (_) {},
           ),
         ],
       ],
@@ -668,7 +688,7 @@ class _State2Content extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: phoneController,
           enabled: false,
@@ -681,7 +701,7 @@ class _State2Content extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h), // Responsive spacing
 
         // Email Section
         Row(
@@ -702,7 +722,7 @@ class _State2Content extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: emailController,
           enabled: false,
@@ -812,7 +832,7 @@ class _State3Content extends ConsumerWidget {
                   'Upload Civil ID',
                   style: AyarTheme.title.copyWith(fontSize: 20),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: 24.h), // Responsive spacing
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -834,7 +854,7 @@ class _State3Content extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h), // Responsive spacing
               ],
             ),
           ),
@@ -860,7 +880,7 @@ class _State3Content extends ConsumerWidget {
             size: 48,
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h), // Responsive spacing
         InkWell(
           onTap: () => _showImagePickerOptions(context, ref),
           child: Container(
@@ -929,7 +949,7 @@ class _OptionButton extends StatelessWidget {
         child: Column(
           children: [
             Icon(icon, color: AyarTheme.gold, size: 32),
-            const SizedBox(height: 8),
+            SizedBox(height: 8.h), // Responsive spacing
             Text(
               label,
               style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
@@ -960,7 +980,7 @@ class _State4Content extends ConsumerWidget {
           'Enter Civil ID Number',
           style: TextStyle(color: AyarTheme.textSecondary),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: civilIdNumberController,
           hintText: 'Enter 12-digit Civil ID',
@@ -992,7 +1012,7 @@ class _State5Content extends StatelessWidget {
           style: TextStyle(color: AyarTheme.gold, fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h), // Responsive spacing
         const Text(
           'Please authorize the request in your Mobile ID app.',
           style: TextStyle(color: AyarTheme.textPrimary),
@@ -1039,7 +1059,7 @@ class _State6And7Content extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: phoneController,
           enabled: false,
@@ -1052,11 +1072,11 @@ class _State6And7Content extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 16),
+        SizedBox(height: 16.h), // Responsive spacing
 
         // Civil ID Section
         const Text('Civil ID', style: TextStyle(color: AyarTheme.gold)),
-        const SizedBox(height: 8),
+        SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: TextEditingController(text: kycState.civilIdNumber),
           enabled: false,

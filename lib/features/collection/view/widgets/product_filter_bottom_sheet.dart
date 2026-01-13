@@ -2,6 +2,7 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart' hide Text;
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProductFilterBottomSheet extends StatefulWidget {
   const ProductFilterBottomSheet({
@@ -437,13 +438,13 @@ class _RangeFilterSection extends StatelessWidget {
                   controller: minController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   style: AyarTheme.body.copyWith(
-                    fontSize: 14,
+                    fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
                     color: Colors.white,
                   ),
                   decoration: InputDecoration(
                     hintText: '0.000',
                     hintStyle: AyarTheme.body.copyWith(
-                      fontSize: 14,
+                      fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
                       color: Colors.white.withOpacity(0.5),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
@@ -469,13 +470,13 @@ class _RangeFilterSection extends StatelessWidget {
                   controller: maxController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   style: AyarTheme.body.copyWith(
-                    fontSize: 14,
+                    fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
                     color: Colors.white,
                   ),
                   decoration: InputDecoration(
                     hintText: '0.000',
                     hintStyle: AyarTheme.body.copyWith(
-                      fontSize: 14,
+                      fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
                       color: Colors.white.withOpacity(0.5),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
@@ -591,7 +592,7 @@ class _SortOptionButton extends StatelessWidget {
             child: Text(
               label,
               style: AyarTheme.body.copyWith(
-                fontSize: 14,
+                fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
                 color: Colors.white,
                 fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
               ),

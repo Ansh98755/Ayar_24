@@ -16,6 +16,7 @@ import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/profile_header_card.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProfileTab extends ConsumerStatefulWidget {
   const ProfileTab({super.key});
@@ -35,9 +36,17 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
     ref.read(customerInfoControllerProvider.notifier).load(force: force);
   }
 
-  Future<void> _openLoginSheet(BuildContext context) {
+  Future<void> _openLoginSheet(BuildContext context) async {
     final router = ref.read(appRouterProvider);
-    return router.openLoginSheet(context: context);
+    final result = await router.openLoginSheet(context: context);
+    if (!mounted || result == null) return;
+    if (result.kycRequired) {
+      Navigator.of(context).pushNamed(
+        AppRouter.kyc,
+        arguments: KycArguments(phoneNumber: result.phoneNumber),
+      );
+    }
+    await ref.read(customerInfoControllerProvider.notifier).load(force: true);
   }
 
   @override
@@ -52,8 +61,9 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
       final nextToken = next.valueOrNull?.authToken;
       final nextHasToken = nextToken?.isNotEmpty ?? false;
       final tokenChanged = prevToken != nextToken;
+      final loggedInChanged = prevLogged != nextLogged;
 
-      if (nextLogged && nextHasToken && tokenChanged) {
+      if (nextLogged && nextHasToken && (tokenChanged || loggedInChanged)) {
         _loadCustomerInfo(force: true);
       } else if (!nextLogged && prevLogged) {
         _loadCustomerInfo(force: true);
@@ -152,7 +162,9 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
             key: const PageStorageKey('profile-tab'),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 6.w,
+                ), // Responsive padding
                 sliver: SliverToBoxAdapter(
                   child: _ProfileInfoHeader(
                     state: infoState,
@@ -164,16 +176,28 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(6, AyarSpacing.md, 6, 0),
+                padding: EdgeInsets.fromLTRB(
+                  6.w,
+                  AyarSpacing.md.h,
+                  6.w,
+                  0,
+                ), // Responsive padding
                 sliver: SliverToBoxAdapter(
                   child: _ProfileMenuGrid(items: primaryItems),
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(6, AyarSpacing.md, 6, 80),
+                padding: EdgeInsets.fromLTRB(
+                  6.w,
+                  AyarSpacing.md.h,
+                  6.w,
+                  80.h,
+                ), // Responsive padding
                 sliver: SliverToBoxAdapter(
                   child: Container(
-                    padding: const EdgeInsets.all(AyarSpacing.md),
+                    padding: EdgeInsets.all(
+                      AyarSpacing.md.w,
+                    ), // Responsive padding
                     decoration: BoxDecoration(
                       color: const Color(0xFF1E1E1E),
                       borderRadius: BorderRadius.circular(AyarRadii.lg),
@@ -182,8 +206,10 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                       children: [
                         LayoutBuilder(
                           builder: (context, constraints) {
-                            final double spacing = AyarSpacing.md.toDouble();
-                            final double tileHeight = 80;
+                            final double spacing =
+                                AyarSpacing.md.w; // Responsive spacing
+                            final double tileHeight =
+                                80.h; // Responsive tile height
                             final double availableWidth = constraints.maxWidth;
                             final double itemWidth =
                                 (availableWidth -
@@ -215,7 +241,9 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
                           },
                         ),
                         if (isLoggedIn && hasToken) ...[
-                          const SizedBox(height: AyarSpacing.md),
+                          SizedBox(
+                            height: AyarSpacing.md.h,
+                          ), // Responsive spacing
                           _LogoutBar(onTap: () => _handleLogout(context, ref)),
                         ],
                       ],
@@ -279,7 +307,6 @@ class _ProfileInfoHeader extends StatelessWidget {
       onRetry: onRetry,
     );
   }
-
 }
 
 class _ProfileHeaderLoading extends StatelessWidget {
@@ -288,33 +315,33 @@ class _ProfileHeaderLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.w), // Responsive padding
       decoration: BoxDecoration(
         color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r), // Responsive radius
       ),
       child: Row(
         children: [
           AyarShimmer.box(
-            height: 64,
-            width: 64,
-            radius: BorderRadius.circular(32),
+            height: 64.h, // Responsive height
+            width: 64.w, // Responsive width
+            radius: BorderRadius.circular(32.r), // Responsive radius
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: 16.w), // Responsive spacing
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AyarShimmer.box(
-                  height: 20,
-                  width: 180,
-                  radius: BorderRadius.circular(8),
+                  height: 20.h, // Responsive height
+                  width: 180.w, // Responsive width
+                  radius: BorderRadius.circular(8.r), // Responsive radius
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h), // Responsive spacing
                 AyarShimmer.box(
-                  height: 16,
-                  width: 140,
-                  radius: BorderRadius.circular(8),
+                  height: 16.h, // Responsive height
+                  width: 140.w, // Responsive width
+                  radius: BorderRadius.circular(8.r), // Responsive radius
                 ),
               ],
             ),
@@ -334,17 +361,21 @@ class _ProfileErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.w), // Responsive padding
       decoration: BoxDecoration(
         color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r), // Responsive radius
         border: Border.all(color: AyarTheme.danger.withOpacity(0.35)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline, color: AyarTheme.danger),
-          const SizedBox(width: 12),
+          Icon(
+            Icons.error_outline,
+            color: AyarTheme.danger,
+            size: 24.w,
+          ), // Max 24px icon
+          SizedBox(width: 12.w), // Responsive spacing
           Expanded(
             child: Text(
               message,
@@ -366,10 +397,10 @@ class _ProfileLoginPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.w), // Responsive padding
       decoration: BoxDecoration(
         color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r), // Responsive radius
         border: Border.all(color: AyarTheme.outline.withOpacity(0.45)),
       ),
       child: Column(
@@ -377,14 +408,12 @@ class _ProfileLoginPrompt extends StatelessWidget {
         children: [
           Text(
             'Sign in to view your profile',
-            style: AyarTheme.title.copyWith(fontSize: 18),
+            style: AyarTheme.title.copyWith(
+              fontSize: 20.sp,
+            ), // Increased from 18.sp
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Log in to sync your Ayar profile details, verification status, and contact info.',
-            style: AyarTheme.body,
-          ),
-          const SizedBox(height: 14),
+
+          SizedBox(height: 14.h), // Responsive spacing
           Row(
             children: [
               AyarButton(label: 'Sign in', expanded: false, onPressed: onLogin),
@@ -435,8 +464,8 @@ class _ProfileMenuGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double spacing = AyarSpacing.md.toDouble();
-    final double tileHeight = 112;
+    final double spacing = AyarSpacing.md.w; // Responsive spacing
+    final double tileHeight = 112.h; // Responsive tile height
     return LayoutBuilder(
       builder: (context, constraints) {
         // Card width inside container (accounting for container padding)
@@ -588,15 +617,22 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
     builder: (ctx) {
       return Dialog(
         backgroundColor: const Color(0xFF3A3A3A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18.r),
+        ), // Responsive radius
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+          padding: EdgeInsets.fromLTRB(
+            20.w,
+            24.h,
+            20.w,
+            16.h,
+          ), // Responsive padding
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 56,
-                height: 56,
+                width: 56.w, // Responsive width
+                height: 56.h, // Responsive height
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
@@ -608,19 +644,19 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                 child: Center(
                   child: Image.asset(
                     'assets/icons/logout_icon.png',
-                    width: 30,
-                    height: 30,
+                    width: 24.w, // Max 24px icon
+                    height: 24.h, // Max 24px icon
                     errorBuilder: (_, __, ___) {
-                      return const Icon(
+                      return Icon(
                         Icons.logout_rounded,
-                        color: Color(0xFFE05B4C),
-                        size: 30,
+                        color: const Color(0xFFE05B4C),
+                        size: 24.w, // Max 24px icon
                       );
                     },
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h), // Responsive spacing
               Text(
                 'Are you sure,',
                 style: AyarTheme.body.copyWith(
@@ -628,14 +664,15 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4.h), // Responsive spacing
               Text(
                 'You want to Logout?',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white.withOpacity(0.9),
+                  fontSize: 16.sp, // Increased font size
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20.h), // Responsive spacing
               Row(
                 children: [
                   Expanded(
@@ -643,9 +680,13 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                       style: TextButton.styleFrom(
                         backgroundColor: const Color(0xFFF8E68A),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            12.r,
+                          ), // Responsive radius
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 12.h,
+                        ), // Responsive padding
                       ),
                       onPressed: () => Navigator.of(ctx).pop(false),
                       child: Text(
@@ -653,20 +694,25 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                         style: AyarTheme.body.copyWith(
                           color: Colors.black87,
                           fontWeight: FontWeight.w700,
+                          fontSize: 16.sp, // Increased font size
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12.w), // Responsive spacing
                   Expanded(
                     child: TextButton(
                       style: TextButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         side: const BorderSide(color: Color(0xFFE05B4C)),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            12.r,
+                          ), // Responsive radius
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 12.h,
+                        ), // Responsive padding
                       ),
                       onPressed: () => Navigator.of(ctx).pop(true),
                       child: Text(
@@ -674,6 +720,7 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                         style: AyarTheme.body.copyWith(
                           color: const Color(0xFFE05B4C),
                           fontWeight: FontWeight.w700,
+                          fontSize: 16.sp, // Increased font size
                         ),
                       ),
                     ),
@@ -714,8 +761,8 @@ class _ProfileMenuTile extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.35),
-              blurRadius: 20,
-              offset: const Offset(0, 12),
+              blurRadius: 20.r, // Responsive blur radius
+              offset: Offset(0, 12.h), // Responsive offset
             ),
           ],
         ),
@@ -724,8 +771,9 @@ class _ProfileMenuTile extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AyarSpacing.sm,
-              vertical: height <= 80 ? 5.0 : AyarSpacing.sm,
+              horizontal: AyarSpacing.sm.w, // Responsive padding
+              vertical:
+                  height <= 80.h ? 5.h : AyarSpacing.sm.h, // Responsive padding
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -736,35 +784,40 @@ class _ProfileMenuTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: 28,
-                      height: 28,
+                      width: 24.w, // Max 24px icon container
+                      height: 24.h, // Max 24px icon container
                       child:
                           data.assetPath != null
                               ? Image.asset(
-                                  data.assetPath!,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) {
-                                    return const Icon(
-                                      Icons.image_not_supported_outlined,
-                                      color: Colors.white54,
-                                      size: 24,
-                                    );
-                                  },
-                                )
-                              : const Icon(
+                                data.assetPath!,
+                                fit: BoxFit.contain,
+                                width: 24.w, // Max 24px icon
+                                height: 24.h, // Max 24px icon
+                                errorBuilder: (_, __, ___) {
+                                  return Icon(
+                                    Icons.image_not_supported_outlined,
+                                    color: Colors.white54,
+                                    size: 24.w, // Max 24px icon
+                                  );
+                                },
+                              )
+                              : Icon(
                                 Icons.image_outlined,
                                 color: Colors.white70,
-                                size: 24,
+                                size: 24.w, // Max 24px icon
                               ),
                     ),
                     Icon(
                       Icons.arrow_forward_ios,
-                      size: 16,
+                      size: 16.w, // Responsive arrow icon
                       color: Colors.white.withOpacity(0.5),
                     ),
                   ],
                 ),
-                if (height <= 80) const SizedBox(height: 2) else const Spacer(),
+                if (height <= 80.h)
+                  SizedBox(height: 2.h)
+                else
+                  const Spacer(), // Responsive spacing
                 Align(
                   alignment: Alignment.bottomLeft,
                   child: Text(
@@ -772,7 +825,8 @@ class _ProfileMenuTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AyarTheme.body.copyWith(
-                      fontSize: 18,
+                      fontSize:
+                          20.sp, // Increased from 18.sp for better readability
                       fontWeight: FontWeight.w500,
                       color: Colors.white,
                     ),
@@ -813,8 +867,8 @@ class _TrailingMenuTile extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.35),
-              blurRadius: 20,
-              offset: const Offset(0, 12),
+              blurRadius: 20.r, // Responsive blur radius
+              offset: Offset(0, 12.h), // Responsive offset
             ),
           ],
         ),
@@ -822,9 +876,9 @@ class _TrailingMenuTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(AyarRadii.lg),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
+            padding: EdgeInsets.symmetric(
+              horizontal: 12.w, // Responsive padding
+              vertical: 10.h, // Responsive padding
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -836,42 +890,45 @@ class _TrailingMenuTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: 28,
-                      height: 28,
+                      width: 24.w, // Max 24px icon container
+                      height: 24.h, // Max 24px icon container
                       child:
                           data.assetPath != null
                               ? Image.asset(
-                                  data.assetPath!,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) {
-                                    return const Icon(
-                                      Icons.image_not_supported_outlined,
-                                      color: Colors.white54,
-                                      size: 24,
-                                    );
-                                  },
-                                )
-                              : const Icon(
+                                data.assetPath!,
+                                fit: BoxFit.contain,
+                                width: 24.w, // Max 24px icon
+                                height: 24.h, // Max 24px icon
+                                errorBuilder: (_, __, ___) {
+                                  return Icon(
+                                    Icons.image_not_supported_outlined,
+                                    color: Colors.white54,
+                                    size: 24.w, // Max 24px icon
+                                  );
+                                },
+                              )
+                              : Icon(
                                 Icons.image_outlined,
                                 color: Colors.white70,
-                                size: 24,
+                                size: 24.w, // Max 24px icon
                               ),
                     ),
                     Icon(
                       Icons.arrow_forward_ios,
-                      size: 16,
+                      size: 16.w, // Responsive arrow icon
                       color: Colors.white.withOpacity(0.5),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10.h), // Responsive spacing
                 Flexible(
                   child: Text(
                     context.tr(data.title),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AyarTheme.body.copyWith(
-                      fontSize: 18,
+                      fontSize:
+                          20.sp, // Increased from 18.sp for better readability
                       fontWeight: FontWeight.w500,
                       color: Colors.white,
                     ),
@@ -897,7 +954,10 @@ class _LogoutBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(AyarRadii.md),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        padding: EdgeInsets.symmetric(
+          vertical: 12.h,
+          horizontal: 16.w,
+        ), // Responsive padding
         decoration: BoxDecoration(
           color: const Color(0xFF3A3A3A),
           borderRadius: BorderRadius.circular(AyarRadii.md),
@@ -908,23 +968,23 @@ class _LogoutBar extends StatelessWidget {
           children: [
             Image.asset(
               'assets/icons/logout_icon.png',
-              width: 20,
-              height: 20,
+              width: 20.w, // Responsive icon size
+              height: 20.h, // Responsive icon size
               errorBuilder: (_, __, ___) {
-                return const Icon(
+                return Icon(
                   Icons.logout_rounded,
-                  color: Color(0xFFE05B4C),
-                  size: 20,
+                  color: const Color(0xFFE05B4C),
+                  size: 20.w, // Responsive icon size
                 );
               },
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8.w), // Responsive spacing
             Text(
               context.tr('Log Out'),
               style: AyarTheme.body.copyWith(
                 color: const Color(0xFFE05B4C),
                 fontWeight: FontWeight.w800,
-                fontSize: 15,
+                fontSize: 18.sp, // Increased from 15.sp for better readability
               ),
             ),
           ],

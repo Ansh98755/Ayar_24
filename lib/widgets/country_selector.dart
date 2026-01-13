@@ -6,9 +6,14 @@ import 'package:ayar_app/widgets/flag_prefix.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CountrySelector extends ConsumerWidget {
-  const CountrySelector({super.key, this.enableSelection = true});
+  const CountrySelector({
+    super.key,
+    this.enableSelection = true,
+    this.showDialCode = true,
+  });
 
   final bool enableSelection;
+  final bool showDialCode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,6 +25,7 @@ class CountrySelector extends ConsumerWidget {
       loading: countryState.loading,
       onTap:
           enableSelection ? () => _openPicker(context, ref) : null,
+      showDialCode: showDialCode,
     );
   }
 

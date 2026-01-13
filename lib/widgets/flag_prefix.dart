@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FlagPrefix extends StatelessWidget {
   const FlagPrefix({
@@ -8,12 +9,14 @@ class FlagPrefix extends StatelessWidget {
     this.isoCode = 'KW',
     this.onTap,
     this.loading = false,
+    this.showDialCode = true,
   });
 
   final String dialCode;
   final String isoCode;
   final VoidCallback? onTap;
   final bool loading;
+  final bool showDialCode;
 
   @override
   Widget build(BuildContext context) {
@@ -22,11 +25,13 @@ class FlagPrefix extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         flag,
-        const SizedBox(width: 8),
-        Text(
-          dialCode,
-          style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
-        ),
+        if (showDialCode) ...[
+          const SizedBox(width: 8),
+          Text(
+            dialCode,
+            style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+          ),
+        ],
         if (onTap != null) ...[
           const SizedBox(width: 6),
           Icon(Icons.keyboard_arrow_down, color: AyarTheme.textSecondary),
@@ -170,7 +175,7 @@ class _IsoBadge extends StatelessWidget {
       child: Text(
         iso,
         style: AyarTheme.hint.copyWith(
-          fontSize: 10,
+          fontSize: 14.sp, // Increased from 10 to 14.sp for better visibility
           color: AyarTheme.textPrimary,
         ),
       ),
