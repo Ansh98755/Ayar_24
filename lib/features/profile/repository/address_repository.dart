@@ -39,18 +39,40 @@ class AddressRepository {
       final response = await _dio.get(ApiEndpoints.getAddresses);
       final data = response.data;
       debugPrint('[AddressRepository] GetAddresses response: $data');
+      debugPrint('[AddressRepository] Response data type: ${data.runtimeType}');
+      
       final list = _extractList(data);
+      debugPrint('[AddressRepository] Extracted list: ${list?.length ?? 'null'} items');
+      
       if (list == null) {
         // No list found – treat empty maps as empty list to avoid crashing first-time users.
         if (data is Map && data.isEmpty) return const <CustomerAddress>[];
         throw const ApiException('Unexpected response for GetAddresses');
       }
-      return list
+      
+      final addresses = list
           .whereType<Map<String, dynamic>>()
-          .map(CustomerAddress.fromJson)
+          .map((json) {
+            debugPrint('[AddressRepository] Parsing address JSON: $json');
+            try {
+              return CustomerAddress.fromJson(json);
+            } catch (e) {
+              debugPrint('[AddressRepository] Error parsing address: $e');
+              rethrow;
+            }
+          })
           .toList();
+      
+      debugPrint('[AddressRepository] Parsed ${addresses.length} addresses successfully');
+      return addresses;
     } on DioException catch (e) {
+      debugPrint('[AddressRepository] DioException: ${e.message}');
+      debugPrint('[AddressRepository] Response: ${e.response?.data}');
       throw _wrapDioError(e, 'Failed to load addresses');
+    } catch (e, stackTrace) {
+      debugPrint('[AddressRepository] Unexpected error: $e');
+      debugPrint('[AddressRepository] Stack trace: $stackTrace');
+      rethrow;
     }
   }
 
@@ -164,23 +186,38 @@ class AddressRepository {
   }
 
   List<dynamic>? _extractList(dynamic data) {
-    if (data is List) return data;
+    if (data is List) {
+      debugPrint('[AddressRepository] Data is already a List with ${data.length} items');
+      return data;
+    }
     if (data is Map<String, dynamic>) {
+      debugPrint('[AddressRepository] Data is Map, checking keys: ${data.keys.toList()}');
+      // Check for common list keys
       for (final key in [
+        'data',
+        'Data',
         'items',
         'Items',
         'addresses',
         'Addresses',
-        'data',
-        'Data',
         'addressesDto',
         'AddressesDto',
       ]) {
-        final value = data[key];
-        if (value is List) return value;
-        if (value == null) return <dynamic>[];
+        if (data.containsKey(key)) {
+          final value = data[key];
+          debugPrint('[AddressRepository] Found key "$key": type=${value.runtimeType}, isList=${value is List}');
+          if (value is List) {
+            debugPrint('[AddressRepository] Found list under key: $key with ${value.length} items');
+            return value;
+          }
+        }
       }
-      if (data.isEmpty) return <dynamic>[];
+      // If no list found and map is empty, return empty list
+      if (data.isEmpty) {
+        debugPrint('[AddressRepository] Map is empty, returning empty list');
+        return <dynamic>[];
+      }
+      debugPrint('[AddressRepository] No list found in map, returning null');
     }
     return null;
   }

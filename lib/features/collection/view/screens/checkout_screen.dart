@@ -2,14 +2,22 @@ import 'package:ayar_app/core/network/api_exception.dart';
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/checkout_models.dart';
 import 'package:ayar_app/features/collection/repository/checkout_repository.dart';
+import 'package:ayar_app/features/collection/view/screens/checkout_payment_webview_screen.dart';
 import 'package:ayar_app/features/collection/view/screens/delivery_screen.dart';
+import 'package:ayar_app/features/collection/view/screens/order_placed_screen.dart';
 import 'package:ayar_app/features/collection/view/screens/payment_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/checkout_stepper.dart';
-import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
+import 'package:ayar_app/features/main_screen/controller/main_navigation_controller.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
+import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key});
@@ -20,24 +28,55 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   late final PageController _controller;
+  final GlobalKey<PaymentViewState> _paymentViewKey =
+      GlobalKey<PaymentViewState>();
   int _currentStep = 0;
   bool _isProcessing = false;
+  int? _orderId;
 
   @override
   void initState() {
     super.initState();
     _controller = PageController();
-    _initializeCheckout();
+    // Note: GetCheckout is called in DeliveryView._loadBillingAddresses()
+    // No need to call it here to avoid duplicate API calls
   }
 
-  Future<void> _initializeCheckout() async {
-    try {
-      final checkoutRepo = ref.read(checkoutRepositoryProvider);
-      await checkoutRepo.getCheckout();
-    } catch (e) {
-      // Silently handle initialization errors - UI remains unchanged
-      debugPrint('Checkout initialization error: $e');
+  // Method to handle payment completion from WebView
+  void handlePaymentSuccess(int orderId) {
+    if (!mounted) {
+      debugPrint('[CHECKOUT] ⚠️  handlePaymentSuccess called but not mounted');
+      return;
     }
+    debugPrint(
+      '[CHECKOUT] 🎯 handlePaymentSuccess called with Order ID: $orderId',
+    );
+    debugPrint(
+      '[CHECKOUT] Current step before: $_currentStep, Order ID before: $_orderId',
+    );
+
+    setState(() {
+      _orderId = orderId;
+      _currentStep = 2;
+    });
+
+    debugPrint('[CHECKOUT] Updated step: $_currentStep, Order ID: $_orderId');
+
+    // Navigate to page 2 (Order Placed)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.hasClients) {
+        debugPrint('[CHECKOUT] Animating to page 2 (Order Placed)');
+        _controller.animateToPage(
+          2,
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeInOut,
+        );
+      } else {
+        debugPrint(
+          '[CHECKOUT] ⚠️  Cannot animate - mounted: $mounted, hasClients: ${_controller.hasClients}',
+        );
+      }
+    });
   }
 
   @override
@@ -47,13 +86,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _nextStep() {
-    if (_currentStep >= 1) return;
+    if (_currentStep >= 2) return;
     _controller.animateToPage(
-      1,
+      _currentStep + 1,
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeInOut,
     );
-    setState(() => _currentStep = 1);
+    setState(() => _currentStep = _currentStep + 1);
   }
 
   void _previousStep() {
@@ -77,161 +116,488 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     return WillPopScope(
       onWillPop: () async {
+        if (_currentStep == 2) {
+          // If on Order Placed screen, navigate to Home Tab
+          // Set home tab index first
+          ref.read(mainNavigationControllerProvider.notifier).setIndex(0);
+          // Pop checkout screen and any screens above it (like cart) to return to main screen
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          return false; // Prevent default back behavior
+        }
         if (_currentStep > 0) {
           _previousStep();
           return false; // Prevent default back behavior
         }
         return true; // Allow default back behavior on first step
       },
-      child: CollectionSectionScaffold(
-        title: title,
-        showBackButton: true,
-        onBack: _previousStep,
-        child: Column(
+      child: Stack(
         children: [
-          CheckoutStepper(activeStep: _currentStep),
-          const SizedBox(height: 24),
-          Expanded(
-            child: PageView(
-              controller: _controller,
-              physics: const NeverScrollableScrollPhysics(),
-              onPageChanged: (index) => setState(() => _currentStep = index),
+          Scaffold(
+            backgroundColor: AyarTheme.charcoal,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DeliveryView(
-                  onNext: (selectedIndex) {
-                    _handleDeliverySelection(selectedIndex);
-                    _nextStep();
-                  },
+                // MainScreenAppBar - matches collection tab positioning exactly
+                MainScreenAppBar(
+                  onGoldTap: () => GoldGptBottomSheet.show(context),
+                  onBellTap: () => NotificationLauncher.open(context),
                 ),
-                PaymentView(
-                  onSubmit: _handleSubmit,
-                  submitLabel: 'Submit',
+                // SubAppBar
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: SubAppBar(
+                    onBack: _previousStep,
+                    showFilter: false,
+                    showCart: false,
+                    centerContent: SubAppBarCenter(title: title),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: CheckoutStepper(activeStep: _currentStep),
+                ),
+                const SizedBox(height: 24),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: PageView(
+                      controller: _controller,
+                      physics: const NeverScrollableScrollPhysics(),
+                      onPageChanged:
+                          (index) => setState(() => _currentStep = index),
+                      children: [
+                        DeliveryView(
+                          onNext: (selectedIndex) {
+                            _handleDeliverySelection(selectedIndex);
+                            _nextStep();
+                          },
+                        ),
+                        PaymentView(
+                          key: _paymentViewKey,
+                          onSubmit: _handleSubmit,
+                          submitLabel: 'Submit',
+                        ),
+                        // Order placed view - always present in PageView, shows loading if orderId not set
+                        _orderId != null
+                            ? OrderPlacedView(orderId: _orderId!)
+                            : Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const CircularProgressIndicator(
+                                    color: AyarTheme.gold,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'Processing order...',
+                                    style: AyarTheme.body.copyWith(
+                                      color: Colors.white70,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
+          // Loading overlay
+          if (_isProcessing)
+            Material(
+              color: Colors.black.withOpacity(0.85),
+              child: Center(
+                child: Material(
+                  color: Colors.transparent,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 40),
+                    padding: const EdgeInsets.all(32),
+                    decoration: BoxDecoration(
+                      color: AyarTheme.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Animated loader with gold accent
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AyarTheme.gold.withOpacity(0.3),
+                              width: 3,
+                            ),
+                          ),
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: AyarTheme.gold,
+                              strokeWidth: 3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          'Processing Payment',
+                          style: TextStyle(
+                            fontFamily: AyarTheme.primaryFontFamily,
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Please wait while we process your order...',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: AyarTheme.primaryFontFamily,
+                            color: Colors.white70,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
-      ),
       ),
     );
   }
 
-  Future<void> _handleDeliverySelection(int index) async {
+  Future<void> _handleDeliverySelection(int selectedIndex) async {
     // Handle delivery method selection via API
+    // Note: The actual shipping method saving is handled in DeliveryView
+    // This is called when user clicks "Proceed" button
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
-      
-      // Get shipping methods first
+
+      // Get shipping methods to determine what was selected
       final shippingMethods = await checkoutRepo.getShippingMethods();
-      
+
       if (shippingMethods.shippingMethods != null &&
           shippingMethods.shippingMethods!.isNotEmpty) {
-        // Save shipping method - use selected index or first available
-        final methodIndex = index < shippingMethods.shippingMethods!.length ? index : 0;
-        final selectedMethod = shippingMethods.shippingMethods![methodIndex];
-        
-        // Check if pickup in store is available
-        final isPickup = shippingMethods.displayPickupInStore && index == 0;
-        
-        await checkoutRepo.saveShippingMethod(
-          SaveShippingMethodRequestDto(
-            shippingOption: selectedMethod.shippingOption,
-            pickupInStore: isPickup,
-          ),
-        );
+        // The DeliveryView should have already saved the shipping method
+        // This is just a validation step
+        debugPrint('Delivery method selected: index $selectedIndex');
       }
     } catch (e) {
-      debugPrint('Error saving delivery method: $e');
+      debugPrint('Error validating delivery method: $e');
       // Continue with UI flow even if API fails
     }
   }
 
   Future<void> _handleSubmit() async {
     if (_isProcessing) return;
-    
+
     setState(() => _isProcessing = true);
 
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
-      
-      // Get payment methods and save selected one
-      final paymentMethods = await checkoutRepo.getPaymentMethods();
-      
-      // Get selected payment method - use first selected or first available
-      final selectedMethod = paymentMethods.paymentMethods?.isNotEmpty == true
-          ? paymentMethods.paymentMethods!.firstWhere(
-              (m) => m.selected,
-              orElse: () => paymentMethods.paymentMethods!.first,
-            )
-          : null;
-      
+
+      // Get selected payment method from payment view
+      final paymentState = _paymentViewKey.currentState;
+      final selectedMethod = paymentState?.selectedPaymentMethod;
+
+      if (selectedMethod == null) {
+        if (mounted) {
+          await showApiErrorDialog(
+            context,
+            message: 'Please select a payment method',
+          );
+          setState(() => _isProcessing = false);
+          return;
+        }
+      }
+
+      // Prepare bank transfer download ID if needed
+      int? bankTransferDownloadId;
+      final isBankTransfer = _isBankTransferMethod(
+        selectedMethod?.paymentMethodSystemName,
+      );
+
+      if (isBankTransfer) {
+        if (paymentState != null) {
+          bankTransferDownloadId = paymentState.bankTransferDownloadId;
+        }
+
+        if (bankTransferDownloadId == null || bankTransferDownloadId == 0) {
+          // Show error if document not uploaded for bank transfer
+          if (mounted) {
+            await showApiErrorDialog(
+              context,
+              message: 'Please upload transaction proof before proceeding',
+            );
+            setState(() => _isProcessing = false);
+            return;
+          }
+        }
+      }
+
+      // Get useRewardPoints from payment view (no need to call API again)
+      final useRewardPoints = paymentState?.useRewardPoints ?? false;
+
+      // Save payment method
       if (selectedMethod != null) {
+        // For bank transfer, include downloadId if available, otherwise 0
+        // For other payment methods, bankTransferDownloadId should be 0 or null
+        final bankTransferIdForRequest =
+            isBankTransfer ? (bankTransferDownloadId ?? 0) : 0;
+
+        debugPrint('[CHECKOUT] Saving payment method:');
+        debugPrint(
+          '  - Payment Method: ${selectedMethod.paymentMethodSystemName}',
+        );
+        debugPrint('  - Use Reward Points: $useRewardPoints');
+        debugPrint('  - Bank Transfer Download ID: $bankTransferIdForRequest');
+
         await checkoutRepo.savePaymentMethod(
           SavePaymentMethodRequestDto(
             paymentMethodSystemName: selectedMethod.paymentMethodSystemName,
-            useRewardPoints: paymentMethods.useRewardPoints,
+            useRewardPoints: useRewardPoints,
+            bankTransferDownloadId: bankTransferIdForRequest,
           ),
         );
       }
-      
+
       // Confirm order
       final confirmResponse = await checkoutRepo.confirmOrder(
         const ConfirmOrderRequestDto(),
       );
-      
+
       if (!mounted) return;
-      
+
       if (confirmResponse.success) {
-        // Clear cart after successful order
-        try {
-          await ref.read(cartControllerProvider).clearCart();
-        } catch (e) {
-          debugPrint('Error clearing cart after order: $e');
+        final orderId = confirmResponse.orderId ?? 0;
+
+        // Dynamic payment flow based on redirectUrl and payment method
+        // 1. If no redirectUrl → direct payment (Wallet, Bank Transfer) → no WebView
+        // 2. If redirectUrl is relative path (starts with /) → completion page → no WebView
+        // 3. If redirectUrl is absolute URL (http/https) → external payment gateway → WebView
+        final redirectUrl = confirmResponse.redirectUrl;
+        final hasRedirectUrl = redirectUrl != null && redirectUrl.isNotEmpty;
+
+        // Check if redirectUrl is absolute (external payment gateway) or relative (completion page)
+        bool isAbsoluteUrl = false;
+        bool isRelativePath = false;
+
+        if (hasRedirectUrl) {
+          // hasRedirectUrl guarantees redirectUrl is not null
+          final url = redirectUrl!;
+          isAbsoluteUrl =
+              url.startsWith('http://') || url.startsWith('https://');
+          isRelativePath = url.startsWith('/');
         }
-        
-        setState(() => _currentStep = 2);
-        final orderId = confirmResponse.orderId?.toString() ?? 
-            DateTime.now().millisecondsSinceEpoch.remainder(90000) + 10000;
-        await _showSuccessDialog(orderId.toString());
+
+        // Check payment method type for direct payments
+        final isDirectPaymentMethod = _isDirectPaymentMethod(
+          selectedMethod?.paymentMethodSystemName,
+        );
+
+        if (isDirectPaymentMethod || isRelativePath || !hasRedirectUrl) {
+          // Direct payment flow (Wallet, Bank Transfer) or completion page
+          // No WebView needed - order is already completed
+          debugPrint(
+            '[CHECKOUT] ✅ Direct payment/completion flow - No WebView needed',
+          );
+          debugPrint(
+            '[CHECKOUT] Payment Method: ${selectedMethod?.paymentMethodSystemName}',
+          );
+          debugPrint('[CHECKOUT] Redirect URL: $redirectUrl');
+          debugPrint('[CHECKOUT] Order ID: $orderId');
+
+          await _handleDirectPaymentFlow(orderId);
+        } else if (isAbsoluteUrl && redirectUrl != null) {
+          // Online payment gateway flow (external URL - e.g., Casheer, other gateways)
+          // isAbsoluteUrl is only true if hasRedirectUrl was true, so redirectUrl is not null
+          await _handleOnlinePaymentFlow(redirectUrl, orderId);
+        } else {
+          // Fallback: if we have redirectUrl but it's malformed, treat as direct completion
+          debugPrint(
+            '[CHECKOUT] ⚠️  Malformed redirectUrl, treating as direct completion',
+          );
+          await _handleDirectPaymentFlow(orderId);
+        }
       } else {
         // Show error but continue with UI flow
-        final errorMsg = confirmResponse.message ?? 
-            (confirmResponse.errors?.isNotEmpty == true 
-                ? confirmResponse.errors!.join(', ') 
+        final errorMsg =
+            confirmResponse.message ??
+            (confirmResponse.errors?.isNotEmpty == true
+                ? confirmResponse.errors!.join(', ')
                 : 'Failed to place order');
-        
+
         if (mounted) {
           await showApiErrorDialog(context, message: errorMsg);
+          setState(() => _isProcessing = false);
         }
       }
     } on ApiException catch (e) {
       if (!mounted) return;
       await showApiErrorDialog(context, message: e.message);
-    } catch (e) {
-      debugPrint('Error during checkout: $e');
-      // Fallback to original behavior if API fails
-      if (mounted) {
-        setState(() => _currentStep = 2);
-        final orderId =
-            DateTime.now().millisecondsSinceEpoch.remainder(90000) + 10000;
-        await _showSuccessDialog(orderId.toString());
-      }
-    } finally {
       if (mounted) {
         setState(() => _isProcessing = false);
       }
+    } catch (e) {
+      debugPrint('Error during checkout: $e');
+      if (mounted) {
+        await showApiErrorDialog(
+          context,
+          message: 'An error occurred during checkout. Please try again.',
+        );
+        setState(() => _isProcessing = false);
+      }
+    }
+    // Note: _isProcessing is set to false in each error case above
+    // For online payments, it's set to false before opening WebView
+    // For direct payments, it's set to false in _handleDirectPaymentFlow
+  }
+
+  /// Check if payment method is Bank Transfer
+  bool _isBankTransferMethod(String? paymentMethodSystemName) {
+    if (paymentMethodSystemName == null) return false;
+    return paymentMethodSystemName.toLowerCase().contains('banktransfer');
+  }
+
+  /// Check if payment method is a direct payment (no WebView needed)
+  /// Direct payments: Wallet, Bank Transfer
+  /// Online payments: Casheer, other external gateways
+  bool _isDirectPaymentMethod(String? paymentMethodSystemName) {
+    if (paymentMethodSystemName == null) return false;
+    final methodName = paymentMethodSystemName.toLowerCase();
+    return methodName.contains('wallet') || methodName.contains('banktransfer');
+  }
+
+  /// Handle online payment flow (payment gateways that require WebView)
+  Future<void> _handleOnlinePaymentFlow(String redirectUrl, int orderId) async {
+    debugPrint('[CHECKOUT] 🔄 Online payment flow - Opening WebView');
+    debugPrint('[CHECKOUT] Payment URL: $redirectUrl');
+    debugPrint('[CHECKOUT] Order ID: $orderId');
+
+    if (!mounted) return;
+
+    // Hide loader before opening WebView
+    if (mounted) {
+      setState(() => _isProcessing = false);
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder:
+            (context) => CheckoutPaymentWebViewScreen(
+              paymentUrl: redirectUrl,
+              orderId: orderId,
+              onPaymentComplete: (
+                success,
+                trackingId,
+                message,
+                extractedOrderId,
+              ) async {
+                // WebView will close itself, we just handle the completion
+                if (!mounted) return;
+
+                if (success && extractedOrderId != null) {
+                  // Payment successful - clear cart and navigate to order placed
+                  debugPrint(
+                    '[CHECKOUT] ✅ Payment successful - clearing cart and navigating to order placed',
+                  );
+                  try {
+                    await ref.read(cartControllerProvider.notifier).clearCart();
+                    debugPrint(
+                      '[CHECKOUT] ✅ Cart cleared after successful online payment',
+                    );
+                  } catch (e) {
+                    debugPrint('[CHECKOUT] ⚠️  Error clearing cart: $e');
+                  }
+
+                  // Small delay to ensure WebView is fully closed
+                  await Future.delayed(const Duration(milliseconds: 300));
+
+                  // Navigate to order placed step
+                  if (mounted) {
+                    debugPrint(
+                      '[CHECKOUT] 🎯 Navigating to order placed step with Order ID: $extractedOrderId',
+                    );
+                    handlePaymentSuccess(extractedOrderId);
+                  }
+                } else {
+                  // Payment cancelled or failed - DO NOT clear cart
+                  debugPrint(
+                    '[CHECKOUT] ⚠️  Payment cancelled or failed - cart NOT cleared',
+                  );
+                  debugPrint(
+                    '[CHECKOUT] Success: $success, OrderId: $extractedOrderId, Message: $message',
+                  );
+                  // User will be back on payment screen, cart remains intact
+                  // No cart clearing API call is made
+                }
+              },
+            ),
+      ),
+    );
+  }
+
+  /// Handle direct payment flow (no WebView needed - e.g., Wallet, Bank Transfer)
+  Future<void> _handleDirectPaymentFlow(int orderId) async {
+    debugPrint('[CHECKOUT] ✅ Direct payment flow - No WebView needed');
+    debugPrint('[CHECKOUT] Order ID: $orderId');
+
+    if (orderId <= 0) {
+      debugPrint('[CHECKOUT] ⚠️  Invalid order ID for direct payment flow');
+      if (mounted) {
+        await showApiErrorDialog(
+          context,
+          message: 'Order confirmation failed. Please try again.',
+        );
+        setState(() => _isProcessing = false);
+      }
+      return;
+    }
+
+    // Clear cart after successful order
+    try {
+      await ref.read(cartControllerProvider.notifier).clearCart();
+      debugPrint('[CHECKOUT] ✅ Cart cleared after direct payment');
+    } catch (e) {
+      debugPrint('[CHECKOUT] ⚠️  Error clearing cart: $e');
+    }
+
+    // Hide loader before navigating to order placed
+    if (mounted) {
+      setState(() => _isProcessing = false);
+    }
+
+    // Navigate to order placed step
+    if (mounted) {
+      handlePaymentSuccess(orderId);
     }
   }
 
-
-  Future<void> _showSuccessDialog(String orderId) async {
+  Future<void> _showSuccessDialog(String orderId, {String? trackingId}) async {
     final rootContext = context;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialogCtx) {
         return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             child: Column(
@@ -259,11 +625,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.check,
-                    size: 38,
-                    color: Colors.white,
-                  ),
+                  child: const Icon(Icons.check, size: 38, color: Colors.white),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -273,6 +635,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     fontSize: 14,
                   ),
                 ),
+                if (trackingId != null && trackingId.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tracking Id: $trackingId',
+                    style: AyarTheme.body.copyWith(
+                      color: AyarTheme.charcoal,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 SizedBox(
                   width: double.infinity,
@@ -286,7 +658,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ),
                     onPressed: () {
                       Navigator.of(dialogCtx).pop();
-                      Navigator.of(rootContext).popUntil((route) => route.isFirst);
+                      Navigator.of(
+                        rootContext,
+                      ).popUntil((route) => route.isFirst);
                     },
                     child: Text(
                       'Home',

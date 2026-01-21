@@ -1,67 +1,36 @@
+import 'package:ayar_app/features/profile/controller/device_controller.dart';
+import 'package:ayar_app/features/profile/model/device_models.dart'
+    as device_models;
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 
-class DevicesScreen extends StatefulWidget {
+class DevicesScreen extends ConsumerStatefulWidget {
   const DevicesScreen({super.key});
 
   @override
-  State<DevicesScreen> createState() => _DevicesScreenState();
+  ConsumerState<DevicesScreen> createState() => _DevicesScreenState();
 }
 
-enum DeviceType { phone, laptop, tablet, desktop }
-
-class DeviceInfo {
-  const DeviceInfo({
-    required this.id,
-    required this.name,
-    required this.lastActivity,
-    required this.location,
-    required this.deviceType,
-    this.isCurrentDevice = false,
-    this.imageUrl,
-  });
-
-  final String id;
-  final String name;
-  final String lastActivity;
-  final String location;
-  final DeviceType deviceType;
-  final bool isCurrentDevice;
-  final String? imageUrl;
-}
-
-const List<DeviceInfo> _defaultDevices = [
-  DeviceInfo(
-    id: '1',
-    name: 'Samsung S24 Ultra',
-    lastActivity: 'Last Used: 12 October, 2025 | 10:35 PM',
-    location: 'Block 5, Jahra, Kuwait',
-    deviceType: DeviceType.phone,
-    isCurrentDevice: true,
-  ),
-  DeviceInfo(
-    id: '2',
-    name: 'Macbook Air M1',
-    lastActivity: 'Signed in: 12 October, 2025 | 10:35 PM',
-    location: 'Block 5, Jahra, Kuwait',
-    deviceType: DeviceType.laptop,
-    isCurrentDevice: false,
-  ),
-];
-
-class _DevicesScreenState extends State<DevicesScreen> {
-  late List<DeviceInfo> _devices;
-
+class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   @override
   void initState() {
     super.initState();
-    _devices = List<DeviceInfo>.from(_defaultDevices);
+    // Load devices when screen opens
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(deviceControllerProvider.notifier).load();
+    });
   }
 
   void _removeDevice(int index) {
-    final removedDevice = _devices[index];
+    final devices = ref.read(deviceControllerProvider).devices;
+    if (index >= devices.length) return;
+
+    final removedDevice = devices[index];
     if (removedDevice.isCurrentDevice) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -71,12 +40,13 @@ class _DevicesScreenState extends State<DevicesScreen> {
       );
       return;
     }
-    setState(() {
-      _devices.removeAt(index);
-    });
+
+    // TODO: Implement remove device API call when available
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${removedDevice.name} removed'),
+        content: Text(
+          '${removedDevice.displayName} removal not yet implemented',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -84,36 +54,84 @@ class _DevicesScreenState extends State<DevicesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final deviceState = ref.watch(deviceControllerProvider);
+
     return ProfileSectionScaffold(
       title: 'Devices',
       iconAssetPath: 'assets/icons/devices.png',
-      child: _devices.isEmpty
-          ? _DevicesEmptyState()
-          : ListView.separated(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 32),
-              itemCount: _devices.length + 1,
-              separatorBuilder: (_, __) => const SizedBox(height: 16),
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Devices',
-                        style: AyarTheme.title.copyWith(fontSize: 18),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                  );
-                }
-                final device = _devices[index - 1];
-                return _DeviceCard(
-                  device: device,
-                  onRemove: () => _removeDevice(index - 1),
-                );
-              },
+      child: _buildContent(deviceState),
+    );
+  }
+
+  Widget _buildContent(DeviceState state) {
+    if (state.loading && !state.hasLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (state.error != null && !state.hasLoaded) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, size: 48, color: AyarTheme.danger),
+            const SizedBox(height: 16),
+            Text(
+              state.error!,
+              style: AyarTheme.body.copyWith(color: AyarTheme.danger),
+              textAlign: TextAlign.center,
             ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                ref.read(deviceControllerProvider.notifier).load(force: true);
+              },
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (state.devices.isEmpty) {
+      return _DevicesEmptyState();
+    }
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        await ref.read(deviceControllerProvider.notifier).load(force: true);
+      },
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.only(bottom: 32.h),
+        itemCount: state.devices.length + 1,
+        separatorBuilder: (_, __) => SizedBox(height: 16.h),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Devices',
+                  style: TextStyle(
+                    fontFamily: AyarTheme.primaryFontFamily,
+                    fontWeight: FontWeight.w700, // Bold
+                    fontSize: 24.sp, // 24px with auto-scaling
+                    height: 34 / 24, // line-height: 34px / fontSize: 24px
+                    letterSpacing: 0.0,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(height: 12.h),
+              ],
+            );
+          }
+          final device = state.devices[index - 1];
+          return _DeviceCard(
+            device: device,
+            onRemove: () => _removeDevice(index - 1),
+          );
+        },
+      ),
     );
   }
 }
@@ -121,93 +139,137 @@ class _DevicesScreenState extends State<DevicesScreen> {
 class _DeviceCard extends StatelessWidget {
   const _DeviceCard({required this.device, required this.onRemove});
 
-  final DeviceInfo device;
+  final device_models.DeviceModel device;
   final VoidCallback onRemove;
+
+  String _formatLastActivity() {
+    if (device.lastActivityOnUtc.isNotEmpty) {
+      // Try to parse and format the date if it's in ISO format
+      try {
+        final date = DateTime.parse(device.lastActivityOnUtc);
+        final formatter = DateFormat('dd MMMM, yyyy | hh:mm a');
+        return 'Last Used: ${formatter.format(date)}';
+      } catch (e) {
+        // If parsing fails, return as is
+        return 'Last Used: ${device.lastActivityOnUtc}';
+      }
+    }
+    return 'Last Used: Unknown';
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+        borderRadius: BorderRadius.circular(8.r),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          // Device image
-          _DeviceImage(deviceType: device.deviceType),
-          const SizedBox(width: 16),
-          // Device info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          // Main content row
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  device.name,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                // Device image
+                _DeviceImage(
+                  deviceType: device.deviceTypeEnum,
+                  imageUrl: device.deviceTypePicture,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  device.lastActivity,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white70,
-                    fontSize: 16.sp, // Increased from 13 to 16.sp for better visibility
-                  ),
+                // Big vertical divider after image - height matches text content
+                Container(
+                  width: 2.w,
+                  margin: EdgeInsets.symmetric(horizontal: 16.w),
+                  color: Colors.white.withOpacity(0.2),
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        device.location,
-                        style: AyarTheme.body.copyWith(
-                          color: Colors.white70,
-                          fontSize: 16.sp, // Increased from 13 to 16.sp for better visibility
-                        ),
-                      ),
-                    ),
-                    if (device.isCurrentDevice) ...[
+                // Device info - three text rows
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // First row: Device name - 20px, Regular (400), line-height 34px
                       Text(
-                        '  |  ',
-                        style: AyarTheme.body.copyWith(
-                          color: Colors.white54,
-                          fontSize: 16.sp, // Increased from 13 to 16.sp for better visibility
+                        device.displayName,
+                        style: TextStyle(
+                          fontFamily: AyarTheme.primaryFontFamily,
+                          fontWeight: FontWeight.w400, // Regular
+                          fontSize: 20.sp, // 20px with auto-scaling
+                          height: 34 / 20, // line-height: 34px / fontSize: 20px
+                          letterSpacing: 0.0,
+                          color: Colors.white,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                      SizedBox(height: 4.h),
+                      // Second row: Last Used text - 18px, Regular (400), line-height 34px
                       Text(
-                        'This Device',
-                        style: AyarTheme.body.copyWith(
+                        _formatLastActivity(),
+                        style: TextStyle(
+                          fontFamily: AyarTheme.primaryFontFamily,
+                          fontWeight: FontWeight.w400, // Regular
+                          fontSize: 18.sp, // 18px with auto-scaling
+                          height: 34 / 18, // line-height: 34px / fontSize: 18px
+                          letterSpacing: 0.0,
                           color: Colors.white70,
-                          fontSize: 16.sp, // Increased from 13 to 16.sp for better visibility
-                          fontWeight: FontWeight.w500,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                      SizedBox(height: 4.h),
+                      // Third row: "This Device" - 18px, Regular (400), line-height 34px
+                      if (device.isCurrentDevice)
+                        Text(
+                          'This Device',
+                          style: TextStyle(
+                            fontFamily: AyarTheme.primaryFontFamily,
+                            fontWeight: FontWeight.w400, // Regular
+                            fontSize: 18.sp, // 18px with auto-scaling
+                            height:
+                                34 / 18, // line-height: 34px / fontSize: 18px
+                            letterSpacing: 0.0,
+                            color: Colors.white70,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                     ],
-                  ],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          // Remove button
-          TextButton(
-            onPressed: onRemove,
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: Colors.white.withOpacity(0.08),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              minimumSize: Size.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+          // Remove button positioned at top right corner
+          Positioned(
+            top: -10,
+            right: 0,
+            child: TextButton(
+              onPressed: onRemove,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.white.withOpacity(0.08),
+                padding: EdgeInsets.zero,
+                minimumSize: Size(60.w, 25.h), // 60x25 with auto-scaling
+                fixedSize: Size(60.w, 25.h), // Fixed size as per Figma
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r), // 8px border-radius
+                ),
+              ),
+              child: Text(
+                'Remove',
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontWeight: FontWeight.w400, // Regular
+                  fontSize: 16.sp, // 16px with auto-scaling
+                  height: 1.0, // line-height: 100%
+                  letterSpacing: 0.0,
+                  color: Colors.white,
+                ),
+                textAlign: TextAlign.center,
               ),
             ),
-            child: const Text('Remove'),
           ),
         ],
       ),
@@ -216,34 +278,38 @@ class _DeviceCard extends StatelessWidget {
 }
 
 class _DeviceImage extends StatelessWidget {
-  const _DeviceImage({required this.deviceType});
+  const _DeviceImage({
+    required this.deviceType,
+    required this.imageUrl,
+  });
 
-  final DeviceType deviceType;
+  final device_models.DeviceType deviceType;
+  final String imageUrl;
 
   @override
   Widget build(BuildContext context) {
-    // Determine gradient and icon based on device type
-    List<Color> gradient;
-    IconData icon;
-    double iconSize;
+    // Determine gradient and icon as fallback
+    late List<Color> gradient;
+    late IconData icon;
+    late double iconSize;
 
     switch (deviceType) {
-      case DeviceType.phone:
+      case device_models.DeviceType.phone:
         gradient = [const Color(0xFF1A237E), const Color(0xFF3949AB)];
         icon = Icons.smartphone;
         iconSize = 32;
         break;
-      case DeviceType.laptop:
+      case device_models.DeviceType.laptop:
         gradient = [const Color(0xFFE91E63), const Color(0xFFFF9800)];
         icon = Icons.laptop_mac;
         iconSize = 36;
         break;
-      case DeviceType.tablet:
+      case device_models.DeviceType.tablet:
         gradient = [const Color(0xFF00BCD4), const Color(0xFF4CAF50)];
         icon = Icons.tablet_mac;
         iconSize = 34;
         break;
-      case DeviceType.desktop:
+      case device_models.DeviceType.desktop:
         gradient = [const Color(0xFF607D8B), const Color(0xFF455A64)];
         icon = Icons.desktop_mac;
         iconSize = 36;
@@ -251,17 +317,30 @@ class _DeviceImage extends StatelessWidget {
     }
 
     return Container(
-      width: 80,
-      height: 80,
+      width: 80.w,
+      height: 80.h,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         gradient: LinearGradient(
           colors: gradient,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
-      child: Icon(icon, color: Colors.white, size: iconSize),
+      child: imageUrl.isNotEmpty
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(16.r),
+              child: Image.network(
+                imageUrl,
+                width: 80.w,
+                height: 80.h,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Icon(icon, color: Colors.white, size: iconSize);
+                },
+              ),
+            )
+          : Icon(icon, color: Colors.white, size: iconSize),
     );
   }
 }
@@ -302,10 +381,7 @@ class _DevicesEmptyState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Your Ayar account is not\nlinked to any devices.',
-            style: AyarTheme.body.copyWith(
-              color: Colors.white54,
-              height: 1.5,
-            ),
+            style: AyarTheme.body.copyWith(color: Colors.white54, height: 1.5),
             textAlign: TextAlign.center,
           ),
         ],

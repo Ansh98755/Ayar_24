@@ -14,9 +14,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // #region agent log
-void _log(String location, String message, Map<String, dynamic> data, {String? hypothesisId}) {
+void _log(
+  String location,
+  String message,
+  Map<String, dynamic> data, {
+  String? hypothesisId,
+}) {
   try {
-    final logFile = File('/Users/naveenchoudhary/Documents/AyarApp/ayar_app/.cursor/debug.log');
+    final logFile = File(
+      '/Users/naveenchoudhary/Documents/AyarApp/ayar_app/.cursor/debug.log',
+    );
     final entry = jsonEncode({
       'timestamp': DateTime.now().millisecondsSinceEpoch,
       'location': location,
@@ -84,7 +91,7 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
     _city = TextEditingController(text: address?.city ?? '');
     _address1 = TextEditingController(text: address?.address1 ?? '');
     _address2 = TextEditingController(text: address?.address2 ?? '');
-    
+
     // Reset selected state when adding new address
     if (address == null) {
       _selectedState = null;
@@ -108,23 +115,31 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
   Widget build(BuildContext context) {
     final isEdit = widget.address != null;
     final title = isEdit ? 'Edit Address' : 'Enter New Delivery Address';
-    
+
     // Watch selected country
     final countryState = ref.watch(countryControllerProvider);
     final country = countryState.selected;
-    
-    debugPrint('[AddressBottomSheet] Selected country: ${country.name} (id: ${country.id})');
-    
+
+    debugPrint(
+      '[AddressBottomSheet] Selected country: ${country.name} (id: ${country.id})',
+    );
+
     // Watch states for the selected country
     final stateListState = ref.watch(stateListControllerProvider(country.id));
-    
-    debugPrint('[AddressBottomSheet] States loading: ${stateListState.loading}');
-    debugPrint('[AddressBottomSheet] States count: ${stateListState.states.length}');
-    debugPrint('[AddressBottomSheet] States error: ${stateListState.errorMessage}');
-    
+
+    debugPrint(
+      '[AddressBottomSheet] States loading: ${stateListState.loading}',
+    );
+    debugPrint(
+      '[AddressBottomSheet] States count: ${stateListState.states.length}',
+    );
+    debugPrint(
+      '[AddressBottomSheet] States error: ${stateListState.errorMessage}',
+    );
+
     // Initialize selected state from address if editing
-    if (isEdit && 
-        _selectedState == null && 
+    if (isEdit &&
+        _selectedState == null &&
         widget.address?.stateProvinceId != null &&
         stateListState.states.isNotEmpty) {
       try {
@@ -142,13 +157,13 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
         // State not found, leave as null
       }
     }
-    
+
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
       decoration: BoxDecoration(
-        color: AyarTheme.charcoal,
+        color: const Color(0xFF404040),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -239,7 +254,13 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
                         loading: stateListState.loading,
                         errorMessage: stateListState.errorMessage,
                         onRetry: () {
-                          ref.read(stateListControllerProvider(country.id).notifier).refresh();
+                          ref
+                              .read(
+                                stateListControllerProvider(
+                                  country.id,
+                                ).notifier,
+                              )
+                              .refresh();
                         },
                         onChanged: (state) {
                           setState(() {
@@ -260,10 +281,7 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
                         validator: _required,
                       ),
                       const SizedBox(height: 12),
-                      _AyarInput(
-                        label: 'Address 2',
-                        controller: _address2,
-                      ),
+                      _AyarInput(label: 'Address 2', controller: _address2),
                       const SizedBox(height: 16),
                       AyarButton(
                         label: isEdit ? 'Update Address' : 'Add Address',
@@ -295,42 +313,52 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
 
   void _submit() {
     // #region agent log
-    _log('address_bottom_sheet.dart:_submit', 'Submit button pressed', {
-      'isEdit': widget.address != null,
-      'addressId': widget.address?.id,
-    }, hypothesisId: 'A');
+    _log(
+      'address_bottom_sheet.dart:_submit',
+      'Submit button pressed',
+      {'isEdit': widget.address != null, 'addressId': widget.address?.id},
+      hypothesisId: 'A',
+    );
     // #endregion
-    
+
     final isValid = _formKey.currentState!.validate();
     // #region agent log
-    _log('address_bottom_sheet.dart:_submit', 'Form validation result', {
-      'isValid': isValid,
-    }, hypothesisId: 'A');
+    _log(
+      'address_bottom_sheet.dart:_submit',
+      'Form validation result',
+      {'isValid': isValid},
+      hypothesisId: 'A',
+    );
     // #endregion
-    
+
     if (!isValid) return;
-    
+
     setState(() => _submitting = true);
-    
+
     final countryState = ref.read(countryControllerProvider);
     final country = countryState.selected;
-    
+
     // #region agent log
-    _log('address_bottom_sheet.dart:_submit', 'Form data before request creation', {
-      'firstName': _firstName.text.trim(),
-      'lastName': _lastName.text.trim(),
-      'phoneNumber': _phone.text.trim(),
-      'email': _email.text.trim(),
-      'address1': _address1.text.trim(),
-      'address2': _address2.text.trim(),
-      'city': _city.text.trim(),
-      'selectedStateId': _selectedState?.id,
-      'selectedStateName': _selectedState?.name,
-      'countryId': country.id,
-      'countryName': country.name,
-    }, hypothesisId: 'B,C');
+    _log(
+      'address_bottom_sheet.dart:_submit',
+      'Form data before request creation',
+      {
+        'firstName': _firstName.text.trim(),
+        'lastName': _lastName.text.trim(),
+        'phoneNumber': _phone.text.trim(),
+        'email': _email.text.trim(),
+        'address1': _address1.text.trim(),
+        'address2': _address2.text.trim(),
+        'city': _city.text.trim(),
+        'selectedStateId': _selectedState?.id,
+        'selectedStateName': _selectedState?.name,
+        'countryId': country.id,
+        'countryName': country.name,
+      },
+      hypothesisId: 'B,C',
+    );
     // #endregion
-    
+
     final req = AddressRequest(
       id: widget.address?.id,
       firstName: _firstName.text.trim(),
@@ -344,17 +372,25 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
       address2: _address2.text.trim().isEmpty ? null : _address2.text.trim(),
       phoneNumber: _phone.text.trim(),
     );
-    
+
     // #region agent log
-    _log('address_bottom_sheet.dart:_submit', 'AddressRequest created', {
-      'requestJson': req.toJson(),
-    }, hypothesisId: 'D');
+    _log(
+      'address_bottom_sheet.dart:_submit',
+      'AddressRequest created',
+      {'requestJson': req.toJson()},
+      hypothesisId: 'D',
+    );
     // #endregion
-    
+
     // #region agent log
-    _log('address_bottom_sheet.dart:_submit', 'Popping bottom sheet with request', {}, hypothesisId: 'A');
+    _log(
+      'address_bottom_sheet.dart:_submit',
+      'Popping bottom sheet with request',
+      {},
+      hypothesisId: 'A',
+    );
     // #endregion
-    
+
     Navigator.of(context).pop(req);
   }
 }
@@ -384,8 +420,8 @@ class _AyarInput extends StatelessWidget {
         Text(
           label,
           style: AyarTheme.hint.copyWith(
-            color: Colors.white,
-            fontSize: 20,
+            color: const Color(0xFFD9D9D9),
+            fontSize: 21,
             fontWeight: FontWeight.w400,
             height: 20 / 20,
             letterSpacing: 0,
@@ -397,36 +433,42 @@ class _AyarInput extends StatelessWidget {
           keyboardType: keyboardType,
           validator: validator,
           maxLength: maxLength,
-          inputFormatters: maxLength != null && keyboardType == TextInputType.phone
-              ? [FilteringTextInputFormatter.digitsOnly]
-              : null,
+          inputFormatters:
+              maxLength != null && keyboardType == TextInputType.phone
+                  ? [FilteringTextInputFormatter.digitsOnly]
+                  : null,
           style: AyarTheme.body.copyWith(
             color: Colors.white,
-            fontSize: 16,
+            fontSize: 18,
             fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
             filled: true,
             fillColor: const Color(0xFF312F30),
             counterText: '',
-            prefixIcon: prefix != null
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: prefix,
-                  )
-                : null,
-            prefixIconConstraints:
-                const BoxConstraints(minWidth: 0, minHeight: 0),
+            prefixIcon:
+                prefix != null
+                    ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: prefix,
+                    )
+                    : null,
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+              borderSide: BorderSide(color: Colors.white.withOpacity(0.00)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(color: AyarTheme.gold.withOpacity(0.6)),
             ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
           ),
         ),
       ],
@@ -462,7 +504,7 @@ class _StateDropdownField extends StatelessWidget {
           label,
           style: AyarTheme.hint.copyWith(
             color: Colors.white,
-            fontSize: 16,
+            fontSize: 20,
             fontWeight: FontWeight.w400,
             height: 1,
             letterSpacing: 0,
@@ -475,81 +517,87 @@ class _StateDropdownField extends StatelessWidget {
             color: const Color(0xFF312F30),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: errorMessage != null 
-                  ? Colors.red.withOpacity(0.5) 
-                  : Colors.white.withOpacity(0.08),
+              color:
+                  errorMessage != null
+                      ? Colors.red.withOpacity(0.5)
+                      : Colors.white.withOpacity(0.08),
             ),
           ),
-          child: loading
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Center(
-                    child: SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white70,
+          child:
+              loading
+                  ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Center(
+                      child: SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white70,
+                        ),
                       ),
                     ),
-                  ),
-                )
-              : errorMessage != null
+                  )
+                  : errorMessage != null
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Failed to load states',
-                              style: AyarTheme.body.copyWith(
-                                color: Colors.red.shade300,
-                                fontSize: 14,
-                              ),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Failed to load states',
+                            style: AyarTheme.body.copyWith(
+                              color: Colors.red.shade300,
+                              fontSize: 14,
                             ),
-                          ),
-                          if (onRetry != null)
-                            GestureDetector(
-                              onTap: onRetry,
-                              child: const Icon(
-                                Icons.refresh,
-                                color: Colors.white70,
-                                size: 20,
-                              ),
-                            ),
-                        ],
-                      ),
-                    )
-                  : DropdownButtonHideUnderline(
-                      child: DropdownButton<state_model.State>(
-                        value: selectedState,
-                        hint: Text(
-                          states.isEmpty ? 'No states available' : 'Select State',
-                          style: AyarTheme.body.copyWith(
-                            color: Colors.white70,
-                            fontSize: 16,
                           ),
                         ),
-                        isExpanded: true,
-                        dropdownColor: const Color(0xFF312F30),
-                        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white),
-                        items: states
-                            .map(
-                              (state) => DropdownMenuItem<state_model.State>(
-                                value: state,
-                                child: Text(
-                                  state.name,
-                                  style: AyarTheme.body.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 16,
+                        if (onRetry != null)
+                          GestureDetector(
+                            onTap: onRetry,
+                            child: const Icon(
+                              Icons.refresh,
+                              color: Colors.white70,
+                              size: 20,
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                  : DropdownButtonHideUnderline(
+                    child: DropdownButton<state_model.State>(
+                      value: selectedState,
+                      hint: Text(
+                        states.isEmpty ? 'No states available' : 'Select State',
+                        style: AyarTheme.body.copyWith(
+                          color: Colors.white70,
+                          fontSize: 16,
+                        ),
+                      ),
+                      isExpanded: true,
+                      dropdownColor: const Color(0xFF312F30),
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: Colors.white,
+                      ),
+                      items:
+                          states
+                              .map(
+                                (state) => DropdownMenuItem<state_model.State>(
+                                  value: state,
+                                  child: Text(
+                                    state.name,
+                                    style: AyarTheme.body.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: states.isEmpty ? null : onChanged,
-                      ),
+                              )
+                              .toList(),
+                      onChanged: states.isEmpty ? null : onChanged,
                     ),
+                  ),
         ),
       ],
     );

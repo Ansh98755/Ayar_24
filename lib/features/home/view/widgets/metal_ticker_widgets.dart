@@ -239,19 +239,6 @@ class SilverTickerRow extends StatelessWidget {
                         20.2.sp, // Increased by 1% from 20.sp (20 * 1.01 = 20.2)
                   ),
                 ),
-                Container(
-                  width: 1.w,
-                  height: 30.h,
-                  color: Colors.white.withOpacity(0.1),
-                ),
-                Expanded(
-                  child: _TickerColumn(
-                    label: 'Sell Price',
-                    value: data.sellQuote.value,
-                    fontSize:
-                        20.2.sp, // Increased by 1% from 20.sp (20 * 1.01 = 20.2)
-                  ),
-                ),
               ],
             ),
           ),

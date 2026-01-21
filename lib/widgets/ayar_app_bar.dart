@@ -116,15 +116,8 @@ class _RefreshPillState extends State<_RefreshPill> {
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            color: _opacity(Colors.white, 0.06 + (_pressed ? 0.02 : 0)),
+            color: const Color(0xFF404040),
             border: Border.all(color: _opacity(Colors.white, 0.28)),
-            boxShadow: [
-              BoxShadow(
-                color: _opacity(Colors.black, _pressed ? 0.25 : 0.35),
-                blurRadius: _pressed ? 8 : 14,
-                offset: Offset(0, _pressed ? 2 : 6),
-              ),
-            ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -252,11 +245,7 @@ class _AppBarSurface extends StatelessWidget {
         vertical: AyarSpacing.md,
       ),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF414141), Color(0xFF2C2C2C)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
+        color: const Color(0xFF404040),
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(36),
           bottomRight: Radius.circular(36),

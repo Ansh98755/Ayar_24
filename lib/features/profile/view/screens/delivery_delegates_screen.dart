@@ -30,9 +30,7 @@ class _DeliveryDelegatesScreenState
       final loggedIn =
           ref.read(appSessionControllerProvider).valueOrNull?.loggedIn ?? false;
       if (loggedIn) {
-        ref
-            .read(deliveryDelegatesControllerProvider.notifier)
-            .loadDelegates();
+        ref.read(deliveryDelegatesControllerProvider.notifier).loadDelegates();
       }
     });
   }
@@ -107,58 +105,71 @@ class _DeliveryDelegatesScreenState
       iconAssetPath: 'assets/icons/profile/delivery_delegate.png',
       actions: [
         ProfileCircleButton(
-          icon: Icons.person_add_alt_1,
+          assetPath: 'assets/icons/add_delegate_icon.png',
           tooltip: 'Add Delegate',
           onTap: () => _openBottomSheet(context),
         ),
       ],
-      child: state.loading && state.delegates.isEmpty
-          ? const Center(child: CircularProgressIndicator(color: AyarTheme.gold))
-          : RefreshIndicator(
-              color: AyarTheme.gold,
-              onRefresh: () =>
-                  ref
-                      .read(deliveryDelegatesControllerProvider.notifier)
-                      .loadDelegates(force: true),
-              child: state.delegates.isEmpty
-                  ? LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
+      child:
+          state.loading && state.delegates.isEmpty
+              ? const Center(
+                child: CircularProgressIndicator(color: AyarTheme.gold),
+              )
+              : RefreshIndicator(
+                color: AyarTheme.gold,
+                onRefresh:
+                    () => ref
+                        .read(deliveryDelegatesControllerProvider.notifier)
+                        .loadDelegates(force: true),
+                child:
+                    state.delegates.isEmpty
+                        ? LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: _DelegateEmptyState(
+                                  onAdd: () => _openBottomSheet(context),
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                        : ListView.separated(
                           physics: const AlwaysScrollableScrollPhysics(
                             parent: BouncingScrollPhysics(),
                           ),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: _DelegateEmptyState(
-                                onAdd: () => _openBottomSheet(context)),
-                          ),
-                        );
-                      },
-                    )
-                  : ListView.separated(
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
-                      ),
-                      padding: const EdgeInsets.only(bottom: 32),
-                      itemBuilder: (context, index) {
-                        final delegate = state.delegates[index];
-                        final isPrimary = index == 0;
-                        return _DelegateCard(
-                          delegate: delegate,
-                          isPrimary: isPrimary,
-                          onEdit: () =>
-                              _openBottomSheet(context, delegate: delegate),
-                          onRemove: () => ref
-                              .read(deliveryDelegatesControllerProvider.notifier)
-                              .deleteDelegate(delegate.id),
-                        );
-                      },
-                      separatorBuilder: (_, __) => const SizedBox(height: 16),
-                      itemCount: state.delegates.length,
-                    ),
-            ),
+                          padding: const EdgeInsets.only(bottom: 32),
+                          itemBuilder: (context, index) {
+                            final delegate = state.delegates[index];
+                            final isPrimary = index == 0;
+                            return _DelegateCard(
+                              delegate: delegate,
+                              isPrimary: isPrimary,
+                              onEdit:
+                                  () => _openBottomSheet(
+                                    context,
+                                    delegate: delegate,
+                                  ),
+                              onRemove:
+                                  () => ref
+                                      .read(
+                                        deliveryDelegatesControllerProvider
+                                            .notifier,
+                                      )
+                                      .deleteDelegate(delegate.id),
+                            );
+                          },
+                          separatorBuilder:
+                              (_, __) => const SizedBox(height: 16),
+                          itemCount: state.delegates.length,
+                        ),
+              ),
     );
   }
 
@@ -169,16 +180,19 @@ class _DeliveryDelegatesScreenState
     await DelegateBottomSheet.show(
       context,
       delegate: delegate,
-      onDeleted: delegate == null
-          ? null
-          : () => ref
-              .read(deliveryDelegatesControllerProvider.notifier)
-              .deleteDelegate(delegate.id),
+      onDeleted:
+          delegate == null
+              ? null
+              : () => ref
+                  .read(deliveryDelegatesControllerProvider.notifier)
+                  .deleteDelegate(delegate.id),
     );
-    
+
     // Refresh the list after the sheet closes (in case delegate was added/updated)
     if (mounted) {
-      ref.read(deliveryDelegatesControllerProvider.notifier).loadDelegates(force: true);
+      ref
+          .read(deliveryDelegatesControllerProvider.notifier)
+          .loadDelegates(force: true);
     }
   }
 }
@@ -222,10 +236,7 @@ class _DelegateCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: _LabeledValue(
-                    label: 'Contact',
-                    value: delegate.phone,
-                  ),
+                  child: _LabeledValue(label: 'Contact', value: delegate.phone),
                 ),
                 const SizedBox(width: 6),
                 Padding(
@@ -246,7 +257,9 @@ class _DelegateCard extends StatelessWidget {
                     ),
                     child: Text(
                       'Edit',
-                      style: TextStyle(fontSize: 16.sp), // Increased from 11 to 16.sp for better visibility
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                      ), // Increased from 11 to 16.sp for better visibility
                     ),
                   ),
                 ),
@@ -292,7 +305,7 @@ class _LabeledValue extends StatelessWidget {
           style: TextStyle(
             fontFamily: AyarTheme.primaryFontFamily,
             fontWeight: FontWeight.w400,
-            fontSize: 20,
+            fontSize: 23,
             height: 0.9, // line-height 18px / fontSize 20px = 0.9
             letterSpacing: 0,
             color: Colors.white,

@@ -33,14 +33,11 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     final state = ref.watch(orderListControllerProvider);
 
     // Listen for errors
-    ref.listen<OrderListState>(
-      orderListControllerProvider,
-      (previous, next) {
-        if (next.error != null && next.error != previous?.error && mounted) {
-          showApiErrorDialog(context, message: next.error!);
-        }
-      },
-    );
+    ref.listen<OrderListState>(orderListControllerProvider, (previous, next) {
+      if (next.error != null && next.error != previous?.error && mounted) {
+        showApiErrorDialog(context, message: next.error!);
+      }
+    });
 
     return ProfileSectionScaffold(
       title: 'Order History',
@@ -100,10 +97,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
 }
 
 class _OrderCard extends StatelessWidget {
-  const _OrderCard({
-    required this.order,
-    required this.onTap,
-  });
+  const _OrderCard({required this.order, required this.onTap});
 
   final OrderDto order;
   final VoidCallback onTap;
@@ -119,20 +113,22 @@ class _OrderCard extends StatelessWidget {
     return '${order.orderTotalValue.toStringAsFixed(3)} KWD';
   }
 
+  // Order Number style: Bold, 24px, line-height 32px, center aligned
   TextStyle get _titleStyle => TextStyle(
     fontFamily: AyarTheme.primaryFontFamily,
-    fontWeight: FontWeight.w700,
-    fontSize: 24,
-    height: 32 / 24,
+    fontWeight: FontWeight.w700, // Bold
+    fontSize: 24, // 24px
+    height: 32 / 24, // line-height 32px
     letterSpacing: 0,
     color: Colors.white,
   );
 
+  // Status and Amount style: Regular, 22px, line-height 32px
   TextStyle get _metaStyle => TextStyle(
     fontFamily: AyarTheme.primaryFontFamily,
-    fontWeight: FontWeight.w400,
-    fontSize: 22,
-    height: 32 / 22,
+    fontWeight: FontWeight.w400, // Regular
+    fontSize: 22, // 22px
+    height: 32 / 22, // line-height 32px
     letterSpacing: 0,
     color: Colors.white,
   );
@@ -158,7 +154,8 @@ class _OrderCard extends StatelessWidget {
                   Text(
                     'Order Number: $_orderNumberLabel',
                     style: _titleStyle,
-                    textAlign: TextAlign.start,
+                    textAlign:
+                        TextAlign.center, // Center aligned as per design spec
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -185,7 +182,7 @@ class _OrderCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Icon(Icons.chevron_right, color: Colors.white38, size: 26),
+            Icon(Icons.chevron_right, color: Colors.white38, size: 42),
           ],
         ),
       ),
@@ -209,17 +206,9 @@ class _OrderMeta extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: textStyle,
-          textAlign: TextAlign.start,
-        ),
+        Text(label, style: textStyle, textAlign: TextAlign.start),
         const SizedBox(height: 4),
-        Text(
-          value,
-          style: textStyle,
-          textAlign: TextAlign.start,
-        ),
+        Text(value, style: textStyle, textAlign: TextAlign.start),
       ],
     );
   }

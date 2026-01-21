@@ -25,7 +25,18 @@ class CollectionTab extends ConsumerWidget {
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ref.read(cartControllerProvider).ensureLoaded(),
     );
+
+    final selectedCategory = ref.watch(selectedCollectionCategoryProvider);
     
+    // If a category is selected, show the products screen within the tab
+    if (selectedCategory != null) {
+      return CollectionProductsScreen(
+        category: selectedCategory,
+        isEmbedded: true,
+      );
+    }
+
+    // Otherwise, show the category grid
     final categoriesAsync = ref.watch(rootCategoriesProvider);
     return Column(
       children: [
@@ -115,7 +126,7 @@ class CollectionTab extends ConsumerWidget {
                       (categories) =>
                           categories.isEmpty
                               ? _emptyState()
-                              : _contentGrid(context, categories),
+                              : _contentGrid(context, ref, categories),
                 ),
                 const SliverToBoxAdapter(child: SizedBox(height: 120)),
               ],
@@ -178,6 +189,7 @@ class CollectionTab extends ConsumerWidget {
 
   SliverPadding _contentGrid(
     BuildContext context,
+    WidgetRef ref,
     List<CategorySummary> categories,
   ) {
     return SliverPadding(
@@ -188,11 +200,8 @@ class CollectionTab extends ConsumerWidget {
           return _CollectionTile(
             category: category,
             onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => CollectionProductsScreen(category: category),
-                ),
-              );
+              // Set the selected category to show products screen within the tab
+              ref.read(selectedCollectionCategoryProvider.notifier).state = category;
             },
           );
         }, childCount: categories.length),
@@ -237,7 +246,7 @@ class _TrailingCartButton extends ConsumerWidget {
             if ((badgeCount ?? 0) > 0)
               Positioned(
                 right: -4,
-                top: -4,
+                top: -15,
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: const BoxDecoration(
@@ -252,7 +261,7 @@ class _TrailingCartButton extends ConsumerWidget {
                     '$badgeCount',
                     textAlign: TextAlign.center,
                     style: AyarTheme.hint.copyWith(
-                      fontSize: 9,
+                      fontSize: 18,
                       color: AyarTheme.charcoal,
                       fontWeight: FontWeight.bold,
                     ),
@@ -284,7 +293,9 @@ class _CollectionTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(radius),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFE7D27A).withOpacity(0.102), // #E7D27A1A = 26/255 ≈ 0.102
+              color: const Color(
+                0xFFE7D27A,
+              ).withOpacity(0.102), // #E7D27A1A = 26/255 ≈ 0.102
               blurRadius: 10,
               spreadRadius: 2,
               offset: Offset.zero,
@@ -328,7 +339,7 @@ class _CollectionTile extends StatelessWidget {
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(bottom: 3),
                   child: Text(
                     category.name,
                     maxLines: 2,

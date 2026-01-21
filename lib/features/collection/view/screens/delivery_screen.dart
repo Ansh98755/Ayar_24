@@ -2,8 +2,11 @@ import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/cart_models.dart';
 import 'package:ayar_app/features/collection/model/checkout_models.dart';
 import 'package:ayar_app/features/collection/repository/checkout_repository.dart';
+import 'package:ayar_app/features/collection/view/widgets/billing_address_dropdown.dart';
 import 'package:ayar_app/features/profile/data/address_models.dart';
+import 'package:ayar_app/features/profile/data/delivery_delegate_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/address_bottom_sheet.dart';
+import 'package:ayar_app/features/profile/view/widgets/delegate_bottom_sheet.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/utils/currency_formatter.dart';
@@ -42,11 +45,9 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
   CheckoutShippingMethodDto? _shippingMethods;
   bool _loading = true;
   bool _itemsExpanded = false;
-  bool _billingExpanded = false;
   bool _pickupExpanded = false;
   bool _deliveryExpanded = false;
   bool _billingLoading = true;
-  bool _billingError = false;
   bool _savingBilling = false;
   CheckoutBillingAddressDto? _billingData;
   int? _selectedBillingAddressId;
@@ -76,13 +77,24 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
           _shippingMethods = methods;
           _loading = false;
           // Select first selected method or first method
-          if (methods.shippingMethods != null && methods.shippingMethods!.isNotEmpty) {
-            final selectedIndex = methods.shippingMethods!.indexWhere((m) => m.selected);
+          if (methods.shippingMethods != null &&
+              methods.shippingMethods!.isNotEmpty) {
+            final selectedIndex = methods.shippingMethods!.indexWhere(
+              (m) => m.selected,
+            );
             _selected = selectedIndex >= 0 ? selectedIndex : 0;
+          }
+          // Initialize pickup point selection from shipping methods
+          final pickupPoints = methods.pickupPointsModel?.pickupPoints ?? [];
+          if (_selectedPickupPointId == null && pickupPoints.isNotEmpty) {
+            // Select first pickup point if available
+            final firstPoint = pickupPoints.first;
+            _selectedPickupPointId = firstPoint.id;
           }
         });
       }
     } catch (e) {
+      debugPrint('Error loading shipping methods: $e');
       if (mounted) {
         setState(() => _loading = false);
       }
@@ -91,27 +103,64 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
 
   Future<void> _loadBillingAddresses() async {
     if (!mounted) return;
+    final previousSelectedId = _selectedBillingAddressId;
     setState(() {
       _billingLoading = true;
-      _billingError = false;
     });
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
       final checkout = await checkoutRepo.getCheckout();
       if (!mounted) return;
+
+      debugPrint(
+        'Checkout data received: billingAddress = ${checkout.billingAddress != null}',
+      );
+      debugPrint(
+        'BillingAddress existingAddresses count: ${checkout.billingAddress?.existingAddresses?.length ?? 0}',
+      );
+
       setState(() {
         _billingData = checkout.billingAddress;
         _billingLoading = false;
         final addresses = _billingData?.existingAddresses ?? [];
-        if (_selectedBillingAddressId == null && addresses.isNotEmpty) {
-          _selectedBillingAddressId = addresses.first.id;
+        debugPrint('Loaded ${addresses.length} billing addresses');
+        if (addresses.isNotEmpty) {
+          debugPrint(
+            'First address ID: ${addresses.first.id}, Name: ${addresses.first.firstName} ${addresses.first.lastName}',
+          );
+          // If we had a selected address, try to keep it selected
+          // Otherwise, select the first address
+          if (previousSelectedId != null) {
+            final stillExists = addresses.any(
+              (addr) => addr.id == previousSelectedId,
+            );
+            if (stillExists) {
+              _selectedBillingAddressId = previousSelectedId;
+            } else {
+              // Previous selection no longer exists, select first
+              _selectedBillingAddressId = addresses.first.id;
+              // Auto-save the selection
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _selectBillingAddress(addresses.first.id);
+              });
+            }
+          } else {
+            // No previous selection, select first address
+            _selectedBillingAddressId = addresses.first.id;
+            // Auto-save the selection
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _selectBillingAddress(addresses.first.id);
+            });
+          }
+        } else {
+          _selectedBillingAddressId = null;
+          debugPrint('No billing addresses available');
         }
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _billingLoading = false;
-        _billingError = true;
       });
     }
   }
@@ -121,16 +170,35 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     AddressRequest? request,
   }) async {
     if (!mounted) return false;
+    final isAddingNew = addressId == null && request != null;
+    final previousAddressCount = _billingData?.existingAddresses?.length ?? 0;
+
     setState(() => _savingBilling = true);
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
+      final billingData = _billingData;
+
       await checkoutRepo.saveBillingAddress(
         SaveBillingAddressRequestDto(
-          addressId: addressId,
+          billingAddressId: addressId,
           billingNewAddress: request,
+          shipToSameAddress: billingData?.shipToSameAddress ?? true,
         ),
       );
       await _loadBillingAddresses();
+
+      // If we added a new address, select the last one (newly added)
+      if (isAddingNew && mounted) {
+        final newAddresses = _billingData?.existingAddresses ?? [];
+        if (newAddresses.length > previousAddressCount &&
+            newAddresses.isNotEmpty) {
+          // Select the last address (should be the newly added one)
+          final newAddress = newAddresses.last;
+          // Save the selection via API
+          await _selectBillingAddress(newAddress.id);
+        }
+      }
+
       return true;
     } catch (e) {
       if (mounted) {
@@ -152,28 +220,6 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     if (!success && mounted) {
       setState(() => _selectedBillingAddressId = previous);
     }
-  }
-
-  Future<void> _handleEditBillingAddress(AddressDto address) async {
-    final customerAddress = _customerAddressFromDto(address);
-    final request = await AddressBottomSheet.show(
-      context,
-      address: customerAddress,
-    );
-    if (request == null) return;
-    final success = await _saveBillingAddress(
-      addressId: address.id,
-      request: request,
-    );
-    if (success && mounted) {
-      setState(() => _selectedBillingAddressId = address.id);
-    }
-  }
-
-  Future<void> _handleAddBillingAddress() async {
-    final request = await AddressBottomSheet.show(context);
-    if (request == null) return;
-    await _saveBillingAddress(request: request);
   }
 
   CustomerAddress _customerAddressFromDto(AddressDto dto) {
@@ -265,7 +311,8 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
   }
 
   Future<void> _selectShippingAddress(int addressId) async {
-    if (_savingShippingAddress || _selectedShippingAddressId == addressId) return;
+    if (_savingShippingAddress || _selectedShippingAddressId == addressId)
+      return;
     final previous = _selectedShippingAddressId;
     setState(() => _selectedShippingAddressId = addressId);
     final success = await _saveShippingAddress(addressId: addressId);
@@ -296,8 +343,23 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     await _saveShippingAddress(request: request);
   }
 
-  void _selectPickupPoint(int pointId) {
+  Future<void> _selectPickupPoint(int pointId) async {
+    if (_selectedPickupPointId == pointId) return;
     setState(() => _selectedPickupPointId = pointId);
+
+    // Save shipping method with pickup point
+    try {
+      final checkoutRepo = ref.read(checkoutRepositoryProvider);
+      await checkoutRepo.saveShippingMethod(
+        SaveShippingMethodRequestDto(
+          pickupInStore: true,
+          pickupPointId: pointId,
+        ),
+      );
+    } catch (e) {
+      debugPrint('Error saving pickup point: $e');
+      // Continue even if API fails
+    }
   }
 
   void _selectDelegate(int delegateId) {
@@ -312,9 +374,10 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
   Widget build(BuildContext context) {
     final cart = ref.watch(cartControllerProvider);
     final subtotal = cart.subtotalValue;
-    final subtotalLabelRaw = cart.subtotalLabel.isNotEmpty 
-        ? cart.subtotalLabel 
-        : '${subtotal.toStringAsFixed(3)} KWD';
+    final subtotalLabelRaw =
+        cart.subtotalLabel.isNotEmpty
+            ? cart.subtotalLabel
+            : '${subtotal.toStringAsFixed(3)} KWD';
     final subtotalLabel = formatCurrencyForLanguage(context, subtotalLabelRaw);
 
     final scrollChildren = <Widget>[
@@ -328,15 +391,9 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
         _buildCartItemsSection(cart),
       ],
       const SizedBox(height: 16),
-      _CheckoutTile(
-        title: 'Billing Address',
-        onTap: () => setState(() => _billingExpanded = !_billingExpanded),
-        trailing: _expandIcon(_billingExpanded),
-      ),
-      if (_billingExpanded) ...[
-        const SizedBox(height: 8),
-        _buildBillingSection(),
-      ],
+      Text('Billing Address', style: _dropdownTextStyle(fontSize: 20)),
+      const SizedBox(height: 12),
+      _buildBillingDropdown(),
       const SizedBox(height: 24),
       Text(
         'How would like to have your items?',
@@ -390,23 +447,63 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
           label: 'Total item price',
           value: subtotalLabel,
           buttonLabel: 'Proceed',
-          onTap: () => widget.onNext(_selected),
+          onTap: _handleProceed,
         ),
       ],
     );
   }
 
-  void _showDelegateEditNotice() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Delegate editing not available yet.')),
+  Future<void> _handleAddDelegate() async {
+    await DelegateBottomSheet.show(
+      context,
+      delegate: null, // null means adding new delegate
     );
+
+    // Refresh shipping addresses to get updated delegate list
+    if (mounted) {
+      await _loadShippingAddresses();
+
+      // Select the newly added delegate if available
+      final delegates =
+          _shippingMethods?.pickupPointsModel?.deliveryDelegates ??
+          _shippingAddressData?.pickupPointsModel?.deliveryDelegates ??
+          [];
+      if (delegates.isNotEmpty && _selectedDelegateId == null) {
+        // Select the last delegate (should be the newly added one)
+        final lastDelegate = delegates.last;
+        _selectDelegate(lastDelegate.id);
+      }
+    }
+  }
+
+  Future<void> _handleEditDelegate(DeliveryDelegateDto delegate) async {
+    // Convert DeliveryDelegateDto to DeliveryDelegate for the bottom sheet
+    final deliveryDelegate = DeliveryDelegate(
+      id: delegate.id,
+      customerId:
+          delegate.customerId ?? 0, // Use customerId from DTO or default to 0
+      fullName: delegate.fullName ?? delegate.name ?? '',
+      phone: delegate.phone ?? delegate.phoneNumber ?? '',
+      identificationDocumentUrl: delegate.identificationDocumentUrl,
+    );
+
+    await DelegateBottomSheet.show(context, delegate: deliveryDelegate);
+
+    // Refresh shipping addresses to get updated delegate list
+    if (mounted) {
+      await _loadShippingAddresses();
+    }
   }
 
   Widget _expandIcon(bool expanded) {
     return AnimatedRotation(
       turns: expanded ? 0.25 : 0,
       duration: const Duration(milliseconds: 200),
-      child: const Icon(Icons.arrow_forward_ios, color: Colors.white54, size: 16),
+      child: const Icon(
+        Icons.arrow_forward_ios,
+        color: Colors.white54,
+        size: 16,
+      ),
     );
   }
 
@@ -448,62 +545,22 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     );
   }
 
-  Widget _buildBillingSection() {
+  Widget _buildBillingDropdown() {
     final addresses = _billingData?.existingAddresses ?? [];
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextButton.icon(
-            onPressed: _handleAddBillingAddress,
-            icon: const Icon(Icons.add, color: AyarTheme.gold),
-            label: Text(
-              'Add Billing Address',
-              style: AyarTheme.body.copyWith(
-                color: AyarTheme.gold,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (_billingLoading)
-            const Center(child: CircularProgressIndicator(color: AyarTheme.gold))
-          else if (_billingError)
-            Text(
-              'Failed to load billing addresses',
-              style: AyarTheme.body.copyWith(color: Colors.white70),
-            )
-          else if (addresses.isEmpty)
-            Text(
-              'No billing addresses found',
-              style: AyarTheme.body.copyWith(color: Colors.white70),
-            )
-          else
-            Column(
-              children: List.generate(addresses.length * 2 - 1, (index) {
-                if (index.isEven) {
-                  final address = addresses[index ~/ 2];
-                  return _BillingAddressRow(
-                    address: address,
-                    isSelected: _selectedBillingAddressId == address.id,
-                    onSelect: () => _selectBillingAddress(address.id),
-                    onEdit: () => _handleEditBillingAddress(address),
-                  );
-                }
-                return const Divider(color: Color(0xFF555555), height: 1, thickness: 1);
-              }),
-            ),
-        ],
-      ),
+    debugPrint(
+      '_buildBillingDropdown: addresses count = ${addresses.length}, selectedId = $_selectedBillingAddressId',
+    );
+    if (addresses.isNotEmpty) {
+      debugPrint(
+        '_buildBillingDropdown: First address - ID: ${addresses.first.id}, Name: ${addresses.first.firstName} ${addresses.first.lastName}',
+      );
+    }
+    return BillingAddressDropdown(
+      addresses: addresses,
+      selectedAddressId: _selectedBillingAddressId,
+      loading: _billingLoading,
+      onAddressSelected: _selectBillingAddress,
+      onAddressSaved: _saveBillingAddress,
     );
   }
 
@@ -526,8 +583,15 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
   }
 
   Widget _buildPickupContent() {
-    final pickupPoints = _shippingAddressData?.pickupPointsModel?.pickupPoints ?? [];
-    final delegates = _shippingAddressData?.pickupPointsModel?.deliveryDelegates ?? [];
+    // Get pickup points from shipping methods (primary source) or shipping address data (fallback)
+    final pickupPoints =
+        _shippingMethods?.pickupPointsModel?.pickupPoints ??
+        _shippingAddressData?.pickupPointsModel?.pickupPoints ??
+        [];
+    final delegates =
+        _shippingMethods?.pickupPointsModel?.deliveryDelegates ??
+        _shippingAddressData?.pickupPointsModel?.deliveryDelegates ??
+        [];
     final pickupTextStyle = _dropdownTextStyle(fontSize: 20);
     return Container(
       width: double.infinity,
@@ -540,30 +604,58 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (pickupPoints.isEmpty)
-            Text('No pickup points available', style: AyarTheme.body.copyWith(color: Colors.white70))
+            Text(
+              'No pickup points available',
+              style: AyarTheme.body.copyWith(color: Colors.white70),
+            )
           else
             ...List.generate(pickupPoints.length, (index) {
               final point = pickupPoints[index];
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   _SelectableCircleRow(
                     label: point.name ?? 'Pickup Point ${point.id}',
                     isSelected: _selectedPickupPointId == point.id,
                     onSelect: () => _selectPickupPoint(point.id),
                   ),
+                  if (point.address != null || point.city != null)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        left: 32,
+                        top: 4,
+                        bottom: 8,
+                      ),
+                      child: Text(
+                        [
+                          point.address,
+                          point.city,
+                          point.countryName,
+                        ].where((v) => v != null && v.isNotEmpty).join(', '),
+                        style: AyarTheme.body.copyWith(
+                          color: Colors.white70,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
                   if (index != pickupPoints.length - 1)
-                    const Divider(color: Color(0xFF555555), height: 1, thickness: 1),
+                    const Divider(
+                      color: Color(0xFF555555),
+                      height: 1,
+                      thickness: 1,
+                    ),
                 ],
               );
             }),
           const SizedBox(height: 16),
           InkWell(
-            onTap: _showDelegateEditNotice,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AyarTheme.charcoal.withAlpha(128),
+            onTap: _handleAddDelegate,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AyarTheme.charcoal.withAlpha(128),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
@@ -575,7 +667,11 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
                       shape: BoxShape.circle,
                       border: Border.all(color: AyarTheme.gold, width: 1),
                     ),
-                    child: const Icon(Icons.add, size: 16, color: AyarTheme.gold),
+                    child: const Icon(
+                      Icons.add,
+                      size: 18,
+                      color: AyarTheme.gold,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -584,14 +680,18 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
                       style: pickupTextStyle,
                     ),
                   ),
-                  const Icon(Icons.delivery_dining, color: Colors.white54, size: 20),
+                  const Icon(
+                    Icons.delivery_dining,
+                    color: Colors.white54,
+                    size: 20,
+                  ),
                 ],
               ),
             ),
           ),
           if (delegates.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text('Delivery Delegate', style: _dropdownTextStyle(fontSize: 16)),
+            Text('Delivery Delegate', style: _dropdownTextStyle(fontSize: 24)),
             const SizedBox(height: 8),
             ...delegates.map(
               (delegate) => Column(
@@ -600,10 +700,14 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
                     delegate: delegate,
                     isSelected: _selectedDelegateId == delegate.id,
                     onSelect: () => _selectDelegate(delegate.id),
-                    onEdit: _showDelegateEditNotice,
+                    onEdit: () => _handleEditDelegate(delegate),
                   ),
                   if (delegate != delegates.last)
-                    const Divider(color: Color(0xFF555555), height: 1, thickness: 1),
+                    const Divider(
+                      color: Color(0xFF555555),
+                      height: 1,
+                      thickness: 1,
+                    ),
                 ],
               ),
             ),
@@ -630,7 +734,10 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
               Expanded(
                 child: Text(
                   'Same As Billing Address',
-                  style: _dropdownTextStyle(fontSize: 18, color: Colors.white70),
+                  style: _dropdownTextStyle(
+                    fontSize: 18,
+                    color: Colors.white70,
+                  ),
                 ),
               ),
               Switch(
@@ -655,7 +762,9 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
             ),
             const SizedBox(height: 8),
             if (_shippingAddressLoading)
-              const Center(child: CircularProgressIndicator(color: AyarTheme.gold))
+              const Center(
+                child: CircularProgressIndicator(color: AyarTheme.gold),
+              )
             else if (_shippingAddressError)
               Text(
                 'Failed to load delivery addresses',
@@ -679,7 +788,11 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
                       onEdit: () => _handleEditShippingAddress(address),
                     );
                   }
-                  return const Divider(color: Color(0xFF555555), height: 1, thickness: 1);
+                  return const Divider(
+                    color: Color(0xFF555555),
+                    height: 1,
+                    thickness: 1,
+                  );
                 }),
               ),
           ],
@@ -703,15 +816,86 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
   }
 
   int get _pickupMethodIndex => _methodIndex(['pick'], 0);
-  int get _deliveryMethodIndex => _methodIndex(['deliver', 'home'], _pickupMethodIndex + 1);
+  int get _deliveryMethodIndex =>
+      _methodIndex(['deliver', 'home'], _pickupMethodIndex + 1);
+
+  Future<void> _handleProceed() async {
+    // Validate that billing address is selected
+    if (_selectedBillingAddressId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a billing address'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // If pickup is selected, validate pickup point
+    if (_pickupExpanded && _selectedPickupPointId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a pickup point'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // If delivery is selected and not same as billing, validate shipping address
+    if (_deliveryExpanded &&
+        !_sameAsBillingAddress &&
+        _selectedShippingAddressId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a delivery address'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Save shipping method based on selection
+    try {
+      final checkoutRepo = ref.read(checkoutRepositoryProvider);
+
+      if (_pickupExpanded) {
+        // Save pickup in store with pickup point
+        await checkoutRepo.saveShippingMethod(
+          SaveShippingMethodRequestDto(
+            pickupInStore: true,
+            pickupPointId: _selectedPickupPointId,
+          ),
+        );
+      } else if (_deliveryExpanded) {
+        // Save delivery method
+        final shippingMethods = _shippingMethods?.shippingMethods ?? [];
+        if (shippingMethods.isNotEmpty) {
+          final deliveryMethod =
+              shippingMethods[_deliveryMethodIndex >= 0 &&
+                      _deliveryMethodIndex < shippingMethods.length
+                  ? _deliveryMethodIndex
+                  : 0];
+          await checkoutRepo.saveShippingMethod(
+            SaveShippingMethodRequestDto(
+              shippingOption: deliveryMethod.shippingOption,
+              pickupInStore: false,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Error saving shipping method: $e');
+      // Continue even if API fails
+    }
+
+    // Proceed to next step
+    widget.onNext(_selected);
+  }
 }
 
 class _CheckoutTile extends StatelessWidget {
-  const _CheckoutTile({
-    required this.title,
-    this.trailing,
-    this.onTap,
-  });
+  const _CheckoutTile({required this.title, this.trailing, this.onTap});
 
   final String title;
   final Widget? trailing;
@@ -747,20 +931,26 @@ class _CheckoutTile extends StatelessWidget {
 }
 
 class _CartItemRow extends StatelessWidget {
-  const _CartItemRow({
-    required this.item,
-  });
+  const _CartItemRow({required this.item});
 
   final CartItemModel item;
 
   @override
   Widget build(BuildContext context) {
-    final priceLabel = item.subTotal?.trim().isNotEmpty == true
-        ? item.subTotal!.trim()
-        : '${item.subTotalValue.toStringAsFixed(3)} KWD';
+    final priceLabel =
+        item.subTotal?.trim().isNotEmpty == true
+            ? item.subTotal!.trim()
+            : '${item.subTotalValue.toStringAsFixed(3)} KWD';
     final nameStyle = _dropdownTextStyle(fontSize: 20, color: Colors.white);
-    final attributeStyle = _dropdownTextStyle(fontSize: 20, color: Colors.white70);
-    final quantityStyle = _dropdownTextStyle(fontSize: 20, color: Colors.white, letterSpacing: 0);
+    final attributeStyle = _dropdownTextStyle(
+      fontSize: 20,
+      color: Colors.white70,
+    );
+    final quantityStyle = _dropdownTextStyle(
+      fontSize: 20,
+      color: Colors.white,
+      letterSpacing: 0,
+    );
     final priceStyle = _dropdownTextStyle(fontSize: 20, color: Colors.white);
 
     return Padding(
@@ -802,7 +992,6 @@ class _CartItemRow extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _BottomTotalBar extends StatelessWidget {
@@ -833,9 +1022,18 @@ class _BottomTotalBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(label, style: AyarTheme.hint.copyWith(fontSize: 16.sp)), // Increased from 12 to 16.sp
+                Text(
+                  label,
+                  style: AyarTheme.hint.copyWith(fontSize: 16.sp),
+                ), // Increased from 12 to 16.sp
                 const SizedBox(height: 4),
-                Text(value, style: AyarTheme.title.copyWith(fontSize: 20, color: AyarTheme.gold)),
+                Text(
+                  value,
+                  style: AyarTheme.title.copyWith(
+                    fontSize: 20,
+                    color: AyarTheme.gold,
+                  ),
+                ),
               ],
             ),
           ),
@@ -882,18 +1080,19 @@ class _SelectableCircleRow extends StatelessWidget {
                   width: 1.5,
                 ),
               ),
-              child: isSelected
-                  ? Center(
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: AyarTheme.gold,
-                          shape: BoxShape.circle,
+              child:
+                  isSelected
+                      ? Center(
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: AyarTheme.gold,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                    )
-                  : null,
+                      )
+                      : null,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -924,14 +1123,24 @@ class _DeliveryDelegateRow extends StatelessWidget {
   final VoidCallback onSelect;
   final VoidCallback onEdit;
 
-  String get _title {
+  String get _name {
+    if (delegate.fullName?.isNotEmpty == true) {
+      return delegate.fullName!;
+    }
     if (delegate.name?.isNotEmpty == true) {
       return delegate.name!;
+    }
+    return '';
+  }
+
+  String get _phone {
+    if (delegate.phone?.isNotEmpty == true) {
+      return delegate.phone!;
     }
     if (delegate.phoneNumber?.isNotEmpty == true) {
       return delegate.phoneNumber!;
     }
-    return 'Delivery Delegate';
+    return '';
   }
 
   @override
@@ -952,18 +1161,19 @@ class _DeliveryDelegateRow extends StatelessWidget {
                   width: 1.5,
                 ),
               ),
-              child: isSelected
-                  ? Center(
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: AyarTheme.gold,
-                          shape: BoxShape.circle,
+              child:
+                  isSelected
+                      ? Center(
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: AyarTheme.gold,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                    )
-                  : null,
+                      )
+                      : null,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -972,13 +1182,42 @@ class _DeliveryDelegateRow extends StatelessWidget {
                 children: [
                   Text(
                     'Delivery Delegate',
-                    style: _dropdownTextStyle(fontSize: 16, color: Colors.white70),
+                    style: _dropdownTextStyle(
+                      fontSize: 18,
+                      color: Colors.white70,
+                    ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '$_title${delegate.phoneNumber != null && delegate.phoneNumber!.isNotEmpty ? ' | ${delegate.phoneNumber}' : ''}',
-                    style: _dropdownTextStyle(),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _name.isNotEmpty ? _name : 'Delivery Delegate',
+                          style: _dropdownTextStyle(),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (_phone.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '-',
+                          style: _dropdownTextStyle(color: Colors.white70),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            _phone,
+                            style: _dropdownTextStyle(
+                              fontSize: 16,
+                              color: Colors.white70,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
+                  // (If you want to add other fields in the future, add them below)
                 ],
               ),
             ),
@@ -1017,13 +1256,11 @@ class _BillingAddressRow extends StatelessWidget {
   final String label;
 
   String get _addressLine {
-    final parts = [
-      address.address1,
-      address.address2,
-      address.city,
-    ]
-        .where((value) => value?.isNotEmpty == true)
-        .map((value) => value!).toList();
+    final parts =
+        [address.address1, address.address2, address.city]
+            .where((value) => value?.isNotEmpty == true)
+            .map((value) => value!)
+            .toList();
     return parts.join(', ');
   }
 
@@ -1045,27 +1282,31 @@ class _BillingAddressRow extends StatelessWidget {
                   width: 1.5,
                 ),
               ),
-              child: isSelected
-                  ? Center(
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: AyarTheme.gold,
-                          shape: BoxShape.circle,
+              child:
+                  isSelected
+                      ? Center(
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: AyarTheme.gold,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                    )
-                  : null,
+                      )
+                      : null,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                Text(
+                  Text(
                     address.phoneNumber ?? label,
-                    style: AyarTheme.body.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                    style: AyarTheme.body.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1074,7 +1315,10 @@ class _BillingAddressRow extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         _addressLine,
-                        style: AyarTheme.body.copyWith(color: Colors.white70, fontSize: 16.sp), // Increased from 14 to 16.sp
+                        style: AyarTheme.body.copyWith(
+                          color: Colors.white70,
+                          fontSize: 16.sp,
+                        ), // Increased from 14 to 16.sp
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -1091,7 +1335,10 @@ class _BillingAddressRow extends StatelessWidget {
               ),
               child: Text(
                 'Edit',
-                style: AyarTheme.body.copyWith(color: AyarTheme.gold, fontWeight: FontWeight.w600),
+                style: AyarTheme.body.copyWith(
+                  color: AyarTheme.gold,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

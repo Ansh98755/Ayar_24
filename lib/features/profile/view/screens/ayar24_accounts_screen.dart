@@ -1,9 +1,12 @@
+import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/profile/controller/ayar24_accounts_controller.dart';
 import 'package:ayar_app/features/profile/data/bank_account_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
+import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/ui/ayar_material.dart' hide Text;
 import 'package:ayar_app/widgets/api_error_dialog.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,12 +28,37 @@ class _Ayar24AccountsScreenState extends ConsumerState<Ayar24AccountsScreen> {
     });
   }
 
+  Future<void> _promptLogin() async {
+    final router = ref.read(appRouterProvider);
+    final result = await router.openLoginSheet(context: context);
+    if (result == null) return;
+    if (result.kycRequired) {
+      if (!mounted) return;
+      Navigator.of(context).pushNamed(
+        AppRouter.kyc,
+        arguments: KycArguments(phoneNumber: result.phoneNumber),
+      );
+      return;
+    }
+    await ref.read(appSessionControllerProvider.notifier).markLoggedIn();
+    await ref.read(ayar24AccountsControllerProvider.notifier).load(force: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(ayar24AccountsControllerProvider);
-    
+    final loading = state.loading && state.accounts.isEmpty;
+
+    debugPrint(
+      '[Ayar24AccountsScreen] build() - loading=$loading, itemsCount=${state.accounts.length}, hasLoaded=${state.hasLoaded}, requiresAuth=${state.requiresAuth}, error=${state.error}',
+    );
+
     ref.listen(ayar24AccountsControllerProvider, (previous, next) {
-      if (next.error != null && next.error != previous?.error) {
+      final shouldShowDialog =
+          next.error != null &&
+          next.error != previous?.error &&
+          next.accounts.isNotEmpty;
+      if (shouldShowDialog) {
         showApiErrorDialog(context, message: next.error!);
       }
     });
@@ -38,44 +66,70 @@ class _Ayar24AccountsScreenState extends ConsumerState<Ayar24AccountsScreen> {
     return ProfileSectionScaffold(
       title: 'Ayar 24 Bank Accounts',
       iconAssetPath: 'assets/icons/profile/Ayar24accounts.png',
-      child: state.loading && state.accounts.isEmpty
-          ? const Center(
-              child: CircularProgressIndicator(color: AyarTheme.gold),
-            )
-          : RefreshIndicator(
-              color: AyarTheme.gold,
-              onRefresh: () => ref
-                  .read(ayar24AccountsControllerProvider.notifier)
-                  .load(force: true),
-              child: state.accounts.isEmpty
-                  ? LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
-                          ),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: _EmptyState(),
-                          ),
-                        );
-                      },
-                    )
-                  : ListView.separated(
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
-                      ),
-                      padding: const EdgeInsets.only(bottom: 32),
-                      itemBuilder: (context, index) {
-                        final account = state.accounts[index];
-                        return _AyarBankCard(account: account);
-                      },
-                      separatorBuilder: (_, __) => const SizedBox(height: 16),
-                      itemCount: state.accounts.length,
+      child: RefreshIndicator(
+        color: AyarTheme.gold,
+        onRefresh:
+            () => ref
+                .read(ayar24AccountsControllerProvider.notifier)
+                .load(force: true),
+        child: Builder(
+          builder: (context) {
+            if (loading) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 48),
+                  child: CircularProgressIndicator(color: AyarTheme.gold),
+                ),
+              );
+            }
+
+            if (state.requiresAuth && state.accounts.isEmpty) {
+              return _LoginPrompt(onLogin: () => _promptLogin());
+            }
+
+            if (state.error != null && state.accounts.isEmpty) {
+              return _ErrorState(
+                message: state.error!,
+                onRetry:
+                    () => ref
+                        .read(ayar24AccountsControllerProvider.notifier)
+                        .load(force: true),
+              );
+            }
+
+            if (state.accounts.isEmpty) {
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
                     ),
-            ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: _EmptyState(),
+                    ),
+                  );
+                },
+              );
+            }
+
+            return ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: const EdgeInsets.only(bottom: 32),
+              itemBuilder: (context, index) {
+                final account = state.accounts[index];
+                return _AyarBankCard(account: account);
+              },
+              separatorBuilder: (_, __) => const SizedBox(height: 16),
+              itemCount: state.accounts.length,
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -89,7 +143,6 @@ class _AyarBankCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AyarTheme.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
@@ -97,32 +150,25 @@ class _AyarBankCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Gold header with bank name
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: AyarTheme.gold.withOpacity(0.15),
-            ),
             child: Text(
               account.bankName,
               style: AyarTheme.title.copyWith(
-                fontSize: 16,
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
+                fontSize: 20,
+                color: AyarTheme.gold,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          // Card body with fields
+          Divider(color: Colors.white.withOpacity(0.05)),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _CopyableField(
-                  label: 'Bank:',
-                  value: account.bankName,
-                ),
+                _CopyableField(label: 'Bank:', value: account.bankName),
                 _CopyableField(
                   label: 'Beneficiary Name:',
                   value: account.beneficiaryName,
@@ -172,15 +218,17 @@ class _CopyableField extends StatelessWidget {
                   label,
                   style: AyarTheme.body.copyWith(
                     color: Colors.white54,
-                    fontSize: 13,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-                const SizedBox(height: 4),
+
                 Text(
                   value,
                   style: AyarTheme.body.copyWith(
                     color: Colors.white,
-                    fontSize: 15,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -201,14 +249,86 @@ class _CopyableField extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Icon(
-                Icons.copy_outlined,
-                size: 20,
-                color: Colors.white54,
-              ),
+              child: Icon(Icons.copy_outlined, size: 20, color: Colors.white54),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LoginPrompt extends StatelessWidget {
+  const _LoginPrompt({required this.onLogin});
+
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.lock_outline,
+            color: AyarTheme.gold.withOpacity(0.8),
+            size: 48,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Login required to view Ayar24 bank accounts.',
+            style: AyarTheme.title.copyWith(fontSize: 18),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Sign in to see the company bank details for transfers.',
+            style: AyarTheme.body,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          AyarButton(label: 'Login', expanded: false, onPressed: onLogin),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline,
+              color: AyarTheme.gold.withOpacity(0.8),
+              size: 48,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Unable to load bank accounts',
+              style: AyarTheme.title.copyWith(fontSize: 18),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              style: AyarTheme.body.copyWith(color: Colors.white70),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            AyarButton(label: 'Retry', expanded: false, onPressed: onRetry),
+          ],
+        ),
       ),
     );
   }

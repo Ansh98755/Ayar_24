@@ -107,7 +107,7 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
       decoration: BoxDecoration(
-        color: AyarTheme.charcoal,
+        color: const Color(0xFF404040),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
@@ -123,12 +123,12 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
                 children: [
                   _InputField(
                     controller: _nameController,
-                    hintText: 'Joseph Jonnathen',
+                    hintText: 'Full Name',
                   ),
                   const SizedBox(height: 16),
                   _InputField(
                     controller: _contactController,
-                    hintText: '51237071',
+                    hintText: 'Phone Number',
                     prefix: const CountrySelector(),
                     maxLength: 8,
                     keyboardType: TextInputType.phone,
@@ -163,7 +163,9 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
                           textAlign: TextAlign.left,
                           text: context.l10n.translateSpan(
                             TextSpan(
-                              style: AyarTheme.body.copyWith(fontSize: 18.sp), // Increased from 14 to 18.sp
+                              style: AyarTheme.body.copyWith(
+                                fontSize: 18.sp,
+                              ), // Increased from 14 to 18.sp
                               children: const [
                                 TextSpan(text: 'I accept to the '),
                                 TextSpan(
@@ -527,7 +529,8 @@ class _CivilIdPreview extends StatelessWidget {
                       uploadError!,
                       style: AyarTheme.body.copyWith(
                         color: Colors.white,
-                        fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
+                        fontSize:
+                            16.sp, // Increased from 12 to 16.sp for better visibility
                       ),
                       textAlign: flutter.TextAlign.center,
                       maxLines: 2,

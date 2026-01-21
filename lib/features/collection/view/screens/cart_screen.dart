@@ -1,9 +1,11 @@
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/cart_models.dart';
 import 'package:ayar_app/features/collection/view/screens/checkout_screen.dart';
-import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart' hide Text;
 import 'package:ayar_app/utils/currency_formatter.dart';
@@ -46,7 +48,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             'Verification Required',
             style: AyarTheme.title.copyWith(
               color: Colors.white,
-              fontSize: 20,
+              fontSize: 24,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -58,7 +60,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 'To proceed with checkout, you need to complete Tier 1 and Tier 2 verification.',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white70,
-                  fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
+                  fontSize:
+                      21.sp, // Increased from 14 to 16.sp for better visibility
                 ),
               ),
               const SizedBox(height: 12),
@@ -66,7 +69,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 'Please complete your verification in the Profile section to continue.',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white70,
-                  fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
+                  fontSize:
+                      21.sp, // Increased from 14 to 16.sp for better visibility
                 ),
               ),
             ],
@@ -78,7 +82,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 'OK',
                 style: AyarTheme.body.copyWith(
                   color: AyarTheme.gold,
-                  fontSize: 16,
+                  fontSize: 24,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -113,22 +117,19 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     }
 
     // Proceed to checkout
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const CheckoutScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<CartController>(
-      cartControllerProvider,
-      (previous, next) {
-        final message = next.errorMessage;
-        if (message != null && message != previous?.errorMessage && mounted) {
-          showApiErrorDialog(context, message: message);
-        }
-      },
-    );
+    ref.listen<CartController>(cartControllerProvider, (previous, next) {
+      final message = next.errorMessage;
+      if (message != null && message != previous?.errorMessage && mounted) {
+        showApiErrorDialog(context, message: message);
+      }
+    });
     final cart = ref.watch(cartControllerProvider);
     final items = cart.items;
     final isLoading = cart.isLoading && !cart.initialized;
@@ -136,98 +137,88 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
     if (isLoading) {
       return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(color: AyarTheme.gold),
-        ),
+        body: Center(child: CircularProgressIndicator(color: AyarTheme.gold)),
       );
     }
 
-    return CollectionSectionScaffold(
-      title: 'My Cart',
-      child: Column(
+    return Scaffold(
+      backgroundColor: AyarTheme.charcoal,
+      body: Column(
         children: [
-          const SubAppBar(
-            showFilter: false,
-            showCart: false,
-            centerContent: SubAppBarCenter(title: 'My Cart'),
+          // MainScreenAppBar - matches collection tab positioning exactly
+          MainScreenAppBar(
+            onGoldTap: () => GoldGptBottomSheet.show(context),
+            onBellTap: () => NotificationLauncher.open(context),
           ),
+          // SubAppBar
           Padding(
-            padding: EdgeInsets.zero, // No extra padding, CollectionSectionScaffold provides 20px
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Items: ${cart.totalItems}',
-                  style: AyarTheme.hint,
-                ),
-                TextButton(
-                  onPressed:
-                      cart.isEmpty || isUpdating
-                          ? null
-                          : () => ref
-                              .read(cartControllerProvider)
-                              .clearCart(context: context),
-                  child: const Text('Clear cart'),
-                ),
-              ],
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: const SubAppBar(
+              showFilter: false,
+              showCart: false,
+              centerContent: SubAppBarCenter(title: 'My Cart'),
             ),
           ),
-          const SizedBox(height: 0),
           Expanded(
-            child:
-                items.isEmpty
-                    ? Center(
-                      child: Text(
-                        'Your cart is empty.',
-                        style: AyarTheme.body.copyWith(
-                          color: AyarTheme.textPrimary,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              child:
+                  items.isEmpty
+                      ? Center(
+                        child: Text(
+                          'Your cart is empty.',
+                          style: AyarTheme.body.copyWith(
+                            color: AyarTheme.textPrimary,
+                          ),
                         ),
+                      )
+                      : ListView.separated(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        itemCount: items.length,
+                        separatorBuilder:
+                            (_, __) => Divider(
+                              color: Colors.white.withOpacity(0.1),
+                              height: 1,
+                              thickness: 1,
+                            ),
+                        itemBuilder: (context, index) {
+                          final item = items[index];
+                          return _CartItemTile(
+                            item: item,
+                            onIncrement:
+                                isUpdating
+                                    ? null
+                                    : () => ref
+                                        .read(cartControllerProvider)
+                                        .updateQuantity(
+                                          item.id,
+                                          item.quantity + 1,
+                                          context: context,
+                                        ),
+                            onDecrement:
+                                isUpdating
+                                    ? null
+                                    : () => ref
+                                        .read(cartControllerProvider)
+                                        .updateQuantity(
+                                          item.id,
+                                          item.quantity - 1,
+                                          context: context,
+                                        ),
+                            onRemove:
+                                isUpdating
+                                    ? null
+                                    : () => ref
+                                        .read(cartControllerProvider)
+                                        .removeItem(item.id, context: context),
+                          );
+                        },
                       ),
-                    )
-                    : ListView.separated(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemCount: items.length,
-                      separatorBuilder: (_, __) => Divider(
-                        color: Colors.white.withOpacity(0.1),
-                        height: 1,
-                        thickness: 1,
-                      ),
-                      itemBuilder: (context, index) {
-                        final item = items[index];
-                        return _CartItemTile(
-                          item: item,
-                          onIncrement: isUpdating
-                              ? null
-                              : () => ref
-                                  .read(cartControllerProvider)
-                                  .updateQuantity(
-                                    item.id,
-                                    item.quantity + 1,
-                                    context: context,
-                                  ),
-                          onDecrement: isUpdating
-                              ? null
-                              : () => ref
-                                  .read(cartControllerProvider)
-                                  .updateQuantity(
-                                    item.id,
-                                    item.quantity - 1,
-                                    context: context,
-                                  ),
-                          onRemove: isUpdating
-                              ? null
-                              : () =>
-                                  ref.read(cartControllerProvider).removeItem(
-                                        item.id,
-                                        context: context,
-                                      ),
-                        );
-                      },
-                    ),
+            ),
           ),
           const SizedBox(height: 16),
           Padding(
-            padding: EdgeInsets.zero, // No extra padding, CollectionSectionScaffold provides 20px
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: _CartSummary(
               subtotalLabel: cart.subtotalLabel,
               subtotalValue: cart.subtotalValue,
@@ -236,7 +227,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           ),
           const SizedBox(height: 12),
           Padding(
-            padding: EdgeInsets.zero, // No extra padding, CollectionSectionScaffold provides 20px
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: AyarButton(
               label: 'Complete Order >>>',
               onPressed: cart.isEmpty ? null : _handleCheckout,
@@ -263,14 +254,23 @@ class _CartItemTile extends StatelessWidget {
   final VoidCallback? onDecrement;
   final VoidCallback? onRemove;
 
-  // Extract weight from attributeInfo if available
+  // Extract weight from response - prefer direct weight field, fallback to attributeInfo
   String? _extractWeight() {
+    // First try direct weight field from API response
+    if (item.weight != null && item.weight!.isNotEmpty) {
+      return item.weight!.trim();
+    }
+
+    // Fallback: try to parse weight from attributeInfo if available
     if (item.attributeInfo == null || item.attributeInfo!.isEmpty) {
       return null;
     }
     // Try to parse weight from attributeInfo (format may vary)
     // Look for patterns like "Weight: 24.65 Gm" or "24.65 Gm" or "30.22Gm"
-    final weightPattern = RegExp(r'(\d+\.?\d*)\s*(?:Gm|gm|G|g|gram|grams)', caseSensitive: false);
+    final weightPattern = RegExp(
+      r'(\d+\.?\d*)\s*(?:Gm|gm|G|g|gram|grams)',
+      caseSensitive: false,
+    );
     final match = weightPattern.firstMatch(item.attributeInfo!);
     if (match != null) {
       return '${match.group(1)} Gm';
@@ -297,119 +297,163 @@ class _CartItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final weight = _extractWeight();
     final karat = _extractKarat();
-    final productId = item.sku ?? 'BN-${item.productId.toString().padLeft(6, '0')}';
-    
+    final productId = item.productId.toString();
+
     // Product name with karat if available (e.g., "Pearl Bangles | 18K")
-    final productNameWithKarat = karat != null
-        ? '${item.productName} | $karat'
-        : item.productName;
-    
+    final productNameWithKarat =
+        karat != null ? '${item.productName} | $karat' : item.productName;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Image on the left
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
-              width: 90,
-              height: 90,
-              color: Colors.white.withOpacity(0.08),
-              child: (item.pictureUrl?.isNotEmpty ?? false)
-                  ? Image.network(
-                      item.pictureUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) {
-                        return const Icon(
-                          Icons.auto_awesome,
-                          color: Colors.white,
-                        );
-                      },
-                    )
-                  : const Icon(Icons.auto_awesome, color: Colors.white),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Image on the left - takes full available height
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Container(
+                width: 125,
+                color: Colors.white.withOpacity(0.08),
+                child:
+                    (item.pictureUrl?.isNotEmpty ?? false)
+                        ? Image.network(
+                          item.pictureUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) {
+                            return const Icon(
+                              Icons.auto_awesome,
+                              color: Colors.white,
+                            );
+                          },
+                        )
+                        : const Icon(Icons.auto_awesome, color: Colors.white),
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
-          // Product details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Product name with karat in single line (e.g., "Pearl Bangles | 18K")
-                Text(
-                  productNameWithKarat,
-                  style: TextStyle(
-                    fontFamily: AyarTheme.primaryFontFamily,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700, // Bold as per Figma
-                    color: Colors.white,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                // Product ID and Weight in a row
-                Row(
-                  children: [
-                    Text(
-                      'Product ID $productId',
-                      style: TextStyle(
-                        fontFamily: AyarTheme.primaryFontFamily,
-                        fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white70,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            const SizedBox(width: 16),
+            // Product details - fits within available height
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Product name with karat in single line (e.g., "Pearl Bangles | 18K")
+                  Text(
+                    productNameWithKarat,
+                    style: TextStyle(
+                      fontFamily: AyarTheme.primaryFontFamily,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700, // Bold as per Figma
+                      color: Colors.white,
                     ),
-                    if (weight != null) ...[
-                      const SizedBox(width: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  // Product ID and Weight are displayed in a row, with each being a column (label/value vertically stacked)
+                  Row(
+                    children: [
+                      // Product ID Column
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Product ID',
+                              style: TextStyle(
+                                fontFamily: AyarTheme.primaryFontFamily,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.white70,
+                                height: 1.0,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              productId,
+                              style: TextStyle(
+                                fontFamily: AyarTheme.primaryFontFamily,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                                height: 1.0,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Weight Column (only if weight is not null)
+                      if (weight != null) ...[
+                        SizedBox(width: 2), // Reduced from 5 to 2
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Weight',
+                                style: TextStyle(
+                                  fontFamily: AyarTheme.primaryFontFamily,
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.white70,
+                                  height: 1.0,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                weight,
+                                style: TextStyle(
+                                  fontFamily: AyarTheme.primaryFontFamily,
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                  height: 1.0,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  // Amount in yellow with quantity counter on the same row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Amount in yellow
                       Text(
-                        'Weight $weight',
+                        item.unitPrice != null
+                            ? formatCurrencyForLanguage(context, item.unitPrice)
+                            : '${item.unitPriceValue.toStringAsFixed(3)} KWD',
                         style: TextStyle(
                           fontFamily: AyarTheme.primaryFontFamily,
-                          fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
-                          fontWeight: FontWeight.w400,
-                          color: Colors.white70,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: AyarTheme.gold,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      ),
+                      // Quantity counter on the right
+                      _CartQuantityControl(
+                        quantity: item.quantity,
+                        onIncrement: onIncrement,
+                        onDecrement: onDecrement,
                       ),
                     ],
-                  ],
-                ),
-                const SizedBox(height: 8),
-                // Amount in yellow with quantity counter on the same row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Amount in yellow
-                    Text(
-                      item.unitPrice != null
-                          ? formatCurrencyForLanguage(context, item.unitPrice)
-                          : '${item.unitPriceValue.toStringAsFixed(3)} KWD',
-                      style: TextStyle(
-                        fontFamily: AyarTheme.primaryFontFamily,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AyarTheme.gold,
-                      ),
-                    ),
-                    // Quantity counter on the right
-                    _CartQuantityControl(
-                      quantity: item.quantity,
-                      onIncrement: onIncrement,
-                      onDecrement: onDecrement,
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -480,14 +524,15 @@ class _CartQuantityControlState extends State<_CartQuantityControl>
     // Container color changes based on quantity
     // When qty = 1: Light gray background
     // When qty > 1: Dark gray background
-    final containerColor = widget.quantity == 1
-        ? Colors.white.withOpacity(0.12) // Lighter gray when qty = 1
-        : AyarTheme.surface.withOpacity(0.9); // Darker gray when qty > 1
-    
+    final containerColor =
+        widget.quantity == 1
+            ? Colors.white.withOpacity(0.12) // Lighter gray when qty = 1
+            : AyarTheme.surface.withOpacity(0.9); // Darker gray when qty > 1
+
     return Container(
       decoration: BoxDecoration(
         color: containerColor,
-        borderRadius: BorderRadius.circular(12), // Rounded rectangle
+        borderRadius: BorderRadius.circular(21), // Rounded rectangle
         border: Border.all(
           color: Colors.white.withOpacity(0.15), // Subtle outline
           width: 1,
@@ -552,7 +597,7 @@ class _QtyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     // Plus button: green icon, minus button: red icon
     final iconColor = isMinus ? Colors.red : Colors.green;
-    
+
     // Colored outline circle around the icon (empty circle)
     final outlineColor = isMinus ? Colors.red : Colors.green;
 
@@ -562,10 +607,11 @@ class _QtyButton extends StatelessWidget {
         animation: animation,
         builder: (context, child) {
           // Scale animation for the white circle when it moves
-          final animatedScale = isSelected 
-              ? (0.8 + (animation.value * 0.2)) // Scale from 0.8 to 1.0
-              : (1.0 - (animation.value * 0.2)); // Scale from 1.0 to 0.8
-          
+          final animatedScale =
+              isSelected
+                  ? (0.8 + (animation.value * 0.2)) // Scale from 0.8 to 1.0
+                  : (1.0 - (animation.value * 0.2)); // Scale from 1.0 to 0.8
+
           return Stack(
             alignment: Alignment.center,
             children: [
@@ -575,16 +621,9 @@ class _QtyButton extends StatelessWidget {
                 height: 28,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: outlineColor,
-                    width: 1.5,
-                  ),
+                  border: Border.all(color: outlineColor, width: 1.5),
                 ),
-                child: Icon(
-                  icon,
-                  size: 16,
-                  color: iconColor,
-                ),
+                child: Icon(icon, size: 16, color: iconColor),
               ),
               // White filled circle (animated, only on selected button)
               if (isSelected)
@@ -597,11 +636,7 @@ class _QtyButton extends StatelessWidget {
                       color: Colors.white,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      icon,
-                      size: 16,
-                      color: iconColor,
-                    ),
+                    child: Icon(icon, size: 16, color: iconColor),
                   ),
                 ),
             ],
@@ -634,18 +669,11 @@ class _CartSummary extends StatelessWidget {
       child: Column(
         children: [
           _SummaryRow(
-            title: 'Items',
-            subtitle: 'x $totalItems',
-            value: subtotalLabel.isNotEmpty
-                ? formatCurrencyForLanguage(context, subtotalLabel)
-                : '${subtotalValue.toStringAsFixed(3)} KWD',
-          ),
-          const Divider(color: Colors.white24, height: 24),
-          _SummaryRow(
             title: 'Total item price',
-            value: subtotalLabel.isNotEmpty
-                ? formatCurrencyForLanguage(context, subtotalLabel)
-                : '${subtotalValue.toStringAsFixed(3)} KWD',
+            value:
+                subtotalLabel.isNotEmpty
+                    ? formatCurrencyForLanguage(context, subtotalLabel)
+                    : '${subtotalValue.toStringAsFixed(3)} KWD',
             highlight: true,
           ),
         ],
@@ -680,7 +708,10 @@ class _SummaryRow extends StatelessWidget {
                 style:
                     highlight
                         ? AyarTheme.title
-                        : AyarTheme.body.copyWith(color: Colors.white70),
+                        : AyarTheme.body.copyWith(
+                          color: Colors.white70,
+                          fontSize: 20,
+                        ),
               ),
               if (subtitle != null) Text(subtitle!, style: AyarTheme.hint),
             ],
@@ -690,7 +721,10 @@ class _SummaryRow extends StatelessWidget {
           value,
           style:
               highlight
-                  ? AyarTheme.title.copyWith(color: AyarTheme.gold)
+                  ? AyarTheme.title.copyWith(
+                    color: AyarTheme.gold,
+                    fontSize: 32,
+                  )
                   : AyarTheme.body.copyWith(color: Colors.white),
         ),
       ],

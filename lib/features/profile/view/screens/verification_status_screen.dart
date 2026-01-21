@@ -194,17 +194,43 @@ class _VerificationStatusScreenState
                 // Tier Badge with curved gold line
                 _TierBadge(status: status),
                 const SizedBox(height: 80),
-                // Phone verification section
-                _PhoneVerificationItem(
-                  countryIso: countryIso,
-                  phoneNumber: phoneDisplay,
-                  verified: status.tier1Verified,
+                // Phone verification: Flag and Yellow Tick in a row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Flag icon with verification badge
+                    _FlagIcon(
+                      countryIso: countryIso,
+                      verified: status.tier1Verified,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                // Phone number text
+                Text(
+                  phoneDisplay,
+                  style: AyarTheme.body.copyWith(
+                    color: Colors.white,
+                    fontSize: 18,
+                  ),
                 ),
                 const SizedBox(height: 48),
-                // Email verification section
-                _EmailVerificationItem(
-                  email: emailDisplay,
-                  verified: status.tier1Verified,
+                // Email verification: Email icon and Yellow Tick in a row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Email icon with verification badge
+                    _EmailIcon(verified: status.tier1Verified),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                // Email text
+                Text(
+                  emailDisplay,
+                  style: AyarTheme.body.copyWith(
+                    color: Colors.white,
+                    fontSize: 18,
+                  ),
                 ),
                 const SizedBox(height: 80),
                 // CTA Button
@@ -378,15 +404,10 @@ class _GoldCurvePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _PhoneVerificationItem extends StatelessWidget {
-  const _PhoneVerificationItem({
-    required this.countryIso,
-    required this.phoneNumber,
-    required this.verified,
-  });
+class _FlagIcon extends StatelessWidget {
+  const _FlagIcon({required this.countryIso, required this.verified});
 
   final String countryIso;
-  final String phoneNumber;
   final bool verified;
 
   String _isoToFlagEmoji(String iso) {
@@ -399,78 +420,72 @@ class _PhoneVerificationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // Flag with verification badge
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Flag container
-            Container(
-              width: 80,
+        // Flag icon, match size with email icon (56x56), no container
+        SizedBox(
+          width: 56,
+          height: 56,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(
+              'assets/icons/flag_kuwait.png',
+              width: 56,
               height: 56,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.white.withOpacity(0.2)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Center(
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                // Fallback to emoji if image fails to load
+                return Center(
                   child: Text(
                     _isoToFlagEmoji(countryIso),
                     style: const TextStyle(fontSize: 40),
                   ),
-                ),
-              ),
+                );
+              },
             ),
-            // Verification badge
-            if (verified)
-              Positioned(right: -10, bottom: -6, child: _VerificationBadge()),
-          ],
+          ),
         ),
-        const SizedBox(height: 20),
-        Text(
-          phoneNumber,
-          style: AyarTheme.body.copyWith(color: Colors.white, fontSize: 18),
-        ),
+        if (verified) ...[
+          const SizedBox(width: 8),
+          Image.asset(
+            'assets/icons/yellow_tick.png',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return Icon(Icons.check_circle, size: 24, color: AyarTheme.gold);
+            },
+          ),
+        ],
       ],
     );
   }
 }
 
-class _EmailVerificationItem extends StatelessWidget {
-  const _EmailVerificationItem({required this.email, required this.verified});
+class _EmailIcon extends StatelessWidget {
+  const _EmailIcon({required this.verified});
 
-  final String email;
   final bool verified;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // Email icon with verification badge
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Email icon
-            Icon(Icons.mail, size: 56, color: AyarTheme.gold),
-            // Verification badge
-            if (verified)
-              Positioned(right: -10, bottom: -6, child: _VerificationBadge()),
-          ],
-        ),
-        const SizedBox(height: 20),
-        Text(
-          email,
-          style: AyarTheme.body.copyWith(color: Colors.white, fontSize: 18),
-        ),
+        Icon(Icons.mail, size: 56, color: AyarTheme.gold),
+        if (verified) ...[
+          const SizedBox(width: 8),
+          Image.asset(
+            'assets/icons/yellow_tick.png',
+            width: 24,
+            height: 24,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return Icon(Icons.check_circle, size: 24, color: AyarTheme.gold);
+            },
+          ),
+        ],
       ],
     );
   }

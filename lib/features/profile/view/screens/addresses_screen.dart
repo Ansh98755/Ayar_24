@@ -2,6 +2,7 @@ import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/profile/controller/address_controller.dart';
 import 'package:ayar_app/features/profile/data/address_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/address_bottom_sheet.dart';
+import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart' hide Text;
@@ -33,41 +34,25 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
     final saving = addressState.saving;
     final items = addressState.items;
 
-      return ProfileSectionScaffold(
-        title: 'Addresses',
-        iconAssetPath: 'assets/icons/profile/addresses.png',
+    debugPrint(
+      '[AddressesScreen] build() - loading=$loading, itemsCount=${items.length}, hasLoaded=${addressState.hasLoaded}, requiresAuth=${addressState.requiresAuth}, error=${addressState.error}',
+    );
+
+    return ProfileSectionScaffold(
+      title: 'Addresses',
+      iconAssetPath: 'assets/icons/profile/addresses.png',
       actions: [
-        Tooltip(
-          message: 'Add Address',
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => _openSheet(),
-              borderRadius: BorderRadius.circular(22),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Image.asset(
-                    'assets/icons/add_address_icon.png',
-                    width: 24,
-                    height: 24,
-                  ),
-                ),
-              ),
-            ),
-          ),
+        ProfileCircleButton(
+          assetPath: 'assets/icons/add_address_icon.png',
+          tooltip: 'Add Address',
+          onTap: () => _openSheet(),
         ),
       ],
       child: RefreshIndicator(
         color: AyarTheme.gold,
-        onRefresh: () => ref.read(addressControllerProvider.notifier).load(
-              force: true,
-            ),
+        onRefresh:
+            () =>
+                ref.read(addressControllerProvider.notifier).load(force: true),
         child: Builder(
           builder: (context) {
             if (loading) {
@@ -84,9 +69,10 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
             if (addressState.error != null && items.isEmpty) {
               return _AddressError(
                 message: addressState.error!,
-                onRetry: () => ref
-                    .read(addressControllerProvider.notifier)
-                    .load(force: true),
+                onRetry:
+                    () => ref
+                        .read(addressControllerProvider.notifier)
+                        .load(force: true),
               );
             }
             if (items.isEmpty) {
@@ -133,18 +119,16 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
   }
 
   Future<void> _openSheet({CustomerAddress? address}) async {
-    final request = await AddressBottomSheet.show(
-      context,
-      address: address,
-    );
+    final request = await AddressBottomSheet.show(context, address: address);
     if (!mounted || request == null) return;
-    final error =
-        await ref.read(addressControllerProvider.notifier).addOrUpdate(request);
+    final error = await ref
+        .read(addressControllerProvider.notifier)
+        .addOrUpdate(request);
     if (!mounted) return;
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
     }
   }
 
@@ -152,9 +136,9 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
     final error = await ref.read(addressControllerProvider.notifier).delete(id);
     if (!mounted) return;
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(error),
-      ));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
     }
   }
 
@@ -193,9 +177,10 @@ class _AddressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final addressTitle = isDefault
-        ? 'Personal / Default Address'
-        : address.displayName.isNotEmpty
+    final addressTitle =
+        isDefault
+            ? 'Personal / Default Address'
+            : address.displayName.isNotEmpty
             ? address.displayName
             : 'House Address';
 
@@ -203,138 +188,89 @@ class _AddressCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.1),
-          width: 1,
-        ),
+        border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          // Header with title and checkbox
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    addressTitle,
-                    style: TextStyle(
-                      fontFamily: AyarTheme.primaryFontFamily,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      height: 1.0,
-                      letterSpacing: 0,
-                      color: AyarTheme.gold,
-                    ),
-                  ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with title and checkbox
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
                 ),
-                // Checkbox
-                GestureDetector(
-                  onTap: onSetDefault,
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: isDefault ? AyarTheme.gold : Colors.transparent,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: isDefault ? AyarTheme.gold : Colors.white38,
-                        width: 2,
-                      ),
-                    ),
-                    child: isDefault
-                        ? const Icon(
-                            Icons.check,
-                            size: 16,
-                            color: Colors.black,
-                          )
-                        : null,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Card body
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Name and Edit button row
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
                     Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          style: TextStyle(
-                            fontFamily: AyarTheme.primaryFontFamily,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            height: 1.0,
-                            letterSpacing: 0,
-                            color: Colors.white,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: 'Name: ',
-                            ),
-                            TextSpan(
-                              text: _getFullName(address),
-                            ),
-                          ],
+                      child: Text(
+                        addressTitle,
+                        style: TextStyle(
+                          fontFamily: AyarTheme.primaryFontFamily,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          height: 1.0,
+                          letterSpacing: 0,
+                          color: AyarTheme.gold,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    // Edit button
-                    TextButton(
-                      onPressed: onEdit,
-                      style: TextButton.styleFrom(
-                        backgroundColor: Colors.white.withOpacity(0.08),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
+                    // Checkbox
+                    GestureDetector(
+                      onTap: onSetDefault,
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color:
+                              isDefault ? AyarTheme.gold : Colors.transparent,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: isDefault ? AyarTheme.gold : Colors.white38,
+                            width: 2,
+                          ),
                         ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        'Edit',
-                        style: TextStyle(
-                          fontFamily: AyarTheme.primaryFontFamily,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        child:
+                            isDefault
+                                ? const Icon(
+                                  Icons.check,
+                                  size: 16,
+                                  color: Colors.black,
+                                )
+                                : null,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                // Phone
-                Text(
-                  'Phone: ${address.displayPhone}',
-                  style: TextStyle(
-                    fontFamily: AyarTheme.primaryFontFamily,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    height: 1.0,
-                    letterSpacing: 0,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Address lines
-                for (final line in address.displayLines)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(
-                      line,
+              ),
+              // Card body
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Name
+                    RichText(
+                      text: TextSpan(
+                        style: TextStyle(
+                          fontFamily: AyarTheme.primaryFontFamily,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          height: 1.0,
+                          letterSpacing: 0,
+                          color: Colors.white,
+                        ),
+                        children: [
+                          TextSpan(text: 'Name: '),
+                          TextSpan(text: _getFullName(address)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // Phone
+                    Text(
+                      'Phone: ${address.displayPhone}',
                       style: TextStyle(
                         fontFamily: AyarTheme.primaryFontFamily,
                         fontSize: 20,
@@ -344,37 +280,82 @@ class _AddressCard extends StatelessWidget {
                         color: Colors.white,
                       ),
                     ),
-                  ),
-              ],
+                    const SizedBox(height: 12),
+                    // Address lines
+                    for (final line in address.displayLines)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          line,
+                          style: TextStyle(
+                            fontFamily: AyarTheme.primaryFontFamily,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w400,
+                            height: 1.0,
+                            letterSpacing: 0,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          // Edit button - top right
+          Positioned(
+            top: 65,
+            right: 16,
+            child: TextButton(
+              onPressed: onEdit,
+              style: TextButton.styleFrom(
+                backgroundColor: Colors.white.withOpacity(0.08),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 2,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Edit',
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
           ),
-          // Remove button
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: saving ? null : onRemove,
-                style: TextButton.styleFrom(
-                  backgroundColor: Colors.white.withOpacity(0.08),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+          // Remove Address button - bottom right
+          Positioned(
+            bottom: 16,
+            right: 16,
+            child: TextButton(
+              onPressed: saving ? null : onRemove,
+              style: TextButton.styleFrom(
+                backgroundColor: Colors.white.withOpacity(0.08),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 2,
                 ),
-                child: Text(
-                  'Remove Address',
-                  style: TextStyle(
-                    fontFamily: AyarTheme.primaryFontFamily,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Remove Address',
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -412,11 +393,7 @@ class _AddressLoginPrompt extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            AyarButton(
-              label: 'Sign in',
-              expanded: false,
-              onPressed: onLogin,
-            ),
+            AyarButton(label: 'Sign in', expanded: false, onPressed: onLogin),
           ],
         ),
       ),
@@ -446,11 +423,7 @@ class _AddressError extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            AyarButton(
-              label: 'Retry',
-              expanded: false,
-              onPressed: onRetry,
-            ),
+            AyarButton(label: 'Retry', expanded: false, onPressed: onRetry),
           ],
         ),
       ),

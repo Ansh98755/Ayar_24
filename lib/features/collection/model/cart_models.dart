@@ -12,6 +12,7 @@ class CartItemModel {
     required this.subTotalValue,
     required this.quantity,
     this.attributeInfo,
+    this.weight,
     required this.allowItemEditing,
     required this.warnings,
   });
@@ -28,6 +29,7 @@ class CartItemModel {
   final double subTotalValue;
   final int quantity;
   final String? attributeInfo;
+  final String? weight;
   final bool allowItemEditing;
   final List<String> warnings;
 
@@ -58,6 +60,7 @@ class CartItemModel {
       quantity: _int(json['Quantity'] ?? json['quantity']),
       attributeInfo:
           json['AttributeInfo'] as String? ?? json['attributeInfo'] as String?,
+      weight: json['Weight'] as String? ?? json['weight'] as String?,
       allowItemEditing:
           json['AllowItemEditing'] as bool? ??
           json['allowItemEditing'] as bool? ??

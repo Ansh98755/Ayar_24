@@ -21,8 +21,8 @@ class SecurityKeys {
 // Provider for security settings
 final securitySettingsProvider =
     StateNotifierProvider<SecuritySettingsNotifier, SecuritySettings>((ref) {
-  return SecuritySettingsNotifier();
-});
+      return SecuritySettingsNotifier();
+    });
 
 class SecuritySettings {
   const SecuritySettings({
@@ -148,117 +148,125 @@ class SecurityScreen extends ConsumerWidget {
     return ProfileSectionScaffold(
       title: 'Security',
       iconAssetPath: 'assets/icons/profile/security.png',
-      child: settings.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AyarTheme.gold))
-          : ListView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 32),
-              children: [
-                // Section title
-                Text(
-                  'Security',
-                  style: AyarTheme.title.copyWith(fontSize: 18),
-                ),
-                const SizedBox(height: 16),
-                // Face ID / Biometrics section
-                _SecuritySection(
-                  title: 'Face ID / Biometrics',
-                  children: [
-                    _SecurityToggleRow(
-                      label: 'App Startup',
-                      value: settings.appStartupBiometric,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.biometricAppStartup,
-                        value,
+      child:
+          settings.isLoading
+              ? const Center(
+                child: CircularProgressIndicator(color: AyarTheme.gold),
+              )
+              : ListView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 32),
+                children: [
+                  // Section title
+                  Text(
+                    'Security',
+                    style: AyarTheme.title.copyWith(fontSize: 18),
+                  ),
+                  const SizedBox(height: 16),
+                  // Face ID / Biometrics section
+                  _SecuritySection(
+                    title: 'Face ID / Biometrics',
+                    children: [
+                      _SecurityToggleRow(
+                        label: 'App Startup',
+                        value: settings.appStartupBiometric,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.biometricAppStartup,
+                              value,
+                            ),
                       ),
-                    ),
-                    _SecurityToggleRow(
-                      label: 'Vault Accessibility',
-                      value: settings.vaultAccessBiometric,
-                      isLast: true,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.biometricVaultAccess,
-                        value,
+                      _SecurityToggleRow(
+                        label: 'Vault Accessibility',
+                        value: settings.vaultAccessBiometric,
+                        isLast: true,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.biometricVaultAccess,
+                              value,
+                            ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                // OTP Verification section
-                _SecuritySection(
-                  title: 'OTP Verification',
-                  children: [
-                    _SecurityToggleRow(
-                      label: 'Jewellery Checkout',
-                      value: settings.otpJewelleryCheckout,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.otpJewelleryCheckout,
-                        value,
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  // OTP Verification section
+                  _SecuritySection(
+                    title: 'OTP Verification',
+                    children: [
+                      _SecurityToggleRow(
+                        label: 'Jewellery Checkout',
+                        value: settings.otpJewelleryCheckout,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.otpJewelleryCheckout,
+                              value,
+                            ),
                       ),
-                    ),
-                    _SecurityToggleRow(
-                      label: 'Add Funds',
-                      value: settings.otpAddFunds,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.otpAddFunds,
-                        value,
+                      _SecurityToggleRow(
+                        label: 'Add Funds',
+                        value: settings.otpAddFunds,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.otpAddFunds,
+                              value,
+                            ),
                       ),
-                    ),
-                    _SecurityToggleRow(
-                      label: 'Withdraw Funds',
-                      value: settings.otpWithdrawFunds,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.otpWithdrawFunds,
-                        value,
+                      _SecurityToggleRow(
+                        label: 'Withdraw Funds',
+                        value: settings.otpWithdrawFunds,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.otpWithdrawFunds,
+                              value,
+                            ),
                       ),
-                    ),
-                    _SecurityToggleRow(
-                      label: 'Buy Gold',
-                      value: settings.otpBuyGold,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.otpBuyGold,
-                        value,
+                      _SecurityToggleRow(
+                        label: 'Buy Gold',
+                        value: settings.otpBuyGold,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.otpBuyGold,
+                              value,
+                            ),
                       ),
-                    ),
-                    _SecurityToggleRow(
-                      label: 'Sell Gold',
-                      value: settings.otpSellGold,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.otpSellGold,
-                        value,
+                      _SecurityToggleRow(
+                        label: 'Sell Gold',
+                        value: settings.otpSellGold,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.otpSellGold,
+                              value,
+                            ),
                       ),
-                    ),
-                    _SecurityToggleRow(
-                      label: 'Buy Silver',
-                      value: settings.otpBuySilver,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.otpBuySilver,
-                        value,
+                      _SecurityToggleRow(
+                        label: 'Buy Silver',
+                        value: settings.otpBuySilver,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.otpBuySilver,
+                              value,
+                            ),
                       ),
-                    ),
-                    _SecurityToggleRow(
-                      label: 'Sell Silver',
-                      value: settings.otpSellSilver,
-                      isLast: true,
-                      onChanged: (value) => notifier.updateSetting(
-                        SecurityKeys.otpSellSilver,
-                        value,
+                      _SecurityToggleRow(
+                        label: 'Sell Silver',
+                        value: settings.otpSellSilver,
+                        isLast: true,
+                        onChanged:
+                            (value) => notifier.updateSetting(
+                              SecurityKeys.otpSellSilver,
+                              value,
+                            ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                    ],
+                  ),
+                ],
+              ),
     );
   }
 }
 
 class _SecuritySection extends StatelessWidget {
-  const _SecuritySection({
-    required this.title,
-    required this.children,
-  });
+  const _SecuritySection({required this.title, required this.children});
 
   final String title;
   final List<Widget> children;
@@ -281,7 +289,8 @@ class _SecuritySection extends StatelessWidget {
               title,
               style: AyarTheme.body.copyWith(
                 color: Colors.white54,
-                fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
+                fontSize:
+                    20.sp, // Increased from 14 to 18.sp for better visibility
               ),
             ),
           ),
@@ -319,7 +328,7 @@ class _SecurityToggleRow extends StatelessWidget {
                   label,
                   style: AyarTheme.body.copyWith(
                     color: Colors.white,
-                    fontSize: 15,
+                    fontSize: 24,
                   ),
                 ),
               ),
@@ -331,6 +340,10 @@ class _SecurityToggleRow extends StatelessWidget {
                 activeTrackColor: const Color(0xFF4CAF50), // Green
                 inactiveTrackColor: Colors.white24,
                 trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                thumbIcon: WidgetStateProperty.all(
+                  const Icon(Icons.circle, size: 18, color: Colors.white),
+                ),
               ),
             ],
           ),

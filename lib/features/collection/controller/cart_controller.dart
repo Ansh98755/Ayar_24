@@ -127,6 +127,7 @@ class CartController extends ChangeNotifier {
   Future<bool> addProduct(
     CategoryProduct product, {
     int quantity = 1,
+    List<Map<String, dynamic>>? attributes,
     BuildContext? context,
   }) async {
     final qty = quantity <= 0 ? 1 : quantity;
@@ -139,7 +140,7 @@ class CartController extends ChangeNotifier {
     _applyOptimisticAdd(product, qty);
     
     // Make API call in background (non-blocking)
-    Future.microtask(() => _addProductToServer(product, qty, previousState));
+    Future.microtask(() => _addProductToServer(product, qty, previousState, attributes: attributes));
     
     return true;
   }
@@ -261,13 +262,15 @@ class CartController extends ChangeNotifier {
   Future<void> _addProductToServer(
     CategoryProduct product,
     int quantity,
-    CartState previousState,
-  ) async {
+    CartState previousState, {
+    List<Map<String, dynamic>>? attributes,
+  }) async {
     try {
       final repo = _ref.read(cartRepositoryProvider);
       final cart = await repo.addToCart(
         productId: product.id,
         quantity: quantity,
+        attributes: attributes,
       );
       final summary = await repo.getCartSummary();
       _setState(

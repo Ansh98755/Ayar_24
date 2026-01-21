@@ -19,6 +19,14 @@ class QuickBuyCategoryCard extends ConsumerStatefulWidget {
 class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
   int _currentIndex = 0;
 
+  void _showItemAddedDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (context) => const _ItemAddedDialog(),
+    );
+  }
+
   Widget _buildImage(CategoryProduct? currentProduct) {
     final imageUrl =
         (currentProduct != null && currentProduct.imageUrl.isNotEmpty)
@@ -78,7 +86,10 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
         color: const Color(0xFF4A4A4A), // Dark grey background from Figma
         borderRadius: BorderRadius.circular(24.r), // Responsive radius
       ),
-      padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 5.w), // Responsive padding
+      padding: EdgeInsets.symmetric(
+        vertical: 10.h,
+        horizontal: 5.w,
+      ), // Responsive padding
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -112,7 +123,9 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                 // Content
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4.h), // Responsive padding
+                    padding: EdgeInsets.symmetric(
+                      vertical: 4.h,
+                    ), // Responsive padding
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -193,10 +206,14 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                           Container(
                             width: 60.w, // Responsive width
                             height: 80.h, // Responsive height
-                            margin: EdgeInsets.only(left: 4.w), // Responsive margin
+                            margin: EdgeInsets.only(
+                              left: 4.w,
+                            ), // Responsive margin
                             decoration: BoxDecoration(
                               color: const Color(0xFFFDF8E8),
-                              borderRadius: BorderRadius.circular(8.r), // Responsive radius
+                              borderRadius: BorderRadius.circular(
+                                8.r,
+                              ), // Responsive radius
                             ),
                             padding: EdgeInsets.all(4.w), // Responsive padding
                             child: _buildImage(currentProduct),
@@ -232,7 +249,6 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
           ),
 
           SizedBox(height: 4.h), // Responsive spacing
-
           // Dots Indicator - show all dots for better visibility and immediate feedback
           if (products.length > 1)
             FittedBox(
@@ -243,7 +259,9 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                 children: List.generate(products.length, (index) {
                   final isActive = index == _currentIndex;
                   return Container(
-                    margin: EdgeInsets.symmetric(horizontal: 2.w), // Reduced margin to prevent overflow
+                    margin: EdgeInsets.symmetric(
+                      horizontal: 2.w,
+                    ), // Reduced margin to prevent overflow
                     width: isActive ? 8.w : 6.w, // Responsive width
                     height: isActive ? 8.h : 6.h, // Responsive height
                     decoration: BoxDecoration(
@@ -255,7 +273,6 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
               ),
             ),
           SizedBox(height: 6.h), // Responsive spacing
-
           // Action area: cart + buy-now or quantity stepper
           Row(
             children: [
@@ -331,31 +348,38 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                         ? OutlinedButton(
                           onPressed:
                               currentProduct != null
-                                  ? () {
-                                    // Capture product at the time of tap to avoid stale references
+                                  ? () async {
                                     final product =
                                         products.isNotEmpty
                                             ? products[_currentIndex %
                                                 products.length]
                                             : null;
                                     if (product == null) return;
-                                    // Optimistic update - no need to check isUpdating
-                                    // UI updates immediately, API call happens in background
-                                    ref
+                                    final added = await ref
                                         .read(cartControllerProvider)
                                         .addProduct(
                                           product,
                                           quantity: 1,
                                           context: context,
                                         );
+                                    if (added && context.mounted) {
+                                      _showItemAddedDialog(context);
+                                    }
                                   }
                                   : null,
                           style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: Colors.white38, width: 1.5.w), // Responsive border width
+                            side: BorderSide(
+                              color: Colors.white38,
+                              width: 1.5.w,
+                            ), // Responsive border width
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r), // Responsive radius
+                              borderRadius: BorderRadius.circular(
+                                12.r,
+                              ), // Responsive radius
                             ),
-                            padding: EdgeInsets.symmetric(vertical: 12.h), // Responsive padding
+                            padding: EdgeInsets.symmetric(
+                              vertical: 12.h,
+                            ), // Responsive padding
                             foregroundColor: Colors.white,
                           ),
                           child: Text(
@@ -376,13 +400,17 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                             color: const Color(
                               0xFF4A4A4A,
                             ), // Match card background color
-                            borderRadius: BorderRadius.circular(12.r), // Responsive radius
+                            borderRadius: BorderRadius.circular(
+                              12.r,
+                            ), // Responsive radius
                             border: Border.all(
                               color: const Color(0xFFA0A0A0),
                               width: 1.w, // Responsive border width
                             ),
                           ),
-                          padding: EdgeInsets.symmetric(horizontal: 8.w), // Responsive padding
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                          ), // Responsive padding
                           child: Row(
                             children: [
                               _QuickQtyButton(
@@ -454,6 +482,147 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
   }
 }
 
+class _ItemAddedDialog extends StatefulWidget {
+  const _ItemAddedDialog();
+
+  @override
+  State<_ItemAddedDialog> createState() => _ItemAddedDialogState();
+}
+
+class _ItemAddedDialogState extends State<_ItemAddedDialog>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<Offset> _slideAnimation;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 400),
+      vsync: this,
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 1.0), // Start from bottom
+      end: Offset.zero, // End at center
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    _controller.forward();
+
+    // Auto dismiss after 2 seconds
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        _controller.reverse().then((_) {
+          if (mounted) {
+            Navigator.of(context).pop();
+          }
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: Stack(
+        children: [
+          // Semi-transparent background
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () {
+                _controller.reverse().then((_) {
+                  if (mounted) {
+                    Navigator.of(context).pop();
+                  }
+                });
+              },
+              child: Container(color: Colors.black.withOpacity(0.3)),
+            ),
+          ),
+          // Animated dialog content
+          Center(
+            child: SlideTransition(
+              position: _slideAnimation,
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Container(
+                  margin: EdgeInsets.symmetric(horizontal: 40.w),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 24.w,
+                    vertical: 20.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Icon
+                      Image.asset(
+                        'assets/icons/item_added_tick.png',
+                        width: 40.w,
+                        height: 40.h,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: 40.w,
+                            height: 40.h,
+                            decoration: BoxDecoration(
+                              color: AyarTheme.gold.withOpacity(0.2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.check_circle,
+                              color: AyarTheme.gold,
+                              size: 24.w,
+                            ),
+                          );
+                        },
+                      ),
+                      SizedBox(width: 12.w),
+                      // Text
+                      Text(
+                        'Item added to cart.',
+                        style: TextStyle(
+                          fontFamily: AyarTheme.primaryFontFamily,
+                          fontSize: 24.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _QuickQtyButton extends StatelessWidget {
   const _QuickQtyButton({
     required this.icon,
@@ -485,7 +654,10 @@ class _QuickQtyButton extends StatelessWidget {
                     ? null
                     : BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: AyarTheme.gold, width: 1.w), // Responsive border width
+                      border: Border.all(
+                        color: AyarTheme.gold,
+                        width: 1.w,
+                      ), // Responsive border width
                     ),
             child: Center(
               child: Icon(

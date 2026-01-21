@@ -93,12 +93,17 @@ class AddressController extends StateNotifier<AddressState> {
     );
     try {
       final addresses = await _repo.getAddresses();
+      debugPrint('[AddressController] Loaded ${addresses.length} addresses');
+      for (var i = 0; i < addresses.length; i++) {
+        debugPrint('[AddressController] Address $i: id=${addresses[i].id}, name=${addresses[i].displayName}');
+      }
       state = state.copyWith(
         items: addresses,
         loading: false,
         error: null,
         hasLoaded: true,
       );
+      debugPrint('[AddressController] State updated: items=${state.items.length}, loading=${state.loading}, hasLoaded=${state.hasLoaded}');
     } catch (e) {
       final unauthorized = e is ApiException && e.statusCode == 401;
       debugPrint('[AddressController] load error: $e');

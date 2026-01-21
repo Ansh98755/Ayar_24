@@ -10,9 +10,9 @@ import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
-import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_line_chart.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
+import 'package:ayar_app/widgets/cart_error_snack.dart';
 import 'package:ayar_app/widgets/segmented_pills.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -43,8 +43,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
   Widget build(BuildContext context) {
     ref.listen<CartController>(cartControllerProvider, (previous, next) {
       final message = next.errorMessage;
-      if (message != null && message != previous?.errorMessage) {
-        showApiErrorDialog(context, message: message);
+      if (message != null &&
+          message != previous?.errorMessage &&
+          context.mounted) {
+        showCartErrorSnackBar(context, message);
       }
     });
     final mediaQuery = MediaQuery.of(context);
@@ -77,27 +79,30 @@ class _HomeTabState extends ConsumerState<HomeTab> {
           child: CustomScrollView(
             key: const PageStorageKey('home-tab'),
             slivers: [
-              SliverToBoxAdapter(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(
-                    horizontal:
-                        10.w, // Responsive padding based on Figma design (440x956)
-                    vertical: AyarSpacing.xs.h,
-                  ),
+              SliverPadding(
+                padding: EdgeInsets.symmetric(
+                  horizontal:
+                      10.w, // Responsive padding based on Figma design (440x956)
+                  vertical: AyarSpacing.xs.h,
+                ),
+                sliver: SliverToBoxAdapter(
                   child: Row(
                     children: [
                       if (!hasCoreData)
-                        const _QuoteCardSkeleton()
+                        const Expanded(child: _QuoteCardSkeleton())
                       else ...[
-                        TradingViewQuoteWidget(
-                          data: goldData!,
-                          metal: MetalType.gold,
+                        Expanded(
+                          child: TradingViewQuoteWidget(
+                            data: goldData!,
+                            metal: MetalType.gold,
+                          ),
                         ),
-                        const SizedBox(width: AyarSpacing.sm),
-                        TradingViewQuoteWidget(
-                          data: silverData!,
-                          metal: MetalType.silver,
+                        SizedBox(width: AyarSpacing.sm),
+                        Expanded(
+                          child: TradingViewQuoteWidget(
+                            data: silverData!,
+                            metal: MetalType.silver,
+                          ),
                         ),
                       ],
                     ],
@@ -264,16 +269,20 @@ class _QuoteCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        AyarShimmer.box(
-          width: 340.w, // Responsive width based on Figma design (440x956)
-          height: 116.h, // Responsive height based on Figma design
-          radius: BorderRadius.circular(18.r), // Responsive radius
+        Expanded(
+          child: AyarShimmer.box(
+            width: double.infinity,
+            height: 116.h, // Responsive height based on Figma design
+            radius: BorderRadius.circular(18.r), // Responsive radius
+          ),
         ),
         SizedBox(width: AyarSpacing.sm.w),
-        AyarShimmer.box(
-          width: 340.w, // Responsive width based on Figma design
-          height: 116.h, // Responsive height based on Figma design
-          radius: BorderRadius.circular(18.r), // Responsive radius
+        Expanded(
+          child: AyarShimmer.box(
+            width: double.infinity,
+            height: 116.h, // Responsive height based on Figma design
+            radius: BorderRadius.circular(18.r), // Responsive radius
+          ),
         ),
       ],
     );

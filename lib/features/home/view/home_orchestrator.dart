@@ -2,6 +2,7 @@ import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/features/auth/repository/auth_repository.dart';
 import 'package:ayar_app/features/chat/controller/gold_gpt_controller.dart';
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
+import 'package:ayar_app/features/device/service/device_registration_service.dart';
 import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
 import 'package:ayar_app/features/language/controller/language_controller.dart';
 import 'package:ayar_app/features/profile/controller/address_controller.dart';
@@ -37,6 +38,8 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
   @override
   void initState() {
     super.initState();
+    // Register device in background on app startup
+    _registerDeviceOnStartup();
     Future<void>.delayed(const Duration(milliseconds: 2200), () {
       if (mounted) {
         setState(() => _minimumSplashDone = true);
@@ -44,10 +47,17 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
     });
   }
 
+  /// Register device in background when app starts
+  /// This runs asynchronously and won't block the UI
+  void _registerDeviceOnStartup() {
+    // Run in background without awaiting - don't block app startup
+    ref.read(deviceRegistrationServiceProvider).registerDeviceIfNeeded();
+  }
+
   @override
   Widget build(BuildContext context) {
     final sessionAsync = ref.watch(appSessionControllerProvider);
-    
+
     ref.listen<AsyncValue<AppSessionState>>(appSessionControllerProvider, (
       previous,
       next,
@@ -62,9 +72,9 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
         _handleSessionState(session);
       });
     });
-    
+
     final lang = ref.watch(languageControllerProvider);
-    
+
     // Determine initial route based on session state
     // Only show language screen if onboarding is not complete
     final initialRoute = sessionAsync.when(
@@ -82,11 +92,12 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
       loading: () => AppRouter.language, // Show language while loading
       error: (_, __) => AppRouter.language, // Show language on error
     );
-    
+
     final session = sessionAsync.valueOrNull;
     final sessionLoading =
         sessionAsync.isLoading && sessionAsync.valueOrNull == null;
-    final tokenValidationPending = session?.loggedIn == true && !_tokenValidated;
+    final tokenValidationPending =
+        session?.loggedIn == true && !_tokenValidated;
     final showSplash =
         !_minimumSplashDone || sessionLoading || tokenValidationPending;
 
@@ -134,7 +145,6 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
     ref.invalidate(deliveryDelegatesControllerProvider);
     ref.invalidate(addressControllerProvider);
     ref.invalidate(verificationStatusControllerProvider);
-    ref.invalidate(ayar24AccountsControllerProvider);
     ref.invalidate(goldGptControllerProvider);
     ref.invalidate(kycControllerProvider);
     ref.invalidate(authFlowControllerProvider);
@@ -178,6 +188,8 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
         }
       }
       _prefetchUserData(session);
+      // Register device after successful login
+      ref.read(deviceRegistrationServiceProvider).registerDevice();
       if (_lastDestination == AppRouter.main) return;
       _lastDestination = AppRouter.main;
       navigator.pushNamedAndRemoveUntil(AppRouter.main, (route) => false);
@@ -197,5 +209,4 @@ class _HomeOrchestratorState extends ConsumerState<HomeOrchestrator> {
     _lastDestination = AppRouter.language;
     navigator.pushNamedAndRemoveUntil(AppRouter.language, (route) => false);
   }
-
 }

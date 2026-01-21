@@ -149,27 +149,12 @@ class ProfileDotDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const dashWidth = 8.0;
-        const dashGap = 4.0;
-        final dashCount = (constraints.maxWidth / (dashWidth + dashGap)).floor();
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            dashCount,
-            (index) => Container(
-              width: dashWidth,
-              height: 2,
-              margin: EdgeInsets.only(right: index < dashCount - 1 ? dashGap : 0),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
-                borderRadius: BorderRadius.circular(1),
-              ),
-            ),
-          ),
-        );
-      },
+    return Center(
+      child: Image.asset(
+        'assets/devider_below_order number.png',
+        width: double.infinity,
+        fit: BoxFit.fitWidth,
+      ),
     );
   }
 }

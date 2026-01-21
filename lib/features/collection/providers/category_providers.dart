@@ -15,3 +15,9 @@ final categoryProductsProvider =
       final repo = ref.read(categoryRepositoryProvider);
       return repo.getCategoryProducts(categoryId);
     });
+
+/// Provider to track the selected category in the collection tab.
+/// When a category is selected, the products screen is shown within the tab.
+/// When null, the category grid is shown.
+final selectedCollectionCategoryProvider =
+    StateProvider<CategorySummary?>((ref) => null);

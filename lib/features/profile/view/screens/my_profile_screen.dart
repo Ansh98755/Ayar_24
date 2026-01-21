@@ -6,8 +6,10 @@ import 'package:ayar_app/features/profile/data/customer_info_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/utils/url_helper.dart';
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
-import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -39,22 +41,18 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
 
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Main Ayar App Bar
-            const AyarAppBar(
-              showBellIcon: false,
-              showGoldGptIcon: false,
-            ),
-            // Simple app bar with only back button
-            const _ProfileAppBar(),
-            // Content
-            Expanded(
-              child: _buildContent(infoState, info, country),
-            ),
-          ],
-        ),
+      body: Column(
+        children: [
+          // MainScreenAppBar - matches collection tab positioning exactly
+          MainScreenAppBar(
+            onBellTap: () => NotificationLauncher.open(context),
+            onGoldTap: () => GoldGptBottomSheet.show(context),
+          ),
+          // Simple app bar with only back button
+          const _ProfileAppBar(),
+          // Content
+          Expanded(child: _buildContent(infoState, info, country)),
+        ],
       ),
     );
   }
@@ -65,12 +63,14 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     Country country,
   ) {
     if (infoState.requiresAuth) {
-      return _ProfileAuthMessage(onLogin: () async {
-        final router = ref.read(appRouterProvider);
-        await router.openLoginSheet(context: context);
-        if (!mounted) return;
-        ref.read(customerInfoControllerProvider.notifier).load(force: true);
-      });
+      return _ProfileAuthMessage(
+        onLogin: () async {
+          final router = ref.read(appRouterProvider);
+          await router.openLoginSheet(context: context);
+          if (!mounted) return;
+          ref.read(customerInfoControllerProvider.notifier).load(force: true);
+        },
+      );
     }
 
     if (infoState.loading && info == null) {
@@ -97,9 +97,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               AyarButton(
                 label: 'Retry',
                 expanded: false,
-                onPressed: () => ref
-                    .read(customerInfoControllerProvider.notifier)
-                    .load(force: true),
+                onPressed:
+                    () => ref
+                        .read(customerInfoControllerProvider.notifier)
+                        .load(force: true),
               ),
             ],
           ),
@@ -107,7 +108,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
       );
     }
 
-    final resolvedInfo = info ??
+    final resolvedInfo =
+        info ??
         CustomerInfo(
           firstName: '—',
           lastName: '',
@@ -120,8 +122,8 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          const SizedBox(height: 20),
           // Profile Avatar with gold border
           Container(
             padding: const EdgeInsets.all(4),
@@ -132,14 +134,16 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
             child: CircleAvatar(
               radius: 56,
               backgroundColor: const Color(0xFF2A2A2A),
-              backgroundImage: resolvedInfo.pictureUrl?.isNotEmpty == true
-                  ? NetworkImage(resolvedInfo.pictureUrl!)
-                  : null,
+              backgroundImage:
+                  resolvedInfo.pictureUrl?.isNotEmpty == true
+                      ? NetworkImage(resolvedInfo.pictureUrl!)
+                      : null,
               onBackgroundImageError:
                   resolvedInfo.pictureUrl != null ? (_, __) {} : null,
-              child: resolvedInfo.pictureUrl?.isNotEmpty == true
-                  ? null
-                  : Icon(Icons.person, color: AyarTheme.gold, size: 52),
+              child:
+                  resolvedInfo.pictureUrl?.isNotEmpty == true
+                      ? null
+                      : Icon(Icons.person, color: AyarTheme.gold, size: 52),
             ),
           ),
           const SizedBox(height: 16),
@@ -154,7 +158,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 6),
+
           // Verification Status
           Text(
             resolvedInfo.verificationLabel,
@@ -162,7 +166,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
               fontFamily: AyarTheme.primaryFontFamily,
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: AyarTheme.gold,
+              color: Colors.white,
             ),
             textAlign: TextAlign.center,
           ),
@@ -171,10 +175,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           const ProfileDotDivider(),
           const SizedBox(height: 24),
           // Full Name Field
-          _ProfileField(
-            label: 'Full Name',
-            value: resolvedInfo.fullName,
-          ),
+          _ProfileField(label: 'Full Name', value: resolvedInfo.fullName),
           const SizedBox(height: 20),
           // Phone Number Field
           _ProfileField(
@@ -200,7 +201,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                     resolvedInfo.phone ?? '—',
                     style: AyarTheme.body.copyWith(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: 22,
                     ),
                   ),
                 ),
@@ -248,15 +249,18 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
 
   String _capitalizeWords(String text) {
     if (text.isEmpty) return text;
-    return text.split(' ').map((word) {
-      if (word.isEmpty) return word;
-      return word[0].toUpperCase() + word.substring(1).toLowerCase();
-    }).join(' ');
+    return text
+        .split(' ')
+        .map((word) {
+          if (word.isEmpty) return word;
+          return word[0].toUpperCase() + word.substring(1).toLowerCase();
+        })
+        .join(' ');
   }
 
   Widget _buildCountryFlag(String iso) {
     final upperIso = iso.toUpperCase();
-    
+
     // Use image assets for UK and Kuwait flags
     if (upperIso == 'KW') {
       return Image.asset(
@@ -264,36 +268,35 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
         width: 48,
         height: 32,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Center(
-          child: Text(
-            _isoToFlagEmoji(iso),
-            style: const TextStyle(fontSize: 20),
-          ),
-        ),
+        errorBuilder:
+            (_, __, ___) => Center(
+              child: Text(
+                _isoToFlagEmoji(iso),
+                style: const TextStyle(fontSize: 20),
+              ),
+            ),
       );
     }
-    
+
     if (upperIso == 'GB' || upperIso == 'UK') {
       return Image.asset(
         'assets/icons/flag_uk.png',
         width: 48,
         height: 32,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Center(
-          child: Text(
-            _isoToFlagEmoji(iso),
-            style: const TextStyle(fontSize: 20),
-          ),
-        ),
+        errorBuilder:
+            (_, __, ___) => Center(
+              child: Text(
+                _isoToFlagEmoji(iso),
+                style: const TextStyle(fontSize: 20),
+              ),
+            ),
       );
     }
-    
+
     // Fallback to emoji for other countries
     return Center(
-      child: Text(
-        _isoToFlagEmoji(iso),
-        style: const TextStyle(fontSize: 20),
-      ),
+      child: Text(_isoToFlagEmoji(iso), style: const TextStyle(fontSize: 20)),
     );
   }
 }
@@ -369,11 +372,7 @@ class _ProfileAuthMessage extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            AyarButton(
-              label: 'Sign in',
-              expanded: false,
-              onPressed: onLogin,
-            ),
+            AyarButton(label: 'Sign in', expanded: false, onPressed: onLogin),
           ],
         ),
       ),
@@ -382,10 +381,7 @@ class _ProfileAuthMessage extends StatelessWidget {
 }
 
 class _CivilIdPreview extends StatelessWidget {
-  const _CivilIdPreview({
-    this.civilIdUrl,
-    this.civilIdNumber,
-  });
+  const _CivilIdPreview({this.civilIdUrl, this.civilIdNumber});
 
   final String? civilIdUrl;
   final String? civilIdNumber;
@@ -393,7 +389,7 @@ class _CivilIdPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasImage = civilIdUrl != null && civilIdUrl!.isNotEmpty;
-    
+
     // Debug logging
     if (kDebugMode) {
       debugPrint('[CivilIdPreview] civilIdUrl: $civilIdUrl');
@@ -414,82 +410,82 @@ class _CivilIdPreview extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: hasImage
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Civil ID Image
-                  Image.network(
-                    UrlHelper.buildFullUrl(civilIdUrl),
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Container(
-                        color: const Color(0xFF2E2E2E),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: AyarTheme.gold,
-                            value: loadingProgress.expectedTotalBytes != null
-                                ? loadingProgress.cumulativeBytesLoaded /
-                                    loadingProgress.expectedTotalBytes!
-                                : null,
+        child:
+            hasImage
+                ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Civil ID Image
+                    Image.network(
+                      UrlHelper.buildFullUrl(civilIdUrl),
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          color: const Color(0xFF2E2E2E),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: AyarTheme.gold,
+                              value:
+                                  loadingProgress.expectedTotalBytes != null
+                                      ? loadingProgress.cumulativeBytesLoaded /
+                                          loadingProgress.expectedTotalBytes!
+                                      : null,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) {
-                      return _buildPlaceholder(
-                        label: 'Unable to load Civil ID',
-                        showNumber: civilIdNumber,
-                      );
-                    },
-                  ),
-                  // Civil ID Number overlay (if available)
-                  if (civilIdNumber != null && civilIdNumber!.isNotEmpty)
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withOpacity(0.8),
-                            ],
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        return _buildPlaceholder(
+                          label: 'Unable to load Civil ID',
+                          showNumber: civilIdNumber,
+                        );
+                      },
+                    ),
+                    // Civil ID Number overlay (if available)
+                    if (civilIdNumber != null && civilIdNumber!.isNotEmpty)
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
                           ),
-                        ),
-                        child: Text(
-                          'ID: $civilIdNumber',
-                          style: AyarTheme.body.copyWith(
-                            color: Colors.white,
-                            fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
-                            fontWeight: FontWeight.w500,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.black.withOpacity(0.8),
+                              ],
+                            ),
                           ),
-                          textAlign: TextAlign.center,
+                          child: Text(
+                            'ID: $civilIdNumber',
+                            style: AyarTheme.body.copyWith(
+                              color: Colors.white,
+                              fontSize:
+                                  16.sp, // Increased from 12 to 16.sp for better visibility
+                              fontWeight: FontWeight.w500,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              )
-            : _buildPlaceholder(
-                label: 'No Civil ID uploaded',
-                showNumber: civilIdNumber,
-              ),
+                  ],
+                )
+                : _buildPlaceholder(
+                  label: 'No Civil ID uploaded',
+                  showNumber: civilIdNumber,
+                ),
       ),
     );
   }
 
-  Widget _buildPlaceholder({
-    required String label,
-    String? showNumber,
-  }) {
+  Widget _buildPlaceholder({required String label, String? showNumber}) {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -502,17 +498,14 @@ class _CivilIdPreview extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.credit_card,
-              color: Colors.white38,
-              size: 48,
-            ),
+            Icon(Icons.credit_card, color: Colors.white38, size: 48),
             const SizedBox(height: 12),
             Text(
               label,
               style: AyarTheme.body.copyWith(
                 color: Colors.white70,
-                fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
+                fontSize:
+                    18.sp, // Increased from 14 to 18.sp for better visibility
               ),
               textAlign: TextAlign.center,
             ),
@@ -522,7 +515,8 @@ class _CivilIdPreview extends StatelessWidget {
                 'ID: $showNumber',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white54,
-                  fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
+                  fontSize:
+                      16.sp, // Increased from 12 to 16.sp for better visibility
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -535,11 +529,7 @@ class _CivilIdPreview extends StatelessWidget {
 }
 
 class _ProfileField extends StatelessWidget {
-  const _ProfileField({
-    required this.label,
-    this.value,
-    this.child,
-  });
+  const _ProfileField({required this.label, this.value, this.child});
 
   final String label;
   final String? value;
@@ -556,24 +546,25 @@ class _ProfileField extends StatelessWidget {
             fontFamily: AyarTheme.primaryFontFamily,
             fontSize: 20,
             fontWeight: FontWeight.w400,
-            color: Colors.white70,
+            color: const Color(0xFFD9D9D9),
             height: 1.0, // line-height: 20px / font-size: 20px = 1.0
           ),
         ),
         const SizedBox(height: 10),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFF2E2E2E),
-            borderRadius: BorderRadius.circular(16),
+            color: const Color(0xFF404040),
+            borderRadius: BorderRadius.circular(10),
           ),
-          child: child ??
+          child:
+              child ??
               Text(
                 value ?? '',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: 22,
                 ),
               ),
         ),
@@ -658,9 +649,10 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     ),
                     const Spacer(),
                     IconButton(
-                      onPressed: _saving
-                          ? null
-                          : () => Navigator.of(context).maybePop(),
+                      onPressed:
+                          _saving
+                              ? null
+                              : () => Navigator.of(context).maybePop(),
                       icon: const Icon(Icons.close, color: Colors.white70),
                     ),
                   ],
@@ -762,9 +754,10 @@ class _Input extends StatelessWidget {
           keyboardType: keyboardType,
           validator: validator,
           maxLength: maxLength,
-          inputFormatters: maxLength != null && keyboardType == TextInputType.phone
-              ? [FilteringTextInputFormatter.digitsOnly]
-              : null,
+          inputFormatters:
+              maxLength != null && keyboardType == TextInputType.phone
+                  ? [FilteringTextInputFormatter.digitsOnly]
+                  : null,
           style: AyarTheme.body.copyWith(color: Colors.white),
           decoration: InputDecoration(
             filled: true,
@@ -778,8 +771,10 @@ class _Input extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide(color: AyarTheme.gold.withOpacity(0.6)),
             ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
       ],

@@ -1,3 +1,20 @@
+class Bank {
+  const Bank({
+    required this.id,
+    required this.name,
+  });
+
+  final int id;
+  final String name;
+
+  factory Bank.fromJson(Map<String, dynamic> json) {
+    return Bank(
+      id: (json['Id'] as num?)?.toInt() ?? 0,
+      name: json['Name'] as String? ?? '',
+    );
+  }
+}
+
 class BankAccount {
   const BankAccount({
     required this.id,

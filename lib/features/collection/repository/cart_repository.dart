@@ -37,15 +37,21 @@ class CartRepository {
   Future<CartDto> addToCart({
     required int productId,
     int quantity = 1,
-    String attributesXml = '',
+    List<Map<String, dynamic>>? attributes,
     double? customerEnteredPrice,
   }) async {
-    final payload = {
+    final payload = <String, dynamic>{
       'productId': productId,
       'quantity': quantity,
-      'attributesXml': attributesXml,
-      'customerEnteredPrice': customerEnteredPrice,
-    }..removeWhere((key, value) => value == null || value == '');
+    };
+    
+    if (attributes != null && attributes.isNotEmpty) {
+      payload['attributes'] = attributes;
+    }
+    
+    if (customerEnteredPrice != null && customerEnteredPrice > 0) {
+      payload['customerEnteredPrice'] = customerEnteredPrice;
+    }
 
     try {
       final response = await _dio.post(ApiEndpoints.cartAdd, data: payload);
@@ -97,11 +103,32 @@ class CartRepository {
 
   ApiException _wrapDioError(DioException e, {required String fallback}) {
     final status = e.response?.statusCode;
-    final message =
-        (e.response?.data is Map &&
-                (e.response?.data as Map)['message'] is String)
-            ? (e.response?.data as Map)['message'] as String
-            : e.message ?? fallback;
+    final responseData = e.response?.data;
+    String message = fallback;
+
+    if (responseData is Map) {
+      final rawMessage = responseData['message'];
+      if (rawMessage is String && rawMessage.isNotEmpty) {
+        message = rawMessage;
+      } else if (rawMessage is List) {
+        final parts = rawMessage.whereType<String>().where((part) => part.isNotEmpty);
+        if (parts.isNotEmpty) {
+          message = parts.join('\n');
+        } else {
+          message = rawMessage.map((part) => part?.toString()).whereType<String>().join('\n');
+        }
+      } else if (rawMessage != null) {
+        message = rawMessage.toString();
+      } else if (responseData['errors'] is List) {
+        final errors =
+            (responseData['errors'] as List).whereType<String>().toList();
+        if (errors.isNotEmpty) {
+          message = errors.join('\n');
+        }
+      }
+    } else {
+      message = e.message ?? fallback;
+    }
     return ApiException(message, statusCode: status);
   }
 }

@@ -100,7 +100,7 @@ class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
       iconAssetPath: 'assets/icons/profile/mybank_accounts.png',
       actions: [
         ProfileCircleButton(
-          icon: Icons.add_card,
+          assetPath: 'assets/icons/add_bank_account.png',
           tooltip: 'Add Bank Account',
           onTap: () => _openSheet(context),
         ),
@@ -113,15 +113,15 @@ class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
               child: CircularProgressIndicator(color: AyarTheme.gold),
             );
           }
-          
+
           // Show empty state ONLY when accounts list is empty (and not loading)
           if (state.accounts.isEmpty) {
             return RefreshIndicator(
               color: AyarTheme.gold,
-              onRefresh: () =>
-                  ref.read(bankAccountsControllerProvider.notifier).load(
-                        force: true,
-                      ),
+              onRefresh:
+                  () => ref
+                      .read(bankAccountsControllerProvider.notifier)
+                      .load(force: true),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return SingleChildScrollView(
@@ -139,14 +139,14 @@ class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
               ),
             );
           }
-          
+
           // Show bank accounts list when accounts exist
           return RefreshIndicator(
             color: AyarTheme.gold,
-            onRefresh: () =>
-                ref.read(bankAccountsControllerProvider.notifier).load(
-                      force: true,
-                    ),
+            onRefresh:
+                () => ref
+                    .read(bankAccountsControllerProvider.notifier)
+                    .load(force: true),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
@@ -164,9 +164,10 @@ class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
                     child: _BankAccountCard(
                       account: account,
                       onEdit: () => _openSheet(context, account: account),
-                      onSetDefault: () => ref
-                          .read(bankAccountsControllerProvider.notifier)
-                          .setDefault(account.id),
+                      onSetDefault:
+                          () => ref
+                              .read(bankAccountsControllerProvider.notifier)
+                              .setDefault(account.id),
                     ),
                   );
                 }),
@@ -248,7 +249,7 @@ class _BankAccountCard extends StatelessWidget {
                         ),
                         child: const Text(
                           'Edit',
-                          style: TextStyle(fontSize: 11),
+                          style: TextStyle(fontSize: 18),
                         ),
                       ),
                     ),
@@ -276,10 +277,7 @@ class _BankAccountCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: _LabeledValue(
-                        label: 'IBAN',
-                        value: account.iban,
-                      ),
+                      child: _LabeledValue(label: 'IBAN', value: account.iban),
                     ),
                     const SizedBox(width: 6),
                     Padding(
@@ -318,7 +316,7 @@ class _LabeledValue extends StatelessWidget {
           style: TextStyle(
             fontFamily: AyarTheme.primaryFontFamily,
             fontWeight: FontWeight.w400,
-            fontSize: 14,
+            fontSize: 18,
             height: 1.0,
             letterSpacing: 0,
             color: Colors.white54,
@@ -333,7 +331,7 @@ class _LabeledValue extends StatelessWidget {
           style: TextStyle(
             fontFamily: AyarTheme.primaryFontFamily,
             fontWeight: FontWeight.w400,
-            fontSize: 15,
+            fontSize: 21,
             height: 1.0,
             letterSpacing: 0,
             color: Colors.white,

@@ -141,7 +141,7 @@ class _PriceCalculatorScreenState extends ConsumerState<PriceCalculatorScreen> {
               isGold: _isGold,
               onChanged: (value) => setState(() => _isGold = value),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 3),
             _PriceGrid(
               prices: uiPrices,
               loading: state.loading,
@@ -182,7 +182,7 @@ class _WeightInput extends StatelessWidget {
           Text(
             'Enter Weight',
             style: AyarTheme.hint.copyWith(
-              fontSize: 15,
+              fontSize: 21,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF9E9E9E),
             ),
@@ -201,7 +201,7 @@ class _WeightInput extends StatelessWidget {
                 'gm',
                 style: AyarTheme.title.copyWith(
                   color: const Color(0xFF9E9E9E),
-                  fontSize: 18,
+                  fontSize: 21,
                 ),
               ),
             ),
@@ -231,16 +231,11 @@ class _PerOunceAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withOpacity(0.08)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            'Per Ounce',
-            style: AyarTheme.hint.copyWith(fontSize: 16.sp, height: 1), // Increased from 11 to 16.sp
-          ),
-          const SizedBox(height: 4),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -258,13 +253,17 @@ class _PerOunceAction extends StatelessWidget {
                   value == null ? '--' : '${value!.toStringAsFixed(3)} \$',
                   translate: false,
                   style: AyarTheme.title.copyWith(
-                    fontSize: 15,
+                    fontSize: 18,
                     fontWeight: FontWeight.w700,
                     height: 1,
                   ),
                 ),
-              const SizedBox(width: 4),
-              const Icon(Icons.arrow_drop_up, color: AyarTheme.success, size: 20),
+              const SizedBox(width: 2),
+              const Icon(
+                Icons.arrow_drop_up,
+                color: AyarTheme.success,
+                size: 24,
+              ),
             ],
           ),
         ],
@@ -396,7 +395,7 @@ class _PriceGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final crossAxisCount = prices.length == 1 ? 1 : 2;
-        const spacing = 16.0;
+        const spacing = 10.0;
         final availableWidth =
             constraints.hasBoundedWidth
                 ? constraints.maxWidth
@@ -459,23 +458,24 @@ class _PriceTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withOpacity(0.08)),
       ),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Center(
             child: Text(
               price.title,
               translate: false,
               style: AyarTheme.title.copyWith(
-                fontSize: 17,
+                fontSize: 18,
                 color: AyarTheme.gold,
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 1),
           _PriceRow(label: 'Buy Price', value: price.buy),
-          const SizedBox(height: 12),
+          const SizedBox(height: 1),
           _PriceRow(label: 'Sell Price', value: price.sell),
         ],
       ),
@@ -491,52 +491,59 @@ class _PriceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Calculate the width of the label text to align value below it
+    final labelStyle = AyarTheme.body.copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+      color: Colors.white.withOpacity(0.7),
+    );
+    final textPainter = TextPainter(
+      text: TextSpan(text: label, style: labelStyle),
+      textDirection: TextDirection.ltr,
+    );
+    textPainter.layout();
+    final labelWidth = textPainter.size.width;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: const Color(0xFF2B2B2B),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withOpacity(0.1)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            style: AyarTheme.body.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Colors.white.withOpacity(0.7),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${value.toStringAsFixed(3)} KD',
-                      translate: false,
-                      style: AyarTheme.body.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: AyarTheme.gold,
-                      ),
+          // Label at the top
+          Text(label, style: labelStyle, textAlign: TextAlign.end),
+          // Value and icon row, aligned to start where label text ends
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              SizedBox(width: labelWidth),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${value.toStringAsFixed(3)} KD',
+                    translate: false,
+                    style: AyarTheme.body.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AyarTheme.gold,
                     ),
                   ),
                 ),
-                const SizedBox(width: 2),
-                const PriceTrendIcon(up: true, size: 16),
-              ],
-            ),
+              ),
+              const SizedBox(width: 3),
+              const PriceTrendIcon(up: true, size: 16),
+            ],
           ),
         ],
       ),
     );
-}
+  }
 }
 
 class _UiPrice {

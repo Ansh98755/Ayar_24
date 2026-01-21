@@ -1,5 +1,7 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/widgets/ayar_app_bar.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -25,49 +27,53 @@ class CollectionSectionScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 0),
-            child: AyarAppBar(onRefresh: onRefresh),
-          ),
-          if (showBackButton || title != null)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-              child: Row(
-                children: [
-                  if (showBackButton)
-                    IconButton(
-                      onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                      icon: Icon(
-                        Icons.arrow_back_ios_new,
-                        color: Colors.white,
-                        size: 20.w,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MainScreenAppBar(
+              onRefresh: onRefresh,
+              onGoldTap: () => GoldGptBottomSheet.show(context),
+              onBellTap: () => NotificationLauncher.open(context),
+            ),
+            if (showBackButton || title != null)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                child: Row(
+                  children: [
+                    if (showBackButton)
+                      IconButton(
+                        onPressed:
+                            onBack ?? () => Navigator.of(context).maybePop(),
+                        icon: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white,
+                          size: 20.w,
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: BoxConstraints(),
                       ),
-                      padding: EdgeInsets.zero,
-                      constraints: BoxConstraints(),
-                    ),
-                  if (showBackButton && title != null)
-                    SizedBox(width: 8.w),
-                  if (title != null)
-                    Expanded(
-                      child: Text(
-                        title!,
-                        style: AyarTheme.title.copyWith(fontSize: 24.sp),
+                    if (showBackButton && title != null)
+                      SizedBox(width: 8.w),
+                    if (title != null)
+                      Expanded(
+                        child: Text(
+                          title!,
+                          style: AyarTheme.title.copyWith(fontSize: 24.sp),
+                        ),
                       ),
-                    ),
-                  ...actions,
-                ],
+                    ...actions,
+                  ],
+                ),
+              ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: child,
               ),
             ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: child,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

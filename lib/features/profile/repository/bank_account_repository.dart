@@ -1,3 +1,4 @@
+import 'package:ayar_app/core/network/api_endpoints.dart';
 import 'package:ayar_app/core/network/dio_client.dart';
 import 'package:ayar_app/features/profile/data/bank_account_models.dart';
 import 'package:dio/dio.dart';
@@ -14,15 +15,16 @@ class BankAccountRepository {
 
   Dio get _dio => _ref.read(dioProvider);
 
-  Future<List<CompanyBankAccount>> getCompanyBanks() async {
-    final response = await _dio.get('/api/app/Customer/CompanyBankAccounts');
+  Future<List<Bank>> getAllBanks() async {
+    final response = await _dio.get(ApiEndpoints.getAllBanks);
     final data = response.data;
-    if (data is Map<String, dynamic>) {
-      final parsed = CompanyBankListResponse.fromJson(data);
-      if (parsed.success) return parsed.data;
-      throw Exception(parsed.message ?? 'Failed to load company banks');
+    if (data is List) {
+      return data
+          .whereType<Map<String, dynamic>>()
+          .map((json) => Bank.fromJson(json))
+          .toList();
     }
-    throw const FormatException('Unexpected response for company banks');
+    throw const FormatException('Unexpected response for banks');
   }
 
   Future<List<BankAccount>> getBankAccounts() async {
@@ -81,8 +83,9 @@ class BankAccountRepository {
   }
 
   Future<void> deleteAccount(int id) async {
-    final response =
-        await _dio.delete('/api/app/Customer/BankAccountDelete/$id');
+    final response = await _dio.delete(
+      '/api/app/Customer/BankAccountDelete/$id',
+    );
     final data = response.data;
     if (data is Map<String, dynamic>) {
       final success = data['success'] as bool? ?? false;
@@ -96,8 +99,9 @@ class BankAccountRepository {
   }
 
   Future<void> setDefault(int id) async {
-    final response =
-        await _dio.post('/api/app/Customer/BankAccountDefault/$id');
+    final response = await _dio.post(
+      '/api/app/Customer/BankAccountDefault/$id',
+    );
     final data = response.data;
     if (data is Map<String, dynamic>) {
       final success = data['success'] as bool? ?? false;

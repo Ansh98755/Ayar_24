@@ -1,9 +1,9 @@
-import 'package:ayar_app/l10n/ayar_localizations.dart';
+import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
+import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/foundation.dart';
-
-import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'profile_section_header.dart';
@@ -161,33 +161,33 @@ class ProfileSectionScaffold extends StatelessWidget {
               },
             ),
           // Content above background
-          SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AyarAppBar(
-                  onRefresh: onRefresh,
-                  refreshLabel: refreshLabel ?? context.tr('Refreshed Prices in 15 Secs'),
-                  countdownSeconds: countdownSeconds,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // MainScreenAppBar - matches collection tab positioning exactly
+              MainScreenAppBar(
+                onRefresh: onRefresh,
+                countdownSeconds: countdownSeconds,
+                onBellTap: () => NotificationLauncher.open(context),
+                onGoldTap: () => GoldGptBottomSheet.show(context),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                child: ProfileSectionHeader(
+                  icon: icon,
+                  iconAssetPath: iconAssetPath,
+                  title: title,
+                  actions: actions,
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                  child: ProfileSectionHeader(
-                    icon: icon,
-                    iconAssetPath: iconAssetPath,
-                    title: title,
-                    actions: actions,
-                  ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: child,
                 ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: child,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),

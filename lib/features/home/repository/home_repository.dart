@@ -40,8 +40,7 @@ class HomeRepository {
       final items = <QuickBuyItem>[];
       for (final entry in data.whereType<Map<String, dynamic>>()) {
         final rawId = entry['Id'] ?? entry['id'];
-        final categoryId =
-            rawId is int ? rawId : int.tryParse('$rawId') ?? 0;
+        final categoryId = rawId is int ? rawId : int.tryParse('$rawId') ?? 0;
 
         final picture =
             entry['PictureModel'] as Map<String, dynamic>? ??
@@ -77,13 +76,15 @@ class HomeRepository {
           }
         }
 
-        items.add(QuickBuyItem(
-          categoryId: categoryId,
-          label: label,
-          brand: brand,
-          thumbnailUrl: thumbnailUrl,
-          products: products,
-        ));
+        items.add(
+          QuickBuyItem(
+            categoryId: categoryId,
+            label: label,
+            brand: brand,
+            thumbnailUrl: thumbnailUrl,
+            products: products,
+          ),
+        );
       }
       return items;
     } on DioException catch (e) {

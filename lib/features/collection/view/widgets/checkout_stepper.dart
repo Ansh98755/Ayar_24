@@ -16,50 +16,55 @@ class CheckoutStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.symmetric(horizontal: 0.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: List.generate(_labels.length, (index) {
-          final bool isActive = index <= activeStep;
+        children: List.generate(_labels.length * 2 - 1, (index) {
+          final isConnector = index.isOdd;
+          final stepIndex = index ~/ 2;
+          final isActive = stepIndex <= activeStep;
 
-          return Expanded(
-            child: Column(
-              children: [
-                Row(
+          if (isConnector) {
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (index != 0)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _Connector(highlight: activeStep >= index),
-                        ),
-                      ),
-                    _StepIcon(isActive: isActive, assetPath: _icons[index]),
-                    if (index != _labels.length - 1)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: _Connector(highlight: activeStep > index),
-                        ),
-                      ),
+                    const SizedBox(height: 16),
+                    _Connector(highlight: activeStep > stepIndex),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  _labels[index],
-                  textAlign: TextAlign.center,
-                  style: AyarTheme.body.copyWith(
-                    color:
-                        isActive
-                            ? const Color(0xFFFCEEA3)
-                            : const Color(0xFF9E9E9E),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+              ),
+            );
+          } else {
+            return Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Center(
+                    child: _StepIcon(
+                      isActive: isActive,
+                      assetPath: _icons[stepIndex],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          );
+                  const SizedBox(height: 8),
+                  Text(
+                    _labels[stepIndex],
+                    textAlign: TextAlign.center,
+                    style: AyarTheme.body.copyWith(
+                      color:
+                          isActive
+                              ? const Color(0xFFFCEEA3)
+                              : const Color(0xFF9E9E9E),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
         }),
       ),
     );

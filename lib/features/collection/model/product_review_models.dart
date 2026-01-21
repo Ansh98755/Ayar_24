@@ -299,8 +299,40 @@ class ProductReviewsResponse {
     bool _bool(dynamic value) =>
         value is bool ? value : (value is num ? value != 0 : '$value'.toLowerCase() == 'true');
 
+    // Check for nested ProductReviewOverview or ProductReviews structures
+    Map<String, dynamic>? reviewOverview;
+    Map<String, dynamic>? productReviews;
+    Map<String, dynamic>? addProductReview;
+    
+    if (json['ProductReviewOverview'] is Map<String, dynamic>) {
+      reviewOverview = json['ProductReviewOverview'] as Map<String, dynamic>;
+    } else if (json['productReviewOverview'] is Map<String, dynamic>) {
+      reviewOverview = json['productReviewOverview'] as Map<String, dynamic>;
+    }
+    
+    if (json['ProductReviews'] is Map<String, dynamic>) {
+      productReviews = json['ProductReviews'] as Map<String, dynamic>;
+      if (productReviews!['AddProductReview'] is Map<String, dynamic>) {
+        addProductReview = productReviews!['AddProductReview'] as Map<String, dynamic>;
+      } else if (productReviews!['addProductReview'] is Map<String, dynamic>) {
+        addProductReview = productReviews!['addProductReview'] as Map<String, dynamic>;
+      }
+    } else if (json['productReviews'] is Map<String, dynamic>) {
+      productReviews = json['productReviews'] as Map<String, dynamic>;
+      if (productReviews!['AddProductReview'] is Map<String, dynamic>) {
+        addProductReview = productReviews!['AddProductReview'] as Map<String, dynamic>;
+      } else if (productReviews!['addProductReview'] is Map<String, dynamic>) {
+        addProductReview = productReviews!['addProductReview'] as Map<String, dynamic>;
+      }
+    }
+
+    // Use nested data if available, otherwise use root level
+    final effectiveJson = reviewOverview ?? productReviews ?? json;
+
     final reviewsRaw = json['Reviews'] ??
         json['reviews'] ??
+        productReviews?['Items'] ??
+        productReviews?['items'] ??
         json['Items'] ??
         json['items'] ??
         json['data'];
@@ -315,28 +347,46 @@ class ProductReviewsResponse {
             .toList()
         : const <ProductReview>[];
 
-    final productId = _int(json['ProductId'] ?? json['productId'] ?? fallbackProductId);
-    final rawRatingSum = _int(json['RatingSum'] ?? json['ratingSum']);
+    final productId = _int(json['ProductId'] ?? json['productId'] ?? effectiveJson['ProductId'] ?? effectiveJson['productId'] ?? fallbackProductId);
+    final rawRatingSum = _int(effectiveJson['RatingSum'] ?? effectiveJson['ratingSum'] ?? json['RatingSum'] ?? json['ratingSum']);
     final rawTotalReviews = _int(
-      json['TotalReviews'] ?? json['totalReviews'] ?? reviews.length,
+      effectiveJson['TotalReviews'] ?? effectiveJson['totalReviews'] ?? json['TotalReviews'] ?? json['totalReviews'] ?? reviews.length,
     );
     final totalReviews =
         rawTotalReviews == 0 && reviews.isNotEmpty ? reviews.length : rawTotalReviews;
     final ratingSum = rawRatingSum == 0 && reviews.isNotEmpty
         ? reviews.fold<int>(0, (sum, review) => sum + review.rating)
         : rawRatingSum;
-    final rawAverage = _double(json['AverageRating'] ?? json['averageRating']);
+    final rawAverage = _double(effectiveJson['AverageRating'] ?? effectiveJson['averageRating'] ?? json['AverageRating'] ?? json['averageRating']);
     final averageRating = rawAverage == 0.0 && totalReviews > 0
         ? ratingSum / totalReviews
         : rawAverage;
+    
+    // Check AddProductReview first, then ProductReviewOverview, then root
     final allowCustomerReviews = _bool(
-      json['AllowCustomerReviews'] ?? json['allowCustomerReviews'] ?? true,
+      addProductReview?['AllowCustomerReviews'] ??
+          addProductReview?['allowCustomerReviews'] ??
+          effectiveJson['AllowCustomerReviews'] ??
+          effectiveJson['allowCustomerReviews'] ??
+          json['AllowCustomerReviews'] ??
+          json['allowCustomerReviews'] ??
+          true,
     );
     final canAddNewReview = _bool(
-      json['CanAddNewReview'] ?? json['canAddNewReview'] ?? true,
+      addProductReview?['CanAddNewReview'] ??
+          addProductReview?['canAddNewReview'] ??
+          effectiveJson['CanAddNewReview'] ??
+          effectiveJson['canAddNewReview'] ??
+          json['CanAddNewReview'] ??
+          json['canAddNewReview'] ??
+          true,
     );
     final canCurrentCustomerLeaveReview = _bool(
-      json['CanCurrentCustomerLeaveReview'] ??
+      addProductReview?['CanCurrentCustomerLeaveReview'] ??
+          addProductReview?['canCurrentCustomerLeaveReview'] ??
+          effectiveJson['CanCurrentCustomerLeaveReview'] ??
+          effectiveJson['canCurrentCustomerLeaveReview'] ??
+          json['CanCurrentCustomerLeaveReview'] ??
           json['canCurrentCustomerLeaveReview'] ??
           true,
     );

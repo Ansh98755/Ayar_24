@@ -24,29 +24,29 @@ class _TradingViewQuoteWidgetState extends State<TradingViewQuoteWidget> {
   @override
   void initState() {
     super.initState();
-    final symbol =
-        widget.metal == MetalType.gold ? 'TVC:GOLD' : 'TVC:SILVER';
-    
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0x00000000))
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onNavigationRequest: (request) {
-            return NavigationDecision.navigate;
-          },
-          onPageFinished: (url) async {
-            // Add a small delay to allow the widget script to execute and render
-            await Future.delayed(const Duration(milliseconds: 800));
-            if (mounted) {
-              setState(() {
-                _isLoading = false;
-              });
-            }
-          },
-        ),
-      )
-      ..loadHtmlString(_buildHtml(symbol));
+    final symbol = widget.metal == MetalType.gold ? 'TVC:GOLD' : 'TVC:SILVER';
+
+    _controller =
+        WebViewController()
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..setBackgroundColor(const Color(0x00000000))
+          ..setNavigationDelegate(
+            NavigationDelegate(
+              onNavigationRequest: (request) {
+                return NavigationDecision.navigate;
+              },
+              onPageFinished: (url) async {
+                // Add a small delay to allow the widget script to execute and render
+                await Future.delayed(const Duration(milliseconds: 800));
+                if (mounted) {
+                  setState(() {
+                    _isLoading = false;
+                  });
+                }
+              },
+            ),
+          )
+          ..loadHtmlString(_buildHtml(symbol));
   }
 
   String _buildHtml(String symbol) {
@@ -67,10 +67,10 @@ class _TradingViewQuoteWidgetState extends State<TradingViewQuoteWidget> {
     {
       "symbol": "$symbol",
       "colorTheme": "light",
-      "isTransparent": true,
+      "isTransparent": false,
       "locale": "en",
       "width": "100%",
-      "height": "100%"
+      "height": "75%"
     }
     </script>
   </div>
@@ -82,8 +82,7 @@ class _TradingViewQuoteWidgetState extends State<TradingViewQuoteWidget> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 340,
-      height: 126,
+      height: 85,
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xFFF7F8FA),
@@ -103,11 +102,13 @@ class _TradingViewQuoteWidgetState extends State<TradingViewQuoteWidget> {
             children: [
               WebViewWidget(controller: _controller),
               if (_isLoading)
-                 Positioned.fill(
+                Positioned.fill(
                   child: AyarShimmer.box(
                     width: double.infinity,
                     height: double.infinity,
-                    radius: BorderRadius.circular(0), // ClipRRect handles radius
+                    radius: BorderRadius.circular(
+                      0,
+                    ), // ClipRRect handles radius
                   ),
                 ),
             ],

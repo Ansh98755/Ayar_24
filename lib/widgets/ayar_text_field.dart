@@ -52,7 +52,7 @@ class AyarTextField extends StatelessWidget {
       if (isPhone) FilteringTextInputFormatter.digitsOnly,
       ...(inputFormatters ?? const <TextInputFormatter>[]),
     ];
-    
+
     // Automatically set maxLength to 8 for phone fields if not explicitly provided
     final effectiveMaxLength = maxLength ?? (isPhone ? 8 : null);
 
@@ -72,69 +72,89 @@ class AyarTextField extends StatelessWidget {
           textAlign: textAlign ?? TextAlign.start,
           style: (textStyle ?? AyarTheme.body).copyWith(
             color: enabled ? AyarTheme.textPrimary : AyarTheme.textSecondary,
-            fontSize: (textStyle?.fontSize ?? 18.sp), // Increased from default to 18.sp for better visibility
+            fontSize:
+                (textStyle?.fontSize ??
+                    21.sp), // Increased from default to 18.sp for better visibility
           ),
           decoration: InputDecoration(
             counterText: '',
             hintText: hintText,
             hintStyle: AyarTheme.hint.copyWith(
-              fontSize: 16.sp, // Increased hint text size for better visibility
+              fontSize: 18.sp, // Increased hint text size for better visibility
             ),
             filled: true,
             fillColor: backgroundColor ?? AyarTheme.surface,
-            contentPadding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h), // Responsive padding
-            prefixIcon: prefix == null
-                ? null
-                : Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: textDirection == TextDirection.rtl ? 8 : 12,
-                      end: textDirection == TextDirection.rtl ? 12 : 8,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 18.w,
+              vertical: 16.h,
+            ), // Responsive padding
+            prefixIcon:
+                prefix == null
+                    ? null
+                    : Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: textDirection == TextDirection.rtl ? 8 : 12,
+                        end: textDirection == TextDirection.rtl ? 12 : 8,
+                      ),
+                      child: prefix,
                     ),
-                    child: prefix,
-                  ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-            suffixIcon: suffix == null
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: suffix,
-                  ),
-            suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-            enabledBorder: borderless
-                ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.transparent),
-                )
-                : OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: AyarTheme.outline.withOpacity(0.4),
-                  ),
-                ),
-            focusedBorder: borderless
-                ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.transparent),
-                )
-                : OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AyarTheme.gold, width: 1.4),
-                ),
-            disabledBorder: borderless
-                ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.transparent),
-                )
-                : OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: AyarTheme.outline.withOpacity(0.2),
-                  ),
-                ),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
+            suffixIcon:
+                suffix == null
+                    ? null
+                    : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: suffix,
+                    ),
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
+            enabledBorder:
+                borderless
+                    ? OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.transparent),
+                    )
+                    : OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: AyarTheme.outline.withOpacity(0.4),
+                      ),
+                    ),
+            focusedBorder:
+                borderless
+                    ? OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.transparent),
+                    )
+                    : OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: AyarTheme.gold,
+                        width: 1.4,
+                      ),
+                    ),
+            disabledBorder:
+                borderless
+                    ? OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.transparent),
+                    )
+                    : OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: AyarTheme.outline.withOpacity(0.2),
+                      ),
+                    ),
             errorText: errorText,
             errorStyle: AyarTheme.hint.copyWith(
               color: AyarTheme.warning,
-              fontSize: 14.sp, // Increased error text size for better visibility
+              fontSize:
+                  18.sp, // Increased error text size for better visibility
             ),
           ),
         ),

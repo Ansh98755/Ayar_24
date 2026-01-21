@@ -91,7 +91,7 @@ class AyarButton extends StatelessWidget {
             );
 
     final button = SizedBox(
-      height: 56,
+      height: 45,
       width: expanded ? double.infinity : null,
       child: baseButton,
     );

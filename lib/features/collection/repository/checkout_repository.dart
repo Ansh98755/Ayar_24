@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'package:ayar_app/core/network/api_endpoints.dart';
 import 'package:ayar_app/core/network/api_exception.dart';
 import 'package:ayar_app/core/network/dio_client.dart';
 import 'package:ayar_app/features/collection/model/checkout_models.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CheckoutRepository {
@@ -160,6 +162,39 @@ class CheckoutRepository {
       throw const ApiException('Unexpected response for ConfirmOrder');
     } on DioException catch (e) {
       throw _wrapDioError(e, fallback: 'Failed to confirm order');
+    }
+  }
+
+  /// Upload document
+  Future<UploadDocumentResponseDto> uploadDocument(File file) async {
+    try {
+      debugPrint('[UPLOAD DOCUMENT] Starting upload: ${file.path}');
+      
+      final fileName = file.path.split('/').last;
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(
+          file.path,
+          filename: fileName,
+        ),
+        'allowedExtensions': '',
+        'maxFileSizeMB': '10',
+      });
+
+      final response = await _dio.post(
+        ApiEndpoints.uploadDocument,
+        data: formData,
+      );
+
+      final data = response.data;
+      debugPrint('[UPLOAD DOCUMENT] Response: $data');
+      
+      if (data is Map<String, dynamic>) {
+        return UploadDocumentResponseDto.fromJson(data);
+      }
+      throw const ApiException('Unexpected response for UploadDocument');
+    } on DioException catch (e) {
+      debugPrint('[UPLOAD DOCUMENT] Error: ${e.message}');
+      throw _wrapDioError(e, fallback: 'Failed to upload document');
     }
   }
 

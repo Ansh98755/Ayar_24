@@ -91,16 +91,19 @@ class _SearchField extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.white.withOpacity(0.08)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
           const _SearchIcon(asset: 'assets/images/search/search.png'),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               placeholder,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AyarTheme.hint.copyWith(
                 color: Colors.white.withOpacity(0.8),
+                fontSize: 18,
               ),
             ),
           ),
@@ -119,57 +122,57 @@ class _CustomCenterContent extends StatelessWidget {
   Widget build(BuildContext context) {
     // If title is empty and leadingIcon is provided, it's a custom title widget
     final isCustomTitle = content.title.isEmpty && content.leadingIcon != null;
-    
-    final Widget inner = isCustomTitle
-        ? Stack(
-            alignment: Alignment.center,
-            children: [
-              // Custom title widget (e.g., Fund Wallet with icon and lines) - centered
-              content.leadingIcon!,
-              // Trailing widget positioned to the right
-              if (content.trailingWidget != null)
-                Positioned(
-                  right: 0,
-                  child: content.trailingWidget!,
-                ),
-            ],
-          )
-        : Row(
-            children: [
-              // Standard title with optional leading icon
-              if (content.leadingIcon != null) ...[
+
+    final Widget inner =
+        isCustomTitle
+            ? Stack(
+              alignment: Alignment.center,
+              children: [
+                // Custom title widget (e.g., Fund Wallet with icon and lines) - centered
                 content.leadingIcon!,
-                const SizedBox(width: 8),
+                // Trailing widget positioned to the right
+                if (content.trailingWidget != null)
+                  Positioned(right: 0, child: content.trailingWidget!),
               ],
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      content.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: AyarTheme.title.copyWith(fontSize: 28),
-                    ),
-                    if (content.subtitle != null)
+            )
+            : Row(
+              children: [
+                // Standard title with optional leading icon
+                if (content.leadingIcon != null) ...[
+                  content.leadingIcon!,
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Text(
-                        content.subtitle!,
+                        content.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AyarTheme.hint.copyWith(fontSize: 14.sp), // Increased from 11 to 14.sp for better visibility
+                        textAlign: TextAlign.center,
+                        style: AyarTheme.title.copyWith(fontSize: 28),
                       ),
-                  ],
+                      if (content.subtitle != null)
+                        Text(
+                          content.subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AyarTheme.hint.copyWith(
+                            fontSize: 14.sp,
+                          ), // Increased from 11 to 14.sp for better visibility
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              if (content.trailingWidget != null) ...[
-                const SizedBox(width: 12),
-                content.trailingWidget!,
+                if (content.trailingWidget != null) ...[
+                  const SizedBox(width: 12),
+                  content.trailingWidget!,
+                ],
               ],
-            ],
-          );
+            );
 
     return Container(
       height: 46,
@@ -218,8 +221,8 @@ class _CircleIconButton extends StatelessWidget {
           ),
           if ((badge ?? 0) > 0)
             Positioned(
-              right: -2,
-              top: -2,
+              right: 3,
+              top: -10,
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: const BoxDecoration(
@@ -229,7 +232,7 @@ class _CircleIconButton extends StatelessWidget {
                 child: Text(
                   '$badge',
                   style: AyarTheme.hint.copyWith(
-                    fontSize: 9,
+                    fontSize: 18,
                     color: AyarTheme.charcoal,
                     fontWeight: FontWeight.bold,
                   ),

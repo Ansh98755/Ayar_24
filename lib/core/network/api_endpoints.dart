@@ -15,12 +15,18 @@ class ApiEndpoints {
   static const String currentLanguage = '/api/app/Common/Current';
   static String setLanguage(int id) => '/api/app/Common/SetLanguage/$id';
   static const String getAllCountries = '/api/app/Common/GetAllCountries';
-  static String getStatesByCountryId(int countryId, {bool addSelectStateItem = false}) {
+  static String getStatesByCountryId(
+    int countryId, {
+    bool addSelectStateItem = false,
+  }) {
     return '/api/app/Common/GetStatesByCountryId?countryId=$countryId&addSelectStateItem=$addSelectStateItem';
   }
+
   static const String getFaqs = '/api/app/Common/GetFaqs';
   static const String calculateMetalPrice =
       '/api/app/Common/CalculateMetalPrice';
+  static const String uploadDocument = '/api/app/Common/UploadDocument';
+  static const String getAllBanks = '/api/app/Common/GetAllBanks';
 
   // Category
   static const String getAllCategories = '/api/app/Category/GetAllCategories';
@@ -54,14 +60,21 @@ class ApiEndpoints {
   static const String getAddresses = '/api/app/Customer/GetAddresses';
   static const String addAddress = '/api/app/Customer/AddAddress';
   static const String updateAddress = '/api/app/Customer/UpdateAddress';
-  static String deleteAddress(int id) =>
-      '/api/app/Customer/DeleteAddress/$id';
+  static String deleteAddress(int id) => '/api/app/Customer/DeleteAddress/$id';
+  static const String companyBankAccounts =
+      '/api/app/Customer/CompanyBankAccounts';
+  static const String registerDevice = '/api/app/Customer/RegisterDevice';
+  static const String getDevices = '/api/app/Customer/GetDevices';
 
   // Product Reviews
   static const String getProductReviews = '/api/app/Product/GetProductReviews';
   static const String addProductReview = '/api/app/Product/AddProductReview';
   static const String setProductReviewHelpfulness =
       '/api/app/Product/SetProductReviewHelpfulness';
+  static String getProductDetails(int productId) =>
+      '/api/app/Product/GetProductDetails?productId=$productId';
+  static const String productDetailsAttributeChange =
+      '/api/app/Product/ProductDetailsAttributeChange';
 
   // Checkout
   static const String checkoutGet = '/api/app/Checkout/GetCheckout';
@@ -83,17 +96,20 @@ class ApiEndpoints {
 
   // Vault
   static const String vaultGet = '/api/app/Vault/GetVault';
-  static const String vaultGetLiveMetalPrice = '/api/app/Vault/GetLiveMetalPrice';
+  static const String vaultGetLiveMetalPrice =
+      '/api/app/Vault/GetLiveMetalPrice';
   static const String vaultBuyGold = '/api/app/Vault/BuyGold';
   static const String vaultSellGold = '/api/app/Vault/SellGold';
   static const String vaultBuySilver = '/api/app/Vault/BuySilver';
   static const String vaultSellSilver = '/api/app/Vault/SellSilver';
   static const String vaultAddFund = '/api/app/Vault/AddFund';
   static const String vaultWithdrawFund = '/api/app/Vault/WithdrawFund';
-  static const String vaultCheckPaymentStatus = '/api/app/Vault/CheckPaymentStatus';
+  static const String vaultCheckPaymentStatus =
+      '/api/app/Vault/CheckPaymentStatus';
   static const String vaultGetCustomerBankAccounts =
       '/api/app/Vault/GetCustomerBankAccounts';
-  static const String vaultGetPaymentOptions = '/api/app/Vault/GetPaymentOptions';
+  static const String vaultGetPaymentOptions =
+      '/api/app/Vault/GetPaymentOptions';
   static const String vaultGetTransactions = '/api/app/Vault/GetTransactions';
   static const String vaultSendOtp = '/api/app/Vault/SendVaultOTP';
 

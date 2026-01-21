@@ -1,21 +1,33 @@
 import 'package:ayar_app/features/collection/controller/product_review_controller.dart';
 import 'package:ayar_app/features/collection/model/product_review_models.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ProductReviewsSection extends ConsumerWidget {
-  const ProductReviewsSection({
-    super.key,
-    required this.productId,
-  });
+  const ProductReviewsSection({super.key, required this.productId});
 
   final int productId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final reviewState = ref.watch(productReviewControllerProvider(productId));
+    // Check if user is logged in
+    final session = ref.watch(appSessionControllerProvider);
+    final isLoggedIn = session.valueOrNull?.loggedIn ?? false;
+
+    // Only load reviews if user is logged in
+    final reviewState =
+        isLoggedIn
+            ? ref.watch(productReviewControllerProvider(productId))
+            : null;
+
+    // If not logged in, don't show reviews section
+    if (!isLoggedIn || reviewState == null) {
+      return const SizedBox.shrink();
+    }
+
     final canAddReview = reviewState.canAddReview;
     final totalReviews = reviewState.totalReviews;
     final averageRating = reviewState.averageRating;
@@ -29,19 +41,19 @@ class ProductReviewsSection extends ConsumerWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              headerLabel,
-              style: AyarTheme.title.copyWith(fontSize: 20),
-            ),
+            Text(headerLabel, style: AyarTheme.title.copyWith(fontSize: 24)),
             TextButton.icon(
               onPressed:
                   canAddReview
                       ? () => _showAddReviewSheet(context, ref, productId)
                       : null,
-              icon: Icon(Icons.add, size: 18, color: addReviewColor),
+              icon: Icon(Icons.add, size: 24, color: addReviewColor),
               label: Text(
                 'Add Review',
-                style: AyarTheme.body.copyWith(color: addReviewColor),
+                style: AyarTheme.title.copyWith(
+                  color: addReviewColor,
+                  fontSize: 24,
+                ),
               ),
             ),
           ],
@@ -50,9 +62,7 @@ class ProductReviewsSection extends ConsumerWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              _StarRating(
-                rating: averageRating.round().clamp(0, 5).toInt(),
-              ),
+              _StarRating(rating: averageRating.round().clamp(0, 5).toInt()),
               const SizedBox(width: 8),
               Text(
                 '${averageRating.toStringAsFixed(1)} ($totalReviews)',
@@ -72,7 +82,13 @@ class ProductReviewsSection extends ConsumerWidget {
         else if (reviewState.errorMessage != null)
           _ReviewError(
             message: reviewState.errorMessage!,
-            onRetry: () => ref.read(productReviewControllerProvider(productId).notifier).refresh(),
+            onRetry:
+                () =>
+                    ref
+                        .read(
+                          productReviewControllerProvider(productId).notifier,
+                        )
+                        .refresh(),
           )
         else if (reviewState.reviews.isEmpty)
           _EmptyReviewsState(
@@ -80,16 +96,19 @@ class ProductReviewsSection extends ConsumerWidget {
             onAddReview: () => _showAddReviewSheet(context, ref, productId),
           )
         else
-          ...reviewState.reviews.map((review) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: ProductReviewCard(
-                  review: review,
-                  onHelpfulnessChanged: (wasHelpful) {
-                    ref.read(productReviewControllerProvider(productId).notifier)
-                        .setHelpfulness(review.id, wasHelpful);
-                  },
-                ),
-              )),
+          ...reviewState.reviews.map(
+            (review) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: ProductReviewCard(
+                review: review,
+                onHelpfulnessChanged: (wasHelpful) {
+                  ref
+                      .read(productReviewControllerProvider(productId).notifier)
+                      .setHelpfulness(review.id, wasHelpful);
+                },
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -99,12 +118,13 @@ class ProductReviewsSection extends ConsumerWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
-        child: AddReviewBottomSheet(productId: productId),
-      ),
+      builder:
+          (ctx) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
+            ),
+            child: AddReviewBottomSheet(productId: productId),
+          ),
     );
   }
 }
@@ -159,17 +179,11 @@ class ProductReviewCard extends ConsumerWidget {
           ),
           if (review.title != null && review.title!.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(
-              review.title!,
-              style: AyarTheme.title.copyWith(fontSize: 15),
-            ),
+            Text(review.title!, style: AyarTheme.title.copyWith(fontSize: 15)),
           ],
           if (review.reviewText != null && review.reviewText!.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(
-              review.reviewText!,
-              style: AyarTheme.body,
-            ),
+            Text(review.reviewText!, style: AyarTheme.body),
           ],
           if (review.replyText != null && review.replyText!.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -200,43 +214,49 @@ class ProductReviewCard extends ConsumerWidget {
           Row(
             children: [
               TextButton.icon(
-                onPressed: review.helpfulnessYes == true
-                    ? null
-                    : () => onHelpfulnessChanged(true),
+                onPressed:
+                    review.helpfulnessYes == true
+                        ? null
+                        : () => onHelpfulnessChanged(true),
                 icon: Icon(
                   Icons.thumb_up,
                   size: 16,
-                  color: review.helpfulnessYes == true
-                      ? AyarTheme.gold
-                      : Colors.white70,
+                  color:
+                      review.helpfulnessYes == true
+                          ? AyarTheme.gold
+                          : Colors.white70,
                 ),
                 label: Text(
                   '${review.helpfulnessTotalYes ?? 0}',
                   style: AyarTheme.body.copyWith(
-                    color: review.helpfulnessYes == true
-                        ? AyarTheme.gold
-                        : Colors.white70,
+                    color:
+                        review.helpfulnessYes == true
+                            ? AyarTheme.gold
+                            : Colors.white70,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
               TextButton.icon(
-                onPressed: review.helpfulnessNo == true
-                    ? null
-                    : () => onHelpfulnessChanged(false),
+                onPressed:
+                    review.helpfulnessNo == true
+                        ? null
+                        : () => onHelpfulnessChanged(false),
                 icon: Icon(
                   Icons.thumb_down,
                   size: 16,
-                  color: review.helpfulnessNo == true
-                      ? AyarTheme.gold
-                      : Colors.white70,
+                  color:
+                      review.helpfulnessNo == true
+                          ? AyarTheme.gold
+                          : Colors.white70,
                 ),
                 label: Text(
                   '${review.helpfulnessTotalNo ?? 0}',
                   style: AyarTheme.body.copyWith(
-                    color: review.helpfulnessNo == true
-                        ? AyarTheme.gold
-                        : Colors.white70,
+                    color:
+                        review.helpfulnessNo == true
+                            ? AyarTheme.gold
+                            : Colors.white70,
                   ),
                 ),
               ),
@@ -328,10 +348,7 @@ class _EmptyReviewsState extends StatelessWidget {
         children: [
           Icon(Icons.reviews_outlined, size: 48, color: Colors.white54),
           const SizedBox(height: 12),
-          Text(
-            'No reviews yet',
-            style: AyarTheme.title.copyWith(fontSize: 18),
-          ),
+          Text('No reviews yet', style: AyarTheme.title.copyWith(fontSize: 18)),
           const SizedBox(height: 8),
           Text(
             'Be the first to review this product!',
@@ -356,7 +373,8 @@ class AddReviewBottomSheet extends ConsumerStatefulWidget {
   final int productId;
 
   @override
-  ConsumerState<AddReviewBottomSheet> createState() => _AddReviewBottomSheetState();
+  ConsumerState<AddReviewBottomSheet> createState() =>
+      _AddReviewBottomSheetState();
 }
 
 class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
@@ -375,7 +393,9 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final reviewState = ref.watch(productReviewControllerProvider(widget.productId));
+    final reviewState = ref.watch(
+      productReviewControllerProvider(widget.productId),
+    );
     final submitting = _submitting || reviewState.submitting;
 
     return Container(
@@ -401,9 +421,10 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
                     ),
                     const Spacer(),
                     IconButton(
-                      onPressed: submitting
-                          ? null
-                          : () => Navigator.of(context).maybePop(),
+                      onPressed:
+                          submitting
+                              ? null
+                              : () => Navigator.of(context).maybePop(),
                       icon: const Icon(Icons.close, color: Colors.white70),
                     ),
                   ],
@@ -411,7 +432,10 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
                 const SizedBox(height: 24),
                 Text(
                   'Rating',
-                  style: AyarTheme.hint.copyWith(color: Colors.white70),
+                  style: AyarTheme.hint.copyWith(
+                    color: Colors.white70,
+                    fontSize: 20,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 _RatingSelector(
@@ -426,17 +450,21 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
                   maxLines: 1,
                   style: AyarTheme.body.copyWith(color: Colors.white),
                   decoration: InputDecoration(
-                    labelText: 'Review Title (optional)',
+                    labelText: 'Review Title',
                     labelStyle: AyarTheme.hint.copyWith(color: Colors.white70),
                     filled: true,
                     fillColor: Colors.white.withOpacity(0.04),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+                      borderSide: BorderSide(
+                        color: Colors.white.withOpacity(0.08),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(color: AyarTheme.gold.withOpacity(0.6)),
+                      borderSide: BorderSide(
+                        color: AyarTheme.gold.withOpacity(0.6),
+                      ),
                     ),
                     contentPadding: const EdgeInsets.all(16),
                   ),
@@ -453,11 +481,15 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
                     fillColor: Colors.white.withOpacity(0.04),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(color: Colors.white.withOpacity(0.08)),
+                      borderSide: BorderSide(
+                        color: Colors.white.withOpacity(0.08),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(18),
-                      borderSide: BorderSide(color: AyarTheme.gold.withOpacity(0.6)),
+                      borderSide: BorderSide(
+                        color: AyarTheme.gold.withOpacity(0.6),
+                      ),
                     ),
                     contentPadding: const EdgeInsets.all(16),
                   ),
@@ -500,27 +532,25 @@ class _AddReviewBottomSheetState extends ConsumerState<AddReviewBottomSheet> {
       title: title.isEmpty ? null : title,
     );
 
-    ref.read(productReviewControllerProvider(widget.productId).notifier)
+    ref
+        .read(productReviewControllerProvider(widget.productId).notifier)
         .addReview(request)
         .then((success) {
-      if (success && mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Review submitted successfully!'),
-            backgroundColor: AyarTheme.gold,
-          ),
-        );
-      }
-    });
+          if (success && mounted) {
+            Navigator.of(context).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Review submitted successfully!'),
+                backgroundColor: AyarTheme.gold,
+              ),
+            );
+          }
+        });
   }
 }
 
 class _RatingSelector extends StatelessWidget {
-  const _RatingSelector({
-    required this.rating,
-    required this.onRatingChanged,
-  });
+  const _RatingSelector({required this.rating, required this.onRatingChanged});
 
   final int rating;
   final ValueChanged<int> onRatingChanged;

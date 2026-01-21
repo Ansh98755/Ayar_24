@@ -129,6 +129,12 @@ class _OrderDetailsCard extends StatelessWidget {
     );
   }
 
+  bool _isBankTransfer(String? paymentMethod) {
+    if (paymentMethod == null || paymentMethod.isEmpty) return false;
+    return paymentMethod.toLowerCase().contains('banktransfer') ||
+        paymentMethod.toLowerCase().contains('bank transfer');
+  }
+
   String get _orderNumberLabel {
     return _formatOrderNumber(order.displayOrderNumber, order.id);
   }
@@ -412,21 +418,16 @@ class _OrderDetailsCard extends StatelessWidget {
         labelStyle: labelStyle,
         valueStyle: detailValueStyle,
       ),
-      const SizedBox(height: 12),
-      _LabelValueRow(
-        label: 'Payment Mode',
-        value: _valueOrDash(order.fulfillmentType),
-        labelStyle: labelStyle,
-        valueStyle: detailValueStyle,
-      ),
-      const SizedBox(height: 12),
-      _LabelValueRow(
-        label: 'Proof',
-        value: 'Click Here',
-        labelStyle: labelStyle,
-        valueStyle: proofValueStyle,
-        onTap: () => _openProof(context),
-      ),
+      if (_isBankTransfer(order.paymentMethod)) ...[
+        const SizedBox(height: 12),
+        _LabelValueRow(
+          label: 'Proof',
+          value: 'Click Here',
+          labelStyle: labelStyle,
+          valueStyle: proofValueStyle,
+          onTap: () => _openProof(context),
+        ),
+      ],
       const SizedBox(height: 12),
       const _PatternDivider(),
       const SizedBox(height: 12),

@@ -8,7 +8,10 @@ class ProfileSectionHeader extends StatelessWidget {
     this.iconAssetPath,
     required this.title,
     this.actions = const <Widget>[],
-  }) : assert(icon != null || iconAssetPath != null, 'Either icon or iconAssetPath must be provided');
+  }) : assert(
+         icon != null || iconAssetPath != null,
+         'Either icon or iconAssetPath must be provided',
+       );
 
   final IconData? icon;
   final String? iconAssetPath;
@@ -70,10 +73,7 @@ class ProfileSectionHeader extends StatelessWidget {
           ),
           const Spacer(),
           // Action buttons
-          for (final action in actions) ...[
-            action,
-            const SizedBox(width: 8),
-          ],
+          for (final action in actions) ...[action, const SizedBox(width: 8)],
         ],
       ),
     );
@@ -83,16 +83,21 @@ class ProfileSectionHeader extends StatelessWidget {
 class ProfileCircleButton extends StatelessWidget {
   const ProfileCircleButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.assetPath,
     this.onTap,
     this.tooltip,
     this.backgroundColor,
     this.iconColor,
     this.size = 44,
-    this.iconSize = 20,
-  });
+    this.iconSize = 24,
+  }) : assert(
+         icon != null || assetPath != null,
+         'Either icon or assetPath must be provided',
+       );
 
-  final IconData icon;
+  final IconData? icon;
+  final String? assetPath;
   final VoidCallback? onTap;
   final String? tooltip;
   final Color? backgroundColor;
@@ -115,11 +120,34 @@ class ProfileCircleButton extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: Center(
-            child: Icon(
-              icon,
-              color: iconColor ?? AyarTheme.textPrimary,
-              size: iconSize,
-            ),
+            child:
+                assetPath != null
+                    ? Image.asset(
+                      assetPath!,
+                      width: iconSize,
+                      height: iconSize,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        // Fallback to icon if asset fails to load
+                        if (icon != null) {
+                          return Icon(
+                            icon,
+                            color: iconColor ?? AyarTheme.textPrimary,
+                            size: iconSize,
+                          );
+                        }
+                        return Icon(
+                          Icons.error_outline,
+                          color: iconColor ?? AyarTheme.textPrimary,
+                          size: iconSize,
+                        );
+                      },
+                    )
+                    : Icon(
+                      icon!,
+                      color: iconColor ?? AyarTheme.textPrimary,
+                      size: iconSize,
+                    ),
           ),
         ),
       ),

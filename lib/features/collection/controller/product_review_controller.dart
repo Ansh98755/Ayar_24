@@ -1,5 +1,6 @@
 import 'package:ayar_app/features/collection/model/product_review_models.dart';
 import 'package:ayar_app/features/collection/repository/product_review_repository.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'product_review_controller.g.dart';
@@ -94,6 +95,22 @@ class ProductReviewController extends _$ProductReviewController {
 
   /// Loads reviews for a given product ID.
   Future<void> _loadReviews(int productId) async {
+    // Check if user is logged in before making API call
+    final session = ref.read(appSessionControllerProvider);
+    final isLoggedIn = session.valueOrNull?.loggedIn ?? false;
+    
+    if (!isLoggedIn) {
+      // Don't load reviews if user is not logged in
+      state = state.copyWith(
+        loading: false,
+        errorMessage: null,
+        reviews: [],
+        totalReviews: 0,
+        averageRating: 0.0,
+      );
+      return;
+    }
+    
     state = state.copyWith(loading: true, errorMessage: null);
     
     try {

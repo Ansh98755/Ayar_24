@@ -9,18 +9,18 @@ class PriceTrendIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final asset = up
-        ? 'assets/icons/price_up_icon.png'
-        : 'assets/icons/price_down_icon.png';
+    final asset =
+        up
+            ? 'assets/icons/price_up_icon.png'
+            : 'assets/icons/price_down_icon.png';
     return Image.asset(
       asset,
       width: size,
       height: size,
       fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => Icon(
-        up ? Icons.trending_up : Icons.trending_down,
-        size: size,
-      ),
+      errorBuilder:
+          (_, __, ___) =>
+              Icon(up ? Icons.trending_up : Icons.trending_down, size: size),
     );
   }
 }

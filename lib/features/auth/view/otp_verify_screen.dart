@@ -3,6 +3,7 @@ import 'package:ayar_app/features/auth/model/login_sheet_result.dart';
 import 'package:ayar_app/features/auth/repository/auth_repository.dart';
 import 'package:ayar_app/features/auth/utils/kyc_requirement.dart';
 import 'package:ayar_app/features/country/controller/country_controller.dart';
+import 'package:ayar_app/features/device/service/device_registration_service.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -149,6 +150,8 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen>
       );
       await session.setAuthToken(result.token);
       await session.markLoggedIn();
+      // Register device after successful login (runs in background)
+      ref.read(deviceRegistrationServiceProvider).registerDevice();
       final kycCheck = await checkKycRequirement(
         ref: ref,
         token: result.token,
