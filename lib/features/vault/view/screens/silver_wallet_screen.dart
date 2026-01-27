@@ -1,10 +1,10 @@
 import 'package:ayar_app/features/vault/controller/vault_controller.dart';
 import 'package:ayar_app/features/vault/model/vault_models.dart';
+import 'package:ayar_app/features/vault/utils/vault_kyc_validator.dart';
 import 'package:ayar_app/features/vault/view/dialogs/buy_metal_dialog.dart';
 import 'package:ayar_app/features/vault/view/dialogs/sell_metal_dialog.dart';
 import 'package:ayar_app/features/vault/view/widgets/vault_section_scaffold.dart';
 import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
-import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
 import 'package:ayar_app/l10n/ayar_localizations.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/theme/ayar_tokens.dart';
@@ -101,11 +101,6 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
     );
   }
 
-  bool _isTier3Verified() {
-    final customerInfo = ref.read(customerInfoControllerProvider).info;
-    return customerInfo?.tier3Approved ?? false;
-  }
-
   Future<void> _showTier3VerificationDialog() async {
     await showDialog<void>(
       context: context,
@@ -163,19 +158,20 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
     );
   }
 
-  void _onBuyTap({
+  Future<void> _onBuyTap({
     required double weight,
     required double buyPricePerGram,
     required String buyPriceFormatted,
-  }) {
+  }) async {
     if (weight <= 0) {
       _showValidationError('Please enter weight to buy');
       return;
     }
 
-    // Check Tier3 verification
-    if (!_isTier3Verified()) {
-      _showTier3VerificationDialog();
+    final kycData = await fetchKycStatus(ref);
+    if (!mounted) return;
+    if (kycData == null || !kycData.tier3Approved) {
+      await _showTier3VerificationDialog();
       return;
     }
 
@@ -188,18 +184,17 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
       weight: weight,
       totalAmount: totalAmount,
       onPaymentSuccess: () {
-        // Clear the weight input field after successful payment
         _weightController.clear();
       },
     );
   }
 
-  void _onSellTap({
+  Future<void> _onSellTap({
     required double weight,
     required double sellPricePerGram,
     required String sellPriceFormatted,
     required double? availableBalance,
-  }) {
+  }) async {
     if (weight <= 0) {
       _showValidationError('Please enter weight to sell');
       return;
@@ -211,9 +206,10 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
       return;
     }
 
-    // Check Tier3 verification
-    if (!_isTier3Verified()) {
-      _showTier3VerificationDialog();
+    final kycData = await fetchKycStatus(ref);
+    if (!mounted) return;
+    if (kycData == null || !kycData.tier3Approved) {
+      await _showTier3VerificationDialog();
       return;
     }
 
@@ -227,7 +223,6 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
       totalAmount: totalAmount,
       availableBalance: availableBalance,
       onSellSuccess: () {
-        // Clear the weight input field after successful sell
         _weightController.clear();
       },
     );

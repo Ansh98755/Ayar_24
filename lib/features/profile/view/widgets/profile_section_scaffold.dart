@@ -20,7 +20,10 @@ class ProfileSectionScaffold extends StatelessWidget {
     this.countdownSeconds,
     this.actions = const <Widget>[],
     this.backgroundImagePath,
-  }) : assert(icon != null || iconAssetPath != null, 'Either icon or iconAssetPath must be provided');
+  }) : assert(
+         icon != null || iconAssetPath != null,
+         'Either icon or iconAssetPath must be provided',
+       );
 
   final String title;
   final IconData? icon;
@@ -36,12 +39,17 @@ class ProfileSectionScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     // Debug logging
     if (kDebugMode) {
-      print('[ProfileSectionScaffold] Building with backgroundImagePath: $backgroundImagePath');
-      print('[ProfileSectionScaffold] Scaffold backgroundColor: ${backgroundImagePath != null ? "transparent" : "charcoal"}');
+      print(
+        '[ProfileSectionScaffold] Building with backgroundImagePath: $backgroundImagePath',
+      );
+      print(
+        '[ProfileSectionScaffold] Scaffold backgroundColor: ${backgroundImagePath != null ? "transparent" : "charcoal"}',
+      );
     }
 
     return Scaffold(
-      backgroundColor: AyarTheme.charcoal, // Always charcoal to match other screens
+      backgroundColor:
+          AyarTheme.charcoal, // Always charcoal to match other screens
       body: Stack(
         children: [
           // Background image covering full screen width and height (from SafeArea start)
@@ -51,12 +59,16 @@ class ProfileSectionScaffold extends StatelessWidget {
                 final screenWidth = MediaQuery.of(context).size.width;
                 final screenHeight = MediaQuery.of(context).size.height;
                 final safeAreaTop = MediaQuery.of(context).padding.top;
-                
+
                 if (kDebugMode) {
-                  print('[ProfileSectionScaffold] Rendering background image: $backgroundImagePath');
-                  print('[ProfileSectionScaffold] Screen size: ${screenWidth}x${screenHeight}, SafeArea top: $safeAreaTop');
+                  print(
+                    '[ProfileSectionScaffold] Rendering background image: $backgroundImagePath',
+                  );
+                  print(
+                    '[ProfileSectionScaffold] Screen size: ${screenWidth}x${screenHeight}, SafeArea top: $safeAreaTop',
+                  );
                 }
-                
+
                 return Positioned(
                   left: 0,
                   right: 0,
@@ -72,14 +84,25 @@ class ProfileSectionScaffold extends StatelessWidget {
                           fit: BoxFit.cover,
                           width: screenWidth,
                           height: screenHeight - safeAreaTop,
-                          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                          frameBuilder: (
+                            context,
+                            child,
+                            frame,
+                            wasSynchronouslyLoaded,
+                          ) {
                             if (kDebugMode) {
                               if (wasSynchronouslyLoaded) {
-                                print('[ProfileSectionScaffold] Image loaded synchronously');
+                                print(
+                                  '[ProfileSectionScaffold] Image loaded synchronously',
+                                );
                               } else if (frame != null) {
-                                print('[ProfileSectionScaffold] Image frame loaded successfully');
+                                print(
+                                  '[ProfileSectionScaffold] Image frame loaded successfully',
+                                );
                               } else {
-                                print('[ProfileSectionScaffold] Image frame is null (still loading)');
+                                print(
+                                  '[ProfileSectionScaffold] Image frame is null (still loading)',
+                                );
                               }
                             }
                             // Show image even while loading, or show a placeholder
@@ -87,7 +110,9 @@ class ProfileSectionScaffold extends StatelessWidget {
                               return Container(
                                 color: AyarTheme.charcoal.withOpacity(0.5),
                                 child: Center(
-                                  child: CircularProgressIndicator(color: AyarTheme.gold),
+                                  child: CircularProgressIndicator(
+                                    color: AyarTheme.gold,
+                                  ),
                                 ),
                               );
                             }
@@ -95,18 +120,32 @@ class ProfileSectionScaffold extends StatelessWidget {
                           },
                           errorBuilder: (context, error, stackTrace) {
                             if (kDebugMode) {
-                              print('[ProfileSectionScaffold] ERROR loading image: $error');
-                              print('[ProfileSectionScaffold] Image path: $backgroundImagePath');
-                              print('[ProfileSectionScaffold] Error type: ${error.runtimeType}');
-                              print('[ProfileSectionScaffold] Stack trace: $stackTrace');
+                              print(
+                                '[ProfileSectionScaffold] ERROR loading image: $error',
+                              );
+                              print(
+                                '[ProfileSectionScaffold] Image path: $backgroundImagePath',
+                              );
+                              print(
+                                '[ProfileSectionScaffold] Error type: ${error.runtimeType}',
+                              );
+                              print(
+                                '[ProfileSectionScaffold] Stack trace: $stackTrace',
+                              );
                             }
                             return Container(
-                              color: Colors.red.withOpacity(0.3), // Red tint to show error
+                              color: Colors.red.withOpacity(
+                                0.3,
+                              ), // Red tint to show error
                               child: Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.error, color: Colors.red, size: 48),
+                                    Icon(
+                                      Icons.error,
+                                      color: Colors.red,
+                                      size: 48,
+                                    ),
                                     const SizedBox(height: 8),
                                     Text(
                                       'Image Error',
@@ -118,7 +157,10 @@ class ProfileSectionScaffold extends StatelessWidget {
                                         padding: const EdgeInsets.all(8.0),
                                         child: Text(
                                           'Path: $backgroundImagePath',
-                                          style: TextStyle(color: Colors.red, fontSize: 14.sp), // Increased from 10 to 14.sp
+                                          style: TextStyle(
+                                            color: Colors.red,
+                                            fontSize: 14.sp,
+                                          ), // Increased from 10 to 14.sp
                                           textAlign: TextAlign.center,
                                         ),
                                       ),
@@ -126,7 +168,10 @@ class ProfileSectionScaffold extends StatelessWidget {
                                         padding: const EdgeInsets.all(8.0),
                                         child: Text(
                                           error.toString(),
-                                          style: TextStyle(color: Colors.red, fontSize: 14.sp), // Increased from 10 to 14.sp
+                                          style: TextStyle(
+                                            color: Colors.red,
+                                            fontSize: 14.sp,
+                                          ), // Increased from 10 to 14.sp
                                           textAlign: TextAlign.center,
                                         ),
                                       ),
@@ -180,7 +225,7 @@ class ProfileSectionScaffold extends StatelessWidget {
                   actions: actions,
                 ),
               ),
-              const SizedBox(height: 16),
+
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -1,6 +1,5 @@
 import 'package:ayar_app/features/profile/data/bank_account_models.dart';
 import 'package:ayar_app/features/profile/repository/bank_account_repository.dart';
-import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BankAccountsState {

@@ -4,6 +4,7 @@ import 'package:ayar_app/features/profile/data/address_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/address_bottom_sheet.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_header.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart' hide Text;
 import 'package:ayar_app/widgets/ayar_button.dart';
@@ -23,19 +24,143 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(addressControllerProvider.notifier).load();
+      final loggedIn =
+          ref.read(appSessionControllerProvider).valueOrNull?.loggedIn ?? false;
+      if (loggedIn) {
+        ref.read(addressControllerProvider.notifier).load();
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final session = ref.watch(appSessionControllerProvider);
+    final loggedIn = session.valueOrNull?.loggedIn ?? false;
+
+    ref.listen<AsyncValue<AppSessionState>>(
+      appSessionControllerProvider,
+      (prev, next) {
+        final wasLoggedIn = prev?.valueOrNull?.loggedIn ?? false;
+        final isLoggedIn = next.valueOrNull?.loggedIn ?? false;
+        if (!wasLoggedIn && isLoggedIn) {
+          ref.read(addressControllerProvider.notifier).load(force: true);
+        }
+      },
+    );
+
+    if (!loggedIn) {
+      return ProfileSectionScaffold(
+        title: 'Addresses',
+        iconAssetPath: 'assets/icons/profile/addresses.png',
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lock_outline,
+                  color: AyarTheme.gold.withOpacity(0.8),
+                  size: 48,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Please sign in to manage your addresses',
+                  style: AyarTheme.title.copyWith(fontSize: 18),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Add, edit, or delete your saved delivery addresses after signing in.',
+                  style: AyarTheme.body,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                AyarButton(
+                  label: 'Sign in',
+                  expanded: false,
+                  onPressed: _openLoginSheet,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final addressState = ref.watch(addressControllerProvider);
     final loading = addressState.loading && addressState.items.isEmpty;
     final saving = addressState.saving;
+    final deleting = addressState.deleting;
     final items = addressState.items;
 
-    debugPrint(
-      '[AddressesScreen] build() - loading=$loading, itemsCount=${items.length}, hasLoaded=${addressState.hasLoaded}, requiresAuth=${addressState.requiresAuth}, error=${addressState.error}',
+    final content = RefreshIndicator(
+      color: AyarTheme.gold,
+      onRefresh:
+          () =>
+              ref.read(addressControllerProvider.notifier).load(force: true),
+      child: Builder(
+        builder: (context) {
+          if (loading) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 48),
+                child: CircularProgressIndicator(color: AyarTheme.gold),
+              ),
+            );
+          }
+          if (addressState.requiresAuth) {
+            return _AddressLoginPrompt(onLogin: _openLoginSheet);
+          }
+          if (addressState.error != null && items.isEmpty) {
+            return _AddressError(
+              message: addressState.error!,
+              onRetry:
+                  () => ref
+                      .read(addressControllerProvider.notifier)
+                      .load(force: true),
+            );
+          }
+          if (items.isEmpty) {
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: _AddressEmptyState(onAdd: _openSheet),
+                  ),
+                );
+              },
+            );
+          }
+          return ListView.separated(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 32),
+            itemBuilder: (context, index) {
+              final address = items[index];
+              final isDefault = index == 0; // First address is default
+              return _AddressCard(
+                address: address,
+                isDefault: isDefault,
+                saving: saving,
+                deleting: deleting,
+                onEdit: () => _openSheet(address: address),
+                onRemove: () => _deleteAddress(address.id),
+                onSetDefault: () {
+                  // Handle setting as default if needed
+                },
+              );
+            },
+            separatorBuilder: (_, __) => const SizedBox(height: 16),
+            itemCount: items.length,
+          );
+        },
+      ),
     );
 
     return ProfileSectionScaffold(
@@ -48,72 +173,32 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
           onTap: () => _openSheet(),
         ),
       ],
-      child: RefreshIndicator(
-        color: AyarTheme.gold,
-        onRefresh:
-            () =>
-                ref.read(addressControllerProvider.notifier).load(force: true),
-        child: Builder(
-          builder: (context) {
-            if (loading) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: CircularProgressIndicator(color: AyarTheme.gold),
-                ),
-              );
-            }
-            if (addressState.requiresAuth) {
-              return _AddressLoginPrompt(onLogin: _openLoginSheet);
-            }
-            if (addressState.error != null && items.isEmpty) {
-              return _AddressError(
-                message: addressState.error!,
-                onRetry:
-                    () => ref
-                        .read(addressControllerProvider.notifier)
-                        .load(force: true),
-              );
-            }
-            if (items.isEmpty) {
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight,
+      child: Stack(
+        children: [
+          content,
+          if (deleting)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black54,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(color: AyarTheme.gold),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Removing address...',
+                        style: AyarTheme.body.copyWith(
+                          color: Colors.white,
+                          fontSize: 16,
+                        ),
                       ),
-                      child: _AddressEmptyState(onAdd: _openSheet),
-                    ),
-                  );
-                },
-              );
-            }
-            return ListView.separated(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 32),
-              itemBuilder: (context, index) {
-                final address = items[index];
-                final isDefault = index == 0; // First address is default
-                return _AddressCard(
-                  address: address,
-                  isDefault: isDefault,
-                  saving: saving,
-                  onEdit: () => _openSheet(address: address),
-                  onRemove: () => _deleteAddress(address.id),
-                  onSetDefault: () {
-                    // Handle setting as default if needed
-                  },
-                );
-              },
-              separatorBuilder: (_, __) => const SizedBox(height: 16),
-              itemCount: items.length,
-            );
-          },
-        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -139,12 +224,16 @@ class _AddressesScreenState extends ConsumerState<AddressesScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(error)));
+    } else {
+      ref.read(addressControllerProvider.notifier).load(force: true);
     }
   }
 
   Future<void> _openLoginSheet() async {
     final router = ref.read(appRouterProvider);
-    await router.openLoginSheet(context: context);
+    final result = await router.openLoginSheet(context: context);
+    if (!mounted || result == null) return;
+    await ref.read(appSessionControllerProvider.notifier).markLoggedIn();
     if (!mounted) return;
     ref.read(addressControllerProvider.notifier).load(force: true);
   }
@@ -163,6 +252,7 @@ class _AddressCard extends StatelessWidget {
     required this.address,
     required this.isDefault,
     required this.saving,
+    required this.deleting,
     required this.onEdit,
     required this.onRemove,
     required this.onSetDefault,
@@ -171,6 +261,7 @@ class _AddressCard extends StatelessWidget {
   final CustomerAddress address;
   final bool isDefault;
   final bool saving;
+  final bool deleting;
   final VoidCallback onEdit;
   final VoidCallback onRemove;
   final VoidCallback onSetDefault;
@@ -336,7 +427,7 @@ class _AddressCard extends StatelessWidget {
             bottom: 16,
             right: 16,
             child: TextButton(
-              onPressed: saving ? null : onRemove,
+              onPressed: saving || deleting ? null : onRemove,
               style: TextButton.styleFrom(
                 backgroundColor: Colors.white.withOpacity(0.08),
                 foregroundColor: Colors.white,

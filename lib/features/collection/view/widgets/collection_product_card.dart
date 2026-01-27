@@ -103,10 +103,18 @@ class CollectionProductCard extends StatelessWidget {
   }
 
   String _formatProductDetails(CategoryProduct product) {
-    // Remove product name, only show karat and weight
-    final karat = product.karatLabel ?? '18K';
-    final weight = product.weightLabel ?? '30.22Gm';
-    return '$karat | $weight';
+    // Only show weight and purity from API; no hardcoded fallbacks
+    final purity = product.purityDisplay;
+    final weight = product.weightLabel;
+    if (purity != null &&
+        purity.isNotEmpty &&
+        weight != null &&
+        weight.isNotEmpty) {
+      return '$purity | $weight';
+    }
+    if (purity != null && purity.isNotEmpty) return purity;
+    if (weight != null && weight.isNotEmpty) return weight;
+    return '—';
   }
 }
 

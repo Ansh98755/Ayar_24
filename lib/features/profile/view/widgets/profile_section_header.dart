@@ -38,12 +38,13 @@ class ProfileSectionHeader extends StatelessWidget {
           // Section icon and title grouped together and centered
           Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Section icon (asset image or icon) - standardized size
               if (iconAssetPath != null)
                 SizedBox(
-                  width: 28,
-                  height: 28,
+                  width: 24,
+                  height: 24,
                   child: Image.asset(
                     iconAssetPath!,
                     fit: BoxFit.contain,
@@ -58,16 +59,19 @@ class ProfileSectionHeader extends StatelessWidget {
                 ),
               const SizedBox(width: 10),
               // Title text with updated typography
-              Text(
-                title,
-                style: TextStyle(
-                  fontFamily: AyarTheme.primaryFontFamily,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800, // Extra Bold
-                  color: Colors.white,
-                  height: 34 / 28, // line-height: 34px / font-size: 28px
+              Align(
+                alignment: Alignment.center,
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: AyarTheme.primaryFontFamily,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800, // Extra Bold
+                    color: Colors.white,
+                    height: 34 / 28, // line-height: 34px / font-size: 28px
+                  ),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
               ),
             ],
           ),

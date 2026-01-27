@@ -57,33 +57,36 @@ class _BankAccountsScreenState extends ConsumerState<BankAccountsScreen> {
         title: 'My Bank Accounts',
         iconAssetPath: 'assets/icons/profile/mybank_accounts.png',
         child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.lock_outline,
-                color: AyarTheme.gold.withOpacity(0.8),
-                size: 48,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Login required to view bank accounts.',
-                style: AyarTheme.title.copyWith(fontSize: 18),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Add, edit, or manage your bank accounts after signing in.',
-                style: AyarTheme.body,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              AyarButton(
-                label: 'Login',
-                expanded: false,
-                onPressed: () => _promptLogin(context),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lock_outline,
+                  color: AyarTheme.gold.withOpacity(0.8),
+                  size: 48,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Please sign in to manage your bank accounts',
+                  style: AyarTheme.title.copyWith(fontSize: 18),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Add, edit, or manage your bank accounts after signing in.',
+                  style: AyarTheme.body,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                AyarButton(
+                  label: 'Sign in',
+                  expanded: false,
+                  onPressed: () => _promptLogin(context),
+                ),
+              ],
+            ),
           ),
         ),
       );

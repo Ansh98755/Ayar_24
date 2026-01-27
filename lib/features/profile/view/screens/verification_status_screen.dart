@@ -165,7 +165,7 @@ class _VerificationStatusScreenState
     final emailDisplay =
         infoState.info?.email?.isNotEmpty == true
             ? infoState.info!.email!
-            : 'mhakimkwt@gmail.com';
+            : '';
     final countryIso = countryState.selected.iso;
 
     const backgroundPath = 'assets/onboarding_screen_background.png';
@@ -233,17 +233,19 @@ class _VerificationStatusScreenState
                   ),
                 ),
                 const SizedBox(height: 80),
-                // CTA Button
+                // CTA Button (disabled when already tier 3 approved)
                 SizedBox(
                   width: double.infinity,
                   child: AyarButton(
                     label: _tierCtaLabel(status),
-                    onPressed: () {
-                      Navigator.of(context).pushNamed(
-                        AppRouter.kyc,
-                        arguments: KycArguments(phoneNumber: phoneForKyc),
-                      );
-                    },
+                    onPressed: status.tier3Approved
+                        ? null
+                        : () {
+                            Navigator.of(context).pushNamed(
+                              AppRouter.kyc,
+                              arguments: KycArguments(phoneNumber: phoneForKyc),
+                            );
+                          },
                     loading: statusState.loading,
                   ),
                 ),

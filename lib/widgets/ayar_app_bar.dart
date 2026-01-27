@@ -37,12 +37,16 @@ class AyarAppBar extends ConsumerWidget {
       pillLabel = 'Refreshed Prices in $padded Secs';
     }
 
+    // Get status bar height to add padding inside content
+    final statusBarHeight = MediaQuery.of(context).viewPadding.top;
+
     return Padding(
       padding: const EdgeInsetsDirectional.only(
-        top: AyarSpacing.sm,
+        top: 0, // No top padding - extends to top
         bottom: AyarSpacing.md,
       ),
       child: _AppBarSurface(
+        statusBarHeight: statusBarHeight,
         child: Row(
           children: [
             _LogoLockup(),
@@ -234,15 +238,22 @@ class _GoldGptButton extends StatelessWidget {
 }
 
 class _AppBarSurface extends StatelessWidget {
-  const _AppBarSurface({required this.child});
+  const _AppBarSurface({
+    required this.child,
+    required this.statusBarHeight,
+  });
   final Widget child;
+  final double statusBarHeight;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: AyarSpacing.lg,
-        vertical: AyarSpacing.md,
+      // Extend to top of screen - no top margin/padding
+      padding: EdgeInsetsDirectional.only(
+        top: statusBarHeight + AyarSpacing.sm, // Status bar + original top spacing
+        bottom: AyarSpacing.md,
+        start: AyarSpacing.lg,
+        end: AyarSpacing.lg,
       ),
       decoration: BoxDecoration(
         color: const Color(0xFF404040),

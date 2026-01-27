@@ -702,18 +702,11 @@ class _SpecificationsGrid extends StatelessWidget {
     final productIdLabel = productId.toString();
     final weightLabel =
         (weight != null && weight!.isNotEmpty) ? weight! : 'N/A';
-    // Extract karat from purityType (e.g., "Karat 21 (Gm)" -> "21K")
-    String karatLabel = 'N/A';
-    final purityTypeValue = purityType;
-    if (purityTypeValue != null && purityTypeValue.isNotEmpty) {
-      final karatMatch = RegExp(r'Karat\s+(\d+)').firstMatch(purityTypeValue);
-      if (karatMatch != null) {
-        karatLabel = '${karatMatch.group(1)}K';
-      }
-    }
+    final purityTypeLabel =
+        (purityType != null && purityType!.isNotEmpty) ? purityType! : 'N/A';
 
     final labels = ['Product ID', 'Weight', 'Karat'];
-    final values = [productIdLabel, weightLabel, karatLabel];
+    final values = [productIdLabel, weightLabel, purityTypeLabel];
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),

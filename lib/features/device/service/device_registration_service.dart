@@ -1,5 +1,7 @@
+import 'package:ayar_app/features/device/model/device_registration_models.dart';
 import 'package:ayar_app/features/device/repository/device_registration_repository.dart';
 import 'package:ayar_app/features/device/service/device_info_service.dart';
+import 'package:ayar_app/features/notifications/service/onesignal_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,15 +71,37 @@ class DeviceRegistrationService {
   }
 
   Future<void> _registerDevice(
-    deviceInfo,
+    RegisterDeviceRequest deviceInfo,
     SharedPreferences prefs,
   ) async {
     try {
       if (kDebugMode) {
         print('[DeviceRegistration] Registering device: ${deviceInfo.deviceId}');
       }
-      
-      final response = await _repository.registerDevice(deviceInfo);
+
+      // Attach OneSignal push token / player ID as subscriberId, if available
+      final pushToken = OneSignalService.instance.pushToken;
+      final playerId = OneSignalService.instance.playerId;
+      final subscriberId = pushToken ?? playerId;
+
+      final request = subscriberId == null
+          ? deviceInfo
+          : RegisterDeviceRequest(
+              deviceId: deviceInfo.deviceId,
+              platform: deviceInfo.platform,
+              deviceModel: deviceInfo.deviceModel,
+              osVersion: deviceInfo.osVersion,
+              appVersion: deviceInfo.appVersion,
+              deviceName: deviceInfo.deviceName,
+              manufacturer: deviceInfo.manufacturer,
+              subscriberId: subscriberId,
+            );
+
+      if (kDebugMode) {
+        print('[DeviceRegistration] Using subscriberId (OneSignal): $subscriberId');
+      }
+
+      final response = await _repository.registerDevice(request);
       
       if (response.success) {
         // Save registration status

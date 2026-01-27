@@ -1,9 +1,12 @@
+import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/profile/controller/device_controller.dart';
 import 'package:ayar_app/features/profile/model/device_models.dart'
     as device_models;
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,9 +23,13 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
   @override
   void initState() {
     super.initState();
-    // Load devices when screen opens
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(deviceControllerProvider.notifier).load();
+      if (!mounted) return;
+      final loggedIn =
+          ref.read(appSessionControllerProvider).valueOrNull?.loggedIn ?? false;
+      if (loggedIn) {
+        ref.read(deviceControllerProvider.notifier).load();
+      }
     });
   }
 
@@ -52,10 +59,40 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
     );
   }
 
+  Future<void> _openLoginSheet() async {
+    final router = ref.read(appRouterProvider);
+    final result = await router.openLoginSheet(context: context);
+    if (!mounted || result == null) return;
+    await ref.read(appSessionControllerProvider.notifier).markLoggedIn();
+    if (!mounted) return;
+    ref.read(deviceControllerProvider.notifier).load(force: true);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final deviceState = ref.watch(deviceControllerProvider);
+    final session = ref.watch(appSessionControllerProvider);
+    final loggedIn = session.valueOrNull?.loggedIn ?? false;
 
+    ref.listen<AsyncValue<AppSessionState>>(
+      appSessionControllerProvider,
+      (prev, next) {
+        final wasLoggedIn = prev?.valueOrNull?.loggedIn ?? false;
+        final isLoggedIn = next.valueOrNull?.loggedIn ?? false;
+        if (!wasLoggedIn && isLoggedIn) {
+          ref.read(deviceControllerProvider.notifier).load(force: true);
+        }
+      },
+    );
+
+    if (!loggedIn) {
+      return ProfileSectionScaffold(
+        title: 'Devices',
+        iconAssetPath: 'assets/icons/devices.png',
+        child: _DeviceLoginPrompt(onLogin: _openLoginSheet),
+      );
+    }
+
+    final deviceState = ref.watch(deviceControllerProvider);
     return ProfileSectionScaffold(
       title: 'Devices',
       iconAssetPath: 'assets/icons/devices.png',
@@ -68,7 +105,11 @@ class _DevicesScreenState extends ConsumerState<DevicesScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (state.error != null && !state.hasLoaded) {
+    if (state.requiresAuth) {
+      return _DeviceLoginPrompt(onLogin: _openLoginSheet);
+    }
+
+    if (state.error != null && state.devices.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -341,6 +382,41 @@ class _DeviceImage extends StatelessWidget {
               ),
             )
           : Icon(icon, color: Colors.white, size: iconSize),
+    );
+  }
+}
+
+class _DeviceLoginPrompt extends StatelessWidget {
+  const _DeviceLoginPrompt({required this.onLogin});
+
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.lock_outline, color: AyarTheme.gold.withOpacity(0.8)),
+            const SizedBox(height: 12),
+            Text(
+              'Please sign in to manage your devices',
+              style: AyarTheme.title.copyWith(fontSize: 18),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'View or remove your linked devices after signing in.',
+              style: AyarTheme.body,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            AyarButton(label: 'Sign in', expanded: false, onPressed: onLogin),
+          ],
+        ),
+      ),
     );
   }
 }

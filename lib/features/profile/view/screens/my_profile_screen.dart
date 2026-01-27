@@ -1,20 +1,21 @@
+import 'dart:io' show File;
+
 import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/features/country/model/country.dart';
 import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
 import 'package:ayar_app/features/profile/data/customer_info_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_components.dart';
+import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/utils/url_helper.dart';
-import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
-import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 
 class MyProfileScreen extends ConsumerStatefulWidget {
   const MyProfileScreen({super.key});
@@ -24,12 +25,16 @@ class MyProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
+  final GlobalKey<_EditableFullNameFieldState> _fullNameFieldKey =
+      GlobalKey<_EditableFullNameFieldState>();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(customerInfoControllerProvider.notifier).load();
+      if (kDebugMode) debugPrint('[MyProfileScreen] initState postFrameCallback load(force: true)');
+      ref.read(customerInfoControllerProvider.notifier).load(force: true);
     });
   }
 
@@ -39,21 +44,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     final infoState = ref.watch(customerInfoControllerProvider);
     final info = infoState.info;
 
-    return Scaffold(
-      backgroundColor: AyarTheme.charcoal,
-      body: Column(
-        children: [
-          // MainScreenAppBar - matches collection tab positioning exactly
-          MainScreenAppBar(
-            onBellTap: () => NotificationLauncher.open(context),
-            onGoldTap: () => GoldGptBottomSheet.show(context),
-          ),
-          // Simple app bar with only back button
-          const _ProfileAppBar(),
-          // Content
-          Expanded(child: _buildContent(infoState, info, country)),
-        ],
-      ),
+    return ProfileSectionScaffold(
+      title: 'My Profile',
+      iconAssetPath: 'assets/icons/profile/my_profile.png',
+      child: _buildContent(infoState, info, country),
     );
   }
 
@@ -116,37 +110,27 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           phone: '${country.displayDialCode} —',
           email: '—',
         );
+    if (kDebugMode) {
+      debugPrint('[MyProfileScreen] build resolvedInfo.fullName=${resolvedInfo.fullName} pictureUrl=${resolvedInfo.pictureUrl}');
+    }
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      padding: const EdgeInsets.only(bottom: 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          // Profile Avatar with gold border
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AyarTheme.gold, width: 3),
-            ),
-            child: CircleAvatar(
-              radius: 56,
-              backgroundColor: const Color(0xFF2A2A2A),
-              backgroundImage:
-                  resolvedInfo.pictureUrl?.isNotEmpty == true
-                      ? NetworkImage(resolvedInfo.pictureUrl!)
-                      : null,
-              onBackgroundImageError:
-                  resolvedInfo.pictureUrl != null ? (_, __) {} : null,
-              child:
-                  resolvedInfo.pictureUrl?.isNotEmpty == true
-                      ? null
-                      : Icon(Icons.person, color: AyarTheme.gold, size: 52),
-            ),
+          // Profile Avatar with gold border and change picture icon
+          _ProfileAvatar(
+            infoState: infoState,
+            resolvedInfo: resolvedInfo,
+            onTap: () {
+              ref.read(customerInfoControllerProvider.notifier).clearProfilePictureError();
+              _showProfilePictureSourceSheet(context, resolvedInfo);
+            },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 5),
           // Name
           Text(
             _capitalizeWords(resolvedInfo.fullName),
@@ -170,12 +154,44 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 3),
           // Dotted Divider
           const ProfileDotDivider(),
-          const SizedBox(height: 24),
-          // Full Name Field
-          _ProfileField(label: 'Full Name', value: resolvedInfo.fullName),
+          const SizedBox(height: 10),
+          // Full Name Field (editable)
+          _EditableFullNameField(
+            key: _fullNameFieldKey,
+            label: 'Full Name',
+            value: resolvedInfo.fullName,
+            newsletter: resolvedInfo.newsletter,
+            onChanged: () => setState(() {}),
+            onSave: (newFullName) async {
+              final err = await ref
+                  .read(customerInfoControllerProvider.notifier)
+                  .update(
+                    CustomerInfoUpdateRequest(
+                      fullName: newFullName.trim(),
+                      newsletter: resolvedInfo.newsletter,
+                    ),
+                  );
+              if (!mounted) return;
+              if (err != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(err),
+                    backgroundColor: AyarTheme.danger,
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Profile updated successfully'),
+                    backgroundColor: AyarTheme.gold,
+                  ),
+                );
+              }
+            },
+          ),
           const SizedBox(height: 20),
           // Phone Number Field
           _ProfileField(
@@ -242,9 +258,106 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
             civilIdNumber: resolvedInfo.civilId,
           ),
           const SizedBox(height: 40),
+          if (_fullNameFieldKey.currentState?.hasChanges ?? false) ...[
+            const SizedBox(height: 24),
+            Center(
+              child: SizedBox(
+                width: 120,
+                child: AyarButton(
+                  label: 'Save',
+                  expanded: false,
+                  loading: _fullNameFieldKey.currentState?.isSaving ?? false,
+                  onPressed: () => _fullNameFieldKey.currentState?.save(),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
         ],
       ),
     );
+  }
+
+  Future<void> _showProfilePictureSourceSheet(
+    BuildContext context,
+    CustomerInfo info,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AyarTheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Change profile picture',
+                  style: AyarTheme.title.copyWith(fontSize: 20),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _SourceOption(
+                      icon: Icons.camera_alt_rounded,
+                      label: 'Camera',
+                      onTap: () {
+                        Navigator.pop(context);
+                        _pickAndUploadProfilePicture(ImageSource.camera);
+                      },
+                    ),
+                    _SourceOption(
+                      icon: Icons.photo_library_rounded,
+                      label: 'Gallery',
+                      onTap: () {
+                        Navigator.pop(context);
+                        _pickAndUploadProfilePicture(ImageSource.gallery);
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickAndUploadProfilePicture(ImageSource source) async {
+    final picker = ImagePicker();
+    final xFile = await picker.pickImage(
+      source: source,
+      maxWidth: 1024,
+      maxHeight: 1024,
+      imageQuality: 85,
+    );
+    if (xFile == null || !mounted) return;
+    final err = await ref
+        .read(customerInfoControllerProvider.notifier)
+        .updateProfilePicture(xFile.path);
+    if (!mounted) return;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          backgroundColor: AyarTheme.danger,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile picture updated'),
+          backgroundColor: AyarTheme.gold,
+        ),
+      );
+    }
   }
 
   String _capitalizeWords(String text) {
@@ -309,34 +422,122 @@ String _isoToFlagEmoji(String iso) {
   return String.fromCharCodes([first, second]);
 }
 
-class _ProfileAppBar extends StatelessWidget {
-  const _ProfileAppBar();
+class _ProfileAvatar extends StatelessWidget {
+  const _ProfileAvatar({
+    required this.infoState,
+    required this.resolvedInfo,
+    required this.onTap,
+  });
+
+  final CustomerInfoState infoState;
+  final CustomerInfo resolvedInfo;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-      child: Row(
+    final pendingPath = infoState.pendingProfilePicturePath;
+    final hasError = infoState.profilePictureError != null &&
+        !infoState.uploadingProfilePicture;
+    final uploading = infoState.uploadingProfilePicture;
+
+    // Border: red when error, gold otherwise
+    final borderColor = hasError ? AyarTheme.danger : AyarTheme.gold;
+
+    return GestureDetector(
+      onTap: uploading ? null : onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          // Back button
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.chevron_left,
-                color: Colors.white,
-                size: 28,
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: borderColor, width: 3),
+            ),
+            child: ClipOval(
+              child: SizedBox(
+                width: 112,
+                height: 112,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Image: picked file first, then server URL, then placeholder
+                    if (pendingPath != null && File(pendingPath).existsSync())
+                      Image.file(
+                        File(pendingPath),
+                        fit: BoxFit.cover,
+                      )
+                    else if (resolvedInfo.pictureUrl?.isNotEmpty == true)
+                      Image.network(
+                        UrlHelper.buildFullUrl(resolvedInfo.pictureUrl!),
+                        fit: BoxFit.cover,
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return Container(
+                            color: const Color(0xFF2A2A2A),
+                            child: child,
+                          );
+                        },
+                        errorBuilder: (_, __, ___) => _placeholder(),
+                      )
+                    else
+                      _placeholder(),
+                    // Loader overlay while uploading
+                    if (uploading)
+                      Container(
+                        color: Colors.black54,
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: AyarTheme.gold,
+                            strokeWidth: 2,
+                          ),
+                        ),
+                      ),
+                    // Error overlay when upload failed
+                    if (hasError)
+                      Container(
+                        color: AyarTheme.danger.withOpacity(0.25),
+                        child: Center(
+                          child: Icon(
+                            Icons.error_outline_rounded,
+                            color: AyarTheme.danger,
+                            size: 48,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
+          // Camera icon badge (hide when uploading)
+          if (!uploading)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: hasError ? AyarTheme.danger : AyarTheme.gold,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AyarTheme.charcoal, width: 2),
+                ),
+                child: Icon(
+                  hasError ? Icons.refresh_rounded : Icons.camera_alt_rounded,
+                  color: AyarTheme.charcoal,
+                  size: 22,
+                ),
+              ),
+            ),
         ],
       ),
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      color: const Color(0xFF2A2A2A),
+      child: Icon(Icons.person, color: AyarTheme.gold, size: 52),
     );
   }
 }
@@ -524,6 +725,169 @@ class _CivilIdPreview extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SourceOption extends StatelessWidget {
+  const _SourceOption({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AyarTheme.gold.withOpacity(0.15),
+              shape: BoxShape.circle,
+              border: Border.all(color: AyarTheme.gold.withOpacity(0.5)),
+            ),
+            child: Icon(icon, color: AyarTheme.gold, size: 32),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            label,
+            style: AyarTheme.body.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditableFullNameField extends StatefulWidget {
+  const _EditableFullNameField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.newsletter,
+    this.onChanged,
+    required this.onSave,
+  });
+
+  final String label;
+  final String value;
+  final bool newsletter;
+  final VoidCallback? onChanged;
+  final Future<void> Function(String newFullName) onSave;
+
+  @override
+  State<_EditableFullNameField> createState() => _EditableFullNameFieldState();
+}
+
+class _EditableFullNameFieldState extends State<_EditableFullNameField> {
+  late TextEditingController _controller;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.value);
+    _controller.addListener(_onTextChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant _EditableFullNameField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value && _controller.text != widget.value) {
+      _controller
+        ..removeListener(_onTextChanged)
+        ..text = widget.value
+        ..addListener(_onTextChanged);
+    }
+  }
+
+  void _onTextChanged() {
+    setState(() {});
+    widget.onChanged?.call();
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onTextChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  bool get hasChanges {
+    final trimmed = _controller.text.trim();
+    return trimmed.isNotEmpty && trimmed != widget.value;
+  }
+
+  bool get isSaving => _saving;
+
+  Future<void> save() async {
+    final newName = _controller.text.trim();
+    if (newName.isEmpty) return;
+    setState(() => _saving = true);
+    widget.onChanged?.call();
+    await widget.onSave(newName);
+    if (mounted) {
+      setState(() => _saving = false);
+      widget.onChanged?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.label,
+          style: TextStyle(
+            fontFamily: AyarTheme.primaryFontFamily,
+            fontSize: 20,
+            fontWeight: FontWeight.w400,
+            color: const Color(0xFFD9D9D9),
+            height: 1.0,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xFF404040),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: TextField(
+            controller: _controller,
+            enabled: !_saving,
+            style: AyarTheme.body.copyWith(
+              color: Colors.white,
+              fontSize: 22,
+            ),
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(vertical: 10),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

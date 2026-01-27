@@ -1,5 +1,5 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
-import 'package:ayar_app/widgets/ayar_app_bar.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 
@@ -25,64 +25,57 @@ class VaultSectionScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 0),
-              child: AyarAppBar(
-                onRefresh: onRefresh,
-                refreshLabel: refreshLabel ?? 'Refreshed Prices in 15 Secs',
-                countdownSeconds: countdownSeconds,
-              ),
+      body: Column(
+        children: [
+          MainScreenAppBar(
+            onRefresh: onRefresh,
+            countdownSeconds: countdownSeconds,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SubAppBar(
+              onBack: () => Navigator.of(context).maybePop(),
+              showFilter: false,
+              showCart: false,
+              centerContent:
+                  title == 'Fund Wallet'
+                      ? SubAppBarCenter(
+                        title: '',
+                        leadingIcon: _FundWalletTitle(),
+                        trailingWidget: headerAction,
+                      )
+                      : title == 'Gold Wallet'
+                      ? SubAppBarCenter(
+                        title: '',
+                        leadingIcon: _GoldWalletTitle(),
+                        trailingWidget: headerAction,
+                      )
+                      : title == 'Silver Wallet'
+                      ? SubAppBarCenter(
+                        title: '',
+                        leadingIcon: _SilverWalletTitle(),
+                        trailingWidget: headerAction,
+                      )
+                      : SubAppBarCenter(
+                        title: title,
+                        trailingWidget: headerAction,
+                      ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SubAppBar(
-                onBack: () => Navigator.of(context).maybePop(),
-                showFilter: false,
-                showCart: false,
-                centerContent:
-                    title == 'Fund Wallet'
-                        ? SubAppBarCenter(
-                          title: '',
-                          leadingIcon: _FundWalletTitle(),
-                          trailingWidget: headerAction,
-                        )
-                        : title == 'Gold Wallet'
-                        ? SubAppBarCenter(
-                          title: '',
-                          leadingIcon: _GoldWalletTitle(),
-                          trailingWidget: headerAction,
-                        )
-                        : title == 'Silver Wallet'
-                        ? SubAppBarCenter(
-                          title: '',
-                          leadingIcon: _SilverWalletTitle(),
-                          trailingWidget: headerAction,
-                        )
-                        : SubAppBarCenter(
-                          title: title,
-                          trailingWidget: headerAction,
-                        ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
-                  ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

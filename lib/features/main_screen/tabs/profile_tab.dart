@@ -2,6 +2,7 @@ import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
+import 'package:ayar_app/features/main_screen/controller/main_navigation_controller.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
@@ -604,8 +605,11 @@ Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
   ref.read(kycControllerProvider.notifier).reset();
   await ref.read(appSessionControllerProvider.notifier).logout();
 
+  // Reset navigation to home tab (index 0)
+  ref.read(mainNavigationControllerProvider.notifier).setIndex(0);
+
   router.navigatorKey.currentState?.pushNamedAndRemoveUntil(
-    AppRouter.language,
+    AppRouter.main,
     (route) => false,
   );
 }
@@ -662,6 +666,7 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                 style: AyarTheme.body.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
+                  fontSize: 28.sp,
                 ),
               ),
               SizedBox(height: 4.h), // Responsive spacing
@@ -669,7 +674,7 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                 'You want to Logout?',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white.withOpacity(0.9),
-                  fontSize: 16.sp, // Increased font size
+                  fontSize: 24.sp, // Increased font size
                 ),
               ),
               SizedBox(height: 20.h), // Responsive spacing
@@ -694,7 +699,7 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                         style: AyarTheme.body.copyWith(
                           color: Colors.black87,
                           fontWeight: FontWeight.w700,
-                          fontSize: 16.sp, // Increased font size
+                          fontSize: 24.sp, // Increased font size
                         ),
                       ),
                     ),
@@ -720,7 +725,7 @@ Future<bool?> _showLogoutDialog(BuildContext context) {
                         style: AyarTheme.body.copyWith(
                           color: const Color(0xFFE05B4C),
                           fontWeight: FontWeight.w700,
-                          fontSize: 16.sp, // Increased font size
+                          fontSize: 24.sp, // Increased font size
                         ),
                       ),
                     ),

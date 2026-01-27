@@ -1,5 +1,6 @@
 import 'package:ayar_app/features/vault/controller/vault_controller.dart';
 import 'package:ayar_app/features/vault/model/vault_models.dart';
+import 'package:ayar_app/features/vault/utils/vault_kyc_validator.dart';
 import 'package:ayar_app/features/vault/view/dialogs/fund_dialog.dart';
 import 'package:ayar_app/features/vault/view/widgets/vault_section_scaffold.dart';
 import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
@@ -85,6 +86,147 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
     }
   }
 
+  Future<void> _showTier3VerificationDialog() async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: AyarTheme.charcoal,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            'Tier 3 Verification Required',
+            style: AyarTheme.title.copyWith(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'To add or withdraw funds in the vault, you need to complete Tier 3 verification.',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white70,
+                  fontSize: 16,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Please complete your Tier 3 verification in the Profile section to continue.',
+                style: AyarTheme.body.copyWith(
+                  color: Colors.white70,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(
+                'OK',
+                style: AyarTheme.body.copyWith(
+                  color: AyarTheme.gold,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _onAddFundTap() async {
+    final amountText = _amountController.text.trim();
+    if (amountText.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter an amount'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    final amount = double.tryParse(amountText);
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid amount'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    final kycData = await fetchKycStatus(ref);
+    if (!mounted) return;
+    if (kycData == null || !kycData.tier3Approved) {
+      await _showTier3VerificationDialog();
+      return;
+    }
+    AddFundDialog.show(
+      context,
+      amount: amount,
+      onPaymentSuccess: () {
+        _amountController.clear();
+      },
+    );
+  }
+
+  Future<void> _onWithdrawTap() async {
+    final amountText = _amountController.text.trim();
+    if (amountText.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter an amount'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    final amount = double.tryParse(amountText);
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid amount'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    final vaultState = ref.read(vaultControllerProvider);
+    final cashWallet = vaultState.vault?.cashWallet;
+    if (cashWallet?.balance != null && amount > cashWallet!.balance) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Insufficient balance. Available: ${cashWallet.balance.toStringAsFixed(3)} KD',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    final kycData = await fetchKycStatus(ref);
+    if (!mounted) return;
+    if (kycData == null || !kycData.tier3Approved) {
+      await _showTier3VerificationDialog();
+      return;
+    }
+    WithdrawFundDialog.show(
+      context,
+      amount: amount,
+      availableBalance: cashWallet?.balance,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vaultState = ref.watch(vaultControllerProvider);
@@ -125,36 +267,7 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
               child: _WalletActionButton(
                 label: 'Add Funds',
                 filled: false,
-                onTap: () {
-                  final amountText = _amountController.text.trim();
-                  if (amountText.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter an amount'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  final amount = double.tryParse(amountText);
-                  if (amount == null || amount <= 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter a valid amount'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  AddFundDialog.show(
-                    context,
-                    amount: amount,
-                    onPaymentSuccess: () {
-                      // Clear the amount input field after successful payment
-                      _amountController.clear();
-                    },
-                  );
-                },
+                onTap: () => _onAddFundTap(),
               ),
             ),
             const SizedBox(width: 14),
@@ -162,45 +275,7 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
               child: _WalletActionButton(
                 label: 'Withdraw',
                 filled: true,
-                onTap: () {
-                  final amountText = _amountController.text.trim();
-                  if (amountText.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter an amount'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  final amount = double.tryParse(amountText);
-                  if (amount == null || amount <= 0) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter a valid amount'),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  if (cashWallet?.balance != null &&
-                      amount > cashWallet!.balance) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Insufficient balance. Available: ${cashWallet.balance.toStringAsFixed(3)} KD',
-                        ),
-                        backgroundColor: Colors.red,
-                      ),
-                    );
-                    return;
-                  }
-                  WithdrawFundDialog.show(
-                    context,
-                    amount: amount,
-                    availableBalance: cashWallet?.balance,
-                  );
-                },
+                onTap: () => _onWithdrawTap(),
               ),
             ),
           ],

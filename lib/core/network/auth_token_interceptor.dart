@@ -51,36 +51,43 @@ class AuthTokenInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     // Read token dynamically each time the request is made
     try {
-      debugPrint('[AUTH_TOKEN_INTERCEPTOR] Processing request: ${options.method} ${options.path}');
+      final isAyar24Accounts = options.path.contains('CompanyBankAccounts');
+      final prefix = isAyar24Accounts ? '[AYAR24_ACCOUNTS]' : '[AUTH_TOKEN_INTERCEPTOR]';
+      
+      debugPrint('$prefix Processing request: ${options.method} ${options.path}');
       final session = _ref.read(appSessionControllerProvider);
-      debugPrint('[AUTH_TOKEN_INTERCEPTOR] Session state: isLoading=${session.isLoading}, hasValue=${session.hasValue}, hasError=${session.hasError}');
+      debugPrint('$prefix Session state: isLoading=${session.isLoading}, hasValue=${session.hasValue}, hasError=${session.hasError}');
       
       final sessionData = session.valueOrNull;
-      debugPrint('[AUTH_TOKEN_INTERCEPTOR] Session data: loggedIn=${sessionData?.loggedIn}, hasToken=${sessionData?.authToken != null && sessionData!.authToken!.isNotEmpty}');
+      debugPrint('$prefix Session data: loggedIn=${sessionData?.loggedIn}, hasToken=${sessionData?.authToken != null && sessionData!.authToken!.isNotEmpty}');
       
       if (sessionData?.authToken != null) {
         final token = sessionData!.authToken!;
-        debugPrint('[AUTH_TOKEN_INTERCEPTOR] Token length: ${token.length}');
-        debugPrint('[AUTH_TOKEN_INTERCEPTOR] Token preview: ${token.substring(0, token.length > 50 ? 50 : token.length)}...');
+        debugPrint('$prefix Token length: ${token.length}');
+        debugPrint('$prefix Token preview: ${token.substring(0, token.length > 50 ? 50 : token.length)}...');
         
         // Check if token is expired
         if (JwtHelper.isExpired(token)) {
-          debugPrint('[AUTH_TOKEN_INTERCEPTOR] WARNING: Token appears to be expired!');
+          debugPrint('$prefix WARNING: Token appears to be expired!');
           final payload = JwtHelper.decodePayload(token);
           if (payload != null) {
-            debugPrint('[AUTH_TOKEN_INTERCEPTOR] Token payload: CustomerId=${payload['CustomerId']}, exp=${payload['exp']}, iat=${payload['iat']}');
+            debugPrint('$prefix Token payload: CustomerId=${payload['CustomerId']}, exp=${payload['exp']}, iat=${payload['iat']}');
           }
         } else {
           final payload = JwtHelper.decodePayload(token);
           if (payload != null) {
-            debugPrint('[AUTH_TOKEN_INTERCEPTOR] Token valid. CustomerId=${payload['CustomerId']}, exp=${payload['exp']}');
+            final roles = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+            debugPrint('$prefix Token valid. CustomerId=${payload['CustomerId']}, exp=${payload['exp']}, roles=$roles');
+            if (isAyar24Accounts) {
+              debugPrint('$prefix Full token payload for debugging: $payload');
+            }
           }
         }
       }
       
       final hasAuthHeader =
           options.headers.keys.any((key) => key.toLowerCase() == 'authorization');
-      debugPrint('[AUTH_TOKEN_INTERCEPTOR] Already has Authorization header: $hasAuthHeader');
+      debugPrint('$prefix Already has Authorization header: $hasAuthHeader');
       
       if (sessionData?.loggedIn == true && 
           sessionData?.authToken != null && 
@@ -88,16 +95,33 @@ class AuthTokenInterceptor extends Interceptor {
         if (!hasAuthHeader) {
           final token = 'Bearer ${sessionData.authToken}';
           options.headers['Authorization'] = token;
-          debugPrint('[AUTH_TOKEN_INTERCEPTOR] Added Authorization header with token length: ${token.length}');
-          debugPrint('[AUTH_TOKEN_INTERCEPTOR] Authorization header preview: ${token.substring(0, token.length > 80 ? 80 : token.length)}...');
+          debugPrint('$prefix ✅ Added Authorization header with token length: ${token.length}');
+          debugPrint('$prefix Authorization header preview: ${token.substring(0, token.length > 80 ? 80 : token.length)}...');
+          if (isAyar24Accounts) {
+            debugPrint('$prefix Full Authorization header value: Bearer ${sessionData.authToken}');
+          }
         } else {
-          debugPrint('[AUTH_TOKEN_INTERCEPTOR] Authorization header already present, not adding');
+          debugPrint('$prefix Authorization header already present, not adding');
+          if (isAyar24Accounts) {
+            debugPrint('$prefix Existing Authorization header: ${options.headers['Authorization']?.toString().substring(0, 80)}...');
+          }
         }
       } else {
-        debugPrint('[AUTH_TOKEN_INTERCEPTOR] Not adding token - loggedIn=${sessionData?.loggedIn}, token=${sessionData?.authToken != null && sessionData!.authToken!.isNotEmpty}');
+        debugPrint('$prefix ❌ Not adding token - loggedIn=${sessionData?.loggedIn}, token=${sessionData?.authToken != null && sessionData!.authToken!.isNotEmpty}');
+        if (isAyar24Accounts) {
+          debugPrint('$prefix ⚠️ CRITICAL: No token available for CompanyBankAccounts request!');
+        }
       }
       
-      debugPrint('[AUTH_TOKEN_INTERCEPTOR] Final headers: ${options.headers.keys.toList()}');
+      debugPrint('$prefix Final headers: ${options.headers.keys.toList()}');
+      if (isAyar24Accounts) {
+        debugPrint('$prefix Final Authorization header present: ${options.headers.containsKey('Authorization')}');
+        if (options.headers.containsKey('Authorization')) {
+          final authHeader = options.headers['Authorization'] as String?;
+          debugPrint('$prefix Authorization header length: ${authHeader?.length ?? 0}');
+          debugPrint('$prefix Authorization header starts with Bearer: ${authHeader?.startsWith('Bearer ') ?? false}');
+        }
+      }
     } catch (e, stackTrace) {
       debugPrint('[AUTH_TOKEN_INTERCEPTOR] Error reading session: $e');
       debugPrint('[AUTH_TOKEN_INTERCEPTOR] Stack trace: $stackTrace');

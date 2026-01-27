@@ -8,6 +8,7 @@ class RegisterDeviceRequest {
     required this.appVersion,
     this.deviceName,
     this.manufacturer,
+    this.subscriberId,
   });
 
   final String deviceId;
@@ -17,6 +18,8 @@ class RegisterDeviceRequest {
   final String appVersion;
   final String? deviceName;
   final String? manufacturer;
+   /// Push notification subscriber ID (OneSignal push token / player ID)
+  final String? subscriberId;
 
   Map<String, dynamic> toJson() {
     return {
@@ -27,6 +30,7 @@ class RegisterDeviceRequest {
       'AppVersion': appVersion,
       if (deviceName != null) 'DeviceName': deviceName,
       if (manufacturer != null) 'Manufacturer': manufacturer,
+      if (subscriberId != null) 'SubscriberId': subscriberId,
     };
   }
 }

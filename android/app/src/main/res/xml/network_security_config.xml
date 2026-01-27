@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Allows cleartext HTTP for WebView static pages (About Us, Privacy, Terms).
+  API returns URLs like http://qaayar24gold.consulttechies.com/t-popup/...
+  WebView ignores usesCleartextTraffic; it requires this config (Android 9+).
+-->
+<network-security-config>
+    <!-- Permit cleartext for API host subdomains (QA, prod, etc.) -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">consulttechies.com</domain>
+    </domain-config>
+    <!-- Fallback: allow cleartext for localhost / debug -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

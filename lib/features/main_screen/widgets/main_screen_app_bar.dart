@@ -1,6 +1,7 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter/material.dart';
 
 class MainScreenAppBar extends StatelessWidget {
   const MainScreenAppBar({
@@ -26,9 +27,10 @@ class MainScreenAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No top padding - app bar extends to the very top of the screen
     return Padding(
       padding: EdgeInsetsDirectional.only(
-        top: topSpacing,
+        top: 0,
         bottom: bottomSpacing,
       ),
       child: AyarAppBar(

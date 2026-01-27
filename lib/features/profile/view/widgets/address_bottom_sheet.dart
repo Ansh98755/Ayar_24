@@ -80,13 +80,23 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
   bool _submitting = false;
   state_model.State? _selectedState;
 
+  /// If [phoneNumber] is in "countryId:number" format, returns the number part only.
+  static String _phoneForDisplay(String? phoneNumber) {
+    if (phoneNumber == null || phoneNumber.isEmpty) return '';
+    final colonIndex = phoneNumber.indexOf(':');
+    if (colonIndex >= 0 && colonIndex < phoneNumber.length - 1) {
+      return phoneNumber.substring(colonIndex + 1).trim();
+    }
+    return phoneNumber.trim();
+  }
+
   @override
   void initState() {
     super.initState();
     final address = widget.address;
     _firstName = TextEditingController(text: address?.firstName ?? '');
     _lastName = TextEditingController(text: address?.lastName ?? '');
-    _phone = TextEditingController(text: address?.phoneNumber ?? '');
+    _phone = TextEditingController(text: _phoneForDisplay(address?.phoneNumber));
     _email = TextEditingController(text: address?.email ?? '');
     _city = TextEditingController(text: address?.city ?? '');
     _address1 = TextEditingController(text: address?.address1 ?? '');
@@ -359,6 +369,12 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
     );
     // #endregion
 
+    // Phone number is always sent as dialCode:phoneNumber (e.g. 965:99999999)
+    final phoneValue = _phone.text.trim();
+    final dialCode = country.normalizedDialCode;
+    final phoneNumberWithCountry =
+        phoneValue.isNotEmpty ? '$dialCode:$phoneValue' : null;
+
     final req = AddressRequest(
       id: widget.address?.id,
       firstName: _firstName.text.trim(),
@@ -370,7 +386,7 @@ class _AddressBottomSheetState extends ConsumerState<AddressBottomSheet> {
       city: _city.text.trim(),
       address1: _address1.text.trim(),
       address2: _address2.text.trim().isEmpty ? null : _address2.text.trim(),
-      phoneNumber: _phone.text.trim(),
+      phoneNumber: phoneNumberWithCountry,
     );
 
     // #region agent log

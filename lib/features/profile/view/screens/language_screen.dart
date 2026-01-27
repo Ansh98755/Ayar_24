@@ -28,13 +28,13 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
   void _onSwitch() async {
     final controller = ref.read(languageControllerProvider.notifier);
     await controller.select(_selected);
-    
+
     if (mounted) {
       final label = _selected == AppLang.ar ? 'العربي' : 'English';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _selected == AppLang.ar 
+            _selected == AppLang.ar
                 ? 'تم تغيير اللغة إلى $label'
                 : 'Language switched to $label',
           ),
@@ -53,7 +53,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
     // Watch for external language changes
     final currentLang = ref.watch(languageControllerProvider);
     final l10n = context.l10n;
-    
+
     return ProfileSectionScaffold(
       title: l10n.translate('Switch Language'),
       iconAssetPath: 'assets/icons/profile/switch_language.png',
@@ -64,14 +64,17 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 10),
                   // English text
                   Text(
-                    l10n.translate('In what language would like to experience the'),
+                    l10n.translate(
+                      'In what language would like to experience the',
+                    ),
                     style: AyarTheme.body.copyWith(
                       color: Colors.white70,
-                      fontSize: 16,
+                      fontSize: 24,
                       height: 1.5,
+                      fontWeight: FontWeight.w400,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -80,20 +83,21 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                     l10n.translate('WORLD OF GOLD?'),
                     style: AyarTheme.title.copyWith(
                       color: AyarTheme.gold,
-                      fontSize: 18,
+                      fontSize: 24,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 1.5,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 10),
                   // Arabic text (always show in Arabic)
                   Text(
                     'بأي لغة ترغب بتجربة',
                     style: AyarTheme.body.copyWith(
                       color: Colors.white70,
-                      fontSize: 16,
+                      fontSize: 24,
                       height: 1.5,
+                      fontWeight: FontWeight.w400,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -102,12 +106,12 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                     'عالم الذهب؟',
                     style: AyarTheme.title.copyWith(
                       color: AyarTheme.gold,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w400,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 56),
+                  const SizedBox(height: 25),
                   // Language options - show all languages
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -119,9 +123,10 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                           asset: 'assets/icons/flag_uk.png',
                           fallback: const _UkFlag(),
                           selected: _selected == AppLang.en,
-                          onTap: () => setState(() {
-                            _selected = AppLang.en;
-                          }),
+                          onTap:
+                              () => setState(() {
+                                _selected = AppLang.en;
+                              }),
                         ),
                         const SizedBox(width: 50),
                         _LanguageOption(
@@ -129,9 +134,10 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                           asset: 'assets/icons/flag_kuwait.png',
                           fallback: const _KuwaitFlag(),
                           selected: _selected == AppLang.ar,
-                          onTap: () => setState(() {
-                            _selected = AppLang.ar;
-                          }),
+                          onTap:
+                              () => setState(() {
+                                _selected = AppLang.ar;
+                              }),
                         ),
                       ],
                     ),
@@ -190,17 +196,7 @@ class _LanguageOption extends StatelessWidget {
                   selected
                       ? AyarTheme.gold
                       : AyarTheme.surface.withOpacity(0.3),
-              border: Border.all(color: borderColor, width: selected ? 2 : 1.2),
-              boxShadow:
-                  selected
-                      ? [
-                        BoxShadow(
-                          color: AyarTheme.gold.withOpacity(0.25),
-                          blurRadius: 16,
-                          spreadRadius: 1,
-                        ),
-                      ]
-                      : [],
+              border: Border.all(color: borderColor, width: selected ? 2 : 2),
             ),
             child: Center(child: _FlagImage(asset: asset, fallback: fallback)),
           ),
@@ -237,8 +233,8 @@ class _FlagImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 72,
-      height: 48,
+      width: 100,
+      height: 70,
       child: Image.asset(
         asset,
         fit: BoxFit.contain,

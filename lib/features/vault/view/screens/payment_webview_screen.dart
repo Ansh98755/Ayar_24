@@ -1,7 +1,7 @@
 import 'package:ayar_app/features/vault/controller/vault_controller.dart';
+import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart' hide Text;
-import 'package:ayar_app/widgets/ayar_app_bar.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -426,89 +426,83 @@ class _PaymentWebViewScreenState extends ConsumerState<PaymentWebViewScreen> {
     
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 0),
-              child: AyarAppBar(
-                onRefresh: _handleRefresh,
-                refreshLabel: 'Check Payment Status',
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MainScreenAppBar(
+            onRefresh: _handleRefresh,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SubAppBar(
+              onBack: _handleBack,
+              showFilter: false,
+              showCart: false,
+              centerContent: SubAppBarCenter(
+                title: 'Complete Payment',
+                trailingWidget: trackIdToUse != null
+                    ? (_isCheckingStatus
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AyarTheme.gold,
+                            ),
+                          )
+                        : GestureDetector(
+                            onTap: _isCheckingStatus ? null : _checkPaymentStatus,
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: AyarTheme.surface,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white.withOpacity(0.08)),
+                              ),
+                              padding: const EdgeInsets.all(8),
+                              child: const Icon(Icons.refresh, color: AyarTheme.gold, size: 20),
+                            ),
+                          ))
+                    : null,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SubAppBar(
-                onBack: _handleBack,
-                showFilter: false,
-                showCart: false,
-                centerContent: SubAppBarCenter(
-                  title: 'Complete Payment',
-                  trailingWidget: trackIdToUse != null
-                      ? (_isCheckingStatus
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AyarTheme.gold,
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Stack(
+              children: [
+                // WebView - hidden when checking payment status
+                if (_webviewVisible)
+                  WebViewWidget(controller: _controller),
+                
+                // Loading indicator - shown when webview is loading or checking payment status
+                if (_isLoading || _isCheckingStatus)
+                  Container(
+                    color: AyarTheme.charcoal,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const CircularProgressIndicator(color: AyarTheme.gold),
+                          if (_isCheckingStatus) ...[
+                            const SizedBox(height: 24),
+                            Text(
+                              'Verifying payment...',
+                              style: AyarTheme.body.copyWith(
+                                color: AyarTheme.textPrimary,
+                                fontSize: 16,
                               ),
-                            )
-                          : GestureDetector(
-                              onTap: _isCheckingStatus ? null : _checkPaymentStatus,
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: AyarTheme.surface,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white.withOpacity(0.08)),
-                                ),
-                                padding: const EdgeInsets.all(8),
-                                child: const Icon(Icons.refresh, color: AyarTheme.gold, size: 20),
-                              ),
-                            ))
-                      : null,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: Stack(
-                children: [
-                  // WebView - hidden when checking payment status
-                  if (_webviewVisible)
-                    WebViewWidget(controller: _controller),
-                  
-                  // Loading indicator - shown when webview is loading or checking payment status
-                  if (_isLoading || _isCheckingStatus)
-                    Container(
-                      color: AyarTheme.charcoal,
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const CircularProgressIndicator(color: AyarTheme.gold),
-                            if (_isCheckingStatus) ...[
-                              const SizedBox(height: 24),
-                              Text(
-                                'Verifying payment...',
-                                style: AyarTheme.body.copyWith(
-                                  color: AyarTheme.textPrimary,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

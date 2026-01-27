@@ -23,6 +23,7 @@ class ApiEndpoints {
   }
 
   static const String getFaqs = '/api/app/Common/GetFaqs';
+  static const String getStaticPages = '/api/app/Common/GetStaticPages';
   static const String calculateMetalPrice =
       '/api/app/Common/CalculateMetalPrice';
   static const String uploadDocument = '/api/app/Common/UploadDocument';
@@ -57,6 +58,8 @@ class ApiEndpoints {
   static const String getCustomerInfo = '/api/app/Customer/GetCustomerInfo';
   static const String updateCustomerInfo =
       '/api/app/Customer/UpdateCustomerInfo';
+  static const String updateCustomerProfilePicture =
+      '/api/app/Customer/UpdateCustomerProfilePicture';
   static const String getAddresses = '/api/app/Customer/GetAddresses';
   static const String addAddress = '/api/app/Customer/AddAddress';
   static const String updateAddress = '/api/app/Customer/UpdateAddress';
@@ -65,6 +68,8 @@ class ApiEndpoints {
       '/api/app/Customer/CompanyBankAccounts';
   static const String registerDevice = '/api/app/Customer/RegisterDevice';
   static const String getDevices = '/api/app/Customer/GetDevices';
+  static String uploadCivilId(String civilId) =>
+      '/api/app/Customer/UploadCivilId?civilId=${Uri.encodeComponent(civilId)}';
 
   // Product Reviews
   static const String getProductReviews = '/api/app/Product/GetProductReviews';

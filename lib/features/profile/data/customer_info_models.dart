@@ -146,6 +146,7 @@ String _pascal(String key) {
 
 class CustomerInfoUpdateRequest {
   const CustomerInfoUpdateRequest({
+    this.fullName,
     this.email,
     this.username,
     this.firstName,
@@ -170,6 +171,7 @@ class CustomerInfoUpdateRequest {
     this.civilId,
   });
 
+  final String? fullName;
   final String? email;
   final String? username;
   final String? firstName;
@@ -195,6 +197,7 @@ class CustomerInfoUpdateRequest {
 
   Map<String, dynamic> toJson() {
     return {
+      'FullName': fullName,
       'Email': email,
       'Username': username,
       'FirstName': firstName,

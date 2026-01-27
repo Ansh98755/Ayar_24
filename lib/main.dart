@@ -1,6 +1,7 @@
 import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/home/view/home_orchestrator.dart';
 import 'package:ayar_app/features/language/controller/language_controller.dart';
+import 'package:ayar_app/features/notifications/service/onesignal_service.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/utils/i18n.dart';
@@ -11,8 +12,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize OneSignal before runApp
+  await OneSignalService.instance.initialize();
+  
   const overlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/material.dart' hide Text;
 import 'package:ayar_app/features/auth/model/login_sheet_result.dart';
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
 import 'package:ayar_app/features/auth/repository/auth_repository.dart';
@@ -52,6 +53,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
   }
 
   Future<void> _requestOtp() async {
+    FocusScope.of(context).unfocus();
     final notifier = ref.read(authFlowControllerProvider.notifier);
     notifier.updatePhone(_phoneController.text);
     if (!notifier.validatePhone()) return;
@@ -90,6 +92,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
   }
 
   Future<void> _verifyOtp() async {
+    FocusScope.of(context).unfocus();
     final authState = ref.read(authFlowControllerProvider);
     if (!authState.isOtpComplete) {
       ScaffoldMessenger.of(context).showSnackBar(

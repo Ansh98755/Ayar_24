@@ -3,7 +3,6 @@ import 'package:ayar_app/features/profile/controller/ayar24_accounts_controller.
 import 'package:ayar_app/features/profile/data/bank_account_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
-import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
@@ -24,33 +23,99 @@ class _Ayar24AccountsScreenState extends ConsumerState<Ayar24AccountsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(ayar24AccountsControllerProvider.notifier).load();
-    });
-  }
-
-  Future<void> _promptLogin() async {
-    final router = ref.read(appRouterProvider);
-    final result = await router.openLoginSheet(context: context);
-    if (result == null) return;
-    if (result.kycRequired) {
       if (!mounted) return;
-      Navigator.of(context).pushNamed(
-        AppRouter.kyc,
-        arguments: KycArguments(phoneNumber: result.phoneNumber),
+      final session = ref.read(appSessionControllerProvider).valueOrNull;
+      final loggedIn = session?.loggedIn ?? false;
+      final hasToken = session?.authToken?.isNotEmpty ?? false;
+      debugPrint(
+        '[AYAR24_ACCOUNTS] Screen.initState - loggedIn: $loggedIn, hasToken: $hasToken, tokenLength: ${session?.authToken?.length ?? 0}',
       );
-      return;
-    }
-    await ref.read(appSessionControllerProvider.notifier).markLoggedIn();
-    await ref.read(ayar24AccountsControllerProvider.notifier).load(force: true);
+      if (loggedIn && hasToken) {
+        debugPrint('[AYAR24_ACCOUNTS] Screen.initState - ✅ Calling load()');
+        ref.read(ayar24AccountsControllerProvider.notifier).load();
+      } else {
+        debugPrint(
+          '[AYAR24_ACCOUNTS] Screen.initState - ⚠️ Skipping load() - loggedIn: $loggedIn, hasToken: $hasToken',
+        );
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final session = ref.watch(appSessionControllerProvider);
+    final loggedIn = session.valueOrNull?.loggedIn ?? false;
+    final hasToken = session.valueOrNull?.authToken?.isNotEmpty ?? false;
+    debugPrint(
+      '[AYAR24_ACCOUNTS] Screen.build() - loggedIn: $loggedIn, hasToken: $hasToken, tokenLength: ${session.valueOrNull?.authToken?.length ?? 0}, isLoading: ${session.isLoading}',
+    );
+    ref.listen<AsyncValue<AppSessionState>>(appSessionControllerProvider, (
+      prev,
+      next,
+    ) {
+      final prevLoggedIn = prev?.valueOrNull?.loggedIn ?? false;
+      final prevHasToken = prev?.valueOrNull?.authToken?.isNotEmpty ?? false;
+      final nextLoggedIn = next.valueOrNull?.loggedIn ?? false;
+      final nextHasToken = next.valueOrNull?.authToken?.isNotEmpty ?? false;
+      debugPrint(
+        '[AYAR24_ACCOUNTS] Screen - Session changed - prev: loggedIn=$prevLoggedIn, hasToken=$prevHasToken | next: loggedIn=$nextLoggedIn, hasToken=$nextHasToken',
+      );
+      if (!prevLoggedIn && nextLoggedIn && nextHasToken) {
+        debugPrint(
+          '[AYAR24_ACCOUNTS] Screen - ✅ User logged in, calling load(force: true)',
+        );
+        ref.read(ayar24AccountsControllerProvider.notifier).load(force: true);
+      }
+    });
+
+    if (!loggedIn || !hasToken) {
+      debugPrint(
+        '[AYAR24_ACCOUNTS] Screen - Showing login prompt - loggedIn: $loggedIn, hasToken: $hasToken',
+      );
+      return ProfileSectionScaffold(
+        title: 'Ayar 24 Bank Accounts',
+        iconAssetPath: 'assets/icons/profile/Ayar24accounts.png',
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lock_outline,
+                  color: AyarTheme.gold.withOpacity(0.8),
+                  size: 48,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Please sign in to view Ayar24 bank accounts',
+                  style: AyarTheme.title.copyWith(fontSize: 18),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'View the company bank details for transfers after signing in.',
+                  style: AyarTheme.body,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                AyarButton(
+                  label: 'Sign in',
+                  expanded: false,
+                  onPressed: _openLoginSheet,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final state = ref.watch(ayar24AccountsControllerProvider);
     final loading = state.loading && state.accounts.isEmpty;
 
     debugPrint(
-      '[Ayar24AccountsScreen] build() - loading=$loading, itemsCount=${state.accounts.length}, hasLoaded=${state.hasLoaded}, requiresAuth=${state.requiresAuth}, error=${state.error}',
+      '[AYAR24_ACCOUNTS] Screen - Controller state - loading=$loading, itemsCount=${state.accounts.length}, hasLoaded=${state.hasLoaded}, requiresAuth=${state.requiresAuth}, error=${state.error}',
     );
 
     ref.listen(ayar24AccountsControllerProvider, (previous, next) {
@@ -75,25 +140,69 @@ class _Ayar24AccountsScreenState extends ConsumerState<Ayar24AccountsScreen> {
         child: Builder(
           builder: (context) {
             if (loading) {
-              return const Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: CircularProgressIndicator(color: AyarTheme.gold),
-                ),
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: const Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 48),
+                          child: CircularProgressIndicator(
+                            color: AyarTheme.gold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               );
             }
 
             if (state.requiresAuth && state.accounts.isEmpty) {
-              return _LoginPrompt(onLogin: () => _promptLogin());
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: _LoginPrompt(onLogin: _openLoginSheet),
+                    ),
+                  );
+                },
+              );
             }
 
             if (state.error != null && state.accounts.isEmpty) {
-              return _ErrorState(
-                message: state.error!,
-                onRetry:
-                    () => ref
-                        .read(ayar24AccountsControllerProvider.notifier)
-                        .load(force: true),
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: _ErrorState(
+                        message: state.error!,
+                        onRetry:
+                            () => ref
+                                .read(ayar24AccountsControllerProvider.notifier)
+                                .load(force: true),
+                      ),
+                    ),
+                  );
+                },
               );
             }
 
@@ -131,6 +240,15 @@ class _Ayar24AccountsScreenState extends ConsumerState<Ayar24AccountsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openLoginSheet() async {
+    final router = ref.read(appRouterProvider);
+    final result = await router.openLoginSheet(context: context);
+    if (!mounted || result == null) return;
+    await ref.read(appSessionControllerProvider.notifier).markLoggedIn();
+    if (!mounted) return;
+    ref.read(ayar24AccountsControllerProvider.notifier).load(force: true);
   }
 }
 
@@ -206,53 +324,64 @@ class _CopyableField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white54,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+      child: SizedBox(
+        height:
+            44, // Fixed height to reduce vertical space between label and value
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: AyarTheme.body.copyWith(
+                      color: Colors.white54,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w400,
+                      height: 1.1, // Tighter line height if desired
+                    ),
                   ),
-                ),
-
-                Text(
-                  value,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w400,
+                  Text(
+                    value,
+                    style: AyarTheme.body.copyWith(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w400,
+                      height: 1.1, // Tighter line height if desired
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          InkWell(
-            onTap: () {
-              Clipboard.setData(ClipboardData(text: value));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('${label.replaceAll(':', '')} copied'),
-                  duration: const Duration(milliseconds: 1200),
-                  behavior: SnackBarBehavior.floating,
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: value));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('${label.replaceAll(':', '')} copied'),
+                    duration: const Duration(milliseconds: 1200),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Image.asset(
+                  'assets/icons/copy_icon.png',
+                  width: 20,
+                  height: 20,
+                  color: Colors.white54,
                 ),
-              );
-            },
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Icon(Icons.copy_outlined, size: 20, color: Colors.white54),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -266,29 +395,28 @@ class _LoginPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.lock_outline,
-            color: AyarTheme.gold.withOpacity(0.8),
-            size: 48,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Login required to view Ayar24 bank accounts.',
-            style: AyarTheme.title.copyWith(fontSize: 18),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Sign in to see the company bank details for transfers.',
-            style: AyarTheme.body,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          AyarButton(label: 'Login', expanded: false, onPressed: onLogin),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.lock_outline, color: AyarTheme.gold.withOpacity(0.8)),
+            const SizedBox(height: 12),
+            Text(
+              'Please sign in to view Ayar24 bank accounts',
+              style: AyarTheme.title.copyWith(fontSize: 18),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'View the company bank details for transfers after signing in.',
+              style: AyarTheme.body,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            AyarButton(label: 'Sign in', expanded: false, onPressed: onLogin),
+          ],
+        ),
       ),
     );
   }

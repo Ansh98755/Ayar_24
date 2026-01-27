@@ -33,6 +33,7 @@ class AddressState {
     this.error,
     this.requiresAuth = false,
     this.saving = false,
+    this.deleting = false,
     this.hasLoaded = false,
   });
 
@@ -41,6 +42,7 @@ class AddressState {
   final String? error;
   final bool requiresAuth;
   final bool saving;
+  final bool deleting;
   final bool hasLoaded;
 
   AddressState copyWith({
@@ -49,6 +51,7 @@ class AddressState {
     Object? error = _sentinel,
     bool? requiresAuth,
     bool? saving,
+    bool? deleting,
     bool? hasLoaded,
   }) {
     return AddressState(
@@ -57,6 +60,7 @@ class AddressState {
       error: identical(error, _sentinel) ? this.error : error as String?,
       requiresAuth: requiresAuth ?? this.requiresAuth,
       saving: saving ?? this.saving,
+      deleting: deleting ?? this.deleting,
       hasLoaded: hasLoaded ?? this.hasLoaded,
     );
   }
@@ -208,19 +212,19 @@ class AddressController extends StateNotifier<AddressState> {
   }
 
   Future<String?> delete(int id) async {
-    if (state.saving) return null;
-    state = state.copyWith(saving: true, error: null);
+    if (state.deleting) return null;
+    state = state.copyWith(deleting: true, error: null);
     try {
       await _repo.delete(id);
       state = state.copyWith(
-        saving: false,
+        deleting: false,
         items: state.items.where((addr) => addr.id != id).toList(),
       );
       return null;
     } catch (e) {
       final unauthorized = e is ApiException && e.statusCode == 401;
       state = state.copyWith(
-        saving: false,
+        deleting: false,
         requiresAuth: unauthorized,
         error: unauthorized ? null : e.toString(),
       );

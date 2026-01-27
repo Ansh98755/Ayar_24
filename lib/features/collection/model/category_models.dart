@@ -80,6 +80,8 @@ class CategoryProduct {
     this.categoryName,
     this.productType,
     this.priceLabel,
+    this.productWeight,
+    this.purityType,
     this.specifications = const <ProductSpecificationAttribute>[],
     this.pictureUrls = const <String>[],
   });
@@ -95,6 +97,10 @@ class CategoryProduct {
   final String? categoryName;
   final String? productType;
   final String? priceLabel;
+  /// Weight from API (ProductPrice.ProductWeight) when present.
+  final String? productWeight;
+  /// Purity from API (PurityType) when present.
+  final String? purityType;
   final List<ProductSpecificationAttribute> specifications;
   final List<String> pictureUrls; // Multiple images from API
 
@@ -110,11 +116,21 @@ class CategoryProduct {
     return null;
   }
 
+  /// Weight from API: specification attributes first, then ProductPrice.ProductWeight.
   String? get weightLabel =>
-      _specValueFor(const ['weight', 'wt', 'gram', 'gm', 'gms']);
+      _specValueFor(const ['weight', 'wt', 'gram', 'gm', 'gms']) ??
+      (productWeight != null && productWeight!.trim().isNotEmpty
+          ? productWeight
+          : null);
 
+  /// Karat/purity from specification attributes.
   String? get karatLabel =>
       _specValueFor(const ['karat', 'carat', 'kt', 'purity']);
+
+  /// Purity display: specification karat/purity first, then API PurityType.
+  String? get purityDisplay =>
+      (karatLabel != null && karatLabel!.trim().isNotEmpty ? karatLabel : null) ??
+      (purityType != null && purityType!.trim().isNotEmpty ? purityType : null);
 
   factory CategoryProduct.fromJson(Map<String, dynamic> json) {
     final picture =
@@ -138,6 +154,11 @@ class CategoryProduct {
         (productPrice['PriceValue'] ?? productPrice['priceValue']) as num? ?? 0;
     final priceLabel =
         productPrice['Price'] as String? ?? productPrice['price'] as String?;
+    final productWeight =
+        productPrice['ProductWeight'] as String? ??
+        productPrice['productWeight'] as String?;
+    final purityType =
+        json['PurityType'] as String? ?? json['purityType'] as String?;
 
     final specModel =
         json['ProductSpecification'] as Map<String, dynamic>? ??
@@ -207,6 +228,8 @@ class CategoryProduct {
       productType:
           json['ProductType'] as String? ?? json['productType'] as String?,
       priceLabel: priceLabel,
+      productWeight: productWeight,
+      purityType: purityType,
       specifications: specifications,
       pictureUrls: finalPictureUrls,
     );

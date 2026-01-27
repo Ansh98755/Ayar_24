@@ -661,6 +661,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
+  onesignal_flutter:
+    dependency: "direct main"
+    description:
+      name: onesignal_flutter
+      sha256: "085aa14cfd265d00222b6c2d2b89ab1214068500593b86b8502ec0a3099e35ff"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.4.0-beta-01"
   package_config:
     dependency: transitive
     description:
@@ -1195,7 +1203,7 @@ packages:
     source: hosted
     version: "4.13.0"
   webview_flutter_android:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: webview_flutter_android
       sha256: "9a25f6b4313978ba1c2cda03a242eea17848174912cfb4d2d8ee84a556f248e3"

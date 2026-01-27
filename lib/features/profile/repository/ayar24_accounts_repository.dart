@@ -22,36 +22,51 @@ class Ayar24AccountsRepository {
   Dio get _dio => _ref.read(dioProvider);
 
   Future<List<CompanyBankAccount>> getCompanyBankAccounts() async {
-    // Prefer `Checkout/GetPaymentMethods` because it returns the same list under
-    // `PaymentMethods[].CompanyBankAccounts` and currently works reliably with JWT.
-    try {
-      return await _getCompanyBankAccountsFromPaymentMethods();
-    } catch (e) {
-      debugPrint(
-        '[Ayar24AccountsRepository] PaymentMethods fetch failed, trying CompanyBankAccounts. error=$e',
-      );
-    }
-
+    debugPrint(
+      '[AYAR24_ACCOUNTS] Repository.getCompanyBankAccounts() called',
+    );
+    
     try {
       debugPrint(
-        '[Ayar24AccountsRepository] GET ${ApiEndpoints.companyBankAccounts}',
+        '[AYAR24_ACCOUNTS] GET ${ApiEndpoints.companyBankAccounts}',
       );
-
+      
+      // Match exact pattern from working BankAccounts endpoint - let interceptor handle auth
       final response = await _dio.get(ApiEndpoints.companyBankAccounts);
-      final normalized = _normalizeData(response.data);
-
       debugPrint(
-        '[Ayar24AccountsRepository] Response normalizedType=${normalized.runtimeType} status=${response.statusCode}',
+        '[AYAR24_ACCOUNTS] Response received - statusCode: ${response.statusCode}',
+      );
+      debugPrint(
+        '[AYAR24_ACCOUNTS] Response headers: ${response.headers.map}',
+      );
+      final normalized = _normalizeData(response.data);
+      debugPrint(
+        '[AYAR24_ACCOUNTS] Response data type: ${normalized.runtimeType}',
       );
 
       if (normalized is Map<String, dynamic>) {
+        debugPrint(
+          '[AYAR24_ACCOUNTS] Response is Map, parsing CompanyBankListResponse',
+        );
+        debugPrint(
+          '[AYAR24_ACCOUNTS] Response keys: ${normalized.keys.toList()}',
+        );
         final parsed = CompanyBankListResponse.fromJson(normalized);
         if (parsed.success) {
           debugPrint(
-            '[Ayar24AccountsRepository] Loaded ${parsed.data.length} accounts',
+            '[AYAR24_ACCOUNTS] ✅ Successfully loaded ${parsed.data.length} accounts',
           );
+          for (int i = 0; i < parsed.data.length; i++) {
+            final account = parsed.data[i];
+            debugPrint(
+              '[AYAR24_ACCOUNTS] Account $i: ${account.bankName} - ${account.accountNumber}',
+            );
+          }
           return parsed.data;
         }
+        debugPrint(
+          '[AYAR24_ACCOUNTS] ❌ Response success=false, message: ${parsed.message}',
+        );
         throw ApiException(
           parsed.message ?? 'Failed to load Ayar24 bank accounts',
           statusCode: response.statusCode,
@@ -59,82 +74,64 @@ class Ayar24AccountsRepository {
       }
 
       if (normalized is List) {
+        debugPrint(
+          '[AYAR24_ACCOUNTS] Response is List, parsing directly',
+        );
+        debugPrint(
+          '[AYAR24_ACCOUNTS] List length: ${normalized.length}',
+        );
         final accounts = normalized
             .whereType<Map<String, dynamic>>()
             .map(CompanyBankAccount.fromJson)
             .toList(growable: false);
         debugPrint(
-          '[Ayar24AccountsRepository] Loaded ${accounts.length} accounts (list response)',
+          '[AYAR24_ACCOUNTS] ✅ Successfully loaded ${accounts.length} accounts (list response)',
         );
+        for (int i = 0; i < accounts.length; i++) {
+          final account = accounts[i];
+          debugPrint(
+            '[AYAR24_ACCOUNTS] Account $i: ${account.bankName} - ${account.accountNumber}',
+          );
+        }
         return accounts;
       }
 
-      if (normalized == null) return const <CompanyBankAccount>[];
+      if (normalized == null) {
+        debugPrint(
+          '[AYAR24_ACCOUNTS] ⚠️ Response is null, returning empty list',
+        );
+        return const <CompanyBankAccount>[];
+      }
 
-      throw const ApiException('Unexpected response for CompanyBankAccounts');
-    } on DioException catch (e) {
       debugPrint(
-        '[Ayar24AccountsRepository] CompanyBankAccounts DioException status=${e.response?.statusCode} message=${e.message}',
+        '[AYAR24_ACCOUNTS] ❌ Unexpected response type: ${normalized.runtimeType}',
+      );
+      throw const ApiException('Unexpected response for CompanyBankAccounts');
+    } on DioException catch (e, stackTrace) {
+      debugPrint(
+        '[AYAR24_ACCOUNTS] ❌ DioException - status: ${e.response?.statusCode}, message: ${e.message}',
       );
       debugPrint(
-        '[Ayar24AccountsRepository] CompanyBankAccounts DioException data=${e.response?.data}',
+        '[AYAR24_ACCOUNTS] DioException response data: ${e.response?.data}',
+      );
+      debugPrint(
+        '[AYAR24_ACCOUNTS] DioException request path: ${e.requestOptions.path}',
+      );
+      debugPrint(
+        '[AYAR24_ACCOUNTS] DioException request headers: ${e.requestOptions.headers}',
+      );
+      debugPrint(
+        '[AYAR24_ACCOUNTS] DioException stack: $stackTrace',
       );
       throw _wrapDioError(e, 'Failed to load Ayar24 bank accounts');
-    }
-  }
-
-  Future<List<CompanyBankAccount>>
-  _getCompanyBankAccountsFromPaymentMethods() async {
-    try {
+    } catch (e, stackTrace) {
       debugPrint(
-        '[Ayar24AccountsRepository] GET ${ApiEndpoints.checkoutGetPaymentMethods}',
-      );
-      final response = await _dio.get(ApiEndpoints.checkoutGetPaymentMethods);
-      final normalized = _normalizeData(response.data);
-
-      if (normalized is! Map<String, dynamic>) {
-        throw const ApiException('Unexpected response for GetPaymentMethods');
-      }
-
-      final methods =
-          normalized['PaymentMethods'] ??
-          normalized['paymentMethods'] ??
-          normalized['Paymentmethods'];
-      if (methods is! List) return const <CompanyBankAccount>[];
-
-      for (final method in methods) {
-        if (method is! Map<String, dynamic>) continue;
-        final systemName =
-            method['PaymentMethodSystemName'] ??
-            method['paymentMethodSystemName'];
-        final accounts =
-            method['CompanyBankAccounts'] ??
-            method['companyBankAccounts'] ??
-            method['CompanybankAccounts'];
-        if (accounts is! List || accounts.isEmpty) continue;
-
-        final parsed = accounts
-            .whereType<Map<String, dynamic>>()
-            .map(CompanyBankAccount.fromJson)
-            .toList(growable: false);
-        debugPrint(
-          '[Ayar24AccountsRepository] Loaded ${parsed.length} accounts from PaymentMethods systemName=$systemName',
-        );
-        return parsed;
-      }
-
-      debugPrint(
-        '[Ayar24AccountsRepository] Loaded 0 accounts from PaymentMethods',
-      );
-      return const <CompanyBankAccount>[];
-    } on DioException catch (e) {
-      debugPrint(
-        '[Ayar24AccountsRepository] PaymentMethods DioException status=${e.response?.statusCode} message=${e.message}',
+        '[AYAR24_ACCOUNTS] ❌ Unexpected error: $e',
       );
       debugPrint(
-        '[Ayar24AccountsRepository] PaymentMethods DioException data=${e.response?.data}',
+        '[AYAR24_ACCOUNTS] Error stack: $stackTrace',
       );
-      throw _wrapDioError(e, 'Failed to load payment methods');
+      rethrow;
     }
   }
 

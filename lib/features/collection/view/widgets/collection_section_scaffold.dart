@@ -28,6 +28,7 @@ class CollectionSectionScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: AyarTheme.charcoal,
       body: SafeArea(
+        top: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

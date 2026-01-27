@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:ayar_app/core/network/api_exception.dart';
 import 'package:ayar_app/features/profile/data/bank_account_models.dart';
 import 'package:ayar_app/features/profile/repository/ayar24_accounts_repository.dart';
@@ -48,18 +49,26 @@ class Ayar24AccountsController extends StateNotifier<Ayar24AccountsState> {
       _ref.read(ayar24AccountsRepositoryProvider);
 
   Future<void> load({bool force = false}) async {
-    if ((state.loading && !force) || (state.hasLoaded && !force)) return;
+    debugPrint(
+      '[AYAR24_ACCOUNTS] Controller.load() called - force: $force, currentState: loading=${state.loading}, hasLoaded=${state.hasLoaded}, accountsCount=${state.accounts.length}',
+    );
 
-    final sessionAsync = _ref.read(appSessionControllerProvider);
-    final session = sessionAsync.valueOrNull;
-    if (sessionAsync.isLoading && session == null) {
-      state = state.copyWith(loading: true, requiresAuth: false, error: null);
+    if ((state.loading && !force) || (state.hasLoaded && !force)) {
+      debugPrint(
+        '[AYAR24_ACCOUNTS] Controller.load() skipped - already loading or loaded (force=$force)',
+      );
       return;
     }
 
-    final loggedIn = session?.loggedIn ?? false;
-    final hasToken = session?.authToken?.isNotEmpty ?? false;
-    if (!loggedIn || !hasToken) {
+    final session = _ref.read(appSessionControllerProvider).valueOrNull;
+    debugPrint(
+      '[AYAR24_ACCOUNTS] Session check - loggedIn: ${session?.loggedIn}, hasToken: ${session?.authToken != null && session!.authToken!.isNotEmpty}, tokenLength: ${session?.authToken?.length ?? 0}',
+    );
+    
+    if (session == null || !session.loggedIn) {
+      debugPrint(
+        '[AYAR24_ACCOUNTS] ❌ Auth failed - session null or not logged in',
+      );
       state = state.copyWith(
         loading: false,
         requiresAuth: true,
@@ -70,12 +79,33 @@ class Ayar24AccountsController extends StateNotifier<Ayar24AccountsState> {
       return;
     }
 
+    // Log token details for debugging
+    if (session.authToken != null) {
+      final token = session.authToken!;
+      try {
+        final parts = token.split('.');
+        if (parts.length == 3) {
+          final payload = parts[1];
+          final normalized = base64.normalize(payload);
+          final decoded = utf8.decode(base64.decode(normalized));
+          final payloadMap = json.decode(decoded) as Map<String, dynamic>;
+          debugPrint(
+            '[AYAR24_ACCOUNTS] Token payload - CustomerId: ${payloadMap['CustomerId']}, exp: ${payloadMap['exp']}, roles: ${payloadMap['http://schemas.microsoft.com/ws/2008/06/identity/claims/role']}',
+          );
+        }
+      } catch (e) {
+        debugPrint('[AYAR24_ACCOUNTS] Could not decode token: $e');
+      }
+    }
+
+    debugPrint('[AYAR24_ACCOUNTS] ✅ Auth passed, starting API call');
     state = state.copyWith(loading: true, error: null, requiresAuth: false);
 
     try {
+      debugPrint('[AYAR24_ACCOUNTS] Calling repository.getCompanyBankAccounts()');
       final accounts = await _repo.getCompanyBankAccounts();
       debugPrint(
-        '[Ayar24AccountsController] Loaded ${accounts.length} accounts',
+        '[AYAR24_ACCOUNTS] ✅ Successfully loaded ${accounts.length} accounts',
       );
       state = state.copyWith(
         accounts: accounts,
@@ -86,7 +116,12 @@ class Ayar24AccountsController extends StateNotifier<Ayar24AccountsState> {
       );
     } catch (e) {
       final unauthorized = e is ApiException && e.statusCode == 401;
-      debugPrint('[Ayar24AccountsController] load error: $e');
+      debugPrint('[AYAR24_ACCOUNTS] ❌ load error: $e');
+      if (e is ApiException) {
+        debugPrint(
+          '[AYAR24_ACCOUNTS] ApiException - statusCode: ${e.statusCode}, message: ${e.message}',
+        );
+      }
       state = state.copyWith(
         loading: false,
         hasLoaded: true,

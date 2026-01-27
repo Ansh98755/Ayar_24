@@ -93,6 +93,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
   }
 
   Future<void> _sendEmailOtp() async {
+    FocusScope.of(context).unfocus();
     final state = ref.read(kycControllerProvider);
     if (!state.isValidEmail) {
       _showToast('Enter a valid email first');
@@ -235,7 +236,8 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                             borderRadius: BorderRadius.circular(24),
                             onTap: () => Navigator.of(context).pop(),
                             child: Container(
-                              padding: EdgeInsets.symmetric( // Responsive padding
+                              padding: EdgeInsets.symmetric(
+                                // Responsive padding
                                 horizontal: 10,
                                 vertical: 8,
                               ),
@@ -270,7 +272,6 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                       SizedBox(height: 24.h), // Responsive spacing
                       _ProgressBadge(step: kycState.step),
                       SizedBox(height: 32.h), // Responsive spacing
-
                       // Content Column
                       _KycStageContent(
                         kycState: kycState,
@@ -282,7 +283,6 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                       ),
 
                       SizedBox(height: 32.h), // Responsive spacing
-
                       // Primary Button
                       AyarButton(
                         label: buttonLabel,
@@ -291,7 +291,6 @@ class _KycScreenState extends ConsumerState<KycScreen> {
                       ),
 
                       SizedBox(height: 100.h), // Responsive spacing
-
                       // Skip Text (below Verify button)
                       if (kycState.step !=
                           KycStepState.tier2CompletedTier3Requested)
@@ -579,7 +578,6 @@ class _State1Content extends StatelessWidget {
         ),
 
         SizedBox(height: 16.h), // Responsive spacing
-
         // Email Section
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -602,7 +600,7 @@ class _State1Content extends StatelessWidget {
         SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: emailController,
-          hintText: 'mhakimkwt@gmail.com',
+          hintText: 'Enter your email',
           keyboardType: TextInputType.emailAddress,
           suffix: TextButton(
             onPressed: kycState.sending ? null : onSendEmailOtp,
@@ -635,19 +633,20 @@ class _State1Content extends StatelessWidget {
         ),
 
         SizedBox(height: 16.h), // Responsive spacing
-
         // OTP Section
         if (kycState.lastOtpSentAt != null) ...[
-          const Text(
+          Text(
             'Enter OTP',
-            style: TextStyle(color: AyarTheme.textSecondary),
+            style: TextStyle(
+              color: AyarTheme.textSecondary,
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w400,
+              fontFamily: AyarTheme.primaryFontFamily,
+            ),
           ),
           SizedBox(height: 8.h), // Responsive spacing
           SizedBox(height: 8.h), // Responsive spacing
-          OtpBoxes(
-            controller: otpController,
-            onCompleted: (_) {},
-          ),
+          OtpBoxes(controller: otpController, onCompleted: (_) {}),
         ],
       ],
     );
@@ -702,7 +701,6 @@ class _State2Content extends StatelessWidget {
         ),
 
         SizedBox(height: 16.h), // Responsive spacing
-
         // Email Section
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1073,7 +1071,6 @@ class _State6And7Content extends StatelessWidget {
         ),
 
         SizedBox(height: 16.h), // Responsive spacing
-
         // Civil ID Section
         const Text('Civil ID', style: TextStyle(color: AyarTheme.gold)),
         SizedBox(height: 8.h), // Responsive spacing

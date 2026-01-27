@@ -30,8 +30,7 @@ class ProductReviewState {
   final bool submitting;
   final String? submitError;
 
-  bool get canAddReview =>
-      allowCustomerReviews && canAddNewReview && canCurrentCustomerLeaveReview;
+  bool get canAddReview => allowCustomerReviews && canAddNewReview;
 
   ProductReviewState copyWith({
     List<ProductReview>? reviews,
@@ -70,9 +69,9 @@ class ProductReviewState {
 }
 
 /// Controller for managing product reviews.
-/// 
+///
 /// This provider automatically loads reviews when a product ID is provided.
-/// 
+///
 /// Usage:
 /// ```dart
 /// final reviewState = ref.watch(productReviewControllerProvider(productId: 123));
@@ -98,7 +97,7 @@ class ProductReviewController extends _$ProductReviewController {
     // Check if user is logged in before making API call
     final session = ref.read(appSessionControllerProvider);
     final isLoggedIn = session.valueOrNull?.loggedIn ?? false;
-    
+
     if (!isLoggedIn) {
       // Don't load reviews if user is not logged in
       state = state.copyWith(
@@ -110,13 +109,13 @@ class ProductReviewController extends _$ProductReviewController {
       );
       return;
     }
-    
+
     state = state.copyWith(loading: true, errorMessage: null);
-    
+
     try {
       final repo = ref.read(productReviewRepositoryProvider);
       final response = await repo.getProductReviews(productId);
-      
+
       state = state.copyWith(
         reviews: response.reviews,
         totalReviews: response.totalReviews,
@@ -127,17 +126,14 @@ class ProductReviewController extends _$ProductReviewController {
         loading: false,
       );
     } catch (error) {
-      state = state.copyWith(
-        loading: false,
-        errorMessage: '$error',
-      );
+      state = state.copyWith(loading: false, errorMessage: '$error');
     }
   }
 
   /// Adds a new review for the product.
   Future<bool> addReview(AddProductReviewRequest request) async {
     state = state.copyWith(submitting: true, submitError: null);
-    
+
     try {
       final repo = ref.read(productReviewRepositoryProvider);
       final success = await repo.addProductReview(request);
@@ -146,13 +142,10 @@ class ProductReviewController extends _$ProductReviewController {
       if (success) {
         await _loadReviews(request.productId);
       }
-      
+
       return success;
     } catch (error) {
-      state = state.copyWith(
-        submitting: false,
-        submitError: '$error',
-      );
+      state = state.copyWith(submitting: false, submitError: '$error');
       return false;
     }
   }
@@ -167,28 +160,31 @@ class ProductReviewController extends _$ProductReviewController {
           wasHelpful: wasHelpful,
         ),
       );
-      
+
       if (response.success) {
         // Update the review in the list
-        final updatedReviews = state.reviews.map((review) {
-          if (review.id == reviewId) {
-            final totalYes = response.totalYes ??
-                (review.helpfulnessTotalYes ?? 0) + (wasHelpful ? 1 : 0);
-            final totalNo = response.totalNo ??
-                (review.helpfulnessTotalNo ?? 0) + (!wasHelpful ? 1 : 0);
-            return review.copyWith(
-              helpfulnessTotalYes: totalYes,
-              helpfulnessTotalNo: totalNo,
-              helpfulnessYes: wasHelpful ? true : review.helpfulnessYes,
-              helpfulnessNo: !wasHelpful ? true : review.helpfulnessNo,
-            );
-          }
-          return review;
-        }).toList();
-        
+        final updatedReviews =
+            state.reviews.map((review) {
+              if (review.id == reviewId) {
+                final totalYes =
+                    response.totalYes ??
+                    (review.helpfulnessTotalYes ?? 0) + (wasHelpful ? 1 : 0);
+                final totalNo =
+                    response.totalNo ??
+                    (review.helpfulnessTotalNo ?? 0) + (!wasHelpful ? 1 : 0);
+                return review.copyWith(
+                  helpfulnessTotalYes: totalYes,
+                  helpfulnessTotalNo: totalNo,
+                  helpfulnessYes: wasHelpful ? true : review.helpfulnessYes,
+                  helpfulnessNo: !wasHelpful ? true : review.helpfulnessNo,
+                );
+              }
+              return review;
+            }).toList();
+
         state = state.copyWith(reviews: updatedReviews);
       }
-      
+
       return response.success;
     } catch (error) {
       // Silently fail helpfulness updates - not critical

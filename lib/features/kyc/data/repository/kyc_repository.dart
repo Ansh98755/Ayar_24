@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ayar_app/core/network/api_endpoints.dart';
 import 'package:ayar_app/core/network/dio_client.dart';
 import 'package:ayar_app/features/kyc/data/models/kyc_response_models.dart';
 import 'package:dio/dio.dart';
@@ -112,16 +113,22 @@ class KycRepository {
     }
   }
 
-  Future<UploadCivilIdResponse> uploadCivilId(String token, File file, String civilIdNumber) async {
+  Future<UploadCivilIdResponse> uploadCivilId(
+    String token,
+    File file,
+    String civilIdNumber,
+  ) async {
     try {
       final fileName = file.path.split('/').last;
       final formData = FormData.fromMap({
-        'civilId': civilIdNumber,
-        'file': await MultipartFile.fromFile(file.path, filename: fileName),
+        'file': await MultipartFile.fromFile(
+          file.path,
+          filename: fileName,
+        ),
       });
-
+      final url = ApiEndpoints.uploadCivilId(civilIdNumber.trim());
       final response = await _dio.post(
-        '/api/app/customer/UploadCivilId',
+        url,
         data: formData,
         options: _withToken(token),
       );

@@ -62,33 +62,36 @@ class _DeliveryDelegatesScreenState
         title: 'Delivery Delegates',
         iconAssetPath: 'assets/icons/profile/delivery_delegate.png',
         child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.lock_outline,
-                color: AyarTheme.gold.withOpacity(0.8),
-                size: 48,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Login required to manage delegates.',
-                style: AyarTheme.title.copyWith(fontSize: 18),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Add, edit, or delete your delivery delegates after signing in.',
-                style: AyarTheme.body,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              AyarButton(
-                label: 'Login',
-                expanded: false,
-                onPressed: () => _promptLogin(context),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.lock_outline,
+                  color: AyarTheme.gold.withOpacity(0.8),
+                  size: 48,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Please sign in to manage your delivery delegates',
+                  style: AyarTheme.title.copyWith(fontSize: 18),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Add, edit, or delete your delivery delegates after signing in.',
+                  style: AyarTheme.body,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                AyarButton(
+                  label: 'Sign in',
+                  expanded: false,
+                  onPressed: () => _promptLogin(context),
+                ),
+              ],
+            ),
           ),
         ),
       );
