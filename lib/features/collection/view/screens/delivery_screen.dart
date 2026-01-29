@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/cart_models.dart';
 import 'package:ayar_app/features/collection/model/checkout_models.dart';
@@ -84,13 +86,8 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
             );
             _selected = selectedIndex >= 0 ? selectedIndex : 0;
           }
-          // Initialize pickup point selection from shipping methods
-          final pickupPoints = methods.pickupPointsModel?.pickupPoints ?? [];
-          if (_selectedPickupPointId == null && pickupPoints.isNotEmpty) {
-            // Select first pickup point if available
-            final firstPoint = pickupPoints.first;
-            _selectedPickupPointId = firstPoint.id;
-          }
+          // Do not auto-select a pickup point. User must explicitly choose one
+          // when "Pick up from store" is selected.
         });
       }
     } catch (e) {
@@ -101,12 +98,12 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     }
   }
 
-  Future<void> _loadBillingAddresses() async {
+  Future<void> _loadBillingAddresses({bool silent = false}) async {
     if (!mounted) return;
     final previousSelectedId = _selectedBillingAddressId;
-    setState(() {
-      _billingLoading = true;
-    });
+    if (!silent) {
+      setState(() => _billingLoading = true);
+    }
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
       final checkout = await checkoutRepo.getCheckout();
@@ -121,15 +118,13 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
 
       setState(() {
         _billingData = checkout.billingAddress;
-        _billingLoading = false;
+        if (!silent) _billingLoading = false;
         final addresses = _billingData?.existingAddresses ?? [];
         debugPrint('Loaded ${addresses.length} billing addresses');
         if (addresses.isNotEmpty) {
           debugPrint(
             'First address ID: ${addresses.first.id}, Name: ${addresses.first.firstName} ${addresses.first.lastName}',
           );
-          // If we had a selected address, try to keep it selected
-          // Otherwise, select the first address
           if (previousSelectedId != null) {
             final stillExists = addresses.any(
               (addr) => addr.id == previousSelectedId,
@@ -137,20 +132,20 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
             if (stillExists) {
               _selectedBillingAddressId = previousSelectedId;
             } else {
-              // Previous selection no longer exists, select first
               _selectedBillingAddressId = addresses.first.id;
-              // Auto-save the selection
+              if (!silent) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _selectBillingAddress(addresses.first.id);
+                });
+              }
+            }
+          } else {
+            _selectedBillingAddressId = addresses.first.id;
+            if (!silent) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted) _selectBillingAddress(addresses.first.id);
               });
             }
-          } else {
-            // No previous selection, select first address
-            _selectedBillingAddressId = addresses.first.id;
-            // Auto-save the selection
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _selectBillingAddress(addresses.first.id);
-            });
           }
         } else {
           _selectedBillingAddressId = null;
@@ -159,9 +154,7 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _billingLoading = false;
-      });
+      setState(() => _billingLoading = false);
     }
   }
 
@@ -185,7 +178,7 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
           shipToSameAddress: billingData?.shipToSameAddress ?? true,
         ),
       );
-      await _loadBillingAddresses();
+      await _loadBillingAddresses(silent: true);
 
       // If we added a new address, select the last one (newly added)
       if (isAddingNew && mounted) {
@@ -213,9 +206,10 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
   }
 
   Future<void> _selectBillingAddress(int addressId) async {
-    if (_savingBilling || _selectedBillingAddressId == addressId) return;
+    if (_savingBilling) return;
     final previous = _selectedBillingAddressId;
     setState(() => _selectedBillingAddressId = addressId);
+    // Always call saveBillingAddress API when user selects an address from dropdown
     final success = await _saveBillingAddress(addressId: addressId);
     if (!success && mounted) {
       setState(() => _selectedBillingAddressId = previous);
@@ -246,34 +240,42 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     );
   }
 
-  Future<void> _loadShippingAddresses() async {
+  Future<void> _loadShippingAddresses({bool silent = false}) async {
     if (!mounted) return;
-    setState(() {
-      _shippingAddressLoading = true;
-      _shippingAddressError = false;
-    });
+    if (!silent) {
+      setState(() {
+        _shippingAddressLoading = true;
+        _shippingAddressError = false;
+      });
+    }
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
       final data = await checkoutRepo.getShippingAddress();
       if (!mounted) return;
+      final addresses = data.existingAddresses ?? [];
+      debugPrint(
+        '[DELIVERY] Loaded shipping addresses: ${addresses.length} addresses',
+      );
+      if (addresses.isNotEmpty) {
+        debugPrint(
+          '[DELIVERY] First shipping address - ID: ${addresses.first.id}, Name: ${addresses.first.firstName} ${addresses.first.lastName}',
+        );
+      }
       setState(() {
         _shippingAddressData = data;
-        _shippingAddressLoading = false;
-        final addresses = _shippingAddressData?.existingAddresses ?? [];
-        if (_selectedShippingAddressId == null && addresses.isNotEmpty) {
-          _selectedShippingAddressId = addresses.first.id;
-        }
+        if (!silent) _shippingAddressLoading = false;
+        // Do NOT auto-select shipping address - user must explicitly choose one
+        // when "Deliver at home" is selected and "Same as billing address" is false
+        // Do not auto-select a pickup point. User must explicitly choose one
+        // when "Pick up from store" is selected.
         final pickupModel = _shippingAddressData?.pickupPointsModel;
-        final pickupPoints = pickupModel?.pickupPoints ?? [];
-        if (_selectedPickupPointId == null && pickupPoints.isNotEmpty) {
-          _selectedPickupPointId = pickupPoints.first.id;
-        }
         final delegates = pickupModel?.deliveryDelegates ?? [];
         if (_selectedDelegateId == null && delegates.isNotEmpty) {
           _selectedDelegateId = delegates.first.id;
         }
       });
     } catch (e) {
+      debugPrint('[DELIVERY] Error loading shipping addresses: $e');
       if (!mounted) return;
       setState(() {
         _shippingAddressLoading = false;
@@ -287,16 +289,69 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     AddressRequest? request,
   }) async {
     if (!mounted) return false;
+    final isAddingNew = addressId == null && request != null;
+    final previousAddressCount =
+        _shippingAddressData?.existingAddresses?.length ?? 0;
     setState(() => _savingShippingAddress = true);
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
-      await checkoutRepo.saveShippingAddress(
-        SaveShippingAddressRequestDto(
-          addressId: addressId,
-          shippingNewAddress: request,
-        ),
+
+      // Determine if pickup or delivery
+      final isPickup = _pickupExpanded;
+      final isDelivery = _deliveryExpanded && !_sameAsBillingAddress;
+
+      // Build request with all necessary fields
+      final saveRequest = SaveShippingAddressRequestDto(
+        shippingAddressId: addressId ?? 0,
+        shippingNewAddress: request,
+        pickupInStore: isPickup,
+        pickupPointId:
+            isPickup && _selectedPickupPointId != null
+                ? _selectedPickupPointId.toString()
+                : null,
+        deliveryDelegateId:
+            isPickup && _selectedDelegateId != null
+                ? _selectedDelegateId
+                : null,
       );
-      await _loadShippingAddresses();
+
+      // Log complete request body
+      final requestBody = saveRequest.toJson();
+      debugPrint(
+        '[DELIVERY] ========== SaveShippingAddress Request ==========',
+      );
+      try {
+        final jsonString = const JsonEncoder.withIndent(
+          '  ',
+        ).convert(requestBody);
+        debugPrint('[DELIVERY] Complete Request Body (JSON):');
+        debugPrint('[DELIVERY] $jsonString');
+      } catch (e) {
+        debugPrint('[DELIVERY] Request Body: ${requestBody.toString()}');
+      }
+      debugPrint(
+        '[DELIVERY] =================================================',
+      );
+
+      await checkoutRepo.saveShippingAddress(saveRequest);
+      await _loadShippingAddresses(silent: true);
+
+      // If we added a new address, select it after refresh
+      if (isAddingNew && mounted) {
+        final newAddresses = _shippingAddressData?.existingAddresses ?? [];
+        if (newAddresses.length > previousAddressCount &&
+            newAddresses.isNotEmpty) {
+          // Select the last address (should be the newly added one)
+          final newAddress = newAddresses.last;
+          // Set saving to false before selecting, then select and save via API
+          if (mounted) {
+            setState(() => _savingShippingAddress = false);
+          }
+          await _selectShippingAddress(newAddress.id);
+          return true;
+        }
+      }
+
       return true;
     } catch (e) {
       if (mounted) {
@@ -340,6 +395,7 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
   Future<void> _handleAddDeliveryAddress() async {
     final request = await AddressBottomSheet.show(context);
     if (request == null) return;
+    // Save the new address - _saveShippingAddress will handle selecting it
     await _saveShippingAddress(request: request);
   }
 
@@ -347,13 +403,15 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     if (_selectedPickupPointId == pointId) return;
     setState(() => _selectedPickupPointId = pointId);
 
-    // Save shipping method with pickup point
+    // Save shipping address with pickup point via SaveShippingAddress API
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
-      await checkoutRepo.saveShippingMethod(
-        SaveShippingMethodRequestDto(
+      await checkoutRepo.saveShippingAddress(
+        SaveShippingAddressRequestDto(
+          shippingAddressId: 0,
           pickupInStore: true,
-          pickupPointId: pointId,
+          pickupPointId: pointId.toString(),
+          deliveryDelegateId: _selectedDelegateId,
         ),
       );
     } catch (e) {
@@ -362,12 +420,39 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     }
   }
 
-  void _selectDelegate(int delegateId) {
+  Future<void> _selectDelegate(int delegateId) async {
+    if (_selectedDelegateId == delegateId) return;
     setState(() => _selectedDelegateId = delegateId);
+
+    // Save shipping address with delegate via SaveShippingAddress API
+    if (_pickupExpanded && _selectedPickupPointId != null) {
+      try {
+        final checkoutRepo = ref.read(checkoutRepositoryProvider);
+        await checkoutRepo.saveShippingAddress(
+          SaveShippingAddressRequestDto(
+            shippingAddressId: 0,
+            pickupInStore: true,
+            pickupPointId: _selectedPickupPointId.toString(),
+            deliveryDelegateId: delegateId,
+          ),
+        );
+      } catch (e) {
+        debugPrint('Error saving delegate: $e');
+        // Continue even if API fails
+      }
+    }
   }
 
   void _toggleSameAsBillingAddress(bool value) {
+    debugPrint(
+      '[DELIVERY] Toggling same as billing address: $_sameAsBillingAddress -> $value',
+    );
     setState(() => _sameAsBillingAddress = value);
+    // If user enables "different shipping address", ensure addresses are loaded
+    if (!value && _shippingAddressData == null && !_shippingAddressLoading) {
+      debugPrint('[DELIVERY] Loading shipping addresses after toggle');
+      _loadShippingAddresses();
+    }
   }
 
   @override
@@ -459,9 +544,13 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
       delegate: null, // null means adding new delegate
     );
 
-    // Refresh shipping addresses to get updated delegate list
+    // Refresh both sources so the existing delegate list is updated after add
     if (mounted) {
+      await _loadShippingMethods();
+      if (!mounted) return;
       await _loadShippingAddresses();
+      if (!mounted) return;
+      setState(() {});
 
       // Select the newly added delegate if available
       final delegates =
@@ -469,7 +558,6 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
           _shippingAddressData?.pickupPointsModel?.deliveryDelegates ??
           [];
       if (delegates.isNotEmpty && _selectedDelegateId == null) {
-        // Select the last delegate (should be the newly added one)
         final lastDelegate = delegates.last;
         _selectDelegate(lastDelegate.id);
       }
@@ -489,9 +577,13 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
 
     await DelegateBottomSheet.show(context, delegate: deliveryDelegate);
 
-    // Refresh shipping addresses to get updated delegate list
+    // Refresh both sources so the existing delegate list is updated after edit
     if (mounted) {
+      await _loadShippingMethods();
+      if (!mounted) return;
       await _loadShippingAddresses();
+      if (!mounted) return;
+      setState(() {});
     }
   }
 
@@ -593,7 +685,11 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
         _shippingAddressData?.pickupPointsModel?.deliveryDelegates ??
         [];
     final pickupTextStyle = _dropdownTextStyle(fontSize: 20);
+    final delegatesKey = ValueKey<String>(
+      'delegates_${delegates.length}_${delegates.map((d) => d.id).join(",")}',
+    );
     return Container(
+      key: delegatesKey,
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -719,7 +815,14 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
 
   Widget _buildDeliveryContent() {
     final addresses = _shippingAddressData?.existingAddresses ?? [];
+    debugPrint(
+      '[DELIVERY] _buildDeliveryContent - addresses count: ${addresses.length}, sameAsBilling: $_sameAsBillingAddress',
+    );
+    final addressesKey = ValueKey<String>(
+      'delivery_addresses_${addresses.length}_${addresses.map((a) => a.id).join(",")}',
+    );
     return Container(
+      key: addressesKey,
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -777,23 +880,16 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
               )
             else
               Column(
-                children: List.generate(addresses.length * 2 - 1, (index) {
-                  if (index.isEven) {
-                    final address = addresses[index ~/ 2];
-                    return _BillingAddressRow(
-                      address: address,
-                      label: 'Delivery Address',
-                      isSelected: _selectedShippingAddressId == address.id,
-                      onSelect: () => _selectShippingAddress(address.id),
-                      onEdit: () => _handleEditShippingAddress(address),
-                    );
-                  }
-                  return const Divider(
-                    color: Color(0xFF555555),
-                    height: 1,
-                    thickness: 1,
-                  );
-                }),
+                children:
+                    addresses.map((address) {
+                      return _BillingAddressRow(
+                        address: address,
+                        label: 'Delivery Address',
+                        isSelected: _selectedShippingAddressId == address.id,
+                        onSelect: () => _selectShippingAddress(address.id),
+                        onEdit: () => _handleEditShippingAddress(address),
+                      );
+                    }).toList(),
               ),
           ],
         ],
@@ -820,12 +916,38 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
       _methodIndex(['deliver', 'home'], _pickupMethodIndex + 1);
 
   Future<void> _handleProceed() async {
+    final snackBarStyle = TextStyle(
+      color: Colors.black,
+      fontFamily: AyarTheme.primaryFontFamily,
+      fontSize: 18,
+      fontWeight: FontWeight.w500,
+    );
+
     // Validate that billing address is selected
     if (_selectedBillingAddressId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a billing address'),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: Text(
+            'Please select a billing address',
+            style: snackBarStyle,
+          ),
+          backgroundColor: AyarTheme.gold,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    // User must choose at least one: Pick up from store or Deliver at home
+    if (!_pickupExpanded && !_deliveryExpanded) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Please choose Pick up from store or Deliver at home before proceeding',
+            style: snackBarStyle,
+          ),
+          backgroundColor: AyarTheme.gold,
+          behavior: SnackBarBehavior.floating,
         ),
       );
       return;
@@ -834,9 +956,10 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
     // If pickup is selected, validate pickup point
     if (_pickupExpanded && _selectedPickupPointId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a pickup point'),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: Text('Please select a pickup point', style: snackBarStyle),
+          backgroundColor: AyarTheme.gold,
+          behavior: SnackBarBehavior.floating,
         ),
       );
       return;
@@ -847,28 +970,43 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
         !_sameAsBillingAddress &&
         _selectedShippingAddressId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a delivery address'),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: Text(
+            'Please select a delivery address',
+            style: snackBarStyle,
+          ),
+          backgroundColor: AyarTheme.gold,
+          behavior: SnackBarBehavior.floating,
         ),
       );
       return;
     }
 
-    // Save shipping method based on selection
+    // Save shipping address with all necessary fields before proceeding
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
 
       if (_pickupExpanded) {
-        // Save pickup in store with pickup point
-        await checkoutRepo.saveShippingMethod(
-          SaveShippingMethodRequestDto(
+        // Save pickup in store with pickup point and delegate
+        await checkoutRepo.saveShippingAddress(
+          SaveShippingAddressRequestDto(
+            shippingAddressId: 0,
             pickupInStore: true,
-            pickupPointId: _selectedPickupPointId,
+            pickupPointId: _selectedPickupPointId?.toString(),
+            deliveryDelegateId: _selectedDelegateId,
           ),
         );
       } else if (_deliveryExpanded) {
-        // Save delivery method
+        // Save delivery address (if not same as billing)
+        if (!_sameAsBillingAddress && _selectedShippingAddressId != null) {
+          await checkoutRepo.saveShippingAddress(
+            SaveShippingAddressRequestDto(
+              shippingAddressId: _selectedShippingAddressId,
+              pickupInStore: false,
+            ),
+          );
+        }
+        // Also save shipping method for delivery
         final shippingMethods = _shippingMethods?.shippingMethods ?? [];
         if (shippingMethods.isNotEmpty) {
           final deliveryMethod =
@@ -885,7 +1023,7 @@ class _DeliveryViewState extends ConsumerState<DeliveryView> {
         }
       }
     } catch (e) {
-      debugPrint('Error saving shipping method: $e');
+      debugPrint('Error saving shipping address/method: $e');
       // Continue even if API fails
     }
 
@@ -1009,43 +1147,64 @@ class _BottomTotalBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
     return Container(
-      padding: const EdgeInsets.all(16),
+      height: 72.h,
+      margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h + bottomPadding),
       decoration: BoxDecoration(
-        color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: AyarTheme.hint.copyWith(fontSize: 16.sp),
-                ), // Increased from 12 to 16.sp
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: AyarTheme.title.copyWith(
-                    fontSize: 20,
-                    color: AyarTheme.gold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 140,
-            child: AyarButton(
-              label: buttonLabel,
-              onPressed: onTap,
-              expanded: false,
-            ),
+        color: const Color(0xFF404040),
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border(top: BorderSide(color: Colors.white.withOpacity(0.08))),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: AyarTheme.hint.copyWith(
+                      fontSize: 14.sp,
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w400,
+                      height: 1.2,
+                    ),
+                  ),
+                  Text(
+                    value,
+                    style: AyarTheme.title.copyWith(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AyarTheme.gold,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 140.w,
+              child: AyarButton(
+                label: buttonLabel,
+                onPressed: onTap,
+                expanded: false,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1255,13 +1414,45 @@ class _BillingAddressRow extends StatelessWidget {
   final VoidCallback onEdit;
   final String label;
 
-  String get _addressLine {
+  String get _nameAndPhone {
+    final nameParts =
+        [
+          address.firstName,
+          address.lastName,
+        ].where((value) => value?.isNotEmpty == true).toList();
+    final name = nameParts.isNotEmpty ? nameParts.join(' ') : null;
+    final phone = address.phoneNumber;
+
+    if (name != null && phone != null && phone.isNotEmpty) {
+      return '$name | $phone';
+    } else if (name != null) {
+      return name;
+    } else if (phone != null && phone.isNotEmpty) {
+      return phone;
+    }
+    return label;
+  }
+
+  String get _fullAddressLine {
     final parts =
-        [address.address1, address.address2, address.city]
-            .where((value) => value?.isNotEmpty == true)
-            .map((value) => value!)
-            .toList();
-    return parts.join(', ');
+        [
+          address.address1,
+          address.address2,
+          address.city,
+          address.stateProvinceName,
+          address.countryName,
+        ].where((value) => value?.isNotEmpty == true).toList();
+
+    if (parts.isNotEmpty) {
+      return parts.join(', ');
+    }
+
+    // Fallback to AddressLine if available
+    if (address.addressLine != null && address.addressLine!.isNotEmpty) {
+      return address.addressLine!;
+    }
+
+    return '';
   }
 
   @override
@@ -1269,18 +1460,18 @@ class _BillingAddressRow extends StatelessWidget {
     return InkWell(
       onTap: onSelect,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Radio button - golden outline
             Container(
               width: 20,
               height: 20,
+              margin: const EdgeInsets.only(top: 2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: isSelected ? AyarTheme.gold : Colors.white54,
-                  width: 1.5,
-                ),
+                border: Border.all(color: AyarTheme.gold, width: 1.5),
               ),
               child:
                   isSelected
@@ -1297,47 +1488,52 @@ class _BillingAddressRow extends StatelessWidget {
                       : null,
             ),
             const SizedBox(width: 12),
+            // Address content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // First line: Name and Phone
                   Text(
-                    address.phoneNumber ?? label,
-                    style: AyarTheme.body.copyWith(
+                    _nameAndPhone,
+                    style: _dropdownTextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
                       color: Colors.white,
-                      fontWeight: FontWeight.w600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (_addressLine.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        _addressLine,
-                        style: AyarTheme.body.copyWith(
-                          color: Colors.white70,
-                          fontSize: 16.sp,
-                        ), // Increased from 14 to 16.sp
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                  // Second line: Full address
+                  if (_fullAddressLine.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      _fullAddressLine,
+                      style: _dropdownTextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white70,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                  ],
                 ],
               ),
             ),
-            TextButton(
-              onPressed: onEdit,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                'Edit',
-                style: AyarTheme.body.copyWith(
-                  color: AyarTheme.gold,
-                  fontWeight: FontWeight.w600,
+            const SizedBox(width: 8),
+            // Edit link - underlined, light grey
+            InkWell(
+              onTap: onEdit,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: Text(
+                  'Edit',
+                  style: _dropdownTextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white70,
+                  ).copyWith(decoration: TextDecoration.underline),
                 ),
               ),
             ),

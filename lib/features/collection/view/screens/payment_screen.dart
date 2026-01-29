@@ -9,6 +9,7 @@ import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
 class PaymentView extends ConsumerStatefulWidget {
@@ -443,41 +444,64 @@ class _BottomTotalBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
     return Container(
-      padding: const EdgeInsets.all(16),
+      height: 72.h,
+      margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h + bottomPadding),
       decoration: BoxDecoration(
-        color: AyarTheme.surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(label, style: AyarTheme.hint.copyWith(fontSize: 18)),
-                Text(
-                  value,
-                  style: AyarTheme.title.copyWith(
-                    fontSize: 24,
-                    color: AyarTheme.gold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 140,
-            child: AyarButton(
-              label: buttonLabel,
-              onPressed: onTap,
-              expanded: false,
-              // Assuming AyarButton has style properties or uses theme
-              // If not, we might need to wrap or modify AyarButton, but let's assume it's styled correctly or close enough
-            ),
+        color: const Color(0xFF404040),
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border(top: BorderSide(color: Colors.white.withOpacity(0.08))),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: AyarTheme.hint.copyWith(
+                      fontSize: 14.sp,
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w400,
+                      height: 1.2,
+                    ),
+                  ),
+                  Text(
+                    value,
+                    style: AyarTheme.title.copyWith(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AyarTheme.gold,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 140.w,
+              child: AyarButton(
+                label: buttonLabel,
+                onPressed: onTap,
+                expanded: false,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

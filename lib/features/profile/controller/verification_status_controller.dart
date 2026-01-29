@@ -1,6 +1,7 @@
 import 'package:ayar_app/features/kyc/data/models/kyc_response_models.dart';
 import 'package:ayar_app/features/kyc/data/repository/kyc_repository.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class VerificationStatusState {
@@ -46,7 +47,14 @@ class VerificationStatusController
   final Ref _ref;
 
   Future<void> load({bool force = false}) async {
-    if ((state.loading && !force) || (state.hasLoaded && !force)) return;
+    if ((state.loading && !force) || (state.hasLoaded && !force)) {
+      if (kDebugMode) {
+        debugPrint(
+          '[VerificationStatusController] load skipped - loading=${state.loading} hasLoaded=${state.hasLoaded} force=$force',
+        );
+      }
+      return;
+    }
 
     final sessionAsync = _ref.read(appSessionControllerProvider);
     final session = sessionAsync.valueOrNull;
@@ -54,11 +62,14 @@ class VerificationStatusController
       state = state.copyWith(loading: true, requiresAuth: false, error: null);
       return;
     }
-    final token = session?.authToken;
     final loggedIn = session?.loggedIn ?? false;
-    final hasToken = token?.isNotEmpty ?? false;
 
-    if (!loggedIn || !hasToken) {
+    if (!loggedIn) {
+      if (kDebugMode) {
+        debugPrint(
+          '[VerificationStatusController] User not logged in - setting requiresAuth',
+        );
+      }
       state = state.copyWith(
         loading: false,
         requiresAuth: true,
@@ -69,20 +80,50 @@ class VerificationStatusController
       return;
     }
 
+    if (kDebugMode) {
+      debugPrint(
+        '[VerificationStatusController] Loading KYC status via GetKYCStatus API (force=$force)',
+      );
+    }
     state = state.copyWith(loading: true, error: null, requiresAuth: false);
 
     try {
       final repo = _ref.read(kycRepositoryProvider);
-      final response = await repo.getKycStatus(token!);
+      // Call GetKYCStatus API without token (dio handles auth automatically)
+      final response = await repo.getKycStatus();
+
       if (response.success && response.data != null) {
+        final kycData = response.data!;
+        if (kDebugMode) {
+          debugPrint(
+            '[VerificationStatusController] KYC Status loaded successfully:',
+          );
+          debugPrint(
+            '[VerificationStatusController]   Tier 1 Verified: ${kycData.tier1Verified}',
+          );
+          debugPrint(
+            '[VerificationStatusController]   Tier 2 Verified: ${kycData.tier2Verified}',
+          );
+          debugPrint(
+            '[VerificationStatusController]   Tier 3 Requested: ${kycData.tier3Requested}',
+          );
+          debugPrint(
+            '[VerificationStatusController]   Tier 3 Approved: ${kycData.tier3Approved}',
+          );
+        }
         state = state.copyWith(
-          status: response.data,
+          status: kycData,
           loading: false,
           error: null,
           requiresAuth: false,
           hasLoaded: true,
         );
       } else {
+        if (kDebugMode) {
+          debugPrint(
+            '[VerificationStatusController] GetKYCStatus API returned unsuccessful response',
+          );
+        }
         state = state.copyWith(
           loading: false,
           error: 'Failed to load verification status',
@@ -91,6 +132,11 @@ class VerificationStatusController
         );
       }
     } catch (error) {
+      if (kDebugMode) {
+        debugPrint(
+          '[VerificationStatusController] Error loading KYC status: $error',
+        );
+      }
       state = state.copyWith(
         loading: false,
         error: error.toString(),

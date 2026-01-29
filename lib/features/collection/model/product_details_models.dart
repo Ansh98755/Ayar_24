@@ -30,15 +30,15 @@ class ProductDetails {
   final List<PickupPoint> pickupPoints;
 
   factory ProductDetails.fromJson(Map<String, dynamic> json) {
-    final Map<String, dynamic> data = json.containsKey('data')
-        ? json['data'] as Map<String, dynamic>
-        : json;
+    final Map<String, dynamic> data =
+        json.containsKey('data') ? json['data'] as Map<String, dynamic> : json;
 
     final rawId = data['Id'] ?? data['id'];
     final id = rawId is int ? rawId : int.tryParse('$rawId') ?? 0;
 
     // Parse pictures
-    final defaultPictureData = data['DefaultPictureModel'] as Map<String, dynamic>? ??
+    final defaultPictureData =
+        data['DefaultPictureModel'] as Map<String, dynamic>? ??
         data['defaultPictureModel'] as Map<String, dynamic>? ??
         const <String, dynamic>{};
     final defaultPicture = PictureModel.fromJson(defaultPictureData);
@@ -58,13 +58,15 @@ class ProductDetails {
     }
 
     // Parse product price
-    final priceData = data['ProductPrice'] as Map<String, dynamic>? ??
+    final priceData =
+        data['ProductPrice'] as Map<String, dynamic>? ??
         data['productPrice'] as Map<String, dynamic>? ??
         const <String, dynamic>{};
     final productPrice = ProductPrice.fromJson(priceData);
 
     // Parse product attributes
-    final attributesData = data['ProductAttributes'] ?? data['productAttributes'];
+    final attributesData =
+        data['ProductAttributes'] ?? data['productAttributes'];
     final productAttributes = <ProductAttribute>[];
     if (attributesData is List) {
       for (final attr in attributesData) {
@@ -75,13 +77,16 @@ class ProductDetails {
     }
 
     // Stock availability
-    final stockAvailability = data['StockAvailability'] as String? ??
+    final stockAvailability =
+        data['StockAvailability'] as String? ??
         data['stockAvailability'] as String? ??
         'In stock';
-    final inStock = data['InStock'] as bool? ?? data['inStock'] as bool? ?? true;
+    final inStock =
+        data['InStock'] as bool? ?? data['inStock'] as bool? ?? true;
 
     // Purity type (for Karat)
-    final purityType = data['PurityType'] as String? ?? data['purityType'] as String?;
+    final purityType =
+        data['PurityType'] as String? ?? data['purityType'] as String?;
 
     // Parse pickup points
     final pickupPointsData = data['PickupPoints'] ?? data['pickupPoints'];
@@ -97,9 +102,11 @@ class ProductDetails {
     return ProductDetails(
       id: id,
       name: data['Name'] as String? ?? data['name'] as String? ?? '',
-      shortDescription: data['ShortDescription'] as String? ??
+      shortDescription:
+          data['ShortDescription'] as String? ??
           data['shortDescription'] as String?,
-      fullDescription: data['FullDescription'] as String? ??
+      fullDescription:
+          data['FullDescription'] as String? ??
           data['fullDescription'] as String?,
       productPrice: productPrice,
       pictureModels: pictureModels,
@@ -115,11 +122,7 @@ class ProductDetails {
 }
 
 class PickupPoint {
-  const PickupPoint({
-    required this.name,
-    this.openingHours,
-    this.fee = 0.0,
-  });
+  const PickupPoint({required this.name, this.openingHours, this.fee = 0.0});
 
   final String name;
   final String? openingHours;
@@ -128,8 +131,12 @@ class PickupPoint {
   factory PickupPoint.fromJson(Map<String, dynamic> json) {
     return PickupPoint(
       name: json['Name'] as String? ?? json['name'] as String? ?? '',
-      openingHours: json['OpeningHours'] as String? ?? json['openingHours'] as String?,
-      fee: (json['Fee'] as num?)?.toDouble() ?? (json['fee'] as num?)?.toDouble() ?? 0.0,
+      openingHours:
+          json['OpeningHours'] as String? ?? json['openingHours'] as String?,
+      fee:
+          (json['Fee'] as num?)?.toDouble() ??
+          (json['fee'] as num?)?.toDouble() ??
+          0.0,
     );
   }
 }
@@ -150,8 +157,10 @@ class ProductPrice {
   final String? productWeight;
 
   factory ProductPrice.fromJson(Map<String, dynamic> json) {
-    final priceStr = json['Price'] as String? ?? json['price'] as String? ?? '0 KWD';
-    final priceValue = (json['PriceValue'] as num?)?.toDouble() ??
+    final priceStr =
+        json['Price'] as String? ?? json['price'] as String? ?? '0 KWD';
+    final priceValue =
+        (json['PriceValue'] as num?)?.toDouble() ??
         (json['priceValue'] as num?)?.toDouble() ??
         0.0;
 
@@ -160,8 +169,8 @@ class ProductPrice {
       priceValue: priceValue,
       priceLabel: json['Price'] as String? ?? json['price'] as String?,
       sku: json['Sku'] as String? ?? json['sku'] as String?,
-      productWeight: json['ProductWeight'] as String? ??
-          json['productWeight'] as String?,
+      productWeight:
+          json['ProductWeight'] as String? ?? json['productWeight'] as String?,
     );
   }
 }
@@ -181,14 +190,16 @@ class PictureModel {
 
   factory PictureModel.fromJson(Map<String, dynamic> json) {
     return PictureModel(
-      imageUrl: json['ImageUrl'] as String? ??
+      imageUrl:
+          json['ImageUrl'] as String? ??
           json['imageUrl'] as String? ??
           json['FullSizeImageUrl'] as String? ??
           json['fullSizeImageUrl'] as String? ??
           '',
-      thumbImageUrl: json['ThumbImageUrl'] as String? ??
-          json['thumbImageUrl'] as String?,
-      fullSizeImageUrl: json['FullSizeImageUrl'] as String? ??
+      thumbImageUrl:
+          json['ThumbImageUrl'] as String? ?? json['thumbImageUrl'] as String?,
+      fullSizeImageUrl:
+          json['FullSizeImageUrl'] as String? ??
           json['fullSizeImageUrl'] as String?,
       title: json['Title'] as String? ?? json['title'] as String?,
     );
@@ -207,7 +218,12 @@ class ProductAttribute {
   final List<ProductAttributeValue> values;
 
   factory ProductAttribute.fromJson(Map<String, dynamic> json) {
-    final rawId = json['ProductAttributeId'] ?? json['productAttributeId'] ?? json['Id'] ?? json['id'];
+    // Use attribute's Id (e.g. 18) for ProductDetailsAttributeChange API; fallback to ProductAttributeId
+    final rawId =
+        json['Id'] ??
+        json['id'] ??
+        json['ProductAttributeId'] ??
+        json['productAttributeId'];
     final id = rawId is int ? rawId : int.tryParse('$rawId') ?? 0;
 
     final valuesData = json['Values'] ?? json['values'];
@@ -250,12 +266,15 @@ class ProductAttributeValue {
     return ProductAttributeValue(
       id: id,
       name: json['Name'] as String? ?? json['name'] as String? ?? '',
-      isPreSelected: json['IsPreSelected'] as bool? ??
+      isPreSelected:
+          json['IsPreSelected'] as bool? ??
           json['isPreSelected'] as bool? ??
           false,
-      priceAdjustment: json['PriceAdjustment'] as String? ??
+      priceAdjustment:
+          json['PriceAdjustment'] as String? ??
           json['priceAdjustment'] as String?,
-      priceAdjustmentValue: (json['PriceAdjustmentValue'] as num?)?.toDouble() ??
+      priceAdjustmentValue:
+          (json['PriceAdjustmentValue'] as num?)?.toDouble() ??
           (json['priceAdjustmentValue'] as num?)?.toDouble() ??
           0.0,
     );
@@ -289,9 +308,8 @@ class ProductAttributeChangeResponse {
 
   factory ProductAttributeChangeResponse.fromJson(Map<String, dynamic> json) {
     final rawProductId = json['ProductId'] ?? json['productId'];
-    final productId = rawProductId is int
-        ? rawProductId
-        : int.tryParse('$rawProductId') ?? 0;
+    final productId =
+        rawProductId is int ? rawProductId : int.tryParse('$rawProductId') ?? 0;
 
     final pictureIdsData = json['pictureIds'] ?? json['PictureIds'] ?? [];
     final pictureIds = <int>[];
@@ -307,11 +325,13 @@ class ProductAttributeChangeResponse {
     }
 
     // Parse price value from price string (e.g., "271.800 KWD" -> 271.8)
-    final priceStr = json['price'] as String? ?? json['Price'] as String? ?? '0 KWD';
+    final priceStr =
+        json['price'] as String? ?? json['Price'] as String? ?? '0 KWD';
     final priceValueMatch = RegExp(r'([\d.]+)').firstMatch(priceStr);
-    final priceValue = priceValueMatch != null
-        ? double.tryParse(priceValueMatch.group(1) ?? '0') ?? 0.0
-        : 0.0;
+    final priceValue =
+        priceValueMatch != null
+            ? double.tryParse(priceValueMatch.group(1) ?? '0') ?? 0.0
+            : 0.0;
 
     return ProductAttributeChangeResponse(
       productId: productId,
@@ -319,22 +339,21 @@ class ProductAttributeChangeResponse {
       sku: json['sku'] as String? ?? json['Sku'] as String?,
       stockAvailability:
           json['stockAvailability'] as String? ??
-              json['StockAvailability'] as String? ??
-              'In stock',
+          json['StockAvailability'] as String? ??
+          'In stock',
       productWeight:
-          json['productWeight'] as String? ??
-              json['ProductWeight'] as String?,
+          json['productWeight'] as String? ?? json['ProductWeight'] as String?,
       pictureFullSizeUrl:
           json['pictureFullSizeUrl'] as String? ??
-              json['PictureFullSizeUrl'] as String?,
+          json['PictureFullSizeUrl'] as String?,
       pictureDefaultSizeUrl:
           json['pictureDefaultSizeUrl'] as String? ??
-              json['PictureDefaultSizeUrl'] as String?,
+          json['PictureDefaultSizeUrl'] as String?,
       pictureIds: pictureIds,
       isFreeShipping:
           json['isFreeShipping'] as bool? ??
-              json['IsFreeShipping'] as bool? ??
-              false,
+          json['IsFreeShipping'] as bool? ??
+          false,
       message: json['message'] as String? ?? json['Message'] as String?,
     );
   }

@@ -19,7 +19,10 @@ class KycStatusData {
   final bool tier3Approved;
   final String? civilId;
   final String? phone;
+  final String? email;
   final String? civilIdFileName;
+  final String? civilIdDownloadId;
+  final String? civilIdDownloadUrl;
 
   KycStatusData({
     required this.tier1Verified,
@@ -28,7 +31,10 @@ class KycStatusData {
     required this.tier3Approved,
     this.civilId,
     this.phone,
+    this.email,
     this.civilIdFileName,
+    this.civilIdDownloadId,
+    this.civilIdDownloadUrl,
   });
 
   factory KycStatusData.fromJson(Map<String, dynamic> json) {
@@ -39,9 +45,14 @@ class KycStatusData {
       tier3Approved: json['Tier3Approved'] ?? false,
       civilId: json['CivilId'],
       phone: json['Phone'],
+      email: json['Email'],
       civilIdFileName: json['CivilIdFileName'],
+      civilIdDownloadId: json['CivilIdDownloadId']?.toString(),
+      civilIdDownloadUrl: json['CivilIdDownloadUrl'],
     );
   }
+
+  bool get isVerified => tier1Verified && tier2Verified;
 }
 
 class KycGenericResponse {

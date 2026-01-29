@@ -56,6 +56,7 @@ class ApiEndpoints {
 
   // Customer
   static const String getCustomerInfo = '/api/app/Customer/GetCustomerInfo';
+  static const String getKycStatus = '/api/app/Customer/GetKYCStatus';
   static const String updateCustomerInfo =
       '/api/app/Customer/UpdateCustomerInfo';
   static const String updateCustomerProfilePicture =

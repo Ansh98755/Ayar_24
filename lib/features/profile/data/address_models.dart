@@ -38,7 +38,8 @@ class CustomerAddress {
   final String? addressLine;
 
   String get displayName {
-    final name = '${(firstName ?? '').trim()} ${(lastName ?? '').trim()}'.trim();
+    final name =
+        '${(firstName ?? '').trim()} ${(lastName ?? '').trim()}'.trim();
     if (name.isNotEmpty) return name;
     if (email?.isNotEmpty == true) return email!;
     return 'My Address';
@@ -135,22 +136,25 @@ class AddressRequest {
   final String? faxNumber;
 
   Map<String, dynamic> toJson() {
-    return {
-      'Id': id ?? 0,
-      'FirstName': firstName,
-      'LastName': lastName,
-      'Email': email,
-      'Company': company,
-      'CountryId': countryId,
-      'StateProvinceId': stateProvinceId,
-      'County': county,
-      'City': city,
-      'Address1': address1,
-      'Address2': address2,
-      'ZipPostalCode': zipPostalCode,
-      'PhoneNumber': phoneNumber,
-      'FaxNumber': faxNumber,
-    }..removeWhere((_, value) => value == null);
+    final json = <String, dynamic>{};
+
+    // Use camelCase to match API request body structure
+    json['id'] = id ?? 0;
+    if (firstName != null) json['firstName'] = firstName;
+    if (lastName != null) json['lastName'] = lastName;
+    if (email != null) json['email'] = email;
+    if (company != null) json['company'] = company;
+    if (countryId != null) json['countryId'] = countryId;
+    if (stateProvinceId != null) json['stateProvinceId'] = stateProvinceId;
+    if (county != null) json['county'] = county;
+    if (city != null) json['city'] = city;
+    if (address1 != null) json['address1'] = address1;
+    if (address2 != null) json['address2'] = address2;
+    if (zipPostalCode != null) json['zipPostalCode'] = zipPostalCode;
+    if (phoneNumber != null) json['phoneNumber'] = phoneNumber;
+    if (faxNumber != null) json['faxNumber'] = faxNumber;
+
+    return json;
   }
 }
 

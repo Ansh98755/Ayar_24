@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:ayar_app/core/network/api_endpoints.dart';
 import 'package:ayar_app/core/network/api_exception.dart';
@@ -66,9 +67,29 @@ class CheckoutRepository {
     SaveShippingAddressRequestDto request,
   ) async {
     try {
+      final requestBody = request.toJson();
+      debugPrint(
+        '[CHECKOUT_REPO] ========== SaveShippingAddress API Call ==========',
+      );
+      debugPrint(
+        '[CHECKOUT_REPO] Endpoint: ${ApiEndpoints.checkoutSaveShippingAddress}',
+      );
+      debugPrint('[CHECKOUT_REPO] Complete Request Body (JSON):');
+      try {
+        final jsonString = const JsonEncoder.withIndent(
+          '  ',
+        ).convert(requestBody);
+        debugPrint('[CHECKOUT_REPO] $jsonString');
+      } catch (e) {
+        debugPrint('[CHECKOUT_REPO] ${requestBody.toString()}');
+      }
+      debugPrint(
+        '[CHECKOUT_REPO] ===================================================',
+      );
+
       final response = await _dio.post(
         ApiEndpoints.checkoutSaveShippingAddress,
-        data: request.toJson(),
+        data: requestBody,
       );
       final data = response.data;
       if (data is Map<String, dynamic>) {
@@ -161,6 +182,17 @@ class CheckoutRepository {
       }
       throw const ApiException('Unexpected response for ConfirmOrder');
     } on DioException catch (e) {
+      // For 400 errors, try to parse response as CheckoutResponseDto
+      if (e.response?.statusCode == 400 &&
+          e.response?.data is Map<String, dynamic>) {
+        try {
+          return CheckoutResponseDto.fromJson(
+            e.response!.data as Map<String, dynamic>,
+          );
+        } catch (_) {
+          // If parsing fails, fall through to _wrapDioError
+        }
+      }
       throw _wrapDioError(e, fallback: 'Failed to confirm order');
     }
   }
@@ -169,13 +201,10 @@ class CheckoutRepository {
   Future<UploadDocumentResponseDto> uploadDocument(File file) async {
     try {
       debugPrint('[UPLOAD DOCUMENT] Starting upload: ${file.path}');
-      
+
       final fileName = file.path.split('/').last;
       final formData = FormData.fromMap({
-        'file': await MultipartFile.fromFile(
-          file.path,
-          filename: fileName,
-        ),
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
         'allowedExtensions': '',
         'maxFileSizeMB': '10',
       });
@@ -187,7 +216,7 @@ class CheckoutRepository {
 
       final data = response.data;
       debugPrint('[UPLOAD DOCUMENT] Response: $data');
-      
+
       if (data is Map<String, dynamic>) {
         return UploadDocumentResponseDto.fromJson(data);
       }
@@ -200,10 +229,11 @@ class CheckoutRepository {
 
   ApiException _wrapDioError(DioException e, {required String fallback}) {
     final status = e.response?.statusCode;
-    final message = (e.response?.data is Map &&
-            (e.response?.data as Map)['message'] is String)
-        ? (e.response?.data as Map)['message'] as String
-        : e.message ?? fallback;
+    final message =
+        (e.response?.data is Map &&
+                (e.response?.data as Map)['message'] is String)
+            ? (e.response?.data as Map)['message'] as String
+            : e.message ?? fallback;
     return ApiException(message, statusCode: status);
   }
 }
@@ -211,4 +241,3 @@ class CheckoutRepository {
 final checkoutRepositoryProvider = Provider<CheckoutRepository>(
   (ref) => CheckoutRepository(ref),
 );
-

@@ -1,8 +1,10 @@
+import 'dart:convert';
+
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/cart_models.dart';
 import 'package:ayar_app/features/collection/view/screens/checkout_screen.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
-import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
+import 'package:ayar_app/features/kyc/controller/kyc_status_provider.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
@@ -12,6 +14,7 @@ import 'package:ayar_app/utils/currency_formatter.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -29,8 +32,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(cartControllerProvider).ensureLoaded();
-      // Ensure customer info is loaded for verification check
-      ref.read(customerInfoControllerProvider.notifier).load();
     });
   }
 
@@ -93,16 +94,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     );
   }
 
-  bool _isUserVerified() {
-    final customerInfo = ref.read(customerInfoControllerProvider).info;
-    if (customerInfo == null) return false;
-    return customerInfo.tier1Verified && customerInfo.tier2Verified;
-  }
+  Future<void> _handleCheckout() async {
+    debugPrint('[CART] ========== Complete Order Button Clicked ==========');
 
-  void _handleCheckout() {
     // Check if user is logged in
     final session = ref.read(appSessionControllerProvider);
     if (session.valueOrNull?.loggedIn != true) {
+      debugPrint('[CART] User not logged in - showing error');
       showApiErrorDialog(
         context,
         message: 'Please login to proceed with checkout.',
@@ -110,16 +108,55 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       return;
     }
 
-    // Check verification status
-    if (!_isUserVerified()) {
-      _showVerificationRequiredDialog();
-      return;
-    }
+    debugPrint(
+      '[CART] User is logged in - checking KYC verification status via GetKYCStatus API',
+    );
 
-    // Proceed to checkout
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
+    // Fetch real-time KYC status using GetKYCStatus API
+    try {
+      final kycStatus = await ref.read(kycStatusProvider.future);
+
+      if (kycStatus == null) {
+        debugPrint(
+          '[CART] KYC status API returned null - showing verification required dialog',
+        );
+        _showVerificationRequiredDialog();
+        return;
+      }
+
+      final tier1Verified = kycStatus.tier1Verified;
+      final tier2Verified = kycStatus.tier2Verified;
+      final isVerified = tier1Verified && tier2Verified;
+
+      debugPrint('[CART] KYC Verification Status (from GetKYCStatus API):');
+      debugPrint('[CART]   Tier 1 Verified: $tier1Verified');
+      debugPrint('[CART]   Tier 2 Verified: $tier2Verified');
+      debugPrint('[CART]   Tier 3 Requested: ${kycStatus.tier3Requested}');
+      debugPrint('[CART]   Tier 3 Approved: ${kycStatus.tier3Approved}');
+      debugPrint('[CART]   User Verified (Tier1 & Tier2): $isVerified');
+
+      if (!isVerified) {
+        debugPrint(
+          '[CART] KYC verification failed - showing verification required dialog',
+        );
+        _showVerificationRequiredDialog();
+        return;
+      }
+
+      debugPrint('[CART] KYC verification passed - proceeding to checkout');
+      debugPrint('[CART] ===================================================');
+
+      // Proceed to checkout
+      if (mounted) {
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
+      }
+    } catch (e) {
+      debugPrint('[CART] Error checking KYC status: $e');
+      debugPrint('[CART] Showing verification required dialog as fallback');
+      _showVerificationRequiredDialog();
+    }
   }
 
   @override
@@ -360,7 +397,7 @@ class _CartItemTile extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Product ID',
+                              'SKU',
                               style: TextStyle(
                                 fontFamily: AyarTheme.primaryFontFamily,
                                 fontSize: 18.sp,
@@ -372,7 +409,7 @@ class _CartItemTile extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              productId,
+                              item.sku ?? '',
                               style: TextStyle(
                                 fontFamily: AyarTheme.primaryFontFamily,
                                 fontSize: 18.sp,

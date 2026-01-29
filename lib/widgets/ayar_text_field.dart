@@ -80,7 +80,7 @@ class AyarTextField extends StatelessWidget {
             counterText: '',
             hintText: hintText,
             hintStyle: AyarTheme.hint.copyWith(
-              fontSize: 18.sp, // Increased hint text size for better visibility
+              fontSize: 20.sp, // Increased hint text size for better visibility
               color:
                   AyarTheme.hint.color?.withOpacity(0.5) ??
                   const Color(

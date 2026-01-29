@@ -10,7 +10,6 @@ import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_text_field.dart';
 import 'package:ayar_app/widgets/otp_boxes.dart';
-import 'package:ayar_app/widgets/star_pattern_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -198,7 +197,7 @@ class _KycScreenState extends ConsumerState<KycScreen> {
       case KycStepState.tier2MobileIdRequestSent:
         buttonLabel = 'Proceed';
         onPressed = () => notifier.checkMobileIdAuthorization();
-        loading = kycState.requestingMobileVerification || kycState.isLoading;
+        loading = kycState.isLoading;
         break;
       case KycStepState.tier2CompletedCanRequestTier3:
         buttonLabel = 'Request Tier 3 Verification';
@@ -210,121 +209,538 @@ class _KycScreenState extends ConsumerState<KycScreen> {
         break;
     }
 
+    final isTier2VerifiedStep =
+        kycState.step == KycStepState.tier2CompletedCanRequestTier3 ||
+        kycState.step == KycStepState.tier2CompletedTier3Requested;
+
     return Scaffold(
-      body: StarPatternBackground(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/onboarding_screen_background.png'),
+            fit: BoxFit.cover,
+          ),
+        ),
         child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-              final minHeight = math.max(
-                constraints.maxHeight - bottomInset,
-                0.0,
-              );
-              return SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + bottomInset),
-                physics: const BouncingScrollPhysics(),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: minHeight),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Header
-                      Row(
-                        children: [
-                          // Pill-shaped back button
-                          InkWell(
-                            borderRadius: BorderRadius.circular(24),
-                            onTap: () => Navigator.of(context).pop(),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                // Responsive padding
-                                horizontal: 10,
-                                vertical: 8,
+          child:
+              isTier2VerifiedStep
+                  ? _Tier2VerifiedBody(
+                    phoneController: _phoneController,
+                    civilIdNumberController: _civilIdNumberController,
+                    kycState: kycState,
+                  )
+                  : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final bottomInset =
+                          MediaQuery.of(context).viewInsets.bottom;
+                      final minHeight = math.max(
+                        constraints.maxHeight - bottomInset,
+                        0.0,
+                      );
+                      return SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(
+                          24,
+                          24,
+                          24,
+                          24 + bottomInset,
+                        ),
+                        physics: const BouncingScrollPhysics(),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: minHeight),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Header
+                              Row(
+                                children: [
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(24),
+                                    onTap: () => Navigator.of(context).pop(),
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AyarTheme.surface,
+                                        borderRadius: BorderRadius.circular(24),
+                                      ),
+                                      child: const Icon(
+                                        Icons.arrow_back_ios_new_rounded,
+                                        color: Colors.white,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    'Complete Your KYC',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: AyarTheme.primaryFontFamily,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 32,
+                                      height: 1.0,
+                                      letterSpacing: 0,
+                                      color: AyarTheme.textPrimary,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                ],
                               ),
-                              decoration: BoxDecoration(
-                                color: AyarTheme.surface,
-                                borderRadius: BorderRadius.circular(24),
+                              SizedBox(height: 24.h),
+                              _ProgressBadge(step: kycState.step),
+                              SizedBox(
+                                height:
+                                    kycState.step ==
+                                            KycStepState.tier2UploadCivilId
+                                        ? 36.h
+                                        : 32.h,
                               ),
-                              child: const Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                color: Colors.white,
-                                size: 18,
+                              _KycStageContent(
+                                kycState: kycState,
+                                phoneController: _phoneController,
+                                emailController: _emailController,
+                                civilIdNumberController:
+                                    _civilIdNumberController,
+                                otpController: _otpController,
+                                onSendEmailOtp: _sendEmailOtp,
                               ),
-                            ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            'Complete Your KYC',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: AyarTheme.primaryFontFamily,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 32,
-                              height: 1.0,
-                              letterSpacing: 0,
-                              color: AyarTheme.textPrimary,
-                            ),
-                          ),
-                          const Spacer(),
-                        ],
-                      ),
-
-                      SizedBox(height: 24.h), // Responsive spacing
-                      _ProgressBadge(step: kycState.step),
-                      SizedBox(height: 32.h), // Responsive spacing
-                      // Content Column
-                      _KycStageContent(
-                        kycState: kycState,
-                        phoneController: _phoneController,
-                        emailController: _emailController,
-                        civilIdNumberController: _civilIdNumberController,
-                        otpController: _otpController,
-                        onSendEmailOtp: _sendEmailOtp,
-                      ),
-
-                      SizedBox(height: 32.h), // Responsive spacing
-                      // Primary Button
-                      AyarButton(
-                        label: buttonLabel,
-                        onPressed: onPressed,
-                        loading: loading,
-                      ),
-
-                      SizedBox(height: 100.h), // Responsive spacing
-                      // Skip Text (below Verify button)
-                      if (kycState.step !=
-                          KycStepState.tier2CompletedTier3Requested)
-                        Center(
-                          child: InkWell(
-                            onTap: () {
-                              ref
-                                  .read(appSessionControllerProvider.notifier)
-                                  .markLoggedIn();
-                              Navigator.of(
-                                context,
-                              ).pushReplacementNamed(AppRouter.main);
-                            },
-                            child: Text(
-                              'SKIP',
-                              style: TextStyle(
-                                fontFamily: AyarTheme.primaryFontFamily,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 18,
-                                height: 34 / 18,
-                                letterSpacing: 18 * 0.04,
-                                color: AyarTheme.gold,
+                              SizedBox(
+                                height:
+                                    kycState.step ==
+                                            KycStepState.tier2UploadCivilId
+                                        ? 34.h
+                                        : 32.h,
                               ),
-                            ),
+                              if (kycState.step ==
+                                  KycStepState.tier2UploadCivilId)
+                                _UploadStepProceedButton(
+                                  onPressed:
+                                      kycState.canProceedFromCivilId
+                                          ? onPressed
+                                          : null,
+                                  loading: loading,
+                                )
+                              else
+                                AyarButton(
+                                  label: buttonLabel,
+                                  onPressed: onPressed,
+                                  loading: loading,
+                                ),
+                              SizedBox(height: 100.h),
+                              if (kycState.step !=
+                                  KycStepState.tier2CompletedTier3Requested)
+                                Center(
+                                  child: InkWell(
+                                    onTap: () {
+                                      ref
+                                          .read(
+                                            appSessionControllerProvider
+                                                .notifier,
+                                          )
+                                          .markLoggedIn();
+                                      Navigator.of(
+                                        context,
+                                      ).pushReplacementNamed(AppRouter.main);
+                                    },
+                                    child: Text(
+                                      'SKIP',
+                                      style: TextStyle(
+                                        fontFamily: AyarTheme.primaryFontFamily,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize:
+                                            kycState.step ==
+                                                    KycStepState
+                                                        .tier2UploadCivilId
+                                                ? 18
+                                                : 18,
+                                        height: 34 / 18,
+                                        letterSpacing: 18 * 0.04,
+                                        color: AyarTheme.gold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              SizedBox(height: 24.h),
+                            ],
                           ),
                         ),
+                      );
+                    },
+                  ),
+        ),
+      ),
+    );
+  }
+}
 
-                      SizedBox(height: 24.h), // Responsive spacing
-                    ],
+// Tier 2 Verified exact UI (tier2CompletedCanRequestTier3 / tier2CompletedTier3Requested)
+class _Tier2VerifiedBody extends ConsumerWidget {
+  const _Tier2VerifiedBody({
+    required this.phoneController,
+    required this.civilIdNumberController,
+    required this.kycState,
+  });
+
+  final TextEditingController phoneController;
+  final TextEditingController civilIdNumberController;
+  final KycState kycState;
+
+  static const Color _tier2Gold = Color(0xFFFEE592);
+  static const Color _darkFill = Color(0xFF2B292A);
+  static const Color _fieldTextColor = Color(0xFFA6A6A6);
+  static const Color _uploadIconColor = Color(0xFFCFCFCF);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(kycControllerProvider.notifier);
+    final tier3Requested =
+        kycState.step == KycStepState.tier2CompletedTier3Requested;
+    final phoneDisplay =
+        phoneController.text.isEmpty ? '+965 12345678' : phoneController.text;
+    final fileName =
+        kycState.civilIdFileName?.isNotEmpty == true
+            ? kycState.civilIdFileName!
+            : 'Screenshot123.png';
+    final idDisplay =
+        civilIdNumberController.text.trim().isEmpty
+            ? '1234567891234'
+            : civilIdNumberController.text;
+    final horizontalPadding = 24.0 * 2;
+    final contentWidth = MediaQuery.sizeOf(context).width - horizontalPadding;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        24,
+        24,
+        24 + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      physics: const BouncingScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header (same as rest of KYC screen: pill back + title)
+          Row(
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AyarTheme.surface,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: Colors.white,
+                    size: 18,
                   ),
                 ),
-              );
-            },
+              ),
+              const Spacer(),
+              Text(
+                'Complete Your KYC',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 32,
+                  height: 1.0,
+                  letterSpacing: 0,
+                  color: AyarTheme.textPrimary,
+                ),
+              ),
+              const Spacer(),
+            ],
           ),
+          SizedBox(height: 24.h),
+          // 2) Tier Badge (130x130, gold ring, watermark, TIER 2 / VERIFIED)
+          SizedBox(
+            width: 130,
+            height: 130,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 130,
+                  height: 130,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.transparent,
+                    border: Border.all(color: _tier2Gold, width: 4),
+                  ),
+                ),
+                Opacity(
+                  opacity: 0.2,
+                  child: Image.asset(
+                    'assets/icons/tier2.png',
+                    width: 80,
+                    height: 80,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'TIER 2',
+                      style: TextStyle(
+                        fontFamily: AyarTheme.primaryFontFamily,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 24,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'VERIFIED',
+                      style: TextStyle(
+                        fontFamily: AyarTheme.primaryFontFamily,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 24,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 40),
+          // 3) Country flag (49x26)
+          Center(
+            child: Image.asset(
+              'assets/icons/flag_kuwait.png',
+              width: 49,
+              height: 26,
+              fit: BoxFit.cover,
+              errorBuilder:
+                  (_, __, ___) => const SizedBox(width: 49, height: 26),
+            ),
+          ),
+          const SizedBox(height: 20),
+          // 4) Phone field
+          _Tier2DarkField(
+            width: contentWidth,
+            height: 54,
+            child: Center(
+              child: Text(
+                phoneDisplay,
+                style: const TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontSize: 24,
+                  color: _fieldTextColor,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 26),
+          // 5) Upload icon (43x42)
+          Center(
+            child: Image.asset(
+              'assets/icons/upload_icon.png',
+              width: 43,
+              height: 42,
+              fit: BoxFit.contain,
+              color: _uploadIconColor,
+              errorBuilder:
+                  (_, __, ___) => Icon(
+                    Icons.cloud_upload_outlined,
+                    size: 42,
+                    color: _uploadIconColor,
+                  ),
+            ),
+          ),
+          const SizedBox(height: 19),
+          // 6) File name field
+          _Tier2DarkField(
+            width: contentWidth,
+            height: 45,
+            child: Center(
+              child: Text(
+                fileName,
+                style: const TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontSize: 24,
+                  color: _fieldTextColor,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 27),
+          // 7) Two circular action buttons
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _Tier2CircleButton(
+                size: 65,
+                iconPath: 'assets/icons/Mobile_id_icon.png',
+              ),
+              const SizedBox(width: 14),
+              _Tier2CircleButton(
+                size: 65,
+                iconPath: 'assets/icons/civil_id_icon.png',
+              ),
+            ],
+          ),
+          const SizedBox(height: 21),
+          // 8) ID number field
+          _Tier2DarkField(
+            width: contentWidth,
+            height: 45,
+            child: Center(
+              child: Text(
+                idDisplay,
+                style: const TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontSize: 24,
+                  color: _fieldTextColor,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 13),
+          // 9) SKIP
+          Center(
+            child: TextButton(
+              onPressed: () {
+                ref.read(appSessionControllerProvider.notifier).markLoggedIn();
+                Navigator.of(context).pushReplacementNamed(AppRouter.main);
+              },
+              child: Text(
+                'SKIP',
+                style: TextStyle(
+                  fontFamily: AyarTheme.primaryFontFamily,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 21,
+                  letterSpacing: 1,
+                  color: _tier2Gold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 15),
+          // 10) Request Tier 3 Verification (outlined)
+          Center(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // We use 80% of the screen width or max 400, min 180
+                double buttonWidth = (constraints.maxWidth * 0.9).clamp(
+                  180.0,
+                  400.0,
+                );
+                return SizedBox(
+                  width: buttonWidth,
+                  height: 46,
+                  child: OutlinedButton(
+                    onPressed:
+                        (tier3Requested || kycState.isLoading)
+                            ? null
+                            : () async {
+                                final success = await notifier.requestTier3Verification();
+                                if (!context.mounted) return;
+                                if (success) {
+                                  await Future<void>.delayed(const Duration(milliseconds: 1200));
+                                  if (!context.mounted) return;
+                                  Navigator.of(context).pushReplacementNamed(AppRouter.main);
+                                }
+                              },
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: _tier2Gold, width: 1),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      foregroundColor: _tier2Gold,
+                    ),
+                    child:
+                        kycState.isLoading
+                            ? SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: _tier2Gold,
+                              ),
+                            )
+                            : Text(
+                              tier3Requested
+                                  ? 'Requested for Tier 3 Approval'
+                                  : 'Request Tier 3 Verification',
+                              style: TextStyle(
+                                fontFamily: AyarTheme.primaryFontFamily,
+                                fontSize: 24,
+                                color: _tier2Gold,
+                              ),
+                            ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tier2DarkField extends StatelessWidget {
+  const _Tier2DarkField({
+    required this.width,
+    required this.height,
+    required this.child,
+  });
+
+  final double width;
+  final double height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: _Tier2VerifiedBody._darkFill,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _Tier2CircleButton extends StatelessWidget {
+  const _Tier2CircleButton({required this.size, required this.iconPath});
+
+  final double size;
+  final String iconPath;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(
+        color: _Tier2VerifiedBody._darkFill,
+        shape: BoxShape.circle,
+      ),
+      child: Center(
+        child: Image.asset(
+          iconPath,
+          width: size * 0.6,
+          height: size * 0.6,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
         ),
       ),
     );
@@ -338,14 +754,15 @@ class _ProgressBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final side = 160.w.clamp(120.0, 200.0);
     return SizedBox(
-      width: 160.w, // Responsive width
-      height: 160.h, // Responsive height
+      width: side,
+      height: side,
       child: Stack(
         alignment: Alignment.center,
         children: [
           CustomPaint(
-            size: Size.square(160.w), // Responsive size
+            size: Size.square(side),
             painter: _RingPainter(step: step),
           ),
           Column(
@@ -418,53 +835,68 @@ class _ProgressBadge extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  final KycStepState step;
   _RingPainter({required this.step});
+
+  final KycStepState step;
+
+  /// Number of progress segments; each step fills one more segment (equally distributed).
+  static const int _progressSegments = 6;
+
+  /// Inset from badge edge so ring is clearly visible and centered.
+  static const double _ringInset = 14;
+
+  /// Progress index 0.._progressSegments for each step (same index = same arc length).
+  static int _progressIndexForStep(KycStepState s) {
+    switch (s) {
+      case KycStepState.tier1OtpVerifiedEmailPending:
+        return 1;
+      case KycStepState.tier1Completed:
+        return 2;
+      case KycStepState.tier2UploadCivilId:
+        return 3;
+      case KycStepState.tier2EnterMobileId:
+      case KycStepState.tier2MobileIdRequestSent:
+        return 4;
+      case KycStepState.tier2CompletedCanRequestTier3:
+      case KycStepState.tier2CompletedTier3Requested:
+        return _progressSegments;
+    }
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Use square region centered in size so the circle is never elliptical.
+    final side = math.min(size.width, size.height);
+    final rect = Rect.fromCenter(
+      center: Offset(size.width / 2, size.height / 2),
+      width: side,
+      height: side,
+    );
+    final rectDeflated = rect.deflate(_ringInset);
+
+    // Base ring: full circle, thin, same for all steps.
     final base =
         Paint()
-          ..color = AyarTheme.surface
+          ..color = AyarTheme.surface.withOpacity(0.6)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5; // Thin circle
-    final rect = Offset.zero & size;
-    canvas.drawArc(rect.deflate(12), 0, 2 * math.pi, false, base);
+          ..strokeWidth = 2;
+    canvas.drawArc(rectDeflated, 0, 2 * math.pi, false, base);
 
-    // Partial gold arc logic
-    double sweepAngle = 0.0;
-    switch (step) {
-      case KycStepState.tier1OtpVerifiedEmailPending:
-        sweepAngle = math.pi / 2;
-        break;
-      case KycStepState.tier1Completed:
-        sweepAngle = math.pi;
-        break;
-      case KycStepState.tier2UploadCivilId:
-        sweepAngle = math.pi * 1.2;
-        break;
-      case KycStepState.tier2EnterMobileId:
-      case KycStepState.tier2MobileIdRequestSent:
-        sweepAngle = math.pi * 1.5;
-        break;
-      case KycStepState.tier2CompletedCanRequestTier3:
-      case KycStepState.tier2CompletedTier3Requested:
-        sweepAngle = 2 * math.pi; // Full circle
-        break;
-    }
+    // Gold progress arc: start from top (-pi/2), sweep equally per step.
+    final index = _progressIndexForStep(step);
+    final sweepAngle = (index / _progressSegments) * 2 * math.pi;
 
     final progress =
         Paint()
-          ..shader = const LinearGradient(
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [AyarTheme.gold, AyarTheme.goldDim],
           ).createShader(rect)
           ..style = PaintingStyle.stroke
-          ..strokeWidth =
-              3 // Thicker than base but still elegant
+          ..strokeWidth = 3.5
           ..strokeCap = StrokeCap.round;
-
-    // Start from top (-pi/2)
-    canvas.drawArc(rect.deflate(12), -math.pi / 2, sweepAngle, false, progress);
+    canvas.drawArc(rectDeflated, -math.pi / 2, sweepAngle, false, progress);
   }
 
   @override
@@ -743,6 +1175,68 @@ class _State2Content extends StatelessWidget {
   }
 }
 
+/// Gold pill "Proceed" button for the Upload Civil ID step (match spec).
+class _UploadStepProceedButton extends StatelessWidget {
+  const _UploadStepProceedButton({
+    required this.onPressed,
+    required this.loading,
+  });
+
+  final VoidCallback? onPressed;
+  final bool loading;
+
+  static const Color _goldPillFill = Color(0xFFFEE592);
+  static const Color _goldPillText = Color(0xFF2B292A);
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = !loading && onPressed != null;
+    return Center(
+      child: SizedBox(
+        height: 45,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: enabled ? onPressed : null,
+            borderRadius: BorderRadius.circular(19),
+            child: Opacity(
+              opacity: enabled ? 1 : 0.6,
+              child: Container(
+                constraints: BoxConstraints(minWidth: 195, maxWidth: 260),
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _goldPillFill,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                child:
+                    loading
+                        ? SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: _goldPillText,
+                          ),
+                        )
+                        : Text(
+                          'Proceed',
+                          style: TextStyle(
+                            fontFamily: AyarTheme.primaryFontFamily,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 24,
+                            color: _goldPillText,
+                          ),
+                        ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // State 3: Tier 2, Step 1: Upload Civil ID
 class _State3Content extends ConsumerWidget {
   const _State3Content({required this.kycState});
@@ -828,7 +1322,7 @@ class _State3Content extends ConsumerWidget {
               children: [
                 Text(
                   'Upload Civil ID',
-                  style: AyarTheme.title.copyWith(fontSize: 20),
+                  style: AyarTheme.title.copyWith(fontSize: 24),
                 ),
                 SizedBox(height: 24.h), // Responsive spacing
                 Row(
@@ -861,60 +1355,71 @@ class _State3Content extends ConsumerWidget {
     );
   }
 
+  static const Color _darkFill = Color(0xFF2B292A);
+  static const Color _placeholderGray = Color(0xFF767676);
+  static const Color _uploadIconGray = Color(0xFFCFCFCF);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final civilIdLabel =
         kycState.civilIdFileName?.isNotEmpty == true
             ? kycState.civilIdFileName!
             : 'Upload Civil ID';
+    final contentWidth = MediaQuery.sizeOf(context).width - (24.0 * 2);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Center(
-          child: Icon(
-            Icons.cloud_upload_outlined,
-            color: AyarTheme.textSecondary,
-            size: 48,
+        // Upload icon (cloud) under the circle — 43×42, light gray, centered
+        Center(
+          child: Image.asset(
+            'assets/icons/upload_icon.png',
+            width: 43,
+            height: 42,
+            fit: BoxFit.contain,
+            color: _uploadIconGray,
+            errorBuilder:
+                (_, __, ___) => Icon(
+                  Icons.cloud_upload_outlined,
+                  size: 42,
+                  color: _uploadIconGray,
+                ),
           ),
         ),
-        SizedBox(height: 16.h), // Responsive spacing
-        InkWell(
-          onTap: () => _showImagePickerOptions(context, ref),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AyarTheme.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AyarTheme.outline),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    civilIdLabel,
-                    style: AyarTheme.body.copyWith(
-                      color:
-                          kycState.civilIdFileName != null
-                              ? AyarTheme.textPrimary
-                              : AyarTheme.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+        SizedBox(height: 19.h),
+        // Dark input field — #2B292A, radius 8, centered placeholder/filename
+        Center(
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => _showImagePickerOptions(context, ref),
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                width: contentWidth,
+                height: 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _darkFill,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  civilIdLabel,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AyarTheme.primaryFontFamily,
+                    fontSize: 24,
+                    color:
+                        kycState.civilIdFileName != null
+                            ? _uploadIconGray
+                            : _placeholderGray,
                   ),
                 ),
-                if (kycState.civilIdFileName != null)
-                  const Icon(
-                    Icons.check_circle,
-                    color: AyarTheme.success,
-                    size: 20,
-                  ),
-              ],
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 24),
-        // Removed Proceed button here as it's handled by main button
       ],
     );
   }
@@ -976,12 +1481,13 @@ class _State4Content extends ConsumerWidget {
       children: [
         const Text(
           'Enter Civil ID Number',
-          style: TextStyle(color: AyarTheme.textSecondary),
+          style: TextStyle(color: AyarTheme.textSecondary, fontSize: 24),
         ),
         SizedBox(height: 8.h), // Responsive spacing
         AyarTextField(
           controller: civilIdNumberController,
           hintText: 'Enter 12-digit Civil ID',
+
           keyboardType: TextInputType.number,
           maxLength: 12,
           onChanged: (value) {

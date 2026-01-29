@@ -59,18 +59,20 @@ class AddressDto {
       lastName: _string(json['LastName'] ?? json['lastName']),
       email: _string(json['Email'] ?? json['email']),
       company: _string(json['Company'] ?? json['company']),
-      countryId: (() {
-        final countryIdData = json['CountryId'] ?? json['countryId'];
-        if (countryIdData == null) return null;
-        return _int(countryIdData);
-      })(),
+      countryId:
+          (() {
+            final countryIdData = json['CountryId'] ?? json['countryId'];
+            if (countryIdData == null) return null;
+            return _int(countryIdData);
+          })(),
       countryName: _string(json['CountryName'] ?? json['countryName']),
-      stateProvinceId: (() {
-        final stateProvinceData =
-            json['StateProvinceId'] ?? json['stateProvinceId'];
-        if (stateProvinceData == null) return null;
-        return _int(stateProvinceData);
-      })(),
+      stateProvinceId:
+          (() {
+            final stateProvinceData =
+                json['StateProvinceId'] ?? json['stateProvinceId'];
+            if (stateProvinceData == null) return null;
+            return _int(stateProvinceData);
+          })(),
       stateProvinceName: _string(
         json['StateProvinceName'] ?? json['stateProvinceName'],
       ),
@@ -111,45 +113,51 @@ class CheckoutBillingAddressDto {
   final String? vatNumber;
 
   factory CheckoutBillingAddressDto.fromJson(Map<String, dynamic> json) {
-    final existingAddressesData = json['ExistingAddresses'] ?? json['existingAddresses'];
+    final existingAddressesData =
+        json['ExistingAddresses'] ?? json['existingAddresses'];
     List<AddressDto>? existingAddresses;
     if (existingAddressesData != null && existingAddressesData is List) {
       try {
-        existingAddresses = existingAddressesData
-            .whereType<Map<String, dynamic>>()
-            .map((item) => AddressDto.fromJson(item))
-            .toList();
+        existingAddresses =
+            existingAddressesData
+                .whereType<Map<String, dynamic>>()
+                .map((item) => AddressDto.fromJson(item))
+                .toList();
       } catch (e) {
         debugPrint('Error parsing existingAddresses: $e');
         existingAddresses = [];
       }
     }
-    
-    final invalidExistingAddressesData = json['InvalidExistingAddresses'] ?? json['invalidExistingAddresses'];
+
+    final invalidExistingAddressesData =
+        json['InvalidExistingAddresses'] ?? json['invalidExistingAddresses'];
     List<AddressDto>? invalidExistingAddresses;
-    if (invalidExistingAddressesData != null && invalidExistingAddressesData is List) {
+    if (invalidExistingAddressesData != null &&
+        invalidExistingAddressesData is List) {
       try {
-        invalidExistingAddresses = invalidExistingAddressesData
-            .whereType<Map<String, dynamic>>()
-            .map((item) => AddressDto.fromJson(item))
-            .toList();
+        invalidExistingAddresses =
+            invalidExistingAddressesData
+                .whereType<Map<String, dynamic>>()
+                .map((item) => AddressDto.fromJson(item))
+                .toList();
       } catch (e) {
         debugPrint('Error parsing invalidExistingAddresses: $e');
         invalidExistingAddresses = [];
       }
     }
-    
+
     return CheckoutBillingAddressDto(
       existingAddresses: existingAddresses,
       invalidExistingAddresses: invalidExistingAddresses,
-      billingNewAddress: (() {
-        final billingNewAddressData =
-            json['BillingNewAddress'] ?? json['billingNewAddress'];
-        if (billingNewAddressData == null) return null;
-        return AddressDto.fromJson(
-          billingNewAddressData as Map<String, dynamic>,
-        );
-      })(),
+      billingNewAddress:
+          (() {
+            final billingNewAddressData =
+                json['BillingNewAddress'] ?? json['billingNewAddress'];
+            if (billingNewAddressData == null) return null;
+            return AddressDto.fromJson(
+              billingNewAddressData as Map<String, dynamic>,
+            );
+          })(),
       shipToSameAddress: _bool(
         json['ShipToSameAddress'] ?? json['shipToSameAddress'],
       ),
@@ -203,14 +211,15 @@ class CheckoutDto {
         json['ReCaptchaPublicKey'] ?? json['reCaptchaPublicKey'],
       ),
       subTotal: _string(json['SubTotal'] ?? json['subTotal']),
-      billingAddress: (() {
-        final billingAddressData =
-            json['BillingAddress'] ?? json['billingAddress'];
-        if (billingAddressData == null) return null;
-        return CheckoutBillingAddressDto.fromJson(
-          billingAddressData as Map<String, dynamic>,
-        );
-      })(),
+      billingAddress:
+          (() {
+            final billingAddressData =
+                json['BillingAddress'] ?? json['billingAddress'];
+            if (billingAddressData == null) return null;
+            return CheckoutBillingAddressDto.fromJson(
+              billingAddressData as Map<String, dynamic>,
+            );
+          })(),
     );
   }
 }
@@ -230,15 +239,13 @@ class SaveBillingAddressRequestDto {
   final String? vatNumber;
 
   Map<String, dynamic> toJson() {
-    final json = <String, dynamic>{
-      'ShipToSameAddress': shipToSameAddress,
-    };
-    
+    final json = <String, dynamic>{'ShipToSameAddress': shipToSameAddress};
+
     // If billingAddressId is provided, use it (for selecting existing address)
     if (billingAddressId != null) {
       json['BillingAddressId'] = billingAddressId;
     }
-    
+
     // If billingNewAddress is provided, use it (for adding new address)
     if (billingNewAddress != null) {
       json['BillingNewAddress'] = billingNewAddress!.toJson();
@@ -247,12 +254,12 @@ class SaveBillingAddressRequestDto {
         json['BillingAddressId'] = 0;
       }
     }
-    
+
     // Add vatNumber if provided
     if (vatNumber != null && vatNumber!.isNotEmpty) {
       json['VatNumber'] = vatNumber;
     }
-    
+
     return json;
   }
 }
@@ -278,26 +285,36 @@ class CheckoutShippingAddressDto {
   final CheckoutPickupPointsDto? pickupPointsModel;
 
   factory CheckoutShippingAddressDto.fromJson(Map<String, dynamic> json) {
+    List<AddressDto>? parseAddressList(dynamic data) {
+      if (data == null) return null;
+      if (data is! List) return null;
+      try {
+        return data
+            .whereType<Map<String, dynamic>>()
+            .map(AddressDto.fromJson)
+            .toList();
+      } catch (e) {
+        debugPrint('Error parsing address list: $e');
+        return null;
+      }
+    }
+
     return CheckoutShippingAddressDto(
-      existingAddresses:
-          (json['ExistingAddresses'] ?? json['existingAddresses'] as List?)
-              ?.whereType<Map<String, dynamic>>()
-              .map(AddressDto.fromJson)
-              .toList(),
-      invalidExistingAddresses:
-          (json['InvalidExistingAddresses'] ??
-                  json['invalidExistingAddresses'] as List?)
-              ?.whereType<Map<String, dynamic>>()
-              .map(AddressDto.fromJson)
-              .toList(),
-      shippingNewAddress: (() {
-        final shippingNewAddressData =
-            json['ShippingNewAddress'] ?? json['shippingNewAddress'];
-        if (shippingNewAddressData == null) return null;
-        return AddressDto.fromJson(
-          shippingNewAddressData as Map<String, dynamic>,
-        );
-      })(),
+      existingAddresses: parseAddressList(
+        json['ExistingAddresses'] ?? json['existingAddresses'],
+      ),
+      invalidExistingAddresses: parseAddressList(
+        json['InvalidExistingAddresses'] ?? json['invalidExistingAddresses'],
+      ),
+      shippingNewAddress:
+          (() {
+            final shippingNewAddressData =
+                json['ShippingNewAddress'] ?? json['shippingNewAddress'];
+            if (shippingNewAddressData == null) return null;
+            return AddressDto.fromJson(
+              shippingNewAddressData as Map<String, dynamic>,
+            );
+          })(),
       newAddressPreselected: _bool(
         json['NewAddressPreselected'] ?? json['newAddressPreselected'],
       ),
@@ -307,14 +324,15 @@ class CheckoutShippingAddressDto {
       displayPickupInStore: _bool(
         json['DisplayPickupInStore'] ?? json['displayPickupInStore'],
       ),
-      pickupPointsModel: (() {
-        final pickupPointsModelData =
-            json['PickupPointsModel'] ?? json['pickupPointsModel'];
-        if (pickupPointsModelData == null) return null;
-        return CheckoutPickupPointsDto.fromJson(
-          pickupPointsModelData as Map<String, dynamic>,
-        );
-      })(),
+      pickupPointsModel:
+          (() {
+            final pickupPointsModelData =
+                json['PickupPointsModel'] ?? json['pickupPointsModel'];
+            if (pickupPointsModelData == null) return null;
+            return CheckoutPickupPointsDto.fromJson(
+              pickupPointsModelData as Map<String, dynamic>,
+            );
+          })(),
     );
   }
 }
@@ -322,27 +340,44 @@ class CheckoutShippingAddressDto {
 // Save Shipping Address Request
 class SaveShippingAddressRequestDto {
   const SaveShippingAddressRequestDto({
-    this.addressId,
+    this.shippingAddressId,
     this.shippingNewAddress,
     this.pickupInStore = false,
     this.pickupPointId,
-    this.selectedDeliveryDelegateId,
+    this.deliveryDelegateId,
   });
 
-  final int? addressId;
+  final int? shippingAddressId;
   final AddressRequest? shippingNewAddress;
   final bool pickupInStore;
-  final int? pickupPointId;
-  final int? selectedDeliveryDelegateId;
+  final String? pickupPointId;
+  final int? deliveryDelegateId;
 
   Map<String, dynamic> toJson() {
-    return {
-      'AddressId': addressId,
-      'ShippingNewAddress': shippingNewAddress?.toJson(),
-      'PickupInStore': pickupInStore,
-      'PickupPointId': pickupPointId,
-      'SelectedDeliveryDelegateId': selectedDeliveryDelegateId,
-    }..removeWhere((_, value) => value == null);
+    final json = <String, dynamic>{};
+
+    // shippingAddressId (required, use 0 if not provided)
+    json['shippingAddressId'] = shippingAddressId ?? 0;
+
+    // shippingNewAddress (only include if provided)
+    if (shippingNewAddress != null) {
+      json['shippingNewAddress'] = shippingNewAddress!.toJson();
+    }
+
+    // pickupInStore
+    json['pickupInStore'] = pickupInStore;
+
+    // pickupPointId (as string, only include if provided)
+    if (pickupPointId != null) {
+      json['pickupPointId'] = pickupPointId;
+    }
+
+    // deliveryDelegateId (only include if provided)
+    if (deliveryDelegateId != null) {
+      json['deliveryDelegateId'] = deliveryDelegateId;
+    }
+
+    return json;
   }
 }
 
@@ -372,18 +407,28 @@ class DeliveryDelegateDto {
   factory DeliveryDelegateDto.fromJson(Map<String, dynamic> json) {
     return DeliveryDelegateDto(
       id: _int(json['Id'] ?? json['id']),
-      customerId: (() {
-        final customerIdData = json['CustomerId'] ?? json['customerId'];
-        if (customerIdData == null) return null;
-        return _int(customerIdData);
-      })(),
+      customerId:
+          (() {
+            final customerIdData = json['CustomerId'] ?? json['customerId'];
+            if (customerIdData == null) return null;
+            return _int(customerIdData);
+          })(),
       fullName: _string(json['FullName'] ?? json['fullName']),
       phone: _string(json['Phone'] ?? json['phone']),
-      identificationDocumentUrl: _string(json['IdentificationDocumentUrl'] ?? json['identificationDocumentUrl']),
+      identificationDocumentUrl: _string(
+        json['IdentificationDocumentUrl'] ?? json['identificationDocumentUrl'],
+      ),
       // Legacy fields - use new fields as fallback
-      name: _string(json['Name'] ?? json['name'] ?? json['FullName'] ?? json['fullName']),
+      name: _string(
+        json['Name'] ?? json['name'] ?? json['FullName'] ?? json['fullName'],
+      ),
       civilId: _string(json['CivilId'] ?? json['civilId']),
-      phoneNumber: _string(json['PhoneNumber'] ?? json['phoneNumber'] ?? json['Phone'] ?? json['phone']),
+      phoneNumber: _string(
+        json['PhoneNumber'] ??
+            json['phoneNumber'] ??
+            json['Phone'] ??
+            json['phone'],
+      ),
     );
   }
 }
@@ -436,12 +481,14 @@ class PickupPointDto {
     // Handle ID as string or int
     final idData = json['Id'] ?? json['id'];
     final id = idData is String ? int.tryParse(idData) ?? 0 : _int(idData);
-    
+
     return PickupPointDto(
       id: id,
       name: _string(json['Name'] ?? json['name']),
       description: _string(json['Description'] ?? json['description']),
-      providerSystemName: _string(json['ProviderSystemName'] ?? json['providerSystemName']),
+      providerSystemName: _string(
+        json['ProviderSystemName'] ?? json['providerSystemName'],
+      ),
       address: _string(json['Address'] ?? json['address']),
       city: _string(json['City'] ?? json['city']),
       county: _string(json['County'] ?? json['county']),
@@ -450,25 +497,29 @@ class PickupPointDto {
       countryName: _string(json['CountryName'] ?? json['countryName']),
       openingHours: _string(json['OpeningHours'] ?? json['openingHours']),
       pickupFee: _string(json['PickupFee'] ?? json['pickupFee']),
-      pickupFeeValue: (() {
-        final feeValueData = json['PickupFeeValue'] ?? json['pickupFeeValue'];
-        if (feeValueData == null) return null;
-        return _double(feeValueData);
-      })(),
+      pickupFeeValue:
+          (() {
+            final feeValueData =
+                json['PickupFeeValue'] ?? json['pickupFeeValue'];
+            if (feeValueData == null) return null;
+            return _double(feeValueData);
+          })(),
       addressLine: _string(json['AddressLine'] ?? json['addressLine']),
       isPreSelected: _bool(json['IsPreSelected'] ?? json['isPreSelected']),
       displayOrder: _int(json['DisplayOrder'] ?? json['displayOrder']),
       transitDays: _string(json['TransitDays'] ?? json['transitDays']),
-      latitude: (() {
-        final latitudeData = json['Latitude'] ?? json['latitude'];
-        if (latitudeData == null) return null;
-        return _double(latitudeData);
-      })(),
-      longitude: (() {
-        final longitudeData = json['Longitude'] ?? json['longitude'];
-        if (longitudeData == null) return null;
-        return _double(longitudeData);
-      })(),
+      latitude:
+          (() {
+            final latitudeData = json['Latitude'] ?? json['latitude'];
+            if (latitudeData == null) return null;
+            return _double(latitudeData);
+          })(),
+      longitude:
+          (() {
+            final longitudeData = json['Longitude'] ?? json['longitude'];
+            if (longitudeData == null) return null;
+            return _double(longitudeData);
+          })(),
     );
   }
 }
@@ -501,21 +552,24 @@ class CheckoutPickupPointsDto {
     final pickupPointsData = json['PickupPoints'] ?? json['pickupPoints'];
     List<PickupPointDto>? pickupPoints;
     if (pickupPointsData != null && pickupPointsData is List) {
-      pickupPoints = pickupPointsData
-          .whereType<Map<String, dynamic>>()
-          .map((item) => PickupPointDto.fromJson(item))
-          .toList();
+      pickupPoints =
+          pickupPointsData
+              .whereType<Map<String, dynamic>>()
+              .map((item) => PickupPointDto.fromJson(item))
+              .toList();
     }
-    
-    final deliveryDelegatesData = json['DeliveryDelegates'] ?? json['deliveryDelegates'];
+
+    final deliveryDelegatesData =
+        json['DeliveryDelegates'] ?? json['deliveryDelegates'];
     List<DeliveryDelegateDto>? deliveryDelegates;
     if (deliveryDelegatesData != null && deliveryDelegatesData is List) {
-      deliveryDelegates = deliveryDelegatesData
-          .whereType<Map<String, dynamic>>()
-          .map((item) => DeliveryDelegateDto.fromJson(item))
-          .toList();
+      deliveryDelegates =
+          deliveryDelegatesData
+              .whereType<Map<String, dynamic>>()
+              .map((item) => DeliveryDelegateDto.fromJson(item))
+              .toList();
     }
-    
+
     return CheckoutPickupPointsDto(
       pickupPoints: pickupPoints,
       deliveryDelegates: deliveryDelegates,
@@ -581,18 +635,21 @@ class ShippingMethodDto {
       name: _string(json['Name'] ?? json['name']) ?? '',
       description: _string(json['Description'] ?? json['description']),
       fee: _string(json['Fee'] ?? json['fee']),
-      rate: (() {
-        final rateData = json['Rate'] ?? json['rate'];
-        if (rateData == null) return null;
-        return _double(rateData);
-      })(),
+      rate:
+          (() {
+            final rateData = json['Rate'] ?? json['rate'];
+            if (rateData == null) return null;
+            return _double(rateData);
+          })(),
       selected: _bool(json['Selected'] ?? json['selected']),
       shippingOption: _string(json['ShippingOption'] ?? json['shippingOption']),
-      displayOrder: (() {
-        final displayOrderData = json['DisplayOrder'] ?? json['displayOrder'];
-        if (displayOrderData == null) return null;
-        return _int(displayOrderData);
-      })(),
+      displayOrder:
+          (() {
+            final displayOrderData =
+                json['DisplayOrder'] ?? json['displayOrder'];
+            if (displayOrderData == null) return null;
+            return _int(displayOrderData);
+          })(),
     );
   }
 }
@@ -614,15 +671,17 @@ class CheckoutShippingMethodDto {
   final CheckoutPickupPointsDto? pickupPointsModel;
 
   factory CheckoutShippingMethodDto.fromJson(Map<String, dynamic> json) {
-    final shippingMethodsData = json['ShippingMethods'] ?? json['shippingMethods'];
+    final shippingMethodsData =
+        json['ShippingMethods'] ?? json['shippingMethods'];
     List<ShippingMethodDto>? shippingMethods;
     if (shippingMethodsData != null && shippingMethodsData is List) {
-      shippingMethods = shippingMethodsData
-          .whereType<Map<String, dynamic>>()
-          .map((item) => ShippingMethodDto.fromJson(item))
-          .toList();
+      shippingMethods =
+          shippingMethodsData
+              .whereType<Map<String, dynamic>>()
+              .map((item) => ShippingMethodDto.fromJson(item))
+              .toList();
     }
-    
+
     return CheckoutShippingMethodDto(
       shippingMethods: shippingMethods,
       notifyCustomerAboutShippingFromMultipleLocations: _bool(
@@ -636,14 +695,15 @@ class CheckoutShippingMethodDto {
       displayPickupInStore: _bool(
         json['DisplayPickupInStore'] ?? json['displayPickupInStore'],
       ),
-      pickupPointsModel: (() {
-        final pickupPointsModelData =
-            json['PickupPointsModel'] ?? json['pickupPointsModel'];
-        if (pickupPointsModelData == null) return null;
-        return CheckoutPickupPointsDto.fromJson(
-          pickupPointsModelData as Map<String, dynamic>,
-        );
-      })(),
+      pickupPointsModel:
+          (() {
+            final pickupPointsModelData =
+                json['PickupPointsModel'] ?? json['pickupPointsModel'];
+            if (pickupPointsModelData == null) return null;
+            return CheckoutPickupPointsDto.fromJson(
+              pickupPointsModelData as Map<String, dynamic>,
+            );
+          })(),
     );
   }
 }
@@ -689,15 +749,19 @@ class CompanyBankAccountDto {
 
   factory CompanyBankAccountDto.fromJson(Map<String, dynamic> json) {
     return CompanyBankAccountDto(
-      bankId: _int(json['BankId'] ?? json['bankId'] ?? json['Id'] ?? json['id']),
+      bankId: _int(
+        json['BankId'] ?? json['bankId'] ?? json['Id'] ?? json['id'],
+      ),
       bankName: _string(json['BankName'] ?? json['bankName']),
-      beneficiaryName: _string(json['BeneficiaryName'] ?? json['beneficiaryName']),
+      beneficiaryName: _string(
+        json['BeneficiaryName'] ?? json['beneficiaryName'],
+      ),
       accountNumber: _string(json['AccountNumber'] ?? json['accountNumber']),
       iban: _string(json['IBAN'] ?? json['iban'] ?? json['Iban']),
       swiftCode: _string(json['SwiftCode'] ?? json['swiftCode']),
     );
   }
-  
+
   // Legacy getter for backward compatibility
   int get id => bankId;
 }
@@ -738,34 +802,39 @@ class PaymentMethodDto {
       fee: _string(json['Fee'] ?? json['fee']),
       selected: _bool(json['Selected'] ?? json['selected']),
       logoUrl: _string(json['LogoUrl'] ?? json['logoUrl']),
-      walletBalance: (() {
-        final walletBalanceData =
-            json['WalletBalance'] ?? json['walletBalance'];
-        if (walletBalanceData == null) return null;
-        return _double(walletBalanceData);
-      })(),
+      walletBalance:
+          (() {
+            final walletBalanceData =
+                json['WalletBalance'] ?? json['walletBalance'];
+            if (walletBalanceData == null) return null;
+            return _double(walletBalanceData);
+          })(),
       walletBalanceFormatted: _string(
         json['WalletBalanceFormatted'] ?? json['walletBalanceFormatted'],
       ),
       amountToBeTransferred: _string(
         json['AmountToBeTransferred'] ?? json['amountToBeTransferred'],
       ),
-      companyBankAccounts: (() {
-        final companyBankAccountsData = json['CompanyBankAccounts'] ?? json['companyBankAccounts'];
-        List<CompanyBankAccountDto>? companyBankAccounts;
-        if (companyBankAccountsData != null && companyBankAccountsData is List) {
-          try {
-            companyBankAccounts = companyBankAccountsData
-                .whereType<Map<String, dynamic>>()
-                .map((item) => CompanyBankAccountDto.fromJson(item))
-                .toList();
-          } catch (e) {
-            debugPrint('Error parsing companyBankAccounts: $e');
-            companyBankAccounts = [];
-          }
-        }
-        return companyBankAccounts;
-      })(),
+      companyBankAccounts:
+          (() {
+            final companyBankAccountsData =
+                json['CompanyBankAccounts'] ?? json['companyBankAccounts'];
+            List<CompanyBankAccountDto>? companyBankAccounts;
+            if (companyBankAccountsData != null &&
+                companyBankAccountsData is List) {
+              try {
+                companyBankAccounts =
+                    companyBankAccountsData
+                        .whereType<Map<String, dynamic>>()
+                        .map((item) => CompanyBankAccountDto.fromJson(item))
+                        .toList();
+              } catch (e) {
+                debugPrint('Error parsing companyBankAccounts: $e');
+                companyBankAccounts = [];
+              }
+            }
+            return companyBankAccounts;
+          })(),
     );
   }
 }
@@ -795,16 +864,17 @@ class CheckoutPaymentMethodDto {
     List<PaymentMethodDto>? paymentMethods;
     if (paymentMethodsData != null && paymentMethodsData is List) {
       try {
-        paymentMethods = paymentMethodsData
-            .whereType<Map<String, dynamic>>()
-            .map((item) => PaymentMethodDto.fromJson(item))
-            .toList();
+        paymentMethods =
+            paymentMethodsData
+                .whereType<Map<String, dynamic>>()
+                .map((item) => PaymentMethodDto.fromJson(item))
+                .toList();
       } catch (e) {
         debugPrint('Error parsing paymentMethods: $e');
         paymentMethods = [];
       }
     }
-    
+
     return CheckoutPaymentMethodDto(
       paymentMethods: paymentMethods,
       displayRewardPoints: _bool(
@@ -885,11 +955,12 @@ class UploadDocumentResponseDto {
     return UploadDocumentResponseDto(
       success: _bool(json['Success'] ?? json['success']),
       message: _string(json['Message'] ?? json['message']),
-      downloadId: (() {
-        final downloadIdData = json['DownloadId'] ?? json['downloadId'];
-        if (downloadIdData == null) return null;
-        return _int(downloadIdData);
-      })(),
+      downloadId:
+          (() {
+            final downloadIdData = json['DownloadId'] ?? json['downloadId'];
+            if (downloadIdData == null) return null;
+            return _int(downloadIdData);
+          })(),
       downloadGuid: _string(json['DownloadGuid'] ?? json['downloadGuid']),
       downloadUrl: _string(json['DownloadUrl'] ?? json['downloadUrl']),
     );
@@ -920,11 +991,12 @@ class CheckoutResponseDto {
           (json['Errors'] ?? json['errors'] as List?)
               ?.whereType<String>()
               .toList(),
-      orderId: (() {
-        final orderIdData = json['OrderId'] ?? json['orderId'];
-        if (orderIdData == null) return null;
-        return _int(orderIdData);
-      })(),
+      orderId:
+          (() {
+            final orderIdData = json['OrderId'] ?? json['orderId'];
+            if (orderIdData == null) return null;
+            return _int(orderIdData);
+          })(),
       redirectUrl: _string(json['RedirectUrl'] ?? json['redirectUrl']),
     );
   }

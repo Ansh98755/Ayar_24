@@ -30,6 +30,7 @@ enum _QuickLoginStage { phone, otp }
 
 class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
   late final TextEditingController _phoneController;
+  late final FocusNode _otpFocusNode;
   bool _sendingOtp = false;
   bool _verifyingOtp = false;
   _QuickLoginStage _stage = _QuickLoginStage.phone;
@@ -40,6 +41,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
     final initialPhone =
         widget.initialPhone ?? ref.read(authFlowControllerProvider).phoneNumber;
     _phoneController = TextEditingController(text: initialPhone);
+    _otpFocusNode = FocusNode();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(authFlowControllerProvider.notifier).updatePhone(initialPhone);
@@ -49,6 +51,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
   @override
   void dispose() {
     _phoneController.dispose();
+    _otpFocusNode.dispose();
     super.dispose();
   }
 
@@ -290,6 +293,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                       ),
                       const SizedBox(height: 16),
                       OtpBoxes(
+                        focusNode: _otpFocusNode,
                         onChanged: notifier.setOtp,
                         onCompleted: notifier.setOtp,
                       ),

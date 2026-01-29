@@ -1231,8 +1231,10 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
     return Container(
-      margin: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+      height: 72.h,
+      margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h + bottomPadding),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20.r),
         color: const Color(0xFF404040),
@@ -1245,56 +1247,51 @@ class _BottomBar extends StatelessWidget {
           ),
         ],
       ),
-      child: SafeArea(
-        top: false,
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20.r),
-            // color is already set in parent box decoration
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Price',
-                      style: AyarTheme.hint.copyWith(
-                        fontSize: 20.sp,
-                        color: Colors.white70,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: 0,
-                        height: 28 / 18,
-                      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Price',
+                    style: AyarTheme.hint.copyWith(
+                      fontSize: 14.sp,
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: 0,
+                      height: 1.2,
                     ),
-
-                    Text(
-                      '${price.toStringAsFixed(3)} KWD',
-                      style: AyarTheme.title.copyWith(
-                        fontSize: 32.sp,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  ),
+                  Text(
+                    '${price.toStringAsFixed(3)} KWD',
+                    style: AyarTheme.title.copyWith(
+                      fontSize: 22.sp,
+                      fontWeight: FontWeight.w700,
                     ),
-                  ],
-                ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-              if (exists)
-                _ProductQuantityControl(
-                  quantity: quantity,
-                  onIncrement: onIncrement,
-                  onDecrement: onDecrement,
-                )
-              else
-                AyarButton(
-                  label: 'Add to Cart',
-                  onPressed: onAddToCart,
-                  expanded: false,
-                ),
-            ],
-          ),
+            ),
+            if (exists)
+              _ProductQuantityControl(
+                quantity: quantity,
+                onIncrement: onIncrement,
+                onDecrement: onDecrement,
+              )
+            else
+              AyarButton(
+                label: 'Add to Cart',
+                onPressed: onAddToCart,
+                expanded: false,
+              ),
+          ],
         ),
       ),
     );

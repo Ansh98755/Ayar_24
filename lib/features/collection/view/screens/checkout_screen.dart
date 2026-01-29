@@ -96,6 +96,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _previousStep() {
+    if (_currentStep == 2) {
+      // If order is already placed, navigate to home instead of going back
+      ref.read(mainNavigationControllerProvider.notifier).setIndex(0);
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
     if (_currentStep <= 0) {
       Navigator.of(context).maybePop();
       return;
@@ -398,11 +404,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         bool isRelativePath = false;
 
         if (hasRedirectUrl) {
-          // hasRedirectUrl guarantees redirectUrl is not null
-          final url = redirectUrl!;
           isAbsoluteUrl =
-              url.startsWith('http://') || url.startsWith('https://');
-          isRelativePath = url.startsWith('/');
+              redirectUrl.startsWith('http://') ||
+              redirectUrl.startsWith('https://');
+          isRelativePath = redirectUrl.startsWith('/');
         }
 
         // Check payment method type for direct payments
@@ -423,9 +428,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           debugPrint('[CHECKOUT] Order ID: $orderId');
 
           await _handleDirectPaymentFlow(orderId);
-        } else if (isAbsoluteUrl && redirectUrl != null) {
+        } else if (isAbsoluteUrl) {
           // Online payment gateway flow (external URL - e.g., Casheer, other gateways)
-          // isAbsoluteUrl is only true if hasRedirectUrl was true, so redirectUrl is not null
           await _handleOnlinePaymentFlow(redirectUrl, orderId);
         } else {
           // Fallback: if we have redirectUrl but it's malformed, treat as direct completion
@@ -443,13 +447,35 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 : 'Failed to place order');
 
         if (mounted) {
-          await showApiErrorDialog(context, message: errorMsg);
+          // Check if this is a transaction limit error - show as alert, not error
+          final isTransactionLimitError =
+              errorMsg.toLowerCase().contains('maximum transaction limit') ||
+              confirmResponse.errors?.any(
+                    (e) =>
+                        e.toLowerCase().contains('maximum transaction limit'),
+                  ) ==
+                  true;
+
+          if (isTransactionLimitError) {
+            await _showTransactionLimitAlert(context, errorMsg);
+          } else {
+            await showApiErrorDialog(context, message: errorMsg);
+          }
           setState(() => _isProcessing = false);
         }
       }
     } on ApiException catch (e) {
       if (!mounted) return;
-      await showApiErrorDialog(context, message: e.message);
+      // Check if this is a transaction limit error
+      final isTransactionLimitError = e.message.toLowerCase().contains(
+        'maximum transaction limit',
+      );
+
+      if (isTransactionLimitError) {
+        await _showTransactionLimitAlert(context, e.message);
+      } else {
+        await showApiErrorDialog(context, message: e.message);
+      }
       if (mounted) {
         setState(() => _isProcessing = false);
       }
@@ -674,6 +700,42 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+
+  /// Show transaction limit alert dialog (styled like other app dialogs)
+  Future<void> _showTransactionLimitAlert(
+    BuildContext context,
+    String message,
+  ) async {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: AyarTheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            'Transaction Limit',
+            style: AyarTheme.title.copyWith(color: AyarTheme.textPrimary),
+          ),
+          content: Text(
+            message,
+            style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(
+                'OK',
+                style: AyarTheme.body.copyWith(color: AyarTheme.gold),
+              ),
+            ),
+          ],
         );
       },
     );

@@ -101,7 +101,7 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
             'Tier 3 Verification Required',
             style: AyarTheme.title.copyWith(
               color: Colors.white,
-              fontSize: 20,
+              fontSize: 24,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -113,7 +113,7 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
                 'To add or withdraw funds in the vault, you need to complete Tier 3 verification.',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white70,
-                  fontSize: 16,
+                  fontSize: 18,
                 ),
               ),
               const SizedBox(height: 12),
@@ -121,7 +121,7 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
                 'Please complete your Tier 3 verification in the Profile section to continue.',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white70,
-                  fontSize: 16,
+                  fontSize: 18,
                 ),
               ),
             ],
@@ -245,9 +245,10 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
       _refreshTransactions();
     });
     final cashWallet = vaultState.vault?.cashWallet;
-    final balance = cashWallet?.balanceFormatted != null
-        ? formatCurrencyForLanguage(context, cashWallet?.balanceFormatted)
-        : '0.000 KWD';
+    final balance =
+        cashWallet?.balanceFormatted != null
+            ? formatCurrencyForLanguage(context, cashWallet?.balanceFormatted)
+            : '0.000 KWD';
 
     final transactions = _transactions?.transactions ?? [];
 
@@ -304,10 +305,7 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
       3,
       (index) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: AyarShimmer.box(
-          height: 100,
-          radius: BorderRadius.circular(18),
-        ),
+        child: AyarShimmer.box(height: 100, radius: BorderRadius.circular(18)),
       ),
     );
   }

@@ -25,8 +25,10 @@ class CustomerInfoState {
   final bool hasLoaded;
   final bool saving;
   final bool uploadingProfilePicture;
+
   /// Local file path of the picked image shown while uploading.
   final String? pendingProfilePicturePath;
+
   /// Error message when profile picture update failed.
   final String? profilePictureError;
 
@@ -50,12 +52,14 @@ class CustomerInfoState {
       saving: saving ?? this.saving,
       uploadingProfilePicture:
           uploadingProfilePicture ?? this.uploadingProfilePicture,
-      pendingProfilePicturePath: identical(pendingProfilePicturePath, _sentinel)
-          ? this.pendingProfilePicturePath
-          : pendingProfilePicturePath as String?,
-      profilePictureError: identical(profilePictureError, _sentinel)
-          ? this.profilePictureError
-          : profilePictureError as String?,
+      pendingProfilePicturePath:
+          identical(pendingProfilePicturePath, _sentinel)
+              ? this.pendingProfilePicturePath
+              : pendingProfilePicturePath as String?,
+      profilePictureError:
+          identical(profilePictureError, _sentinel)
+              ? this.profilePictureError
+              : profilePictureError as String?,
     );
   }
 
@@ -73,7 +77,9 @@ class CustomerInfoController extends StateNotifier<CustomerInfoState> {
   Future<void> load({bool force = false}) async {
     if ((state.loading && !force) || (state.hasLoaded && !force)) {
       if (kDebugMode) {
-        debugPrint('[CustomerInfoController] load skipped loading=$state.loading hasLoaded=$state.hasLoaded force=$force');
+        debugPrint(
+          '[CustomerInfoController] load skipped loading=$state.loading hasLoaded=$state.hasLoaded force=$force',
+        );
       }
       return;
     }
@@ -81,11 +87,7 @@ class CustomerInfoController extends StateNotifier<CustomerInfoState> {
     final sessionAsync = _ref.read(appSessionControllerProvider);
     final session = sessionAsync.valueOrNull;
     if (sessionAsync.isLoading && session == null) {
-      state = state.copyWith(
-        loading: true,
-        requiresAuth: false,
-        error: null,
-      );
+      state = state.copyWith(loading: true, requiresAuth: false, error: null);
       return;
     }
 
@@ -101,17 +103,30 @@ class CustomerInfoController extends StateNotifier<CustomerInfoState> {
       return;
     }
 
-    if (kDebugMode) debugPrint('[CustomerInfoController] load proceeding force=$force');
-    state = state.copyWith(
-      loading: true,
-      error: null,
-      requiresAuth: false,
-    );
+    if (kDebugMode)
+      debugPrint('[CustomerInfoController] load proceeding force=$force');
+    state = state.copyWith(loading: true, error: null, requiresAuth: false);
     try {
-      if (kDebugMode) debugPrint('[CustomerInfoController] load calling getCustomerInfo');
+      if (kDebugMode) {
+        debugPrint(
+          '[CustomerInfoController] Calling getCustomerInfo API for KYC verification check',
+        );
+      }
       final info = await _repo.getCustomerInfo();
       if (kDebugMode) {
-        debugPrint('[CustomerInfoController] load done fullName=${info.fullName} pictureUrl=${info.pictureUrl}');
+        debugPrint(
+          '[CustomerInfoController] KYC Verification API call completed:',
+        );
+        debugPrint('[CustomerInfoController]   Full Name: ${info.fullName}');
+        debugPrint(
+          '[CustomerInfoController]   Tier 1 Verified: ${info.tier1Verified}',
+        );
+        debugPrint(
+          '[CustomerInfoController]   Tier 2 Verified: ${info.tier2Verified}',
+        );
+        debugPrint(
+          '[CustomerInfoController]   Verification Status: ${info.verificationLabel}',
+        );
       }
       state = state.copyWith(
         info: info,
@@ -143,12 +158,17 @@ class CustomerInfoController extends StateNotifier<CustomerInfoState> {
 
   Future<String?> update(CustomerInfoUpdateRequest request) async {
     if (state.saving) return null;
-    if (kDebugMode) debugPrint('[CustomerInfoController] update request fullName=${request.fullName}');
+    if (kDebugMode)
+      debugPrint(
+        '[CustomerInfoController] update request fullName=${request.fullName}',
+      );
     state = state.copyWith(saving: true, error: null);
     try {
       final updated = await _repo.updateCustomerInfo(request);
       if (kDebugMode) {
-        debugPrint('[CustomerInfoController] update done state.info.fullName=${updated.fullName}');
+        debugPrint(
+          '[CustomerInfoController] update done state.info.fullName=${updated.fullName}',
+        );
       }
       state = state.copyWith(
         info: updated,
@@ -171,7 +191,10 @@ class CustomerInfoController extends StateNotifier<CustomerInfoState> {
 
   Future<String?> updateProfilePicture(String filePath) async {
     if (state.uploadingProfilePicture) return null;
-    if (kDebugMode) debugPrint('[CustomerInfoController] updateProfilePicture start filePath=$filePath');
+    if (kDebugMode)
+      debugPrint(
+        '[CustomerInfoController] updateProfilePicture start filePath=$filePath',
+      );
     state = state.copyWith(
       uploadingProfilePicture: true,
       pendingProfilePicturePath: filePath,
@@ -180,10 +203,15 @@ class CustomerInfoController extends StateNotifier<CustomerInfoState> {
     );
     try {
       await _repo.updateProfilePicture(filePath);
-      if (kDebugMode) debugPrint('[CustomerInfoController] updateProfilePicture repo done, calling load(force: true)');
+      if (kDebugMode)
+        debugPrint(
+          '[CustomerInfoController] updateProfilePicture repo done, calling load(force: true)',
+        );
       await load(force: true);
       if (kDebugMode) {
-        debugPrint('[CustomerInfoController] updateProfilePicture load done state.info.pictureUrl=${state.info?.pictureUrl}');
+        debugPrint(
+          '[CustomerInfoController] updateProfilePicture load done state.info.pictureUrl=${state.info?.pictureUrl}',
+        );
       }
       state = state.copyWith(
         uploadingProfilePicture: false,
@@ -215,5 +243,5 @@ class CustomerInfoController extends StateNotifier<CustomerInfoState> {
 
 final customerInfoControllerProvider =
     StateNotifierProvider<CustomerInfoController, CustomerInfoState>((ref) {
-  return CustomerInfoController(ref);
-});
+      return CustomerInfoController(ref);
+    });

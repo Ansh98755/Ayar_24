@@ -294,7 +294,7 @@ class KycController extends _$KycController {
           state = state.copyWith(
             isLoading: false,
             step: KycStepState.tier2MobileIdRequestSent,
-            requestingMobileVerification: true,
+            requestingMobileVerification: false,
           );
         } else {
           state = state.copyWith(
@@ -334,8 +334,8 @@ class KycController extends _$KycController {
     }
   }
 
-  Future<void> requestTier3Verification() async {
-    if (!_ensureToken()) return;
+  Future<bool> requestTier3Verification() async {
+    if (!_ensureToken()) return false;
     final token = _token!;
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
@@ -345,14 +345,17 @@ class KycController extends _$KycController {
           isLoading: false,
           step: KycStepState.tier2CompletedTier3Requested,
         );
+        return true;
       } else {
         state = state.copyWith(
           isLoading: false,
           errorMessage: response.message ?? 'Failed to request Tier 3',
         );
+        return false;
       }
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      return false;
     }
   }
 

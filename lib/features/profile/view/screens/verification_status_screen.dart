@@ -7,11 +7,13 @@ import 'package:ayar_app/router/app_router.dart';
 import 'package:ayar_app/features/kyc/data/models/kyc_response_models.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
-import 'package:ayar_app/widgets/ayar_button.dart';
+import 'package:ayar_app/widgets/ayar_button.dart'
+    show AyarButton, AyarButtonVariant;
 import 'package:ayar_app/features/profile/view/widgets/profile_section_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math' as math;
 
 class VerificationStatusScreen extends ConsumerStatefulWidget {
@@ -27,16 +29,33 @@ class _VerificationStatusScreenState
   @override
   void initState() {
     super.initState();
+    // Always call GetKYCStatus API when screen opens
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final loggedIn =
           ref.read(appSessionControllerProvider).valueOrNull?.loggedIn ?? false;
       if (loggedIn) {
-        ref.read(verificationStatusControllerProvider.notifier).load();
+        debugPrint(
+          '[VerificationStatusScreen] ========== Screen Opened ==========',
+        );
+        debugPrint(
+          '[VerificationStatusScreen] Calling GetKYCStatus API for real-time verification status',
+        );
+        ref
+            .read(verificationStatusControllerProvider.notifier)
+            .load(force: true);
+      } else {
+        debugPrint(
+          '[VerificationStatusScreen] Screen opened but user not logged in',
+        );
       }
     });
   }
 
   Future<void> _refreshStatus() async {
+    debugPrint(
+      '[VerificationStatusScreen] Manual refresh triggered - calling GetKYCStatus API',
+    );
     await ref
         .read(verificationStatusControllerProvider.notifier)
         .load(force: true);
@@ -71,10 +90,20 @@ class _VerificationStatusScreenState
 
   String _tierCtaLabel(KycStatusData data) {
     if (data.tier3Approved) return 'Tier 3 Approved';
-    if (data.tier3Requested) return 'Tier 3 Requested';
+    if (data.tier3Requested) return 'Requested for Tier3 verification';
     if (data.tier2Verified) return 'Request Tier 3 Verification';
     if (data.tier1Verified) return 'Proceed to Tier 2 Verification';
     return 'Start Verification';
+  }
+
+  /// CTA disabled when Tier 3 approved or when Tier 3 already requested (no pending state shown).
+  bool _isTierCtaDisabled(KycStatusData data) {
+    return data.tier3Approved || data.tier3Requested;
+  }
+
+  /// Returns true if the button should use outline variant (for "Request Tier 3 Verification" or "Request for Tier3 verification")
+  bool _shouldUseOutlineVariant(KycStatusData data) {
+    return (data.tier2Verified || data.tier3Requested) && !data.tier3Approved;
   }
 
   @override
@@ -163,9 +192,7 @@ class _VerificationStatusScreenState
 
     final phoneDisplay = rawPhone.isNotEmpty ? rawPhone : '+965 12345678';
     final emailDisplay =
-        infoState.info?.email?.isNotEmpty == true
-            ? infoState.info!.email!
-            : '';
+        infoState.info?.email?.isNotEmpty == true ? infoState.info!.email! : '';
     final countryIso = countryState.selected.iso;
 
     const backgroundPath = 'assets/onboarding_screen_background.png';
@@ -180,79 +207,127 @@ class _VerificationStatusScreenState
       iconAssetPath: 'assets/icons/verification_status.png',
       onRefresh: _refreshStatus,
       backgroundImagePath: backgroundPath,
-      child: RefreshIndicator(
-        onRefresh: _refreshStatus,
-        color: AyarTheme.gold,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-            child: Column(
-              children: [
-                // Tier Badge with curved gold line
-                _TierBadge(status: status),
-                const SizedBox(height: 80),
-                // Phone verification: Flag and Yellow Tick in a row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final availableHeight = constraints.maxHeight;
+          return SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: availableHeight,
+                maxHeight: availableHeight,
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    // Flag icon with verification badge
-                    _FlagIcon(
-                      countryIso: countryIso,
-                      verified: status.tier1Verified,
+                    // Tier Badge with curved gold line
+                    Flexible(
+                      flex: 3,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _TierBadge(status: status),
+                      ),
+                    ),
+                    // Phone verification: Flag and Yellow Tick in a row
+                    Flexible(
+                      flex: 2,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _FlagIcon(
+                                countryIso: countryIso,
+                                verified: status.tier1Verified,
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 6.h),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              phoneDisplay,
+                              style: AyarTheme.body.copyWith(
+                                color: Colors.white,
+                                fontSize: 24.sp,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Email verification: Email icon and Yellow Tick in a row
+                    Flexible(
+                      flex: 2,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _EmailIcon(verified: status.tier1Verified),
+                            ],
+                          ),
+                          SizedBox(height: 6.h),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              emailDisplay,
+                              style: AyarTheme.body.copyWith(
+                                color: Colors.white,
+                                fontSize: 24.sp,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // CTA Button (disabled when Tier 3 approved or Tier 3 already requested)
+                    Flexible(
+                      flex: 1,
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: 8.h),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: AyarButton(
+                            label: _tierCtaLabel(status),
+                            variant:
+                                _shouldUseOutlineVariant(status)
+                                    ? AyarButtonVariant.outline
+                                    : AyarButtonVariant.solid,
+                            onPressed:
+                                _isTierCtaDisabled(status)
+                                    ? null
+                                    : () {
+                                      Navigator.of(context).pushNamed(
+                                        AppRouter.kyc,
+                                        arguments: KycArguments(
+                                          phoneNumber: phoneForKyc,
+                                        ),
+                                      );
+                                    },
+                            loading: statusState.loading,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
-                // Phone number text
-                Text(
-                  phoneDisplay,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
-                ),
-                const SizedBox(height: 48),
-                // Email verification: Email icon and Yellow Tick in a row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Email icon with verification badge
-                    _EmailIcon(verified: status.tier1Verified),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                // Email text
-                Text(
-                  emailDisplay,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white,
-                    fontSize: 18,
-                  ),
-                ),
-                const SizedBox(height: 80),
-                // CTA Button (disabled when already tier 3 approved)
-                SizedBox(
-                  width: double.infinity,
-                  child: AyarButton(
-                    label: _tierCtaLabel(status),
-                    onPressed: status.tier3Approved
-                        ? null
-                        : () {
-                            Navigator.of(context).pushNamed(
-                              AppRouter.kyc,
-                              arguments: KycArguments(phoneNumber: phoneForKyc),
-                            );
-                          },
-                    loading: statusState.loading,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -267,28 +342,31 @@ class _LoginPrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.lock_outline,
               color: AyarTheme.gold.withOpacity(0.8),
-              size: 48,
+              size: 40.w,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 12.h),
             Text(
               'Sign in to view your verification status.',
-              style: AyarTheme.title.copyWith(fontSize: 18),
+              style: AyarTheme.title.copyWith(fontSize: 16.sp),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 6.h),
             Text(
               'Your verification details will appear here after you log in.',
-              style: AyarTheme.body.copyWith(color: Colors.white70),
+              style: AyarTheme.body.copyWith(
+                color: Colors.white70,
+                fontSize: 14.sp,
+              ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 16.h),
             AyarButton(label: 'Login', onPressed: onLogin, expanded: false),
           ],
         ),
@@ -307,18 +385,21 @@ class _ErrorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline, color: AyarTheme.danger, size: 48),
-            const SizedBox(height: 12),
+            Icon(Icons.error_outline, color: AyarTheme.danger, size: 40.w),
+            SizedBox(height: 12.h),
             Text(
               message,
-              style: AyarTheme.body.copyWith(color: AyarTheme.textPrimary),
+              style: AyarTheme.body.copyWith(
+                color: AyarTheme.textPrimary,
+                fontSize: 14.sp,
+              ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             AyarButton(label: 'Retry', onPressed: onRetry, expanded: false),
           ],
         ),
@@ -333,77 +414,117 @@ class _TierBadge extends StatelessWidget {
   final KycStatusData status;
 
   String get _tierLabel {
-    if (status.tier3Approved || status.tier3Requested) return 'TIER 3';
-    if (status.tier2Verified) return 'TIER 2';
+    if (status.tier3Approved) return 'TIER 3';
+    if (status.tier2Verified || status.tier3Requested) return 'TIER 2';
     if (status.tier1Verified) return 'TIER 1';
     return 'TIER 0';
   }
 
   String get _tierSubtitle {
     if (status.tier3Approved) return 'APPROVED';
-    if (status.tier3Requested) return 'REQUESTED';
-    if (status.tier2Verified || status.tier1Verified) return 'VERIFIED';
+    if (status.tier2Verified || status.tier3Requested || status.tier1Verified)
+      return 'VERIFIED';
     return 'PENDING';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Gold curved line decoration
-        SizedBox(
-          width: 140,
-          height: 50,
-          child: CustomPaint(painter: _GoldCurvePainter()),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          _tierLabel,
-          style: AyarTheme.title.copyWith(
-            fontSize: 32,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 4,
+    final side = 145.w.clamp(145.0, 145.0);
+    return SizedBox(
+      width: side,
+      height: side,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CustomPaint(
+            size: Size.square(side),
+            painter: _VerificationRingPainter(status: status),
           ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          _tierSubtitle,
-          style: AyarTheme.body.copyWith(
-            color: AyarTheme.gold,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 3,
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _tierLabel,
+                textAlign: TextAlign.center,
+                style: AyarTheme.title.copyWith(
+                  fontSize: 26.sp,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 2,
+                  color: AyarTheme.textPrimary,
+                ),
+              ),
+              SizedBox(height: 4.h),
+              Text(
+                _tierSubtitle,
+                textAlign: TextAlign.center,
+                style: AyarTheme.body.copyWith(
+                  color: AyarTheme.gold,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.5,
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
-class _GoldCurvePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint =
-        Paint()
-          ..color = AyarTheme.gold
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.5
-          ..strokeCap = StrokeCap.round;
+/// Same ring logic as KYC screen: base circle + gold progress arc (equally distributed).
+class _VerificationRingPainter extends CustomPainter {
+  _VerificationRingPainter({required this.status});
 
-    final path = Path();
-    final rect = Rect.fromCenter(
-      center: Offset(size.width / 2, size.height + 25),
-      width: size.width * 0.9,
-      height: size.height * 2.2,
-    );
-    path.addArc(rect, math.pi + 0.35, math.pi - 0.7);
+  final KycStatusData status;
 
-    canvas.drawPath(path, paint);
+  static const int _progressSegments = 4;
+  static const double _ringInset = 14;
+
+  static int _progressIndexForStatus(KycStatusData s) {
+    if (s.tier3Approved) return _progressSegments;
+    if (s.tier2Verified || s.tier3Requested) return 3;
+    if (s.tier1Verified) return 2;
+    return 1;
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  void paint(Canvas canvas, Size size) {
+    final side = math.min(size.width, size.height);
+    final rect = Rect.fromCenter(
+      center: Offset(size.width / 2, size.height / 2),
+      width: side,
+      height: side,
+    );
+    final rectDeflated = rect.deflate(_ringInset);
+
+    final base =
+        Paint()
+          ..color = AyarTheme.surface.withOpacity(0.6)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2;
+    canvas.drawArc(rectDeflated, 0, 2 * math.pi, false, base);
+
+    final index = _progressIndexForStatus(status);
+    final sweepAngle = (index / _progressSegments) * 2 * math.pi;
+
+    final progress =
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AyarTheme.gold, AyarTheme.goldDim],
+          ).createShader(rect)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.5
+          ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rectDeflated, -math.pi / 2, sweepAngle, false, progress);
+  }
+
+  @override
+  bool shouldRepaint(covariant _VerificationRingPainter oldDelegate) =>
+      oldDelegate.status != status;
 }
 
 class _FlagIcon extends StatelessWidget {
@@ -425,23 +546,23 @@ class _FlagIcon extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Flag icon, match size with email icon (56x56), no container
+        // Flag icon, responsive size
         SizedBox(
-          width: 56,
-          height: 56,
+          width: 48.w,
+          height: 48.w,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10.r),
             child: Image.asset(
               'assets/icons/flag_kuwait.png',
-              width: 56,
-              height: 56,
+              width: 48.w,
+              height: 48.w,
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 // Fallback to emoji if image fails to load
                 return Center(
                   child: Text(
                     _isoToFlagEmoji(countryIso),
-                    style: const TextStyle(fontSize: 40),
+                    style: TextStyle(fontSize: 32.sp),
                   ),
                 );
               },
@@ -449,14 +570,18 @@ class _FlagIcon extends StatelessWidget {
           ),
         ),
         if (verified) ...[
-          const SizedBox(width: 8),
+          SizedBox(width: 6.w),
           Image.asset(
             'assets/icons/yellow_tick.png',
-            width: 24,
-            height: 24,
+            width: 20.w,
+            height: 20.w,
             fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) {
-              return Icon(Icons.check_circle, size: 24, color: AyarTheme.gold);
+              return Icon(
+                Icons.check_circle,
+                size: 20.w,
+                color: AyarTheme.gold,
+              );
             },
           ),
         ],
@@ -475,43 +600,24 @@ class _EmailIcon extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.mail, size: 56, color: AyarTheme.gold),
+        Icon(Icons.mail, size: 48.w, color: AyarTheme.gold),
         if (verified) ...[
-          const SizedBox(width: 8),
+          SizedBox(width: 6.w),
           Image.asset(
             'assets/icons/yellow_tick.png',
-            width: 24,
-            height: 24,
+            width: 20.w,
+            height: 20.w,
             fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) {
-              return Icon(Icons.check_circle, size: 24, color: AyarTheme.gold);
+              return Icon(
+                Icons.check_circle,
+                size: 20.w,
+                color: AyarTheme.gold,
+              );
             },
           ),
         ],
       ],
-    );
-  }
-}
-
-class _VerificationBadge extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        color: AyarTheme.gold,
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFF2A2A2A), width: 2.5),
-        boxShadow: [
-          BoxShadow(
-            color: AyarTheme.gold.withOpacity(0.4),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: const Icon(Icons.check, size: 16, color: Colors.black),
     );
   }
 }
