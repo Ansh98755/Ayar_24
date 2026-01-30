@@ -147,12 +147,15 @@ class KycController extends _$KycController {
           newStep = KycStepState.tier1Completed;
         }
 
+        final emailFromApi = data.email?.trim();
         state = state.copyWith(
           isLoading: false,
           kycStatus: data,
           step: newStep,
           email:
-              data.phone ?? '', // Assuming phone is used or email if available
+              (emailFromApi != null && emailFromApi.isNotEmpty)
+                  ? emailFromApi
+                  : state.email,
           civilIdNumber: data.civilId ?? '',
         );
       } else {
@@ -371,9 +374,7 @@ class KycController extends _$KycController {
     final name = parts[0];
     final domain = parts[1];
     final visible =
-        name.isEmpty
-            ? '*'
-            : (name.length == 1 ? name : name.substring(0, 2));
+        name.isEmpty ? '*' : (name.length == 1 ? name : name.substring(0, 2));
     return '$visible***@$domain';
   }
 }

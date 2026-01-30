@@ -143,10 +143,7 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
         decoration: BoxDecoration(
           color: const Color(0xFF2F2C31),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.1),
-            width: 1,
-          ),
+          border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
         ),
         child: Row(
           children: [
@@ -156,23 +153,21 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
               height: 20,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white70,
-                  width: 1.5,
-                ),
+                border: Border.all(color: Colors.white70, width: 1.5),
               ),
-              child: isSelected
-                  ? Center(
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: AyarTheme.gold,
-                          shape: BoxShape.circle,
+              child:
+                  isSelected
+                      ? Center(
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: AyarTheme.gold,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                    )
-                  : null,
+                      )
+                      : null,
             ),
             const SizedBox(width: 12),
             // Logo placeholder (for K-NET)
@@ -188,7 +183,8 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                   child: Text(
                     'K-NET',
                     style: AyarTheme.body.copyWith(
-                      fontSize: 16.sp, // Increased from 10 to 16.sp for better visibility
+                      fontSize:
+                          16.sp, // Increased from 10 to 16.sp for better visibility
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
@@ -199,53 +195,55 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
             ],
             // Title and Balance
             Expanded(
-              child: title.toLowerCase().contains('wallet') || balance != null
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: AyarTheme.body.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
+              child:
+                  title.toLowerCase().contains('wallet') || balance != null
+                      ? Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: AyarTheme.body.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
                           ),
+                          if (balance != null)
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  balance,
+                                  style: AyarTheme.body.copyWith(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  isInsufficient
+                                      ? 'Insufficient Funds'
+                                      : 'Available Funds',
+                                  style: AyarTheme.body.copyWith(
+                                    fontSize:
+                                        16.sp, // Increased from 12 to 16.sp for better visibility
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      )
+                      : Text(
+                        title,
+                        style: AyarTheme.body.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
                         ),
-                        if (balance != null)
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                balance,
-                                style: AyarTheme.body.copyWith(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                isInsufficient
-                                    ? 'Insufficient Funds'
-                                    : 'Available Funds',
-                                style: AyarTheme.body.copyWith(
-                                  fontSize: 16.sp, // Increased from 12 to 16.sp for better visibility
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    )
-                  : Text(
-                      title,
-                      style: AyarTheme.body.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
                       ),
-                    ),
             ),
           ],
         ),
@@ -269,9 +267,22 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
     }
 
     try {
-      // Step 1: Request OTP
-      final otp = await _requestOtp();
-      if (!mounted || otp == null || otp.isEmpty) return;
+      // Step 1: Check if OTP is required and request if needed
+      String? otp;
+      final vaultState = ref.read(vaultControllerProvider);
+      final enableOtp =
+          widget.metalType.toLowerCase() == 'gold'
+              ? (vaultState.vault?.enableBuyGoldOtp ?? true)
+              : (vaultState.vault?.enableBuySilverOtp ?? true);
+
+      if (enableOtp) {
+        otp = await _requestOtp();
+        if (!mounted || otp == null || otp.isEmpty) return;
+      } else {
+        debugPrint(
+          '[BUY METAL DIALOG] OTP verification disabled for ${widget.metalType}, proceeding without OTP',
+        );
+      }
 
       // Step 2: Call Buy API with weight and OTP
       setState(() => _loading = true);
@@ -317,18 +328,21 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                                 .read(vaultControllerProvider.notifier)
                                 .load(force: true);
                           } catch (e) {
-                            debugPrint('[BUY METAL DIALOG] Error refreshing vault data: $e');
+                            debugPrint(
+                              '[BUY METAL DIALOG] Error refreshing vault data: $e',
+                            );
                           }
                         }
-                        
+
                         if (context.mounted) {
                           // Show success dialog with animation
                           await PaymentSuccessDialog.show(
                             context,
-                            message: message ??
+                            message:
+                                message ??
                                 '${widget.metalType} purchased successfully',
                           );
-                          
+
                           // Clear input fields if callback provided
                           if (widget.onPaymentSuccess != null) {
                             widget.onPaymentSuccess!();
@@ -349,21 +363,22 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
         } else if (response?.success == true) {
           // No payment URL needed (e.g., paid from wallet balance)
           Navigator.of(context).pop();
-          
+
           // Show success dialog
           if (context.mounted) {
             await PaymentSuccessDialog.show(
               context,
-              message: response?.message ??
+              message:
+                  response?.message ??
                   '${widget.metalType} purchased successfully',
             );
-            
+
             // Clear input fields if callback provided
             if (widget.onPaymentSuccess != null) {
               widget.onPaymentSuccess!();
             }
           }
-          
+
           // Refresh vault data
           if (mounted) {
             try {
@@ -467,7 +482,8 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                         textAlign: TextAlign.center,
                         style: AyarTheme.body.copyWith(
                           color: Colors.white70,
-                          fontSize: 18.sp, // Increased from 14 to 18.sp for better visibility
+                          fontSize:
+                              18.sp, // Increased from 14 to 18.sp for better visibility
                         ),
                       ),
                     ],
@@ -476,40 +492,64 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
               else
                 // Payment Options Cards - Dynamic from API
                 Column(
-                  children: _paymentOptions
-                      .where((option) => option.isAvailable)
-                      .map((option) {
-                    final isSelected = _selectedPaymentMethod == option;
-                    final isKnet = option.paymentMethod?.toLowerCase().contains('knet') == true ||
-                        option.paymentMethod?.toLowerCase().contains('k-net') == true ||
-                        option.name?.toLowerCase().contains('knet') == true ||
-                        option.name?.toLowerCase().contains('k-net') == true;
-                    final isWallet = option.paymentMethod?.toLowerCase().contains('wallet') == true ||
-                        option.name?.toLowerCase().contains('wallet') == true ||
-                        option.walletBalanceFormatted != null;
-                    
-                    final title = option.name ?? option.paymentMethod ?? 'Payment Method';
-                    final walletBalance = isWallet ? option.walletBalanceFormatted : null;
-                    final isInsufficient = isWallet &&
-                        option.walletBalance != null &&
-                        option.walletBalance! < widget.totalAmount;
-                    
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        bottom: _paymentOptions.indexOf(option) < _paymentOptions.length - 1 ? 12 : 0,
-                      ),
-                      child: _buildPaymentOptionCard(
-                        title: title,
-                        isSelected: isSelected,
-                        onTap: () {
-                          setState(() => _selectedPaymentMethod = option);
+                  children:
+                      _paymentOptions.where((option) => option.isAvailable).map(
+                        (option) {
+                          final isSelected = _selectedPaymentMethod == option;
+                          final isKnet =
+                              option.paymentMethod?.toLowerCase().contains(
+                                    'knet',
+                                  ) ==
+                                  true ||
+                              option.paymentMethod?.toLowerCase().contains(
+                                    'k-net',
+                                  ) ==
+                                  true ||
+                              option.name?.toLowerCase().contains('knet') ==
+                                  true ||
+                              option.name?.toLowerCase().contains('k-net') ==
+                                  true;
+                          final isWallet =
+                              option.paymentMethod?.toLowerCase().contains(
+                                    'wallet',
+                                  ) ==
+                                  true ||
+                              option.name?.toLowerCase().contains('wallet') ==
+                                  true ||
+                              option.walletBalanceFormatted != null;
+
+                          final title =
+                              option.name ??
+                              option.paymentMethod ??
+                              'Payment Method';
+                          final walletBalance =
+                              isWallet ? option.walletBalanceFormatted : null;
+                          final isInsufficient =
+                              isWallet &&
+                              option.walletBalance != null &&
+                              option.walletBalance! < widget.totalAmount;
+
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              bottom:
+                                  _paymentOptions.indexOf(option) <
+                                          _paymentOptions.length - 1
+                                      ? 12
+                                      : 0,
+                            ),
+                            child: _buildPaymentOptionCard(
+                              title: title,
+                              isSelected: isSelected,
+                              onTap: () {
+                                setState(() => _selectedPaymentMethod = option);
+                              },
+                              showLogo: isKnet,
+                              balance: walletBalance,
+                              isInsufficient: isInsufficient,
+                            ),
+                          );
                         },
-                        showLogo: isKnet,
-                        balance: walletBalance,
-                        isInsufficient: isInsufficient,
-                      ),
-                    );
-                  }).toList(),
+                      ).toList(),
                 ),
               const SizedBox(height: 24),
               SizedBox(

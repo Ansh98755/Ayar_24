@@ -3,6 +3,7 @@ import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/features/home/repository/home_repository.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -18,6 +19,8 @@ class QuickBuyCategoryCard extends ConsumerStatefulWidget {
 
 class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
   int _currentIndex = 0;
+  bool _isUpdating = false;
+  bool _isBuyNowLoading = false;
 
   void _showItemAddedDialog(BuildContext context) {
     showDialog(
@@ -70,6 +73,81 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
         },
       ),
     );
+  }
+
+  Future<void> _handleAddOrIncrement(CategoryProduct product) async {
+    if (!mounted) return;
+    setState(() => _isUpdating = true);
+    final ctrl = ref.read(cartControllerProvider);
+    final qty = ctrl.quantityForProduct(product.id);
+    final ok =
+        qty == 0
+            ? await ctrl.addProductAndAwait(
+              product,
+              quantity: 1,
+              context: context,
+            )
+            : await ctrl.incrementProductAndAwait(product, context: context);
+    if (!mounted) return;
+    setState(() => _isUpdating = false);
+    if (ok && qty == 0) _showItemAddedDialog(context);
+    if (!ok) {
+      final msg =
+          ref.read(cartControllerProvider).errorMessage ??
+          'Failed to add to cart';
+      await showApiErrorDialog(
+        context,
+        title: 'Cannot add to cart',
+        message: msg,
+      );
+    }
+  }
+
+  Future<void> _handleDecrement(CategoryProduct product) async {
+    if (!mounted) return;
+    setState(() => _isUpdating = true);
+    final ok = await ref
+        .read(cartControllerProvider)
+        .decrementProductAndAwait(product, context: context);
+    if (!mounted) return;
+    setState(() => _isUpdating = false);
+    if (!ok) {
+      final msg =
+          ref.read(cartControllerProvider).errorMessage ??
+          'Failed to update quantity';
+      await showApiErrorDialog(
+        context,
+        title: 'Cannot update cart',
+        message: msg,
+      );
+    }
+  }
+
+  Future<void> _handleBuyNow(CategoryProduct product) async {
+    if (!mounted) return;
+    setState(() {
+      _isUpdating = true;
+      _isBuyNowLoading = true;
+    });
+    final ok = await ref
+        .read(cartControllerProvider)
+        .addProductAndAwait(product, quantity: 1, context: context);
+    if (!mounted) return;
+    setState(() {
+      _isUpdating = false;
+      _isBuyNowLoading = false;
+    });
+    if (ok) _showItemAddedDialog(context);
+    if (!ok) {
+      final msg =
+          ref.read(cartControllerProvider).errorMessage ??
+          'Failed to add to cart';
+      await showApiErrorDialog(
+        context,
+        title: 'Cannot add to cart',
+        message: msg,
+      );
+    }
   }
 
   @override
@@ -287,33 +365,25 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                     ),
                     child: IconButton(
                       onPressed:
-                          currentProduct != null
+                          currentProduct != null && !_isUpdating
                               ? () {
-                                // Capture product at the time of tap to avoid stale references
                                 final product =
                                     products.isNotEmpty
                                         ? products[_currentIndex %
                                             products.length]
                                         : null;
                                 if (product == null) return;
-                                // Optimistic update - no need to check isUpdating
-                                // UI updates immediately, API call happens in background
-                                ref
-                                    .read(cartControllerProvider)
-                                    .incrementProduct(
-                                      product,
-                                      context: context,
-                                    );
+                                _handleAddOrIncrement(product);
                               }
                               : null,
                       icon: Icon(
                         Icons.shopping_cart_outlined,
                         color: AyarTheme.charcoal,
-                        size: 20.w, // Responsive icon size
+                        size: 20.w,
                       ),
                       constraints: BoxConstraints(
-                        minWidth: 40.w, // Responsive min width
-                        minHeight: 40.h, // Responsive min height
+                        minWidth: 40.w,
+                        minHeight: 40.h,
                       ),
                       padding: EdgeInsets.zero,
                     ),
@@ -347,7 +417,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                     currentQuantity == 0
                         ? OutlinedButton(
                           onPressed:
-                              currentProduct != null
+                              currentProduct != null && !_isUpdating
                                   ? () async {
                                     final product =
                                         products.isNotEmpty
@@ -355,120 +425,112 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                                                 products.length]
                                             : null;
                                     if (product == null) return;
-                                    final added = await ref
-                                        .read(cartControllerProvider)
-                                        .addProduct(
-                                          product,
-                                          quantity: 1,
-                                          context: context,
-                                        );
-                                    if (added && context.mounted) {
-                                      _showItemAddedDialog(context);
-                                    }
+                                    await _handleBuyNow(product);
                                   }
                                   : null,
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
                               color: Colors.white38,
                               width: 1.5.w,
-                            ), // Responsive border width
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                12.r,
-                              ), // Responsive radius
                             ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: 12.h,
-                            ), // Responsive padding
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            padding: EdgeInsets.symmetric(vertical: 12.h),
                             foregroundColor: Colors.white,
                           ),
-                          child: Text(
-                            'Buy Now',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: AyarTheme.primaryFontFamily,
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.w700,
-                              height: 1.0, // 100% line-height
-                              letterSpacing: 0,
-                            ),
-                          ),
-                        )
-                        : Container(
-                          height: 40.h, // Responsive height
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF4A4A4A,
-                            ), // Match card background color
-                            borderRadius: BorderRadius.circular(
-                              12.r,
-                            ), // Responsive radius
-                            border: Border.all(
-                              color: const Color(0xFFA0A0A0),
-                              width: 1.w, // Responsive border width
-                            ),
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                          ), // Responsive padding
-                          child: Row(
-                            children: [
-                              _QuickQtyButton(
-                                icon: Icons.remove,
-                                isMinus: true,
-                                onTap: () {
-                                  // Capture product at the time of tap to avoid stale references
-                                  final product =
-                                      products.isNotEmpty
-                                          ? products[_currentIndex %
-                                              products.length]
-                                          : null;
-                                  if (product == null) return;
-                                  // Optimistic update - no need to check isUpdating
-                                  // UI updates immediately, API call happens in background
-                                  ref
-                                      .read(cartControllerProvider)
-                                      .decrementProduct(
-                                        product,
-                                        context: context,
-                                      );
-                                },
-                              ),
-                              Expanded(
-                                child: Center(
-                                  child: Text(
-                                    '$currentQuantity',
+                          child:
+                              _isBuyNowLoading
+                                  ? SizedBox(
+                                    width: 24.w,
+                                    height: 24.h,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AyarTheme.gold,
+                                    ),
+                                  )
+                                  : Text(
+                                    'Buy Now',
+                                    textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontFamily: AyarTheme.primaryFontFamily,
-                                      color: Colors.white,
-                                      fontSize: 18.sp,
+                                      fontSize: 20.sp,
                                       fontWeight: FontWeight.w700,
                                       height: 1.0,
                                       letterSpacing: 0,
                                     ),
                                   ),
+                        )
+                        : Container(
+                          height: 40.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF4A4A4A),
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(
+                              color: const Color(0xFFA0A0A0),
+                              width: 1.w,
+                            ),
+                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 8.w),
+                          child: Row(
+                            children: [
+                              _QuickQtyButton(
+                                icon: Icons.remove,
+                                isMinus: true,
+                                onTap:
+                                    _isUpdating
+                                        ? null
+                                        : () {
+                                          final product =
+                                              products.isNotEmpty
+                                                  ? products[_currentIndex %
+                                                      products.length]
+                                                  : null;
+                                          if (product == null) return;
+                                          _handleDecrement(product);
+                                        },
+                              ),
+                              Expanded(
+                                child: Center(
+                                  child:
+                                      _isUpdating
+                                          ? SizedBox(
+                                            width: 20.w,
+                                            height: 20.h,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: AyarTheme.gold,
+                                            ),
+                                          )
+                                          : Text(
+                                            '$currentQuantity',
+                                            style: TextStyle(
+                                              fontFamily:
+                                                  AyarTheme.primaryFontFamily,
+                                              color: Colors.white,
+                                              fontSize: 18.sp,
+                                              fontWeight: FontWeight.w700,
+                                              height: 1.0,
+                                              letterSpacing: 0,
+                                            ),
+                                          ),
                                 ),
                               ),
                               _QuickQtyButton(
                                 icon: Icons.add,
                                 isMinus: false,
-                                onTap: () {
-                                  // Capture product at the time of tap to avoid stale references
-                                  final product =
-                                      products.isNotEmpty
-                                          ? products[_currentIndex %
-                                              products.length]
-                                          : null;
-                                  if (product == null) return;
-                                  // Optimistic update - no need to check isUpdating
-                                  // UI updates immediately, API call happens in background
-                                  ref
-                                      .read(cartControllerProvider)
-                                      .incrementProduct(
-                                        product,
-                                        context: context,
-                                      );
-                                },
+                                onTap:
+                                    _isUpdating
+                                        ? null
+                                        : () {
+                                          final product =
+                                              products.isNotEmpty
+                                                  ? products[_currentIndex %
+                                                      products.length]
+                                                  : null;
+                                          if (product == null) return;
+                                          _handleAddOrIncrement(product);
+                                        },
                               ),
                             ],
                           ),
@@ -624,26 +686,19 @@ class _ItemAddedDialogState extends State<_ItemAddedDialog>
 }
 
 class _QuickQtyButton extends StatelessWidget {
-  const _QuickQtyButton({
-    required this.icon,
-    required this.onTap,
-    this.isMinus = false,
-  });
+  const _QuickQtyButton({required this.icon, this.onTap, this.isMinus = false});
 
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool isMinus;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 32.w, // Responsive width
-      height: 32.h, // Responsive height
+      width: 32.w,
+      height: 32.h,
       child: Material(
-        color:
-            isMinus
-                ? const Color(0xFF696969) // Lighter gray for minus button
-                : Colors.transparent, // Transparent for plus button
+        color: isMinus ? const Color(0xFF696969) : Colors.transparent,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),

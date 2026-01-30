@@ -1,4 +1,5 @@
 import 'package:ayar_app/core/network/api_exception.dart';
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
@@ -484,6 +485,9 @@ class _CheckoutPaymentWebViewScreenState
       // Small delay to ensure WebView is closed
       await Future.delayed(const Duration(milliseconds: 300));
 
+      // Refresh cart in background to ensure cart icon shows latest values (after clearCart)
+      ref.read(cartControllerProvider.notifier).loadCart();
+
       // Call the callback with success - parent will handle navigation and cart clearing
       if (mounted) {
         widget.onPaymentComplete(
@@ -508,6 +512,9 @@ class _CheckoutPaymentWebViewScreenState
         orderId,
       );
 
+      // Refresh cart in background to ensure cart icon shows latest values
+      ref.read(cartControllerProvider.notifier).loadCart();
+
       if (mounted) {
         Navigator.of(context).pop(); // Close WebView
         await showApiErrorDialog(
@@ -529,6 +536,9 @@ class _CheckoutPaymentWebViewScreenState
         'Payment completed, but unable to load order details',
         orderId,
       );
+
+      // Refresh cart in background to ensure cart icon shows latest values
+      ref.read(cartControllerProvider.notifier).loadCart();
 
       if (mounted) {
         Navigator.of(context).pop(); // Close WebView
@@ -587,14 +597,16 @@ class _CheckoutPaymentWebViewScreenState
 
     if (shouldClose == true && mounted) {
       debugPrint(
-        '[CHECKOUT PAYMENT] ⚠️  User cancelled payment - closing WebView',
+        '[CHECKOUT PAYMENT] ⚠️  User cancelled payment - sending user back to home',
       );
       debugPrint(
         '[CHECKOUT PAYMENT] ⚠️  Cart will NOT be cleared (payment cancelled)',
       );
-      // Pass success = false to ensure cart is NOT cleared
+      // Refresh cart in background to ensure cart icon shows latest values
+      ref.read(cartControllerProvider.notifier).loadCart();
+      // Pass success = false; callback will navigate to home (popUntil first route)
       widget.onPaymentComplete(false, null, 'Payment cancelled by user', null);
-      Navigator.of(context).pop();
+      // Do not pop here - onPaymentComplete in checkout_screen will popUntil(home)
     }
   }
 

@@ -41,8 +41,7 @@ class DeliveryDelegatesState {
       loading: loading ?? this.loading,
       saving: saving ?? this.saving,
       uploading: uploading ?? this.uploading,
-      error:
-          identical(error, _sentinel) ? this.error : error as String?,
+      error: identical(error, _sentinel) ? this.error : error as String?,
       lastUploadGuid: lastUploadGuid ?? this.lastUploadGuid,
       lastUploadUrl: lastUploadUrl ?? this.lastUploadUrl,
       hasLoaded: hasLoaded ?? this.hasLoaded,
@@ -55,7 +54,7 @@ class DeliveryDelegatesState {
 class DeliveryDelegatesController
     extends StateNotifier<DeliveryDelegatesState> {
   DeliveryDelegatesController(this._ref)
-      : super(const DeliveryDelegatesState());
+    : super(const DeliveryDelegatesState());
 
   final Ref _ref;
 
@@ -67,16 +66,9 @@ class DeliveryDelegatesController
     state = state.copyWith(loading: true, error: null);
     try {
       final list = await _repo.getDelegates();
-      state = state.copyWith(
-        loading: false,
-        delegates: list,
-        hasLoaded: true,
-      );
+      state = state.copyWith(loading: false, delegates: list, hasLoaded: true);
     } catch (e) {
-      state = state.copyWith(
-        loading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(loading: false, error: e.toString());
     }
   }
 
@@ -91,17 +83,25 @@ class DeliveryDelegatesController
       debugPrint('[DeliveryDelegatesController] Already saving, skipping');
       return false;
     }
-    
-    debugPrint('[DeliveryDelegatesController] Saving delegate - id: $id, fullName: $fullName, phone: $phone');
-    debugPrint('[DeliveryDelegatesController] downloadGuid from param: $downloadGuid');
-    debugPrint('[DeliveryDelegatesController] downloadGuid from state: ${state.lastUploadGuid}');
-    
+
+    debugPrint(
+      '[DeliveryDelegatesController] Saving delegate - id: $id, fullName: $fullName, phone: $phone',
+    );
+    debugPrint(
+      '[DeliveryDelegatesController] downloadGuid from param: $downloadGuid',
+    );
+    debugPrint(
+      '[DeliveryDelegatesController] downloadGuid from state: ${state.lastUploadGuid}',
+    );
+
     state = state.copyWith(saving: true, error: null);
     try {
       // Use the provided downloadGuid or the one from state (from upload)
       final guidToUse = downloadGuid ?? state.lastUploadGuid;
-      debugPrint('[DeliveryDelegatesController] Using downloadGuid: $guidToUse');
-      
+      debugPrint(
+        '[DeliveryDelegatesController] Using downloadGuid: $guidToUse',
+      );
+
       final result =
           id == null
               ? await _repo.addDelegate(
@@ -118,14 +118,18 @@ class DeliveryDelegatesController
                 downloadGuid: guidToUse,
               );
 
-      debugPrint('[DeliveryDelegatesController] Delegate saved successfully - id: ${result.id}');
-      
+      debugPrint(
+        '[DeliveryDelegatesController] Delegate saved successfully - id: ${result.id}',
+      );
+
       // After successfully adding/updating, refresh the list from server
       // to ensure we have the latest data
       debugPrint('[DeliveryDelegatesController] Refreshing delegates list...');
       await loadDelegates(force: true);
-      debugPrint('[DeliveryDelegatesController] Delegates list refreshed - count: ${state.delegates.length}');
-      
+      debugPrint(
+        '[DeliveryDelegatesController] Delegates list refreshed - count: ${state.delegates.length}',
+      );
+
       // Clear upload state after successful save
       state = state.copyWith(
         saving: false,
@@ -157,18 +161,42 @@ class DeliveryDelegatesController
     }
   }
 
+  /// Clears last upload state. Call when the add/edit delegate sheet is closed
+  /// so the next open does not show a previous unsaved upload.
+  void clearLastUpload() {
+    if (state.lastUploadGuid != null || state.lastUploadUrl != null) {
+      // copyWith(null) keeps current value; replace state so we can set null
+      state = DeliveryDelegatesState(
+        delegates: state.delegates,
+        loading: state.loading,
+        saving: state.saving,
+        uploading: state.uploading,
+        error: state.error,
+        lastUploadGuid: null,
+        lastUploadUrl: null,
+        hasLoaded: state.hasLoaded,
+      );
+    }
+  }
+
   Future<String?> uploadDocument(File file) async {
     if (state.uploading) {
-      debugPrint('[DeliveryDelegatesController] Already uploading, returning cached guid: ${state.lastUploadGuid}');
+      debugPrint(
+        '[DeliveryDelegatesController] Already uploading, returning cached guid: ${state.lastUploadGuid}',
+      );
       return state.lastUploadGuid;
     }
-    
-    debugPrint('[DeliveryDelegatesController] Uploading document: ${file.path}');
+
+    debugPrint(
+      '[DeliveryDelegatesController] Uploading document: ${file.path}',
+    );
     state = state.copyWith(uploading: true, error: null);
     try {
       final response = await _repo.uploadDocument(file);
-      debugPrint('[DeliveryDelegatesController] Upload successful - DownloadGuid: ${response.downloadGuid}, DownloadUrl: ${response.downloadUrl}');
-      
+      debugPrint(
+        '[DeliveryDelegatesController] Upload successful - DownloadGuid: ${response.downloadGuid}, DownloadUrl: ${response.downloadUrl}',
+      );
+
       state = state.copyWith(
         uploading: false,
         lastUploadGuid: response.downloadGuid,
@@ -183,7 +211,9 @@ class DeliveryDelegatesController
   }
 }
 
-final deliveryDelegatesControllerProvider = StateNotifierProvider<
-    DeliveryDelegatesController, DeliveryDelegatesState>((ref) {
-  return DeliveryDelegatesController(ref);
-});
+final deliveryDelegatesControllerProvider =
+    StateNotifierProvider<DeliveryDelegatesController, DeliveryDelegatesState>((
+      ref,
+    ) {
+      return DeliveryDelegatesController(ref);
+    });

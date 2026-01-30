@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/cart_models.dart';
 import 'package:ayar_app/features/collection/view/screens/checkout_screen.dart';
@@ -9,6 +10,7 @@ import 'package:ayar_app/features/session/controller/app_session_controller.dart
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/theme/ayar_tokens.dart';
 import 'package:ayar_app/ui/ayar_material.dart' hide Text;
 import 'package:ayar_app/utils/currency_formatter.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
@@ -167,10 +169,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         showApiErrorDialog(context, message: message);
       }
     });
+    // When 15s app bar price refresh completes, refresh cart in background
+    ref.listen<int>(refreshCountdownProvider, (previous, next) {
+      if (previous == null) return;
+      if (next == AyarSizes.refreshCountdownSecs && previous != next) {
+        ref.read(cartControllerProvider).loadCart();
+      }
+    });
     final cart = ref.watch(cartControllerProvider);
     final items = cart.items;
     final isLoading = cart.isLoading && !cart.initialized;
-    final isUpdating = cart.isUpdating;
+    final updatingCartItemId = cart.updatingCartItemId;
 
     if (isLoading) {
       return const Scaffold(
@@ -184,6 +193,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         children: [
           // MainScreenAppBar - matches collection tab positioning exactly
           MainScreenAppBar(
+            countdownSeconds: ref.watch(refreshCountdownProvider),
             onGoldTap: () => GoldGptBottomSheet.show(context),
             onBellTap: () => NotificationLauncher.open(context),
           ),
@@ -220,34 +230,98 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             ),
                         itemBuilder: (context, index) {
                           final item = items[index];
+                          final isThisItemUpdating =
+                              updatingCartItemId != null &&
+                              updatingCartItemId == item.id;
                           return _CartItemTile(
                             item: item,
+                            loading: isThisItemUpdating,
                             onIncrement:
-                                isUpdating
+                                updatingCartItemId != null
                                     ? null
-                                    : () => ref
-                                        .read(cartControllerProvider)
-                                        .updateQuantity(
-                                          item.id,
-                                          item.quantity + 1,
-                                          context: context,
-                                        ),
+                                    : () async {
+                                      final ctrl = ref.read(
+                                        cartControllerProvider,
+                                      );
+                                      final ok = await ctrl
+                                          .updateQuantityAndAwait(
+                                            item.id,
+                                            item.quantity + 1,
+                                            context: context,
+                                          );
+                                      if (!mounted) return;
+                                      if (!ok) {
+                                        final msg =
+                                            ref
+                                                .read(cartControllerProvider)
+                                                .errorMessage ??
+                                            'Failed to update quantity';
+                                        await showApiErrorDialog(
+                                          context,
+                                          title: 'Cannot update cart',
+                                          message: msg,
+                                        );
+                                      }
+                                    },
                             onDecrement:
-                                isUpdating
+                                updatingCartItemId != null
                                     ? null
-                                    : () => ref
-                                        .read(cartControllerProvider)
-                                        .updateQuantity(
-                                          item.id,
-                                          item.quantity - 1,
-                                          context: context,
-                                        ),
+                                    : () async {
+                                      final ctrl = ref.read(
+                                        cartControllerProvider,
+                                      );
+                                      final nextQty = item.quantity - 1;
+                                      final ok =
+                                          nextQty <= 0
+                                              ? await ctrl.removeItemAndAwait(
+                                                item.id,
+                                                context: context,
+                                              )
+                                              : await ctrl
+                                                  .updateQuantityAndAwait(
+                                                    item.id,
+                                                    nextQty,
+                                                    context: context,
+                                                  );
+                                      if (!mounted) return;
+                                      if (!ok) {
+                                        final msg =
+                                            ref
+                                                .read(cartControllerProvider)
+                                                .errorMessage ??
+                                            'Failed to update quantity';
+                                        await showApiErrorDialog(
+                                          context,
+                                          title: 'Cannot update cart',
+                                          message: msg,
+                                        );
+                                      }
+                                    },
                             onRemove:
-                                isUpdating
+                                updatingCartItemId != null
                                     ? null
-                                    : () => ref
-                                        .read(cartControllerProvider)
-                                        .removeItem(item.id, context: context),
+                                    : () async {
+                                      final ctrl = ref.read(
+                                        cartControllerProvider,
+                                      );
+                                      final ok = await ctrl.removeItemAndAwait(
+                                        item.id,
+                                        context: context,
+                                      );
+                                      if (!mounted) return;
+                                      if (!ok) {
+                                        final msg =
+                                            ref
+                                                .read(cartControllerProvider)
+                                                .errorMessage ??
+                                            'Failed to remove item';
+                                        await showApiErrorDialog(
+                                          context,
+                                          title: 'Cannot update cart',
+                                          message: msg,
+                                        );
+                                      }
+                                    },
                           );
                         },
                       ),
@@ -268,7 +342,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             child: AyarButton(
               label: 'Complete Order >>>',
               onPressed: cart.isEmpty ? null : _handleCheckout,
-              loading: isUpdating,
+              loading: false,
             ),
           ),
           const SizedBox(height: 8),
@@ -281,10 +355,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 class _CartItemTile extends StatelessWidget {
   const _CartItemTile({
     required this.item,
+    this.loading = false,
     this.onIncrement,
     this.onDecrement,
     this.onRemove,
   });
+
+  final bool loading;
 
   final CartItemModel item;
   final VoidCallback? onIncrement;
@@ -481,6 +558,7 @@ class _CartItemTile extends StatelessWidget {
                       // Quantity counter on the right
                       _CartQuantityControl(
                         quantity: item.quantity,
+                        loading: loading,
                         onIncrement: onIncrement,
                         onDecrement: onDecrement,
                       ),
@@ -499,11 +577,13 @@ class _CartItemTile extends StatelessWidget {
 class _CartQuantityControl extends StatefulWidget {
   const _CartQuantityControl({
     required this.quantity,
+    this.loading = false,
     this.onIncrement,
     this.onDecrement,
   });
 
   final int quantity;
+  final bool loading;
   final VoidCallback? onIncrement;
   final VoidCallback? onDecrement;
 
@@ -581,27 +661,42 @@ class _CartQuantityControlState extends State<_CartQuantityControl>
         children: [
           _QtyButton(
             icon: Icons.remove,
-            onTap: _handleDecrement,
+            onTap: widget.loading ? null : _handleDecrement,
             quantity: widget.quantity,
             isMinus: true,
             isSelected: !_isPlusSelected,
             animation: _animation,
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              widget.quantity.toString(),
-              style: TextStyle(
-                fontFamily: AyarTheme.primaryFontFamily,
-                fontSize: 18, // Increased from 14
-                fontWeight: FontWeight.w400,
-                color: Colors.white,
-              ),
-            ),
+          SizedBox(
+            width: 36,
+            child:
+                widget.loading
+                    ? Center(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AyarTheme.gold,
+                        ),
+                      ),
+                    )
+                    : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        widget.quantity.toString(),
+                        style: TextStyle(
+                          fontFamily: AyarTheme.primaryFontFamily,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
           ),
           _QtyButton(
             icon: Icons.add,
-            onTap: _handleIncrement,
+            onTap: widget.loading ? null : _handleIncrement,
             quantity: widget.quantity,
             isMinus: false,
             isSelected: _isPlusSelected,

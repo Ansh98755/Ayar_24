@@ -287,25 +287,77 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
   }
 
+  String _getUserFriendlyErrorMessage(Object error, {String? fallback}) {
+    final fullError = error.toString();
+    debugPrint('[CHECKOUT] Full error details: $fullError');
+    if (error is ApiException) {
+      final statusCode = error.statusCode;
+      final message = error.message.toLowerCase();
+      debugPrint(
+        '[CHECKOUT] API Error - Status: $statusCode, Message: ${error.message}',
+      );
+      if (statusCode != null) {
+        if (statusCode >= 500) {
+          return 'Server error. Please try again later.';
+        }
+        if (statusCode == 401 || statusCode == 403) {
+          return 'Authentication failed. Please login again.';
+        }
+        if (statusCode == 404) {
+          return 'Resource not found. Please try again.';
+        }
+        if (statusCode == 400) {
+          if (message.contains('maximum') && message.contains('limit')) {
+            return error.message;
+          }
+          if (message.contains('transaction limit')) {
+            return error.message;
+          }
+          if (message.contains('checkout amount limit')) {
+            return error.message;
+          }
+          if (message.contains('payment method')) {
+            return 'Please select a valid payment method.';
+          }
+          if (message.contains('shipping') || message.contains('delivery')) {
+            return 'Please select a delivery method.';
+          }
+          if (message.contains('address') || message.contains('billing')) {
+            return 'Please provide a valid address.';
+          }
+          return 'Invalid request. Please check your information and try again.';
+        }
+      }
+      if (message.contains('network') ||
+          message.contains('connection') ||
+          message.contains('timeout')) {
+        return 'Connection error. Please check your internet and try again.';
+      }
+      if (message.contains('maximum') ||
+          message.contains('limit') ||
+          message.contains('exceeded')) {
+        return error.message;
+      }
+      return error.message;
+    }
+    if (error.toString().toLowerCase().contains('network') ||
+        error.toString().toLowerCase().contains('connection') ||
+        error.toString().toLowerCase().contains('timeout')) {
+      return 'Connection error. Please check your internet and try again.';
+    }
+    return fallback ?? 'An error occurred. Please try again.';
+  }
+
   Future<void> _handleDeliverySelection(int selectedIndex) async {
-    // Handle delivery method selection via API
-    // Note: The actual shipping method saving is handled in DeliveryView
-    // This is called when user clicks "Proceed" button
     try {
       final checkoutRepo = ref.read(checkoutRepositoryProvider);
-
-      // Get shipping methods to determine what was selected
       final shippingMethods = await checkoutRepo.getShippingMethods();
-
       if (shippingMethods.shippingMethods != null &&
           shippingMethods.shippingMethods!.isNotEmpty) {
-        // The DeliveryView should have already saved the shipping method
-        // This is just a validation step
         debugPrint('Delivery method selected: index $selectedIndex');
       }
     } catch (e) {
-      debugPrint('Error validating delivery method: $e');
-      // Continue with UI flow even if API fails
+      debugPrint('[CHECKOUT] Error validating delivery method: $e');
     }
   }
 
@@ -325,6 +377,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         if (mounted) {
           await showApiErrorDialog(
             context,
+            title: 'Payment Required',
             message: 'Please select a payment method',
           );
           setState(() => _isProcessing = false);
@@ -344,10 +397,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         }
 
         if (bankTransferDownloadId == null || bankTransferDownloadId == 0) {
-          // Show error if document not uploaded for bank transfer
           if (mounted) {
             await showApiErrorDialog(
               context,
+              title: 'Document Required',
               message: 'Please upload transaction proof before proceeding',
             );
             setState(() => _isProcessing = false);
@@ -439,53 +492,82 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           await _handleDirectPaymentFlow(orderId);
         }
       } else {
-        // Show error but continue with UI flow
-        final errorMsg =
+        final rawErrorMsg =
             confirmResponse.message ??
             (confirmResponse.errors?.isNotEmpty == true
                 ? confirmResponse.errors!.join(', ')
                 : 'Failed to place order');
+        debugPrint(
+          '[CHECKOUT] Order confirmation failed - Full error: $rawErrorMsg',
+        );
+        debugPrint('[CHECKOUT] Response errors: ${confirmResponse.errors}');
 
         if (mounted) {
-          // Check if this is a transaction limit error - show as alert, not error
+          final userMsg = _getUserFriendlyErrorMessage(
+            ApiException(rawErrorMsg),
+            fallback: 'Failed to place order. Please try again.',
+          );
           final isTransactionLimitError =
-              errorMsg.toLowerCase().contains('maximum transaction limit') ||
+              rawErrorMsg.toLowerCase().contains('maximum transaction limit') ||
+              rawErrorMsg.toLowerCase().contains(
+                'maximum checkout amount limit',
+              ) ||
               confirmResponse.errors?.any(
                     (e) =>
-                        e.toLowerCase().contains('maximum transaction limit'),
+                        e.toLowerCase().contains('maximum transaction limit') ||
+                        e.toLowerCase().contains(
+                          'maximum checkout amount limit',
+                        ),
                   ) ==
                   true;
 
           if (isTransactionLimitError) {
-            await _showTransactionLimitAlert(context, errorMsg);
+            await _showTransactionLimitAlert(context, userMsg);
           } else {
-            await showApiErrorDialog(context, message: errorMsg);
+            await showApiErrorDialog(
+              context,
+              title: 'Order Failed',
+              message: userMsg,
+            );
           }
           setState(() => _isProcessing = false);
         }
       }
     } on ApiException catch (e) {
       if (!mounted) return;
-      // Check if this is a transaction limit error
-      final isTransactionLimitError = e.message.toLowerCase().contains(
-        'maximum transaction limit',
+      debugPrint('[CHECKOUT] ApiException during checkout: ${e.toString()}');
+      debugPrint(
+        '[CHECKOUT] Status code: ${e.statusCode}, Message: ${e.message}',
       );
+      final userMsg = _getUserFriendlyErrorMessage(
+        e,
+        fallback: 'Failed to place order. Please try again.',
+      );
+      final isTransactionLimitError =
+          e.message.toLowerCase().contains('maximum transaction limit') ||
+          e.message.toLowerCase().contains('maximum checkout amount limit');
 
       if (isTransactionLimitError) {
-        await _showTransactionLimitAlert(context, e.message);
+        await _showTransactionLimitAlert(context, userMsg);
       } else {
-        await showApiErrorDialog(context, message: e.message);
+        await showApiErrorDialog(
+          context,
+          title: 'Order Failed',
+          message: userMsg,
+        );
       }
       if (mounted) {
         setState(() => _isProcessing = false);
       }
-    } catch (e) {
-      debugPrint('Error during checkout: $e');
+    } catch (e, stackTrace) {
+      debugPrint('[CHECKOUT] Unexpected error during checkout: $e');
+      debugPrint('[CHECKOUT] Stack trace: $stackTrace');
       if (mounted) {
-        await showApiErrorDialog(
-          context,
-          message: 'An error occurred during checkout. Please try again.',
+        final userMsg = _getUserFriendlyErrorMessage(
+          e,
+          fallback: 'An error occurred during checkout. Please try again.',
         );
+        await showApiErrorDialog(context, title: 'Error', message: userMsg);
         setState(() => _isProcessing = false);
       }
     }
@@ -551,6 +633,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     debugPrint('[CHECKOUT] ⚠️  Error clearing cart: $e');
                   }
 
+                  // Refresh cart in background to ensure cart icon shows latest values (empty after clearCart)
+                  ref.read(cartControllerProvider.notifier).loadCart();
+
                   // Small delay to ensure WebView is fully closed
                   await Future.delayed(const Duration(milliseconds: 300));
 
@@ -562,15 +647,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     handlePaymentSuccess(extractedOrderId);
                   }
                 } else {
-                  // Payment cancelled or failed - DO NOT clear cart
+                  // Payment cancelled or failed - DO NOT clear cart, send user back to home
                   debugPrint(
-                    '[CHECKOUT] ⚠️  Payment cancelled or failed - cart NOT cleared',
+                    '[CHECKOUT] ⚠️  Payment cancelled or failed - cart NOT cleared, navigating to home',
                   );
                   debugPrint(
                     '[CHECKOUT] Success: $success, OrderId: $extractedOrderId, Message: $message',
                   );
-                  // User will be back on payment screen, cart remains intact
-                  // No cart clearing API call is made
+                  // Refresh cart in background to ensure cart icon shows latest values
+                  ref.read(cartControllerProvider.notifier).loadCart();
+                  if (mounted) {
+                    ref
+                        .read(mainNavigationControllerProvider.notifier)
+                        .setIndex(0);
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  }
                 }
               },
             ),
@@ -588,6 +679,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       if (mounted) {
         await showApiErrorDialog(
           context,
+          title: 'Order Failed',
           message: 'Order confirmation failed. Please try again.',
         );
         setState(() => _isProcessing = false);
@@ -602,6 +694,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     } catch (e) {
       debugPrint('[CHECKOUT] ⚠️  Error clearing cart: $e');
     }
+
+    // Refresh cart in background to ensure cart icon shows latest values (empty after clearCart)
+    ref.read(cartControllerProvider.notifier).loadCart();
 
     // Hide loader before navigating to order placed
     if (mounted) {

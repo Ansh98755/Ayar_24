@@ -67,14 +67,17 @@ class ProfileHeaderCard extends StatelessWidget {
                 ),
                 // Verification Status with Icons
                 if (tier1Verified || tier2Verified || tier3Approved) ...[
-                  const SizedBox(height: 8),
                   _VerificationStatus(
                     tier1Verified: tier1Verified,
                     tier2Verified: tier2Verified,
                     tier3Approved: tier3Approved,
                   ),
                 ],
-                if (subtitle != null && subtitle!.isNotEmpty && !tier1Verified && !tier2Verified && !tier3Approved) ...[
+                if (subtitle != null &&
+                    subtitle!.isNotEmpty &&
+                    !tier1Verified &&
+                    !tier2Verified &&
+                    !tier3Approved) ...[
                   const SizedBox(height: 6),
                   Text(
                     subtitle!,
@@ -98,10 +101,7 @@ class ProfileHeaderCard extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 12),
-            trailing!,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
         ],
       ),
     );
@@ -126,18 +126,18 @@ class _VerificationStatus extends StatelessWidget {
     return '';
   }
 
-  List<String> get _tierIcons {
-    final icons = <String>[];
-    if (tier1Verified) icons.add('assets/icons/tier1.png');
-    if (tier2Verified) icons.add('assets/icons/tier2.png');
-    if (tier3Approved) icons.add('assets/icons/tier3.png');
-    return icons;
+  String? get _tierIcon {
+    // Show only the highest tier icon
+    if (tier3Approved) return 'assets/icons/tier3.png';
+    if (tier2Verified) return 'assets/icons/tier2.png';
+    if (tier1Verified) return 'assets/icons/tier1.png';
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final icons = _tierIcons;
-    if (icons.isEmpty) return const SizedBox.shrink();
+    final iconPath = _tierIcon;
+    if (iconPath == null) return const SizedBox.shrink();
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -153,22 +153,14 @@ class _VerificationStatus extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        // Tier Icons
-        if (icons.isNotEmpty) ...[
-          const SizedBox(width: 8),
-          ...icons.map((iconPath) => Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Image.asset(
-                  iconPath,
-                  width: 24,
-                  height: 24,
-                  errorBuilder: (_, __, ___) => const SizedBox(
-                    width: 24,
-                    height: 24,
-                  ),
-                ),
-              )),
-        ],
+        // Tier Icon (single icon based on highest tier)
+        const SizedBox(width: 8),
+        Image.asset(
+          iconPath,
+          width: 24,
+          height: 24,
+          errorBuilder: (_, __, ___) => const SizedBox(width: 24, height: 24),
+        ),
       ],
     );
   }

@@ -35,16 +35,19 @@ class ProductDetailsState {
       productDetails: productDetails ?? this.productDetails,
       loading: loading ?? this.loading,
       error: error ?? this.error,
-      selectedWeightAttributeId: selectedWeightAttributeId ?? this.selectedWeightAttributeId,
-      selectedWeightValueId: selectedWeightValueId ?? this.selectedWeightValueId,
-      attributeChangeResponse: attributeChangeResponse ?? this.attributeChangeResponse,
+      selectedWeightAttributeId:
+          selectedWeightAttributeId ?? this.selectedWeightAttributeId,
+      selectedWeightValueId:
+          selectedWeightValueId ?? this.selectedWeightValueId,
+      attributeChangeResponse:
+          attributeChangeResponse ?? this.attributeChangeResponse,
       updatingAttributes: updatingAttributes ?? this.updatingAttributes,
     );
   }
 
   ProductAttributeValue? get selectedWeightValue {
-    if (selectedWeightAttributeId == null || 
-        selectedWeightValueId == null || 
+    if (selectedWeightAttributeId == null ||
+        selectedWeightValueId == null ||
         productDetails == null) {
       return null;
     }
@@ -76,7 +79,8 @@ class ProductDetailsState {
 
   String? get currentSku {
     // If attribute change response exists, use its SKU
-    if (attributeChangeResponse != null && attributeChangeResponse!.sku != null) {
+    if (attributeChangeResponse != null &&
+        attributeChangeResponse!.sku != null) {
       return attributeChangeResponse!.sku;
     }
     // Otherwise use product details SKU
@@ -89,8 +93,18 @@ class ProductDetailsState {
       return attributeChangeResponse!.stockAvailability;
     }
     // Otherwise use product details stock availability
-    return productDetails?.stockAvailability ?? 
+    return productDetails?.stockAvailability ??
         (productDetails?.inStock == true ? 'In stock' : 'Out of stock');
+  }
+
+  /// True when product has explicit availability data to show; hide availability block when false.
+  bool get hasStockAvailability {
+    if (attributeChangeResponse != null) {
+      final s = attributeChangeResponse!.stockAvailability;
+      return s.isNotEmpty;
+    }
+    final s = productDetails?.stockAvailability;
+    return s != null && s.isNotEmpty;
   }
 
   String? get currentProductWeight {
@@ -104,7 +118,8 @@ class ProductDetailsState {
 }
 
 class ProductDetailsController extends StateNotifier<ProductDetailsState> {
-  ProductDetailsController(this._repository) : super(const ProductDetailsState());
+  ProductDetailsController(this._repository)
+    : super(const ProductDetailsState());
 
   final ProductDetailsRepository _repository;
 
@@ -112,7 +127,7 @@ class ProductDetailsController extends StateNotifier<ProductDetailsState> {
     state = state.copyWith(loading: true, error: null);
     try {
       final details = await _repository.getProductDetails(productId);
-      
+
       // Auto-select first weight if available
       int? selectedAttrId;
       int? selectedValueId;
@@ -146,22 +161,53 @@ class ProductDetailsController extends StateNotifier<ProductDetailsState> {
               {
                 'attributeId': selectedAttrId,
                 'attributeValue': selectedValueId.toString(),
-              }
+              },
             ],
           );
-          state = state.copyWith(
-            attributeChangeResponse: response,
-          );
+          state = state.copyWith(attributeChangeResponse: response);
         } catch (e) {
           // Don't fail the whole load if attribute change fails
-          debugPrint('[ProductDetailsController] Failed to load attribute change: $e');
+          debugPrint(
+            '[ProductDetailsController] Failed to load attribute change: $e',
+          );
         }
       }
     } catch (e) {
-      state = state.copyWith(
-        loading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(loading: false, error: e.toString());
+    }
+  }
+
+  /// Refreshes product details and price in background without showing loading.
+  /// Used when the 15s app bar price cycle completes so only prices update smoothly.
+  Future<void> refreshProductDetailsInBackground(int productId) async {
+    if (state.productDetails == null) return;
+    try {
+      final details = await _repository.getProductDetails(productId);
+      final currentAttrId = state.selectedWeightAttributeId;
+      final currentValueId = state.selectedWeightValueId;
+
+      state = state.copyWith(productDetails: details);
+
+      if (currentAttrId != null && currentValueId != null) {
+        try {
+          final response = await _repository.changeProductAttributes(
+            productId: details.id,
+            attributes: [
+              {
+                'attributeId': currentAttrId,
+                'attributeValue': currentValueId.toString(),
+              },
+            ],
+          );
+          state = state.copyWith(attributeChangeResponse: response);
+        } catch (e) {
+          debugPrint(
+            '[ProductDetailsController] Background refresh attribute change: $e',
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('[ProductDetailsController] Background refresh failed: $e');
     }
   }
 
@@ -179,10 +225,7 @@ class ProductDetailsController extends StateNotifier<ProductDetailsState> {
         final response = await _repository.changeProductAttributes(
           productId: state.productDetails!.id,
           attributes: [
-            {
-              'attributeId': attributeId,
-              'attributeValue': valueId.toString(),
-            }
+            {'attributeId': attributeId, 'attributeValue': valueId.toString()},
           ],
         );
         state = state.copyWith(
@@ -190,21 +233,19 @@ class ProductDetailsController extends StateNotifier<ProductDetailsState> {
           updatingAttributes: false,
         );
       } catch (e) {
-        state = state.copyWith(
-          updatingAttributes: false,
-          error: e.toString(),
-        );
+        state = state.copyWith(updatingAttributes: false, error: e.toString());
       }
     }
   }
 }
 
-final productDetailsControllerProvider =
-    StateNotifierProvider.family<ProductDetailsController, ProductDetailsState, int>(
-  (ref, productId) {
-    final repository = ref.read(productDetailsRepositoryProvider);
-    final controller = ProductDetailsController(repository);
-    controller.loadProductDetails(productId);
-    return controller;
-  },
-);
+final productDetailsControllerProvider = StateNotifierProvider.family<
+  ProductDetailsController,
+  ProductDetailsState,
+  int
+>((ref, productId) {
+  final repository = ref.read(productDetailsRepositoryProvider);
+  final controller = ProductDetailsController(repository);
+  controller.loadProductDetails(productId);
+  return controller;
+});

@@ -119,13 +119,7 @@ class _PriceCalculatorScreenState extends ConsumerState<PriceCalculatorScreen> {
     return ProfileSectionScaffold(
       title: 'Price Calculator',
       iconAssetPath: 'assets/icons/profile/price+calculator.png',
-      actions: [
-        _PerOunceAction(
-          value: perOunce,
-          loading: state.loading,
-          isGold: _isGold,
-        ),
-      ],
+      actions: [],
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 32),

@@ -35,10 +35,6 @@ class _HomeTabState extends ConsumerState<HomeTab> {
     });
   }
 
-  void _onRefresh() {
-    ref.read(metalPriceControllerProvider.notifier).refresh();
-  }
-
   @override
   Widget build(BuildContext context) {
     ref.listen<CartController>(cartControllerProvider, (previous, next) {
@@ -70,7 +66,6 @@ class _HomeTabState extends ConsumerState<HomeTab> {
     return Column(
       children: [
         MainScreenAppBar(
-          onRefresh: _onRefresh,
           onBellTap: () => NotificationLauncher.open(context),
           onGoldTap: () => GoldGptBottomSheet.show(context),
           countdownSeconds: metalState.secondsLeft,
@@ -122,7 +117,14 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                             ),
                             child: _ErrorBanner(
                               message: error,
-                              onRetry: _onRefresh,
+                              onRetry:
+                                  () =>
+                                      ref
+                                          .read(
+                                            metalPriceControllerProvider
+                                                .notifier,
+                                          )
+                                          .refresh(),
                             ),
                           )
                           : const SizedBox.shrink(),

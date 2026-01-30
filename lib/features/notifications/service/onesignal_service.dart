@@ -65,7 +65,11 @@ class OneSignalService {
       // Set App ID
       OneSignal.initialize(_oneSignalAppId);
 
-      // Request permission (iOS)
+      // Configure notification settings and handlers first (iOS needs these before permission request)
+      _configureNotificationSettings();
+      _setupNotificationHandlers();
+
+      // Request permission (iOS) - must use OneSignal API to show native dialog
       if (Platform.isIOS) {
         await _requestIOSPermission();
       }
@@ -74,12 +78,6 @@ class OneSignalService {
       if (Platform.isAndroid) {
         await _requestAndroidPermission();
       }
-
-      // Configure notification settings
-      _configureNotificationSettings();
-
-      // Set up notification handlers
-      _setupNotificationHandlers();
 
       // Get initial player ID (async, may be null initially)
       try {
@@ -106,20 +104,15 @@ class OneSignalService {
     }
   }
 
-  /// Request notification permission on iOS
+  /// Request notification permission on iOS (OneSignal API shows native system dialog)
   Future<void> _requestIOSPermission() async {
     try {
-      final status = await permission_handler.Permission.notification.request();
-      debugPrint('[OneSignal] iOS notification permission: $status');
-
-      if (status.isDenied) {
+      // Defer so native UNUserNotificationCenter is ready after OneSignal init
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      final granted = await OneSignal.Notifications.requestPermission(true);
+      debugPrint('[OneSignal] iOS notification permission: $granted');
+      if (!granted) {
         debugPrint('[OneSignal] ⚠️  iOS notification permission denied');
-      } else if (status.isPermanentlyDenied) {
-        debugPrint(
-          '[OneSignal] ⚠️  iOS notification permission permanently denied',
-        );
-        // Optionally open app settings
-        // await permission_handler.openAppSettings();
       }
     } catch (e) {
       debugPrint('[OneSignal] Error requesting iOS permission: $e');

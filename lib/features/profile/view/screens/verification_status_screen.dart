@@ -191,8 +191,15 @@ class _VerificationStatusScreenState
     }
 
     final phoneDisplay = rawPhone.isNotEmpty ? rawPhone : '+965 12345678';
+    // Prefer email from KYC status API; fallback to customer info
     final emailDisplay =
-        infoState.info?.email?.isNotEmpty == true ? infoState.info!.email! : '';
+        (status.email?.trim().isNotEmpty == true
+                ? status.email
+                : infoState.info?.email?.trim().isNotEmpty == true
+                ? infoState.info!.email
+                : null)
+            ?.trim() ??
+        '';
     final countryIso = countryState.selected.iso;
 
     const backgroundPath = 'assets/onboarding_screen_background.png';

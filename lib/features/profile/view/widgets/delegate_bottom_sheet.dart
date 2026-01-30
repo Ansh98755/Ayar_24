@@ -50,14 +50,22 @@ class DelegateBottomSheet extends ConsumerStatefulWidget {
 }
 
 class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
+  static const int _nameMinLength = 2;
+  static const int _nameMaxLength = 100;
+  static const int _phoneLength = 8;
+
   late TextEditingController _nameController;
   late TextEditingController _contactController;
   bool _accepted = false;
   bool _saving = false;
+  bool _deleting = false;
   String? _downloadGuid;
   String? _fileName;
   File? _selectedImageFile;
   String? _uploadError;
+  String? _nameError;
+  String? _phoneError;
+  String? _civilIdError;
 
   @override
   void initState() {
@@ -66,9 +74,10 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
     _nameController = TextEditingController(
       text: widget.delegate?.fullName ?? '',
     );
-    _contactController = TextEditingController(
-      text: widget.delegate?.phone ?? '',
-    );
+    final rawPhone = widget.delegate?.phone ?? '';
+    final contactText =
+        rawPhone.isEmpty ? '' : _nationalNumberFromFullPhone(rawPhone);
+    _contactController = TextEditingController(text: contactText);
     // Reset all fields when adding new delegate
     if (widget.delegate == null) {
       _downloadGuid = null;
@@ -86,6 +95,22 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
     }
   }
 
+  /// Strips the selected country's dial code from the full phone so the
+  /// field shows only the national number (country flag already shows dial code).
+  String _nationalNumberFromFullPhone(String fullPhone) {
+    if (fullPhone.isEmpty) return fullPhone;
+    final dialCode =
+        ref.read(countryControllerProvider).selected.normalizedDialCode;
+    if (dialCode.isEmpty) return fullPhone.trim();
+    String digits = fullPhone.trim();
+    if (digits.startsWith('+')) digits = digits.substring(1);
+    digits = digits.replaceAll(RegExp(r'\s'), '');
+    if (digits.startsWith(dialCode)) {
+      return digits.substring(dialCode.length).trim();
+    }
+    return fullPhone.trim();
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -100,6 +125,8 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
     final country = countryState.selected;
     final isEditing = widget.delegate != null;
     final saving = _saving || delegatesState.saving;
+    final deleting = _deleting;
+    final busy = saving || deleting;
     final uploading = delegatesState.uploading;
 
     return Container(
@@ -124,14 +151,18 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
                   _InputField(
                     controller: _nameController,
                     hintText: 'Full Name',
+                    errorText: _nameError,
+                    onChanged: () => setState(() => _nameError = null),
                   ),
                   const SizedBox(height: 16),
                   _InputField(
                     controller: _contactController,
                     hintText: 'Phone Number',
                     prefix: const CountrySelector(),
-                    maxLength: 8,
+                    maxLength: _phoneLength,
                     keyboardType: TextInputType.phone,
+                    errorText: _phoneError,
+                    onChanged: () => setState(() => _phoneError = null),
                   ),
                   const SizedBox(height: 16),
                   _CivilIdPreview(
@@ -141,7 +172,7 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
                     downloadUrl:
                         delegatesState.lastUploadUrl ??
                         widget.delegate?.identificationDocumentUrl,
-                    uploadError: _uploadError,
+                    uploadError: _uploadError ?? _civilIdError,
                     onUpload: _pickAndUploadFile,
                   ),
                   const SizedBox(height: 16),
@@ -151,8 +182,10 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
                       Checkbox(
                         value: _accepted,
                         onChanged:
-                            (value) =>
-                                setState(() => _accepted = value ?? false),
+                            (value) => setState(() {
+                              _accepted = value ?? false;
+                              if (_accepted) _civilIdError = null;
+                            }),
                         activeColor: AyarTheme.gold,
                         side: const BorderSide(color: Colors.white54),
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -193,7 +226,7 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
           AyarButton(
             label: isEditing ? 'Update' : 'Add Delegate',
             onPressed:
-                _accepted && !saving
+                _accepted && !busy
                     ? () => _save(country.normalizedDialCode)
                     : null,
             loading: saving,
@@ -203,8 +236,8 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
             AyarButton(
               label: 'Delete',
               variant: AyarButtonVariant.outline,
-              onPressed: saving ? null : _delete,
-              loading: saving,
+              onPressed: busy ? null : _delete,
+              loading: deleting,
             ),
           ],
         ],
@@ -248,6 +281,7 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
       setState(() {
         _downloadGuid = result;
         _uploadError = null;
+        _civilIdError = null;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -271,6 +305,66 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
     }
   }
 
+  /// Validates all fields. Returns true if valid. Sets _nameError, _phoneError,
+  /// _civilIdError and returns false otherwise.
+  bool _validate() {
+    final name = _nameController.text.trim();
+    final phone = _contactController.text.trim();
+    String? nameError;
+    String? phoneError;
+    String? civilIdError;
+
+    // Full name
+    if (name.isEmpty) {
+      nameError = 'Full name is required';
+    } else if (name.length < _nameMinLength) {
+      nameError = 'Full name must be at least $_nameMinLength characters';
+    } else if (name.length > _nameMaxLength) {
+      nameError = 'Full name must be at most $_nameMaxLength characters';
+    }
+
+    // Phone number (national digits only, 8 digits for Kuwait)
+    if (phone.isEmpty) {
+      phoneError = 'Phone number is required';
+    } else if (phone.length != _phoneLength) {
+      phoneError = 'Phone number must be $_phoneLength digits';
+    } else if (!RegExp(r'^\d+$').hasMatch(phone)) {
+      phoneError = 'Phone number must contain only digits';
+    }
+
+    // Civil ID document (required when adding new delegate)
+    final isNewDelegate = widget.delegate == null;
+    if (isNewDelegate && _downloadGuid == null && _selectedImageFile == null) {
+      civilIdError = 'Please upload Civil ID document';
+    }
+
+    // Terms & conditions (required for add; we already disable button when !_accepted)
+    if (!_accepted) {
+      // Show once if they somehow trigger save without accepting
+      civilIdError ??= 'Please accept the terms & conditions';
+    }
+
+    setState(() {
+      _nameError = nameError;
+      _phoneError = phoneError;
+      _civilIdError = civilIdError;
+    });
+
+    return nameError == null && phoneError == null && civilIdError == null;
+  }
+
+  void _showValidationSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: flutter.Text(
+          message,
+          style: AyarTheme.body.copyWith(color: Colors.black),
+        ),
+        backgroundColor: AyarTheme.gold,
+      ),
+    );
+  }
+
   Future<void> _save(String dialCode) async {
     final name = _nameController.text.trim();
     final phone = _contactController.text.trim();
@@ -281,29 +375,13 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
     debugPrint('[DelegateBottomSheet] downloadGuid: $_downloadGuid');
     debugPrint('[DelegateBottomSheet] isEditing: ${widget.delegate != null}');
 
-    if (name.isEmpty || phone.isEmpty) {
-      debugPrint(
-        '[DelegateBottomSheet] Validation failed - name or phone is empty',
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const flutter.Text('Please fill all fields'),
-          backgroundColor: AyarTheme.warning,
-        ),
-      );
-      return;
-    }
-
-    // Check if image was uploaded (for new delegates)
-    if (widget.delegate == null &&
-        _downloadGuid == null &&
-        _selectedImageFile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const flutter.Text('Please upload Civil ID document'),
-          backgroundColor: AyarTheme.warning,
-        ),
-      );
+    if (!_validate()) {
+      final firstError =
+          _nameError ??
+          _phoneError ??
+          _civilIdError ??
+          'Please fix the errors below';
+      _showValidationSnackBar(firstError);
       return;
     }
 
@@ -361,10 +439,10 @@ class _DelegateBottomSheetState extends ConsumerState<DelegateBottomSheet> {
 
   Future<void> _delete() async {
     if (widget.delegate == null || widget.onDeleted == null) return;
-    setState(() => _saving = true);
+    setState(() => _deleting = true);
     final success = await widget.onDeleted!.call();
     if (mounted) {
-      setState(() => _saving = false);
+      setState(() => _deleting = false);
       if (success) Navigator.of(context).maybePop();
     }
   }
@@ -377,6 +455,8 @@ class _InputField extends StatelessWidget {
     this.prefix,
     this.maxLength,
     this.keyboardType,
+    this.errorText,
+    this.onChanged,
   });
 
   final TextEditingController controller;
@@ -384,41 +464,63 @@ class _InputField extends StatelessWidget {
   final Widget? prefix;
   final int? maxLength;
   final TextInputType? keyboardType;
+  final String? errorText;
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF2F2F32),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: TextField(
-        controller: controller,
-        maxLength: maxLength,
-        keyboardType: keyboardType,
-        inputFormatters:
-            maxLength != null ? [FilteringTextInputFormatter.digitsOnly] : null,
-        decoration: InputDecoration(
-          hintText: hintText,
-          border: InputBorder.none,
-          counterText: '',
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFF2F2F32),
+            borderRadius: BorderRadius.circular(18),
+            border:
+                errorText != null
+                    ? Border.all(color: AyarTheme.gold, width: 1)
+                    : null,
           ),
-          prefixIcon:
-              prefix == null
-                  ? null
-                  : Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 12,
-                      end: 8,
-                    ),
-                    child: prefix,
-                  ),
+          child: TextField(
+            controller: controller,
+            maxLength: maxLength,
+            keyboardType: keyboardType,
+            onChanged: onChanged != null ? (_) => onChanged!() : null,
+            inputFormatters:
+                maxLength != null
+                    ? [FilteringTextInputFormatter.digitsOnly]
+                    : null,
+            decoration: InputDecoration(
+              hintText: hintText,
+              border: InputBorder.none,
+              counterText: '',
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+              prefixIcon:
+                  prefix == null
+                      ? null
+                      : Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 12,
+                          end: 8,
+                        ),
+                        child: prefix,
+                      ),
+            ),
+            style: AyarTheme.body.copyWith(color: Colors.white),
+          ),
         ),
-        style: AyarTheme.body.copyWith(color: Colors.white),
-      ),
+        if (errorText != null && errorText!.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            errorText!,
+            style: AyarTheme.body.copyWith(color: AyarTheme.gold, fontSize: 12),
+          ),
+        ],
+      ],
     );
   }
 }

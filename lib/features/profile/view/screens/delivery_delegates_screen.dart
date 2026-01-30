@@ -1,3 +1,4 @@
+import 'package:ayar_app/features/country/controller/country_controller.dart';
 import 'package:ayar_app/features/profile/controller/delivery_delegates_controller.dart';
 import 'package:ayar_app/features/profile/data/delivery_delegate_models.dart';
 import 'package:ayar_app/features/profile/view/widgets/delegate_bottom_sheet.dart';
@@ -151,8 +152,18 @@ class _DeliveryDelegatesScreenState
                           itemBuilder: (context, index) {
                             final delegate = state.delegates[index];
                             final isPrimary = index == 0;
+                            final dialCode =
+                                ref
+                                    .read(countryControllerProvider)
+                                    .selected
+                                    .normalizedDialCode;
+                            final contactDisplay = _nationalNumberFromPhone(
+                              delegate.phone,
+                              dialCode,
+                            );
                             return _DelegateCard(
                               delegate: delegate,
+                              contactDisplay: contactDisplay,
                               isPrimary: isPrimary,
                               onEdit:
                                   () => _openBottomSheet(
@@ -191,6 +202,9 @@ class _DeliveryDelegatesScreenState
                   .deleteDelegate(delegate.id),
     );
 
+    // Clear any unsaved upload state so next open does not show old image/data
+    ref.read(deliveryDelegatesControllerProvider.notifier).clearLastUpload();
+
     // Refresh the list after the sheet closes (in case delegate was added/updated)
     if (mounted) {
       ref
@@ -200,15 +214,28 @@ class _DeliveryDelegatesScreenState
   }
 }
 
+String _nationalNumberFromPhone(String fullPhone, String dialCode) {
+  if (fullPhone.isEmpty || dialCode.isEmpty) return fullPhone.trim();
+  String digits = fullPhone.trim();
+  if (digits.startsWith('+')) digits = digits.substring(1);
+  digits = digits.replaceAll(RegExp(r'\s'), '');
+  if (digits.startsWith(dialCode)) {
+    return digits.substring(dialCode.length).trim();
+  }
+  return fullPhone.trim();
+}
+
 class _DelegateCard extends StatelessWidget {
   const _DelegateCard({
     required this.delegate,
+    required this.contactDisplay,
     required this.isPrimary,
     required this.onEdit,
     required this.onRemove,
   });
 
   final DeliveryDelegate delegate;
+  final String contactDisplay;
   final bool isPrimary;
   final VoidCallback onEdit;
   final VoidCallback onRemove;
@@ -232,16 +259,16 @@ class _DelegateCard extends StatelessWidget {
               value: delegate.fullName,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 6),
           // Contact column with Edit button
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: _LabeledValue(label: 'Contact', value: delegate.phone),
+                  child: _LabeledValue(label: 'Contact', value: contactDisplay),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: TextButton(

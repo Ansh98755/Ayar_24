@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _dividerAssetPath = 'assets/devider_below_order number.png';
 const _forwardArrowAssetPath = 'assets/icons/yellowish_forward_arrow.png';
+const _pickupDelegateIconPath = 'assets/icons/pickup_delegate_icon.png';
 
 TextStyle _orderDetailsTextStyle({
   required double fontSize,
@@ -289,10 +290,23 @@ class _OrderDetailsCard extends StatelessWidget {
         const SizedBox(height: 24),
         const _PatternDivider(),
         const SizedBox(height: 16),
-        Text('Selected Pickup Store', style: labelStyle),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Selected Pickup Store', style: labelStyle),
+            Image.asset(
+              _pickupDelegateIconPath,
+              width: 24,
+              height: 24,
+              fit: BoxFit.contain,
+            ),
+          ],
+        ),
         const SizedBox(height: 12),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
           children: [
             const Icon(Icons.location_on, color: AyarTheme.gold, size: 20),
             const SizedBox(width: 8),
@@ -304,26 +318,15 @@ class _OrderDetailsCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (order.delegateName != null &&
-                order.delegateName!.isNotEmpty) ...[
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Icon(
-                    Icons.inventory_2_outlined,
-                    color: Colors.white70,
-                    size: 20,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    order.delegateName!,
-                    style: delegateStyle,
-                    textAlign: TextAlign.right,
-                  ),
-                ],
-              ),
-            ],
+            const SizedBox(width: 16),
+            Text(
+              order.displayDelegateName.isNotEmpty
+                  ? order.displayDelegateName
+                  : '-',
+              style: delegateStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ],
         ),
       ]);
@@ -382,11 +385,7 @@ class _OrderDetailsCard extends StatelessWidget {
         ),
         if (i != items.length - 1) ...[
           const SizedBox(height: 8),
-          const Divider(
-            height: 1,
-            thickness: 1,
-            color: Color(0xFF555555),
-          ),
+          const Divider(height: 1, thickness: 1, color: Color(0xFF555555)),
           const SizedBox(height: 8),
         ],
       ],

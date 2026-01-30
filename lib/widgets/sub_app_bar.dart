@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SubAppBar extends StatelessWidget {
@@ -32,7 +33,14 @@ class SubAppBar extends StatelessWidget {
       children: [
         _CircleIconButton(
           icon: 'assets/images/search/back_icon.png',
-          onTap: onBack ?? () => Navigator.of(context).maybePop(),
+          onTap:
+              onBack ??
+              () {
+                debugPrint(
+                  '[HARDWARE_BACK] SubAppBar back button tapped (default behavior)',
+                );
+                Navigator.of(context).maybePop();
+              },
         ),
         const SizedBox(width: 12),
         Expanded(

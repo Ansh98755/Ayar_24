@@ -46,8 +46,7 @@ DateTime _parseDateTimeFlexible(dynamic value) {
         var hour = timeParts.isNotEmpty ? int.tryParse(timeParts[0]) ?? 0 : 0;
         final minute =
             timeParts.length > 1 ? int.tryParse(timeParts[1]) ?? 0 : 0;
-        final meridiem =
-            parts.length > 4 ? parts[4].toUpperCase() : null;
+        final meridiem = parts.length > 4 ? parts[4].toUpperCase() : null;
         if (meridiem == 'PM' && hour < 12) {
           hour += 12;
         } else if (meridiem == 'AM' && hour == 12) {
@@ -140,8 +139,9 @@ class OrderAddress {
       email: _string(json['Email'] ?? json['email']),
       company: _string(json['Company'] ?? json['company']),
       countryName: _string(json['CountryName'] ?? json['countryName']),
-      stateProvinceName:
-          _string(json['StateProvinceName'] ?? json['stateProvinceName']),
+      stateProvinceName: _string(
+        json['StateProvinceName'] ?? json['stateProvinceName'],
+      ),
       city: _string(json['City'] ?? json['city']),
       address1: _string(json['Address1'] ?? json['address1']),
       address2: _string(json['Address2'] ?? json['address2']),
@@ -158,23 +158,21 @@ class OrderAddress {
 
   String get displayLine {
     if (!_isBlank(addressLine)) return addressLine!.trim();
-    final parts = [
-      countryName,
-      stateProvinceName,
-      city,
-      address1,
-      address2,
-      zipPostalCode,
-    ].where((v) => !_isBlank(v)).toList();
+    final parts =
+        [
+          countryName,
+          stateProvinceName,
+          city,
+          address1,
+          address2,
+          zipPostalCode,
+        ].where((v) => !_isBlank(v)).toList();
     return parts.join(', ');
   }
 
   bool get isEmpty =>
-      _isBlank(fullName) &&
-      _isBlank(displayLine) &&
-      _isBlank(phoneNumber);
+      _isBlank(fullName) && _isBlank(displayLine) && _isBlank(phoneNumber);
 }
-
 
 // Order Item DTO
 class OrderItemDto {
@@ -232,12 +230,14 @@ class OrderItemDto {
       subTotal: _string(json['SubTotal'] ?? json['subTotal']) ?? '',
       subTotalValue: _double(json['SubTotalValue'] ?? json['subTotalValue']),
       quantity: _int(json['Quantity'] ?? json['quantity']),
-      attributeInfo:
-          _stripHtml(_string(json['AttributeInfo'] ?? json['attributeInfo'])),
+      attributeInfo: _stripHtml(
+        _string(json['AttributeInfo'] ?? json['attributeInfo']),
+      ),
       weight: _string(json['Weight'] ?? json['weight']),
-      weightValue: json['WeightValue'] != null
-          ? _double(json['WeightValue'] ?? json['weightValue'])
-          : null,
+      weightValue:
+          json['WeightValue'] != null
+              ? _double(json['WeightValue'] ?? json['weightValue'])
+              : null,
     );
   }
 }
@@ -262,6 +262,9 @@ class OrderDto {
     this.pickupStore,
     this.pickupStoreId,
     this.delegateName,
+    this.deliveryDelegateId,
+    this.deliveryDelegateFullName,
+    this.deliveryDelegatePhone,
     this.customerName,
     this.customerPhone,
     this.customerAddress,
@@ -285,6 +288,9 @@ class OrderDto {
   final String? pickupStore;
   final int? pickupStoreId;
   final String? delegateName;
+  final int? deliveryDelegateId;
+  final String? deliveryDelegateFullName;
+  final String? deliveryDelegatePhone;
   final String? customerName;
   final String? customerPhone;
   final String? customerAddress;
@@ -294,10 +300,11 @@ class OrderDto {
     final itemsData = json['Items'] ?? json['items'];
     List<OrderItemDto>? items;
     if (itemsData is List) {
-      items = itemsData
-          .whereType<Map<String, dynamic>>()
-          .map((item) => OrderItemDto.fromJson(item))
-          .toList();
+      items =
+          itemsData
+              .whereType<Map<String, dynamic>>()
+              .map((item) => OrderItemDto.fromJson(item))
+              .toList();
     }
 
     return OrderDto(
@@ -311,39 +318,60 @@ class OrderDto {
           ) ??
           '',
       orderStatus: _string(json['OrderStatus'] ?? json['orderStatus']) ?? '',
-      orderStatusId: json['OrderStatusId'] != null || json['orderStatusId'] != null
-          ? _int(json['OrderStatusId'] ?? json['orderStatusId'])
-          : null,
+      orderStatusId:
+          json['OrderStatusId'] != null || json['orderStatusId'] != null
+              ? _int(json['OrderStatusId'] ?? json['orderStatusId'])
+              : null,
       orderStatusEnum:
           json['OrderStatusEnum'] != null || json['orderStatusEnum'] != null
               ? _int(json['OrderStatusEnum'] ?? json['orderStatusEnum'])
               : null,
       orderTotal: _string(json['OrderTotal'] ?? json['orderTotal']) ?? '',
-      orderTotalValue: _double(json['OrderTotalValue'] ?? json['orderTotalValue']),
-      createdOn: _parseDateTimeFlexible(
-        json['CreatedOn'] ?? json['createdOn'],
+      orderTotalValue: _double(
+        json['OrderTotalValue'] ?? json['orderTotalValue'],
       ),
-      customOrderNumber:
-          _string(json['CustomOrderNumber'] ?? json['customOrderNumber']),
-      paymentStatus:
-          _string(json['PaymentStatus'] ?? json['paymentStatus']),
-      shippingStatus:
-          _string(json['ShippingStatus'] ?? json['shippingStatus']),
+      createdOn: _parseDateTimeFlexible(json['CreatedOn'] ?? json['createdOn']),
+      customOrderNumber: _string(
+        json['CustomOrderNumber'] ?? json['customOrderNumber'],
+      ),
+      paymentStatus: _string(json['PaymentStatus'] ?? json['paymentStatus']),
+      shippingStatus: _string(json['ShippingStatus'] ?? json['shippingStatus']),
       isReturnRequestAllowed:
-          json['IsReturnRequestAllowed'] ??
-          json['isReturnRequestAllowed'],
-      fulfillmentType: _string(json['FulfillmentType'] ?? json['fulfillmentType']),
-      fulfillmentTypeId: json['FulfillmentTypeId'] != null || json['fulfillmentTypeId'] != null
-          ? _int(json['FulfillmentTypeId'] ?? json['fulfillmentTypeId'])
-          : null,
+          json['IsReturnRequestAllowed'] ?? json['isReturnRequestAllowed'],
+      fulfillmentType: _string(
+        json['FulfillmentType'] ?? json['fulfillmentType'],
+      ),
+      fulfillmentTypeId:
+          json['FulfillmentTypeId'] != null || json['fulfillmentTypeId'] != null
+              ? _int(json['FulfillmentTypeId'] ?? json['fulfillmentTypeId'])
+              : null,
       pickupStore: _string(json['PickupStore'] ?? json['pickupStore']),
-      pickupStoreId: json['PickupStoreId'] != null || json['pickupStoreId'] != null
-          ? _int(json['PickupStoreId'] ?? json['pickupStoreId'])
-          : null,
-      delegateName: _string(json['DelegateName'] ?? json['delegateName']),
+      pickupStoreId:
+          json['PickupStoreId'] != null || json['pickupStoreId'] != null
+              ? _int(json['PickupStoreId'] ?? json['pickupStoreId'])
+              : null,
+      delegateName: _string(
+        json['DelegateName'] ??
+            json['delegateName'] ??
+            json['DeliveryDelegateFullName'] ??
+            json['deliveryDelegateFullName'],
+      ),
+      deliveryDelegateId:
+          json['DeliveryDelegateId'] != null ||
+                  json['deliveryDelegateId'] != null
+              ? _int(json['DeliveryDelegateId'] ?? json['deliveryDelegateId'])
+              : null,
+      deliveryDelegateFullName: _string(
+        json['DeliveryDelegateFullName'] ?? json['deliveryDelegateFullName'],
+      ),
+      deliveryDelegatePhone: _string(
+        json['DeliveryDelegatePhone'] ?? json['deliveryDelegatePhone'],
+      ),
       customerName: _string(json['CustomerName'] ?? json['customerName']),
       customerPhone: _string(json['CustomerPhone'] ?? json['customerPhone']),
-      customerAddress: _string(json['CustomerAddress'] ?? json['customerAddress']),
+      customerAddress: _string(
+        json['CustomerAddress'] ?? json['customerAddress'],
+      ),
       items: items,
     );
   }
@@ -365,6 +393,15 @@ class OrderDto {
       return paymentStatus!.trim();
     }
     return '-';
+  }
+
+  /// Delegate name from either legacy (DelegateName) or new (DeliveryDelegateFullName) API.
+  String get displayDelegateName {
+    if (!_isBlank(delegateName)) return delegateName!.trim();
+    if (!_isBlank(deliveryDelegateFullName)) {
+      return deliveryDelegateFullName!.trim();
+    }
+    return '';
   }
 
   // Helper method to get status color
@@ -410,6 +447,9 @@ class OrderDetailsDto {
     this.pickupStore,
     this.pickupStoreId,
     this.delegateName,
+    this.deliveryDelegateId,
+    this.deliveryDelegateFullName,
+    this.deliveryDelegatePhone,
     this.customerName,
     this.customerPhone,
     this.customerAddress,
@@ -446,6 +486,9 @@ class OrderDetailsDto {
   final String? pickupStore;
   final int? pickupStoreId;
   final String? delegateName;
+  final int? deliveryDelegateId;
+  final String? deliveryDelegateFullName;
+  final String? deliveryDelegatePhone;
   final String? customerName;
   final String? customerPhone;
   final String? customerAddress;
@@ -457,11 +500,12 @@ class OrderDetailsDto {
 
   factory OrderDetailsDto.fromJson(Map<String, dynamic> json) {
     final itemsData = json['Items'] ?? json['items'] ?? [];
-    final items = (itemsData is List
-            ? itemsData.whereType<Map<String, dynamic>>().toList()
-            : <Map<String, dynamic>>[])
-        .map((item) => OrderItemDto.fromJson(item))
-        .toList();
+    final items =
+        (itemsData is List
+                ? itemsData.whereType<Map<String, dynamic>>().toList()
+                : <Map<String, dynamic>>[])
+            .map((item) => OrderItemDto.fromJson(item))
+            .toList();
 
     final pickupAddress = OrderAddress.maybeFrom(
       json['PickupAddress'] ?? json['pickupAddress'],
@@ -475,7 +519,9 @@ class OrderDetailsDto {
     final deliveryAddress = shippingAddress ?? billingAddress;
     final rawName = _string(json['CustomerName'] ?? json['customerName']);
     final rawPhone = _string(json['CustomerPhone'] ?? json['customerPhone']);
-    final rawAddress = _string(json['CustomerAddress'] ?? json['customerAddress']);
+    final rawAddress = _string(
+      json['CustomerAddress'] ?? json['customerAddress'],
+    );
     final resolvedName =
         !_isBlank(rawName) ? rawName : deliveryAddress?.fullName;
     final resolvedPhone =
@@ -494,24 +540,24 @@ class OrderDetailsDto {
           ) ??
           '',
       orderStatus: _string(json['OrderStatus'] ?? json['orderStatus']) ?? '',
-      orderStatusId: json['OrderStatusId'] != null || json['orderStatusId'] != null
-          ? _int(json['OrderStatusId'] ?? json['orderStatusId'])
-          : null,
+      orderStatusId:
+          json['OrderStatusId'] != null || json['orderStatusId'] != null
+              ? _int(json['OrderStatusId'] ?? json['orderStatusId'])
+              : null,
       orderStatusEnum:
           json['OrderStatusEnum'] != null || json['orderStatusEnum'] != null
               ? _int(json['OrderStatusEnum'] ?? json['orderStatusEnum'])
               : null,
-      customOrderNumber:
-          _string(json['CustomOrderNumber'] ?? json['customOrderNumber']),
-      shippingStatus:
-          _string(json['ShippingStatus'] ?? json['shippingStatus']),
-      paymentStatus:
-          _string(
-            json['PaymentMethodStatus'] ??
-                json['paymentMethodStatus'] ??
-                json['PaymentStatus'] ??
-                json['paymentStatus'],
-          ),
+      customOrderNumber: _string(
+        json['CustomOrderNumber'] ?? json['customOrderNumber'],
+      ),
+      shippingStatus: _string(json['ShippingStatus'] ?? json['shippingStatus']),
+      paymentStatus: _string(
+        json['PaymentMethodStatus'] ??
+            json['paymentMethodStatus'] ??
+            json['PaymentStatus'] ??
+            json['paymentStatus'],
+      ),
       pdfInvoiceDisabled:
           json['PdfInvoiceDisabled'] ?? json['pdfInvoiceDisabled'],
       isReOrderAllowed: json['IsReOrderAllowed'] ?? json['isReOrderAllowed'],
@@ -523,7 +569,9 @@ class OrderDetailsDto {
       shippingAddress: shippingAddress,
       billingAddress: billingAddress,
       orderTotal: _string(json['OrderTotal'] ?? json['orderTotal']) ?? '',
-      orderTotalValue: _double(json['OrderTotalValue'] ?? json['orderTotalValue']),
+      orderTotalValue: _double(
+        json['OrderTotalValue'] ?? json['orderTotalValue'],
+      ),
       subTotal:
           _string(json['OrderSubtotal'] ?? json['orderSubtotal']) ??
           _string(json['SubTotal'] ?? json['subTotal']) ??
@@ -534,18 +582,36 @@ class OrderDetailsDto {
             json['SubTotalValue'] ??
             json['subTotalValue'],
       ),
-      createdOn: _parseDateTimeFlexible(
-        json['CreatedOn'] ?? json['createdOn'],
+      createdOn: _parseDateTimeFlexible(json['CreatedOn'] ?? json['createdOn']),
+      fulfillmentType: _string(
+        json['FulfillmentType'] ?? json['fulfillmentType'],
       ),
-      fulfillmentType: _string(json['FulfillmentType'] ?? json['fulfillmentType']),
-      fulfillmentTypeId: json['FulfillmentTypeId'] != null || json['fulfillmentTypeId'] != null
-          ? _int(json['FulfillmentTypeId'] ?? json['fulfillmentTypeId'])
-          : null,
+      fulfillmentTypeId:
+          json['FulfillmentTypeId'] != null || json['fulfillmentTypeId'] != null
+              ? _int(json['FulfillmentTypeId'] ?? json['fulfillmentTypeId'])
+              : null,
       pickupStore: _string(json['PickupStore'] ?? json['pickupStore']),
-      pickupStoreId: json['PickupStoreId'] != null || json['pickupStoreId'] != null
-          ? _int(json['PickupStoreId'] ?? json['pickupStoreId'])
-          : null,
-      delegateName: _string(json['DelegateName'] ?? json['delegateName']),
+      pickupStoreId:
+          json['PickupStoreId'] != null || json['pickupStoreId'] != null
+              ? _int(json['PickupStoreId'] ?? json['pickupStoreId'])
+              : null,
+      delegateName: _string(
+        json['DelegateName'] ??
+            json['delegateName'] ??
+            json['DeliveryDelegateFullName'] ??
+            json['deliveryDelegateFullName'],
+      ),
+      deliveryDelegateId:
+          json['DeliveryDelegateId'] != null ||
+                  json['deliveryDelegateId'] != null
+              ? _int(json['DeliveryDelegateId'] ?? json['deliveryDelegateId'])
+              : null,
+      deliveryDelegateFullName: _string(
+        json['DeliveryDelegateFullName'] ?? json['deliveryDelegateFullName'],
+      ),
+      deliveryDelegatePhone: _string(
+        json['DeliveryDelegatePhone'] ?? json['deliveryDelegatePhone'],
+      ),
       customerName: resolvedName,
       customerPhone: resolvedPhone,
       customerAddress: resolvedAddress,
@@ -613,6 +679,15 @@ class OrderDetailsDto {
     if (!_isBlank(pickupStore)) return pickupStore!.trim();
     final line = pickupAddress?.displayLine;
     return !_isBlank(line) ? line!.trim() : '';
+  }
+
+  /// Delegate name from either legacy (DelegateName) or new (DeliveryDelegateFullName) API.
+  String get displayDelegateName {
+    if (!_isBlank(delegateName)) return delegateName!.trim();
+    if (!_isBlank(deliveryDelegateFullName)) {
+      return deliveryDelegateFullName!.trim();
+    }
+    return '';
   }
 
   // Helper method to get status color

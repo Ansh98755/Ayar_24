@@ -1,3 +1,4 @@
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/profile/controller/order_controller.dart';
 import 'package:ayar_app/features/profile/data/order_models.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
@@ -25,6 +26,8 @@ class _OrderPlacedViewState extends ConsumerState<OrderPlacedView> {
       ref
           .read(orderDetailsControllerProvider.notifier)
           .loadOrderDetails(widget.orderId);
+      // Refresh cart in background to ensure cart icon shows latest values (empty after order placed)
+      ref.read(cartControllerProvider.notifier).loadCart();
     });
   }
 

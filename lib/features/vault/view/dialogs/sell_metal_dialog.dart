@@ -5,6 +5,7 @@ import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart' hide Text;
 import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:ayar_app/widgets/otp_input_dialog.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,15 +43,16 @@ class SellMetalDialog extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => SellMetalDialog(
-        metalType: metalType,
-        sellPricePerGram: sellPricePerGram,
-        sellPriceFormatted: sellPriceFormatted,
-        weight: weight,
-        totalAmount: totalAmount,
-        availableBalance: availableBalance,
-        onSellSuccess: onSellSuccess,
-      ),
+      builder:
+          (_) => SellMetalDialog(
+            metalType: metalType,
+            sellPricePerGram: sellPricePerGram,
+            sellPriceFormatted: sellPriceFormatted,
+            weight: weight,
+            totalAmount: totalAmount,
+            availableBalance: availableBalance,
+            onSellSuccess: onSellSuccess,
+          ),
     );
   }
 
@@ -94,18 +96,33 @@ class _SellMetalDialogState extends ConsumerState<SellMetalDialog> {
       return;
     }
 
-    if (widget.availableBalance != null && widget.weight > widget.availableBalance!) {
+    if (widget.availableBalance != null &&
+        widget.weight > widget.availableBalance!) {
       showApiErrorDialog(
         context,
-        message: 'Insufficient balance. Available: ${widget.availableBalance!.toStringAsFixed(3)} gm',
+        message:
+            'Insufficient balance. Available: ${widget.availableBalance!.toStringAsFixed(3)} gm',
       );
       return;
     }
 
     try {
-      // Step 1: Request OTP
-      final otp = await _requestOtp();
-      if (!mounted || otp == null || otp.isEmpty) return;
+      // Step 1: Check if OTP is required and request if needed
+      String? otp;
+      final vaultState = ref.read(vaultControllerProvider);
+      final enableOtp =
+          widget.metalType.toLowerCase() == 'gold'
+              ? (vaultState.vault?.enableSellGoldOtp ?? true)
+              : (vaultState.vault?.enableSellSilverOtp ?? true);
+
+      if (enableOtp) {
+        otp = await _requestOtp();
+        if (!mounted || otp == null || otp.isEmpty) return;
+      } else {
+        debugPrint(
+          '[SELL METAL DIALOG] OTP verification disabled for ${widget.metalType}, proceeding without OTP',
+        );
+      }
 
       // Step 2: Call Sell API with weight and OTP
       setState(() => _loading = true);
@@ -113,15 +130,9 @@ class _SellMetalDialogState extends ConsumerState<SellMetalDialog> {
       VaultApiResponse? response;
 
       if (widget.metalType.toLowerCase() == 'gold') {
-        response = await controller.sellGold(
-          weight: widget.weight,
-          otp: otp,
-        );
+        response = await controller.sellGold(weight: widget.weight, otp: otp);
       } else {
-        response = await controller.sellSilver(
-          weight: widget.weight,
-          otp: otp,
-        );
+        response = await controller.sellSilver(weight: widget.weight, otp: otp);
       }
 
       if (mounted) {
@@ -130,7 +141,9 @@ class _SellMetalDialogState extends ConsumerState<SellMetalDialog> {
           Navigator.of(context).pop();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(response?.message ?? '${widget.metalType} sold successfully'),
+              content: Text(
+                response?.message ?? '${widget.metalType} sold successfully',
+              ),
               backgroundColor: Colors.green,
             ),
           );
@@ -188,7 +201,11 @@ class _SellMetalDialogState extends ConsumerState<SellMetalDialog> {
                         border: Border.all(color: Colors.white70, width: 1.2),
                       ),
                       padding: const EdgeInsets.all(6),
-                      child: const Icon(Icons.close, color: Colors.white70, size: 16),
+                      child: const Icon(
+                        Icons.close,
+                        color: Colors.white70,
+                        size: 16,
+                      ),
                     ),
                   ),
                 ],
@@ -213,16 +230,19 @@ class _SellMetalDialogState extends ConsumerState<SellMetalDialog> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: _loading
-                      ? const CircularProgressIndicator(color: AyarTheme.charcoal)
-                      : Text(
-                          'Sell ${widget.metalType}',
-                          style: AyarTheme.body.copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
+                  child:
+                      _loading
+                          ? const CircularProgressIndicator(
                             color: AyarTheme.charcoal,
+                          )
+                          : Text(
+                            'Sell ${widget.metalType}',
+                            style: AyarTheme.body.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              color: AyarTheme.charcoal,
+                            ),
                           ),
-                        ),
                 ),
               ),
             ],

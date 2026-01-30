@@ -69,6 +69,19 @@ class _VaultTabState extends ConsumerState<VaultTab> {
     final livePrices = vaultState.livePrices;
     final isLoading = vaultState.loading && !vaultState.hasLoaded;
 
+    // Show API error message when vault load fails (only when errorMessage is set)
+    ref.listen<VaultState>(vaultControllerProvider, (previous, next) {
+      final message = next.errorMessage;
+      if (message != null &&
+          message.isNotEmpty &&
+          next.hasLoaded &&
+          previous?.errorMessage != message) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: Colors.red),
+        );
+      }
+    });
+
     // Extract data from API responses
     final cashWallet = vault?.cashWallet;
     final goldWallet = vault?.goldWallet;

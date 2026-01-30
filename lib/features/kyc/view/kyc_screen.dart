@@ -166,6 +166,11 @@ class _KycScreenState extends ConsumerState<KycScreen> {
     if (_phoneController.text != expectedPhone) {
       _phoneController.text = expectedPhone;
     }
+    // Pre-fill email from API when loaded and field is empty
+    if (kycState.email.trim().isNotEmpty &&
+        _emailController.text.trim().isEmpty) {
+      _emailController.text = kycState.email;
+    }
 
     // Determine button label and action based on state
     String buttonLabel = 'Proceed';
@@ -401,6 +406,12 @@ class _Tier2VerifiedBody extends ConsumerWidget {
         kycState.step == KycStepState.tier2CompletedTier3Requested;
     final phoneDisplay =
         phoneController.text.isEmpty ? '+965 12345678' : phoneController.text;
+    final emailDisplay =
+        kycState.email.trim().isNotEmpty
+            ? kycState.email
+            : (kycState.kycStatus?.email?.trim().isNotEmpty == true
+                ? kycState.kycStatus!.email!
+                : '');
     final fileName =
         kycState.civilIdFileName?.isNotEmpty == true
             ? kycState.civilIdFileName!
@@ -542,6 +553,25 @@ class _Tier2VerifiedBody extends ConsumerWidget {
               ),
             ),
           ),
+          if (emailDisplay.isNotEmpty) ...[
+            const SizedBox(height: 26),
+            _Tier2DarkField(
+              width: contentWidth,
+              height: 54,
+              child: Center(
+                child: Text(
+                  emailDisplay,
+                  style: const TextStyle(
+                    fontFamily: AyarTheme.primaryFontFamily,
+                    fontSize: 24,
+                    color: _fieldTextColor,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 26),
           // 5) Upload icon (43x42)
           Center(
@@ -645,14 +675,19 @@ class _Tier2VerifiedBody extends ConsumerWidget {
                         (tier3Requested || kycState.isLoading)
                             ? null
                             : () async {
-                                final success = await notifier.requestTier3Verification();
+                              final success =
+                                  await notifier.requestTier3Verification();
+                              if (!context.mounted) return;
+                              if (success) {
+                                await Future<void>.delayed(
+                                  const Duration(milliseconds: 1200),
+                                );
                                 if (!context.mounted) return;
-                                if (success) {
-                                  await Future<void>.delayed(const Duration(milliseconds: 1200));
-                                  if (!context.mounted) return;
-                                  Navigator.of(context).pushReplacementNamed(AppRouter.main);
-                                }
-                              },
+                                Navigator.of(
+                                  context,
+                                ).pushReplacementNamed(AppRouter.main);
+                              }
+                            },
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: _tier2Gold, width: 1),
                       shape: RoundedRectangleBorder(

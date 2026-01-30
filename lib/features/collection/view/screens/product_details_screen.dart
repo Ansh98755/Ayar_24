@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/controller/product_details_controller.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
@@ -7,13 +8,14 @@ import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/product_review_widgets.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/theme/ayar_tokens.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
-import 'package:ayar_app/widgets/cart_error_snack.dart';
+import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -143,7 +145,11 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     ref.listen<CartController>(cartControllerProvider, (previous, next) {
       final message = next.errorMessage;
       if (message != null && message != previous?.errorMessage && mounted) {
-        showCartErrorSnackBar(context, message);
+        showApiErrorDialog(
+          context,
+          title: 'Cannot add to cart',
+          message: message,
+        );
       }
     });
     final cart = ref.watch(cartControllerProvider);
@@ -152,12 +158,21 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
       productDetailsControllerProvider(widget.productId).notifier,
     );
 
+    // When 15s app bar price refresh completes, refresh product price in background
+    ref.listen<int>(refreshCountdownProvider, (previous, next) {
+      if (previous == null) return;
+      if (next == AyarSizes.refreshCountdownSecs && previous != next) {
+        controller.refreshProductDetailsInBackground(widget.productId);
+      }
+    });
+
     if (state.loading) {
       return Scaffold(
         backgroundColor: AyarTheme.charcoal,
         body: Column(
           children: [
             MainScreenAppBar(
+              countdownSeconds: ref.watch(refreshCountdownProvider),
               onGoldTap: () => GoldGptBottomSheet.show(context),
               onBellTap: () => NotificationLauncher.open(context),
             ),
@@ -177,6 +192,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         body: Column(
           children: [
             MainScreenAppBar(
+              countdownSeconds: ref.watch(refreshCountdownProvider),
               onGoldTap: () => GoldGptBottomSheet.show(context),
               onBellTap: () => NotificationLauncher.open(context),
             ),
@@ -213,300 +229,301 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     }
 
     final product = state.productDetails!;
-    final existing = cart.itemForProduct(product.id);
+    // Match by productId + weight so same product with different weight is a separate cart line
+    final currentWeight =
+        state.currentProductWeight ?? product.productPrice.productWeight;
+    final existing = cart.itemForProduct(
+      product.id,
+      weight: currentWeight,
+      attributeInfo: null,
+    );
     final bool exists = existing != null;
     final currentPrice = state.currentPrice * _qty;
 
-    return Scaffold(
-      backgroundColor: AyarTheme.charcoal,
-      body: Column(
-        children: [
-          // MainScreenAppBar - matches collection tab positioning exactly
-          MainScreenAppBar(
-            onGoldTap: () => GoldGptBottomSheet.show(context),
-            onBellTap: () => NotificationLauncher.open(context),
-          ),
-          // SubAppBar
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: SubAppBar(
-              showFilter: false,
-              showCart: true,
-              cartBadgeCount: cart.isEmpty ? null : cart.totalItems,
-              centerContent: const SubAppBarCenter(title: 'Product Details'),
-              onCart: () {
-                Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const CartScreen()));
-              },
+    return WillPopScope(
+      onWillPop: () async {
+        // Handle hardware back button - same behavior as SubAppBar back button
+        final didPop = await Navigator.of(context).maybePop();
+        // If maybePop didn't pop (returns false), allow default behavior
+        // Otherwise, prevent default since we handled it
+        return !didPop;
+      },
+      child: Scaffold(
+        backgroundColor: AyarTheme.charcoal,
+        body: Column(
+          children: [
+            // MainScreenAppBar - matches collection tab positioning exactly
+            MainScreenAppBar(
+              countdownSeconds: ref.watch(refreshCountdownProvider),
+              onGoldTap: () => GoldGptBottomSheet.show(context),
+              onBellTap: () => NotificationLauncher.open(context),
             ),
-          ),
-          // Scrollable content
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-              ), // Responsive padding
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 16.h), // Responsive spacing
-                  _ProductHero(
-                    pictureModels: product.pictureModels,
-                    defaultPicture: product.defaultPictureModel,
-                    currentIndex: _currentImageIndex,
-                    onShare: () => _shareProduct(product),
-                    onPageChanged: (index) {
-                      setState(() => _currentImageIndex = index);
-                    },
-                  ),
-                  SizedBox(height: 16.h), // Responsive spacing
-                  Text(
-                    product.name,
-                    style: AyarTheme.title.copyWith(
-                      fontSize: 32.sp,
-                      fontWeight: FontWeight.w700,
+            // SubAppBar
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: SubAppBar(
+                showFilter: false,
+                showCart: true,
+                cartBadgeCount: cart.isEmpty ? null : cart.totalItems,
+                centerContent: const SubAppBarCenter(title: 'Product Details'),
+                onBack: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
+                  }
+                },
+                onCart: () {
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const CartScreen()));
+                },
+              ),
+            ),
+            // Scrollable content
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16.w,
+                ), // Responsive padding
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 16.h), // Responsive spacing
+                    _ProductHero(
+                      pictureModels: product.pictureModels,
+                      defaultPicture: product.defaultPictureModel,
+                      currentIndex: _currentImageIndex,
+                      onShare: () => _shareProduct(product),
+                      onPageChanged: (index) {
+                        setState(() => _currentImageIndex = index);
+                      },
                     ),
-                  ),
-                  SizedBox(height: 8.h), // Responsive spacing
-                  if (product.shortDescription != null &&
-                      product.shortDescription!.isNotEmpty)
+                    SizedBox(height: 16.h), // Responsive spacing
                     Text(
-                      product.shortDescription!,
-                      style: AyarTheme.body.copyWith(
-                        fontSize: 22.sp,
-                        color: Colors.white70,
+                      product.name,
+                      style: AyarTheme.title.copyWith(
+                        fontSize: 32.sp,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  SizedBox(height: 24.h), // Responsive spacing
-                  // SKU and Availability in correct "SKU: 67660" style
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (state.currentSku != null &&
-                            state.currentSku!.isNotEmpty) ...[
-                          RichText(
-                            text: TextSpan(
-                              style: AyarTheme.body.copyWith(
-                                fontSize: 24.sp,
-                                color: Colors.white,
-                                height: 28 / 20,
-                                fontWeight: FontWeight.w400,
-                              ),
-                              children: [
-                                const TextSpan(text: 'SKU: '),
-                                TextSpan(
-                                  text: state.currentSku!,
-                                  style: AyarTheme.body.copyWith(
-                                    fontSize: 24.sp,
-                                    color: AyarTheme.gold.withOpacity(0.9),
-                                    height: 28 / 20,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-                        ],
-                        RichText(
-                          text: TextSpan(
-                            style: AyarTheme.body.copyWith(
-                              fontSize: 24.sp,
-                              color: Colors.white,
-                              height: 28 / 20,
-                              fontWeight: FontWeight.w400,
-                            ),
-                            children: [
-                              const TextSpan(text: 'Availability: '),
-                              TextSpan(
-                                text: state.currentStockAvailability,
+                    SizedBox(height: 8.h), // Responsive spacing
+                    if (product.shortDescription != null &&
+                        product.shortDescription!.isNotEmpty)
+                      Text(
+                        product.shortDescription!,
+                        style: AyarTheme.body.copyWith(
+                          fontSize: 22.sp,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    SizedBox(height: 24.h), // Responsive spacing
+                    // SKU and Availability in correct "SKU: 67660" style
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4.w),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (state.currentSku != null &&
+                              state.currentSku!.isNotEmpty) ...[
+                            RichText(
+                              text: TextSpan(
                                 style: AyarTheme.body.copyWith(
                                   fontSize: 24.sp,
-                                  color: AyarTheme.gold.withOpacity(0.9),
+                                  color: Colors.white,
                                   height: 28 / 20,
                                   fontWeight: FontWeight.w400,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (state.currentProductWeight != null ||
-                            product.productPrice.productWeight != null) ...[
-                          SizedBox(height: 8.h),
-                          RichText(
-                            text: TextSpan(
-                              style: AyarTheme.body.copyWith(
-                                fontSize: 24.sp,
-                                color: Colors.white,
-                                height: 28 / 20,
-                                fontWeight: FontWeight.w400,
-                              ),
-                              children: [
-                                const TextSpan(text: 'Weight: '),
-                                TextSpan(
-                                  text:
-                                      state.currentProductWeight ??
-                                      product.productPrice.productWeight ??
-                                      'N/A',
-                                  style: AyarTheme.body.copyWith(
-                                    fontSize: 24.sp,
-                                    color: AyarTheme.gold.withOpacity(0.9),
-                                    height: 28 / 20,
-                                    fontWeight: FontWeight.w400,
+                                children: [
+                                  const TextSpan(text: 'SKU: '),
+                                  TextSpan(
+                                    text: state.currentSku!,
+                                    style: AyarTheme.body.copyWith(
+                                      fontSize: 24.sp,
+                                      color: AyarTheme.gold.withOpacity(0.9),
+                                      height: 28 / 20,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
+                            SizedBox(height: 8.h),
+                          ],
+                          if (state.hasStockAvailability) ...[
+                            RichText(
+                              text: TextSpan(
+                                style: AyarTheme.body.copyWith(
+                                  fontSize: 24.sp,
+                                  color: Colors.white,
+                                  height: 28 / 20,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                children: [
+                                  const TextSpan(text: 'Availability: '),
+                                  TextSpan(
+                                    text: state.currentStockAvailability,
+                                    style: AyarTheme.body.copyWith(
+                                      fontSize: 24.sp,
+                                      color: AyarTheme.gold.withOpacity(0.9),
+                                      height: 28 / 20,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 8.h),
+                          ],
+                          if (state.currentProductWeight != null ||
+                              product.productPrice.productWeight != null) ...[
+                            SizedBox(height: 8.h),
+                            RichText(
+                              text: TextSpan(
+                                style: AyarTheme.body.copyWith(
+                                  fontSize: 24.sp,
+                                  color: Colors.white,
+                                  height: 28 / 20,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                children: [
+                                  const TextSpan(text: 'Weight: '),
+                                  TextSpan(
+                                    text:
+                                        state.currentProductWeight ??
+                                        product.productPrice.productWeight ??
+                                        'N/A',
+                                    style: AyarTheme.body.copyWith(
+                                      fontSize: 24.sp,
+                                      color: AyarTheme.gold.withOpacity(0.9),
+                                      height: 28 / 20,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 16.h),
-                  // Responsive spacing
-                  //add a divider upto complete width of the screen
-                  Container(
-                    width: double.infinity,
-                    height: 1,
-                    color: Colors.white.withOpacity(0.08),
-                  ),
-                  SizedBox(height: 24.h), // Responsive spacing
-                  _SpecificationsGrid(
-                    productId: widget.productId,
-                    weight:
-                        state.currentProductWeight ??
-                        product.productPrice.productWeight,
-                    purityType: product.purityType,
-                    weightAttribute:
-                        product.productAttributes.isNotEmpty
-                            ? product.productAttributes.first
-                            : null,
-                    selectedWeightValueId: state.selectedWeightValueId,
-                    updatingWeight: state.updatingAttributes,
-                    onWeightChanged:
-                        product.productAttributes.isNotEmpty
-                            ? (valueId) async {
-                              await controller.selectWeight(
-                                product.productAttributes.first.id,
-                                valueId,
-                              );
-                            }
-                            : null,
-                  ),
-                  SizedBox(height: 32.h), // Responsive spacing
-                  if (product.pickupPoints.isNotEmpty) ...[
+                    SizedBox(height: 16.h),
+                    // Responsive spacing
+                    //add a divider upto complete width of the screen
+                    Container(
+                      width: double.infinity,
+                      height: 1,
+                      color: Colors.white.withOpacity(0.08),
+                    ),
+                    SizedBox(height: 24.h), // Responsive spacing
+                    _SpecificationsGrid(
+                      productId: widget.productId,
+                      weight:
+                          state.currentProductWeight ??
+                          product.productPrice.productWeight,
+                      purityType: product.purityType,
+                      weightAttribute:
+                          product.productAttributes.isNotEmpty
+                              ? product.productAttributes.first
+                              : null,
+                      selectedWeightValueId: state.selectedWeightValueId,
+                      updatingWeight: state.updatingAttributes,
+                      onWeightChanged:
+                          product.productAttributes.isNotEmpty
+                              ? (valueId) async {
+                                await controller.selectWeight(
+                                  product.productAttributes.first.id,
+                                  valueId,
+                                );
+                              }
+                              : null,
+                    ),
+                    SizedBox(height: 32.h), // Responsive spacing
+                    if (product.pickupPoints.isNotEmpty) ...[
+                      const Divider(color: Colors.white24),
+                      SizedBox(height: 24.h), // Responsive spacing
+                      // Available At section
+                      _AvailableAtSection(pickupPoints: product.pickupPoints),
+                      SizedBox(height: 32.h),
+                    ],
                     const Divider(color: Colors.white24),
                     SizedBox(height: 24.h), // Responsive spacing
-                    // Available At section
-                    _AvailableAtSection(pickupPoints: product.pickupPoints),
-                    SizedBox(height: 32.h),
+                    // Only show reviews if user is logged in
+                    Builder(
+                      builder: (context) {
+                        final session = ref.watch(appSessionControllerProvider);
+                        final isLoggedIn =
+                            session.valueOrNull?.loggedIn ?? false;
+                        if (!isLoggedIn) {
+                          return const SizedBox.shrink();
+                        }
+                        return ProductReviewsSection(productId: product.id);
+                      },
+                    ),
+                    SizedBox(
+                      height: 100.h,
+                    ), // Space for bottom bar - Responsive spacing
                   ],
-                  const Divider(color: Colors.white24),
-                  SizedBox(height: 24.h), // Responsive spacing
-                  // Only show reviews if user is logged in
-                  Builder(
-                    builder: (context) {
-                      final session = ref.watch(appSessionControllerProvider);
-                      final isLoggedIn = session.valueOrNull?.loggedIn ?? false;
-                      if (!isLoggedIn) {
-                        return const SizedBox.shrink();
-                      }
-                      return ProductReviewsSection(productId: product.id);
-                    },
-                  ),
-                  SizedBox(
-                    height: 100.h,
-                  ), // Space for bottom bar - Responsive spacing
-                ],
+                ),
               ),
             ),
-          ),
-          // Bottom bar
-          _BottomBar(
-            price:
-                exists
-                    ? (existing.subTotalValue != 0
-                        ? existing.subTotalValue
-                        : existing.unitPriceValue * existing.quantity)
-                    : currentPrice * _qty,
-            exists: exists,
-            quantity: exists ? existing.quantity : _qty,
-            onAddToCart: () async {
-              if (cart.isUpdating) return;
-              // Build attributes array if weight is selected
-              List<Map<String, dynamic>>? attributes;
-              if (state.selectedWeightAttributeId != null &&
-                  state.selectedWeightValueId != null) {
-                attributes = [
-                  {
-                    'attributeId': state.selectedWeightAttributeId,
-                    'attributeValue': state.selectedWeightValueId.toString(),
-                  },
-                ];
-              }
-              // Create a CategoryProduct-like object for cart
-              final cartProduct = CategoryProduct(
-                id: product.id,
-                name: product.name,
-                price: state.currentPrice,
-                imageUrl:
-                    product.pictureModels.isNotEmpty
-                        ? product.pictureModels.first.imageUrl
-                        : product.defaultPictureModel.imageUrl,
-                shortDescription: product.shortDescription,
-                sku: state.currentSku,
-              );
-              final success = await ref
-                  .read(cartControllerProvider)
-                  .addProduct(
-                    cartProduct,
-                    quantity: _qty,
-                    attributes: attributes,
-                    context: context,
+            // Bottom bar
+            _BottomBar(
+              price:
+                  exists
+                      ? (existing.subTotalValue != 0
+                          ? existing.subTotalValue
+                          : existing.unitPriceValue * existing.quantity)
+                      : currentPrice * _qty,
+              loading: cart.isUpdating,
+              onAddToCart: () async {
+                if (cart.isUpdating) return;
+                // Build attributes array if weight is selected
+                List<Map<String, dynamic>>? attributes;
+                if (state.selectedWeightAttributeId != null &&
+                    state.selectedWeightValueId != null) {
+                  attributes = [
+                    {
+                      'attributeId': state.selectedWeightAttributeId,
+                      'attributeValue': state.selectedWeightValueId.toString(),
+                    },
+                  ];
+                }
+                // Create a CategoryProduct-like object for cart
+                final cartProduct = CategoryProduct(
+                  id: product.id,
+                  name: product.name,
+                  price: state.currentPrice,
+                  imageUrl:
+                      product.pictureModels.isNotEmpty
+                          ? product.pictureModels.first.imageUrl
+                          : product.defaultPictureModel.imageUrl,
+                  shortDescription: product.shortDescription,
+                  sku: state.currentSku,
+                );
+                // Await API response; show loader, then "added to cart" only on success; cart badge updates from state
+                final cartCtrl = ref.read(cartControllerProvider);
+                final success = await cartCtrl.addProductAndAwait(
+                  cartProduct,
+                  quantity: _qty,
+                  attributes: attributes,
+                  context: context,
+                );
+                if (!mounted) return;
+                if (success) {
+                  _showItemAddedDialog(context);
+                } else {
+                  final errorMsg =
+                      ref.read(cartControllerProvider).errorMessage ??
+                      'Failed to add to cart';
+                  await showApiErrorDialog(
+                    context,
+                    title: 'Cannot add to cart',
+                    message: errorMsg,
                   );
-              if (success && mounted) {
-                _showItemAddedDialog(context);
-              }
-            },
-            onIncrement: () async {
-              if (cart.isUpdating) return;
-              final cartProduct = CategoryProduct(
-                id: product.id,
-                name: product.name,
-                price: state.currentPrice,
-                imageUrl:
-                    product.pictureModels.isNotEmpty
-                        ? product.pictureModels.first.imageUrl
-                        : product.defaultPictureModel.imageUrl,
-                shortDescription: product.shortDescription,
-                sku: state.currentSku,
-              );
-              await ref
-                  .read(cartControllerProvider)
-                  .incrementProduct(cartProduct, context: context);
-            },
-            onDecrement: () async {
-              if (cart.isUpdating) return;
-              final cartProduct = CategoryProduct(
-                id: product.id,
-                name: product.name,
-                price: state.currentPrice,
-                imageUrl:
-                    product.pictureModels.isNotEmpty
-                        ? product.pictureModels.first.imageUrl
-                        : product.defaultPictureModel.imageUrl,
-                shortDescription: product.shortDescription,
-                sku: state.currentSku,
-              );
-              await ref
-                  .read(cartControllerProvider)
-                  .decrementProduct(cartProduct, context: context);
-            },
-          ),
-        ],
+                }
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -882,195 +899,6 @@ class _AvailableAtSection extends StatelessWidget {
   }
 }
 
-class _ProductQuantityControl extends StatefulWidget {
-  const _ProductQuantityControl({
-    required this.quantity,
-    this.onIncrement,
-    this.onDecrement,
-  });
-
-  final int quantity;
-  final VoidCallback? onIncrement;
-  final VoidCallback? onDecrement;
-
-  @override
-  State<_ProductQuantityControl> createState() =>
-      _ProductQuantityControlState();
-}
-
-class _ProductQuantityControlState extends State<_ProductQuantityControl>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _animation;
-  bool _isPlusSelected = true; // Default to plus button
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
-    _animation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeInOut,
-    );
-    // Start with plus button selected
-    _animationController.forward();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  void _handleIncrement() {
-    if (!_isPlusSelected) {
-      setState(() => _isPlusSelected = true);
-      _animationController.reset();
-      _animationController.forward();
-    }
-    widget.onIncrement?.call();
-  }
-
-  void _handleDecrement() {
-    if (_isPlusSelected) {
-      setState(() => _isPlusSelected = false);
-      _animationController.reset();
-      _animationController.forward();
-    }
-    widget.onDecrement?.call();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Container color changes based on quantity
-    // When qty = 1: Light gray background
-    // When qty > 1: Dark gray background
-    final containerColor =
-        widget.quantity == 1
-            ? Colors.white.withOpacity(0.12) // Lighter gray when qty = 1
-            : AyarTheme.surface.withOpacity(0.9); // Darker gray when qty > 1
-
-    return Container(
-      decoration: BoxDecoration(
-        color: containerColor,
-        borderRadius: BorderRadius.circular(21), // Rounded rectangle
-        border: Border.all(
-          color: Colors.white.withOpacity(0.15), // Subtle outline
-          width: 1,
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _QtyButton(
-            icon: Icons.remove,
-            onTap: _handleDecrement,
-            quantity: widget.quantity,
-            isMinus: true,
-            isSelected: !_isPlusSelected,
-            animation: _animation,
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(
-              widget.quantity.toString(),
-              style: TextStyle(
-                fontFamily: AyarTheme.primaryFontFamily,
-                fontSize: 18,
-                fontWeight: FontWeight.w400,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          _QtyButton(
-            icon: Icons.add,
-            onTap: _handleIncrement,
-            quantity: widget.quantity,
-            isMinus: false,
-            isSelected: _isPlusSelected,
-            animation: _animation,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _QtyButton extends StatelessWidget {
-  const _QtyButton({
-    required this.icon,
-    required this.quantity,
-    required this.isMinus,
-    required this.isSelected,
-    required this.animation,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final int quantity;
-  final bool isMinus; // true for minus button, false for plus button
-  final bool isSelected; // Whether this button has the white circle
-  final Animation<double> animation; // Animation for the white circle
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // Plus button: green icon, minus button: red icon
-    final iconColor = isMinus ? Colors.red : Colors.green;
-
-    // Colored outline circle around the icon (empty circle)
-    final outlineColor = isMinus ? Colors.red : Colors.green;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedBuilder(
-        animation: animation,
-        builder: (context, child) {
-          // Scale animation for the white circle when it moves
-          final animatedScale =
-              isSelected
-                  ? (0.8 + (animation.value * 0.2)) // Scale from 0.8 to 1.0
-                  : (1.0 - (animation.value * 0.2)); // Scale from 1.0 to 0.8
-
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              // Colored outline circle (always visible)
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: outlineColor, width: 1.5),
-                ),
-                child: Icon(icon, size: 16, color: iconColor),
-              ),
-              // White filled circle (animated, only on selected button)
-              if (isSelected)
-                Transform.scale(
-                  scale: animatedScale,
-                  child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, size: 16, color: iconColor),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _ItemAddedDialog extends StatefulWidget {
   const _ItemAddedDialog();
 
@@ -1215,19 +1043,13 @@ class _ItemAddedDialogState extends State<_ItemAddedDialog>
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.price,
-    required this.exists,
-    required this.quantity,
     required this.onAddToCart,
-    required this.onIncrement,
-    required this.onDecrement,
+    this.loading = false,
   });
 
   final double price;
-  final bool exists;
-  final int quantity;
   final VoidCallback onAddToCart;
-  final VoidCallback onIncrement;
-  final VoidCallback onDecrement;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -1279,18 +1101,13 @@ class _BottomBar extends StatelessWidget {
                 ],
               ),
             ),
-            if (exists)
-              _ProductQuantityControl(
-                quantity: quantity,
-                onIncrement: onIncrement,
-                onDecrement: onDecrement,
-              )
-            else
-              AyarButton(
-                label: 'Add to Cart',
-                onPressed: onAddToCart,
-                expanded: false,
-              ),
+            // Always show Add to Cart; show loader until API success, then "added to cart" dialog; cart badge updates on success
+            AyarButton(
+              label: 'Add to Cart',
+              onPressed: loading ? null : onAddToCart,
+              loading: loading,
+              expanded: false,
+            ),
           ],
         ),
       ),

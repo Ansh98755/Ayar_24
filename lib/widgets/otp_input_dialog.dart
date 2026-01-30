@@ -28,12 +28,13 @@ class OtpInputDialog extends StatefulWidget {
     return material.showDialog<String>(
       context: context,
       barrierDismissible: barrierDismissible,
-      builder: (_) => OtpInputDialog(
-        message: message,
-        actionLabel: actionLabel,
-        length: length,
-        iconAsset: iconAsset,
-      ),
+      builder:
+          (_) => OtpInputDialog(
+            message: message,
+            actionLabel: actionLabel,
+            length: length,
+            iconAsset: iconAsset,
+          ),
     );
   }
 
@@ -102,6 +103,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
               style: AyarTheme.body.copyWith(
                 color: Colors.white70,
                 height: 1.4,
+                fontSize: 18,
               ),
             ),
             const SizedBox(height: 18),
@@ -118,9 +120,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
               height: 44,
               child: ElevatedButton(
                 onPressed:
-                    isComplete
-                        ? () => Navigator.of(context).pop(_otp)
-                        : null,
+                    isComplete ? () => Navigator.of(context).pop(_otp) : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AyarTheme.gold,
                   foregroundColor: AyarTheme.charcoal,
@@ -136,6 +136,7 @@ class _OtpInputDialogState extends State<OtpInputDialog> {
                   style: AyarTheme.body.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AyarTheme.charcoal,
+                    fontSize: 24,
                   ),
                 ),
               ),

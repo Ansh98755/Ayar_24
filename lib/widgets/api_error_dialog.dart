@@ -9,6 +9,9 @@ Future<void> showApiErrorDialog(
 }) {
   return material.showDialog<void>(
     context: context,
+    useRootNavigator: true,
+    barrierDismissible: true,
+    barrierColor: material.Colors.black54,
     builder: (ctx) {
       return material.AlertDialog(
         backgroundColor: AyarTheme.surface,
@@ -25,7 +28,7 @@ Future<void> showApiErrorDialog(
         ),
         actions: [
           material.TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
+            onPressed: () => material.Navigator.of(ctx).pop(),
             child: Text(
               'OK',
               style: AyarTheme.body.copyWith(color: AyarTheme.gold),

@@ -1,3 +1,4 @@
+import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
@@ -8,16 +9,14 @@ import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/theme/ayar_tokens.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CollectionTab extends ConsumerWidget {
   const CollectionTab({super.key});
-
-  Future<void> _refresh(WidgetRef ref) async {
-    final _ = await ref.refresh(rootCategoriesProvider.future);
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,28 +26,39 @@ class CollectionTab extends ConsumerWidget {
     );
 
     final selectedCategory = ref.watch(selectedCollectionCategoryProvider);
-    
+
+    debugPrint(
+      '[HARDWARE_BACK] CollectionTab build - Selected category: ${selectedCategory?.name ?? "null"}',
+    );
+
     // If a category is selected, show the products screen within the tab
     if (selectedCategory != null) {
+      debugPrint(
+        '[HARDWARE_BACK] CollectionTab: Showing CollectionProductsScreen for category: ${selectedCategory.name}',
+      );
       return CollectionProductsScreen(
         category: selectedCategory,
         isEmbedded: true,
       );
     }
 
+    debugPrint('[HARDWARE_BACK] CollectionTab: Showing category grid');
+
     // Otherwise, show the category grid
     final categoriesAsync = ref.watch(rootCategoriesProvider);
     return Column(
       children: [
         MainScreenAppBar(
-          onRefresh: () => _refresh(ref),
+          countdownSeconds: ref.watch(refreshCountdownProvider),
           onGoldTap: () => GoldGptBottomSheet.show(context),
           onBellTap: () => NotificationLauncher.open(context),
         ),
         Expanded(
           child: RefreshIndicator(
             color: AyarTheme.gold,
-            onRefresh: () => _refresh(ref),
+            onRefresh: () async {
+              final _ = await ref.refresh(rootCategoriesProvider.future);
+            },
             child: CustomScrollView(
               key: const PageStorageKey('collection-tab'),
               physics: const AlwaysScrollableScrollPhysics(),
@@ -200,8 +210,8 @@ class CollectionTab extends ConsumerWidget {
           return _CollectionTile(
             category: category,
             onTap: () {
-              // Set the selected category to show products screen within the tab
-              ref.read(selectedCollectionCategoryProvider.notifier).state = category;
+              ref.read(selectedCollectionCategoryProvider.notifier).state =
+                  category;
             },
           );
         }, childCount: categories.length),

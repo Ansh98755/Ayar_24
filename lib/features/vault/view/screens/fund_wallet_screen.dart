@@ -654,9 +654,9 @@ class _FundTransactionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelStyle = AyarTheme.hint.copyWith(
       color: Colors.white.withOpacity(0.7),
-      fontSize: 13,
+      fontSize: 18,
       letterSpacing: 0.2,
-      height: 1.3,
+      height: 1,
     );
     final valueStyle = AyarTheme.body.copyWith(
       fontSize: 15,
@@ -765,7 +765,7 @@ class _InfoColumn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(topLabel, style: labelStyle),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text(topValue, style: valueStyle),
         if (bottomLabel.isNotEmpty || bottomValue.isNotEmpty) ...[
           const SizedBox(height: 10),

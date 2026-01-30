@@ -31,7 +31,9 @@ class VaultState {
       livePrices: livePrices ?? this.livePrices,
       loading: loading ?? this.loading,
       errorMessage:
-          identical(errorMessage, _sentinel) ? this.errorMessage : errorMessage as String?,
+          identical(errorMessage, _sentinel)
+              ? this.errorMessage
+              : errorMessage as String?,
       hasLoaded: hasLoaded ?? this.hasLoaded,
     );
   }
@@ -49,9 +51,13 @@ class VaultController extends StateNotifier<VaultState> {
   Future<void> load({bool force = false}) async {
     if (state.loading || (state.hasLoaded && !force)) return;
 
-    debugPrint('╔══════════════════════════════════════════════════════════════');
+    debugPrint(
+      '╔══════════════════════════════════════════════════════════════',
+    );
     debugPrint('║ [VAULT CONTROLLER] Loading vault data (force: $force)');
-    debugPrint('╚══════════════════════════════════════════════════════════════');
+    debugPrint(
+      '╚══════════════════════════════════════════════════════════════',
+    );
 
     state = state.copyWith(loading: true, errorMessage: null);
 
@@ -59,18 +65,34 @@ class VaultController extends StateNotifier<VaultState> {
       debugPrint('[VAULT CONTROLLER] Fetching vault...');
       final vault = await _repo.getVault();
       debugPrint('[VAULT CONTROLLER] Vault loaded successfully');
-      debugPrint('[VAULT CONTROLLER] Gold wallet buy price: ${vault.goldWallet.buyPrice}');
-      debugPrint('[VAULT CONTROLLER] Gold wallet sell price: ${vault.goldWallet.sellPrice}');
-      debugPrint('[VAULT CONTROLLER] Silver wallet buy price: ${vault.silverWallet.buyPrice}');
-      debugPrint('[VAULT CONTROLLER] Silver wallet sell price: ${vault.silverWallet.sellPrice}');
-      
+      debugPrint(
+        '[VAULT CONTROLLER] Gold wallet buy price: ${vault.goldWallet.buyPrice}',
+      );
+      debugPrint(
+        '[VAULT CONTROLLER] Gold wallet sell price: ${vault.goldWallet.sellPrice}',
+      );
+      debugPrint(
+        '[VAULT CONTROLLER] Silver wallet buy price: ${vault.silverWallet.buyPrice}',
+      );
+      debugPrint(
+        '[VAULT CONTROLLER] Silver wallet sell price: ${vault.silverWallet.sellPrice}',
+      );
+
       debugPrint('[VAULT CONTROLLER] Fetching live metal prices...');
       final livePrices = await _repo.getLiveMetalPrice();
       debugPrint('[VAULT CONTROLLER] Live prices loaded successfully');
-      debugPrint('[VAULT CONTROLLER] Live Gold Buy: ${livePrices.gold.buyPriceValue} (${livePrices.gold.buyPrice})');
-      debugPrint('[VAULT CONTROLLER] Live Gold Sell: ${livePrices.gold.sellPriceValue} (${livePrices.gold.sellPrice})');
-      debugPrint('[VAULT CONTROLLER] Live Silver Buy: ${livePrices.silver.buyPriceValue} (${livePrices.silver.buyPrice})');
-      debugPrint('[VAULT CONTROLLER] Live Silver Sell: ${livePrices.silver.sellPriceValue} (${livePrices.silver.sellPrice})');
+      debugPrint(
+        '[VAULT CONTROLLER] Live Gold Buy: ${livePrices.gold.buyPriceValue} (${livePrices.gold.buyPrice})',
+      );
+      debugPrint(
+        '[VAULT CONTROLLER] Live Gold Sell: ${livePrices.gold.sellPriceValue} (${livePrices.gold.sellPrice})',
+      );
+      debugPrint(
+        '[VAULT CONTROLLER] Live Silver Buy: ${livePrices.silver.buyPriceValue} (${livePrices.silver.buyPrice})',
+      );
+      debugPrint(
+        '[VAULT CONTROLLER] Live Silver Sell: ${livePrices.silver.sellPriceValue} (${livePrices.silver.sellPrice})',
+      );
 
       state = state.copyWith(
         vault: vault,
@@ -107,7 +129,9 @@ class VaultController extends StateNotifier<VaultState> {
     } catch (e, stackTrace) {
       debugPrint('Error loading transactions: $e');
       debugPrint('Stack trace: $stackTrace');
-      debugPrint('Request params: walletTypeId=$walletTypeId, pageIndex=$pageIndex, pageSize=$pageSize');
+      debugPrint(
+        'Request params: walletTypeId=$walletTypeId, pageIndex=$pageIndex, pageSize=$pageSize',
+      );
       return null;
     }
   }
@@ -119,11 +143,7 @@ class VaultController extends StateNotifier<VaultState> {
   }) async {
     try {
       return await _repo.buyGold(
-        BuyMetalRequest(
-          weight: weight,
-          paymentMethod: paymentMethod,
-          otp: otp,
-        ),
+        BuyMetalRequest(weight: weight, paymentMethod: paymentMethod, otp: otp),
       );
     } catch (e) {
       debugPrint('Error buying gold: $e');
@@ -136,9 +156,7 @@ class VaultController extends StateNotifier<VaultState> {
     String? otp,
   }) async {
     try {
-      return await _repo.sellGold(
-        SellMetalRequest(weight: weight, otp: otp),
-      );
+      return await _repo.sellGold(SellMetalRequest(weight: weight, otp: otp));
     } catch (e) {
       debugPrint('Error selling gold: $e');
       return null;
@@ -152,11 +170,7 @@ class VaultController extends StateNotifier<VaultState> {
   }) async {
     try {
       return await _repo.buySilver(
-        BuyMetalRequest(
-          weight: weight,
-          paymentMethod: paymentMethod,
-          otp: otp,
-        ),
+        BuyMetalRequest(weight: weight, paymentMethod: paymentMethod, otp: otp),
       );
     } catch (e) {
       debugPrint('Error buying silver: $e');
@@ -169,9 +183,7 @@ class VaultController extends StateNotifier<VaultState> {
     String? otp,
   }) async {
     try {
-      return await _repo.sellSilver(
-        SellMetalRequest(weight: weight, otp: otp),
-      );
+      return await _repo.sellSilver(SellMetalRequest(weight: weight, otp: otp));
     } catch (e) {
       debugPrint('Error selling silver: $e');
       return null;
@@ -183,9 +195,9 @@ class VaultController extends StateNotifier<VaultState> {
     String? otp,
   }) async {
     try {
-      return await _repo.addFund(
-        AddFundRequest(amount: amount, otp: otp),
-      );
+      return await _repo.addFund(AddFundRequest(amount: amount, otp: otp));
+    } on ApiException {
+      rethrow;
     } catch (e) {
       debugPrint('Error adding fund: $e');
       return null;
@@ -197,13 +209,17 @@ class VaultController extends StateNotifier<VaultState> {
     int? bankAccountId,
     String? otp,
   }) async {
-    debugPrint('╔══════════════════════════════════════════════════════════════');
+    debugPrint(
+      '╔══════════════════════════════════════════════════════════════',
+    );
     debugPrint('║ [VAULT CONTROLLER] withdrawFund called');
     debugPrint('║ Amount: $amount');
     debugPrint('║ BankAccountId: $bankAccountId');
     debugPrint('║ OTP: ${otp != null ? '${otp.substring(0, 2)}****' : 'null'}');
-    debugPrint('╚══════════════════════════════════════════════════════════════');
-    
+    debugPrint(
+      '╚══════════════════════════════════════════════════════════════',
+    );
+
     try {
       final request = WithdrawFundRequest(
         amount: amount,
@@ -211,17 +227,25 @@ class VaultController extends StateNotifier<VaultState> {
         otp: otp,
       );
       debugPrint('[VAULT CONTROLLER] Request JSON: ${request.toJson()}');
-      
+
       final response = await _repo.withdrawFund(request);
-      
-      debugPrint('[VAULT CONTROLLER] Response received - Success: ${response.success}, Message: ${response.message}');
+
+      debugPrint(
+        '[VAULT CONTROLLER] Response received - Success: ${response.success}, Message: ${response.message}',
+      );
       return response;
+    } on ApiException {
+      rethrow;
     } catch (e, stackTrace) {
-      debugPrint('╔══════════════════════════════════════════════════════════════');
+      debugPrint(
+        '╔══════════════════════════════════════════════════════════════',
+      );
       debugPrint('║ [VAULT CONTROLLER] Error withdrawing fund!');
       debugPrint('║ Error: $e');
       debugPrint('║ Stack trace: $stackTrace');
-      debugPrint('╚══════════════════════════════════════════════════════════════');
+      debugPrint(
+        '╚══════════════════════════════════════════════════════════════',
+      );
       return null;
     }
   }
@@ -251,19 +275,25 @@ class VaultController extends StateNotifier<VaultState> {
   Future<VaultApiResponse?> checkPaymentStatus({
     required String trackId,
   }) async {
-    debugPrint('╔══════════════════════════════════════════════════════════════');
+    debugPrint(
+      '╔══════════════════════════════════════════════════════════════',
+    );
     debugPrint('║ [VAULT CONTROLLER] checkPaymentStatus called');
     debugPrint('║ TrackId: $trackId');
-    debugPrint('╚══════════════════════════════════════════════════════════════');
-    
+    debugPrint(
+      '╚══════════════════════════════════════════════════════════════',
+    );
+
     try {
       final request = CheckPaymentStatusRequest(trackId: trackId);
       debugPrint('[VAULT CONTROLLER] Request JSON: ${request.toJson()}');
       debugPrint('[VAULT CONTROLLER] Calling repository checkPaymentStatus...');
-      
+
       final response = await _repo.checkPaymentStatus(request);
-      
-      debugPrint('╔══════════════════════════════════════════════════════════════');
+
+      debugPrint(
+        '╔══════════════════════════════════════════════════════════════',
+      );
       debugPrint('║ [VAULT CONTROLLER] Payment status response received');
       debugPrint('║ Success: ${response.success}');
       debugPrint('║ Payment Status: ${response.paymentStatus}');
@@ -272,16 +302,22 @@ class VaultController extends StateNotifier<VaultState> {
       debugPrint('║ Updated Balance: ${response.updatedBalance}');
       debugPrint('║ TrackId: ${response.trackId}');
       debugPrint('║ Payment URL: ${response.paymentUrl}');
-      debugPrint('╚══════════════════════════════════════════════════════════════');
-      
+      debugPrint(
+        '╚══════════════════════════════════════════════════════════════',
+      );
+
       return response;
     } catch (e, stackTrace) {
-      debugPrint('╔══════════════════════════════════════════════════════════════');
+      debugPrint(
+        '╔══════════════════════════════════════════════════════════════',
+      );
       debugPrint('║ [VAULT CONTROLLER] ❌ ERROR checking payment status!');
       debugPrint('║ TrackId: $trackId');
       debugPrint('║ Error: $e');
       debugPrint('║ Stack trace: $stackTrace');
-      debugPrint('╚══════════════════════════════════════════════════════════════');
+      debugPrint(
+        '╚══════════════════════════════════════════════════════════════',
+      );
       return null;
     }
   }
@@ -289,6 +325,5 @@ class VaultController extends StateNotifier<VaultState> {
 
 final vaultControllerProvider =
     StateNotifierProvider<VaultController, VaultState>((ref) {
-  return VaultController(ref);
-});
-
+      return VaultController(ref);
+    });

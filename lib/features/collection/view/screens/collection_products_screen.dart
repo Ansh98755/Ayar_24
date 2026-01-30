@@ -1,3 +1,4 @@
+import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
 import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/features/collection/providers/category_providers.dart';
@@ -10,8 +11,10 @@ import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
+import 'package:ayar_app/theme/ayar_tokens.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,6 +36,7 @@ class CollectionProductsScreen extends ConsumerStatefulWidget {
 class _CollectionProductsScreenState
     extends ConsumerState<CollectionProductsScreen> {
   ProductFilterData? _filterData;
+  List<CategoryProduct>? _lastProducts;
 
   RangeValues _calculatePriceRange(List<CategoryProduct> products) {
     if (products.isEmpty) return const RangeValues(0.0, 10000.0);
@@ -136,16 +140,21 @@ class _CollectionProductsScreenState
     final cart = ref.watch(cartControllerProvider);
     final cartBadgeCount = cart.isEmpty ? null : cart.totalItems;
 
-    // If embedded in the main shell, don't use CollectionSectionScaffold
+    // Cache last products so background refresh doesn't show shimmer
+    ref.listen(categoryProductsProvider(widget.category.id), (previous, next) {
+      next.whenData((data) {
+        if (!mounted) return;
+        setState(() => _lastProducts = data);
+      });
+    });
+
+    // If embedded in the main shell, don't use CollectionSectionScaffold.
+    // Use ref.read for countdown so the embed does not rebuild every second.
     if (widget.isEmbedded) {
       return Column(
         children: [
           MainScreenAppBar(
-            onRefresh: () async {
-              final _ = await ref.refresh(
-                categoryProductsProvider(widget.category.id).future,
-              );
-            },
+            countdownSeconds: ref.read(refreshCountdownProvider),
             onGoldTap: () => GoldGptBottomSheet.show(context),
             onBellTap: () => NotificationLauncher.open(context),
           ),
@@ -157,7 +166,6 @@ class _CollectionProductsScreenState
               showCart: true,
               cartBadgeCount: cartBadgeCount,
               onBack: () {
-                // Clear the selected category to go back to category grid
                 ref.read(selectedCollectionCategoryProvider.notifier).state =
                     null;
               },
@@ -197,8 +205,23 @@ class _CollectionProductsScreenState
           const SizedBox.shrink(),
           Expanded(
             child: productsAsync.when(
-              loading:
-                  () => GridView.builder(
+              loading: () {
+                // During background 15s refresh, keep showing last products so only prices update
+                if (_lastProducts != null) {
+                  final filteredProducts = _applyFilters(_lastProducts!);
+                  if (filteredProducts.isEmpty) {
+                    return Center(
+                      child: Text(
+                        _lastProducts!.isEmpty
+                            ? 'No products found in this category.'
+                            : 'No products match the selected filters.',
+                        style: AyarTheme.body.copyWith(
+                          color: AyarTheme.textPrimary,
+                        ),
+                      ),
+                    );
+                  }
+                  return GridView.builder(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 16,
@@ -208,14 +231,44 @@ class _CollectionProductsScreenState
                           crossAxisCount: 2,
                           mainAxisSpacing: 16,
                           crossAxisSpacing: 16,
-                          childAspectRatio:
-                              0.98, // Width/Height = 196/200 = 0.98
+                          childAspectRatio: 0.98,
                         ),
-                    itemCount: 6,
+                    itemCount: filteredProducts.length,
                     itemBuilder: (context, index) {
-                      return const _ProductShimmerCard();
+                      final product = filteredProducts[index];
+                      return CollectionProductCard(
+                        product: product,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (_) => ProductDetailsScreen(
+                                    productId: product.id,
+                                  ),
+                            ),
+                          );
+                        },
+                      );
                     },
+                  );
+                }
+                return GridView.builder(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 16,
                   ),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 0.98, // Width/Height = 196/200 = 0.98
+                  ),
+                  itemCount: 6,
+                  itemBuilder: (context, index) {
+                    return const _ProductShimmerCard();
+                  },
+                );
+              },
               error:
                   (error, _) => Center(
                     child: Padding(
@@ -263,7 +316,8 @@ class _CollectionProductsScreenState
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder:
-                                (_) => ProductDetailsScreen(productId: product.id),
+                                (_) =>
+                                    ProductDetailsScreen(productId: product.id),
                           ),
                         );
                       },
@@ -323,8 +377,22 @@ class _CollectionProductsScreenState
           const SizedBox.shrink(),
           Expanded(
             child: productsAsync.when(
-              loading:
-                  () => GridView.builder(
+              loading: () {
+                if (_lastProducts != null) {
+                  final filteredProducts = _applyFilters(_lastProducts!);
+                  if (filteredProducts.isEmpty) {
+                    return Center(
+                      child: Text(
+                        _lastProducts!.isEmpty
+                            ? 'No products found in this category.'
+                            : 'No products match the selected filters.',
+                        style: AyarTheme.body.copyWith(
+                          color: AyarTheme.textPrimary,
+                        ),
+                      ),
+                    );
+                  }
+                  return GridView.builder(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 16,
@@ -334,14 +402,44 @@ class _CollectionProductsScreenState
                           crossAxisCount: 2,
                           mainAxisSpacing: 16,
                           crossAxisSpacing: 16,
-                          childAspectRatio:
-                              0.98, // Width/Height = 196/200 = 0.98
+                          childAspectRatio: 0.98,
                         ),
-                    itemCount: 6,
+                    itemCount: filteredProducts.length,
                     itemBuilder: (context, index) {
-                      return const _ProductShimmerCard();
+                      final product = filteredProducts[index];
+                      return CollectionProductCard(
+                        product: product,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (_) => ProductDetailsScreen(
+                                    productId: product.id,
+                                  ),
+                            ),
+                          );
+                        },
+                      );
                     },
+                  );
+                }
+                return GridView.builder(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 16,
                   ),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 0.98, // Width/Height = 196/200 = 0.98
+                  ),
+                  itemCount: 6,
+                  itemBuilder: (context, index) {
+                    return const _ProductShimmerCard();
+                  },
+                );
+              },
               error:
                   (error, _) => Center(
                     child: Padding(
@@ -389,7 +487,8 @@ class _CollectionProductsScreenState
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder:
-                                (_) => ProductDetailsScreen(productId: product.id),
+                                (_) =>
+                                    ProductDetailsScreen(productId: product.id),
                           ),
                         );
                       },

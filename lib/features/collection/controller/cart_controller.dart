@@ -17,6 +17,7 @@ class CartState {
     this.summary = CartSummaryDto.empty,
     this.loading = false,
     this.updating = false,
+    this.updatingCartItemId,
     this.errorMessage,
     this.initialized = false,
   });
@@ -25,6 +26,9 @@ class CartState {
   final CartSummaryDto summary;
   final bool loading;
   final bool updating;
+
+  /// When non-null, only this cart item's quantity/remove is in progress (for per-tile loader).
+  final int? updatingCartItemId;
   final String? errorMessage;
   final bool initialized;
 
@@ -33,6 +37,7 @@ class CartState {
     CartSummaryDto? summary,
     bool? loading,
     bool? updating,
+    Object? updatingCartItemId = _sentinel,
     Object? errorMessage = _sentinel,
     bool? initialized,
   }) {
@@ -41,6 +46,10 @@ class CartState {
       summary: summary ?? this.summary,
       loading: loading ?? this.loading,
       updating: updating ?? this.updating,
+      updatingCartItemId:
+          identical(updatingCartItemId, _sentinel)
+              ? this.updatingCartItemId
+              : updatingCartItemId as int?,
       errorMessage:
           identical(errorMessage, _sentinel)
               ? this.errorMessage
@@ -70,18 +79,42 @@ class CartController extends ChangeNotifier {
           : _state.summary.subTotal ?? '';
   bool get isLoading => _state.loading;
   bool get isUpdating => _state.updating;
+
+  /// Id of the cart item whose quantity/remove is in progress; null otherwise.
+  int? get updatingCartItemId => _state.updatingCartItemId;
   String? get errorMessage => _state.errorMessage;
   bool get initialized => _state.initialized;
 
-  CartItemModel? itemForProduct(int productId) {
+  /// Finds a cart line that matches [productId] and optionally [weight] / [attributeInfo].
+  /// When weight/attributeInfo are null, returns the first item with that productId (backward compat).
+  /// Use weight/attributeInfo so the same product with different weights is treated as separate lines.
+  CartItemModel? itemForProduct(
+    int productId, {
+    String? weight,
+    String? attributeInfo,
+  }) {
+    final w = weight?.trim();
+    final a = attributeInfo?.trim();
     for (final item in items) {
-      if (item.productId == productId) return item;
+      if (item.productId != productId) continue;
+      if (w != null && (item.weight?.trim() ?? '') != w) continue;
+      if (a != null && (item.attributeInfo?.trim() ?? '') != a) continue;
+      return item;
     }
     return null;
   }
 
-  int quantityForProduct(int productId) =>
-      itemForProduct(productId)?.quantity ?? 0;
+  int quantityForProduct(
+    int productId, {
+    String? weight,
+    String? attributeInfo,
+  }) =>
+      itemForProduct(
+        productId,
+        weight: weight,
+        attributeInfo: attributeInfo,
+      )?.quantity ??
+      0;
 
   Future<void> ensureLoaded() async {
     if (_state.initialized || _state.loading) return;
@@ -128,58 +161,125 @@ class CartController extends ChangeNotifier {
     CategoryProduct product, {
     int quantity = 1,
     List<Map<String, dynamic>>? attributes,
+    String? weightForMatching,
+    String? attributeInfoForMatching,
     BuildContext? context,
   }) async {
     final qty = quantity <= 0 ? 1 : quantity;
     if (!await _ensureAuthenticated(context)) return false;
-    
+
     // Store previous state for rollback
     final previousState = _state;
-    
-    // Optimistic update: Immediately update UI
-    _applyOptimisticAdd(product, qty);
-    
+
+    // Optimistic update: Immediately update UI (match by productId + weight so same product different weight = new line)
+    _applyOptimisticAdd(
+      product,
+      qty,
+      weightForMatching: weightForMatching,
+      attributeInfoForMatching: attributeInfoForMatching,
+    );
+
     // Make API call in background (non-blocking)
-    Future.microtask(() => _addProductToServer(product, qty, previousState, attributes: attributes));
-    
+    Future.microtask(
+      () => _addProductToServer(
+        product,
+        qty,
+        previousState,
+        attributes: attributes,
+      ),
+    );
+
     return true;
   }
-  
-  void _applyOptimisticAdd(CategoryProduct product, int quantity) {
-    final existingItem = itemForProduct(product.id);
+
+  /// Adds product to cart and awaits the API response. Use when UI should show
+  /// loader and only show success after server confirms (e.g. product details screen).
+  /// Returns true only when the add-to-cart API succeeds; cart state and badge update on success.
+  Future<bool> addProductAndAwait(
+    CategoryProduct product, {
+    int quantity = 1,
+    List<Map<String, dynamic>>? attributes,
+    BuildContext? context,
+  }) async {
+    final qty = quantity <= 0 ? 1 : quantity;
+    if (!await _ensureAuthenticated(context)) return false;
+    _setState(_state.copyWith(updating: true, errorMessage: null));
+    try {
+      final repo = _ref.read(cartRepositoryProvider);
+      final cart = await repo.addToCart(
+        productId: product.id,
+        quantity: qty,
+        attributes: attributes,
+      );
+      final summary = await repo.getCartSummary();
+      _setState(
+        _state.copyWith(
+          cart: cart,
+          summary: summary,
+          updating: false,
+          errorMessage: null,
+          initialized: true,
+        ),
+      );
+      return true;
+    } catch (e) {
+      _setState(
+        _state.copyWith(updating: false, errorMessage: _messageFromError(e)),
+      );
+      return false;
+    }
+  }
+
+  void _applyOptimisticAdd(
+    CategoryProduct product,
+    int quantity, {
+    String? weightForMatching,
+    String? attributeInfoForMatching,
+  }) {
+    final existingItem = itemForProduct(
+      product.id,
+      weight: weightForMatching,
+      attributeInfo: attributeInfoForMatching,
+    );
     final currentCart = _state.cart;
-    
+
     if (existingItem != null) {
-      // Item exists, increment quantity
-      final updatedItems = currentCart.items.map((item) {
-        if (item.productId == product.id) {
-          final newQty = item.quantity + quantity;
-          final newSubTotalValue = item.unitPriceValue * newQty;
-          return CartItemModel(
-            id: item.id,
-            productId: item.productId,
-            productName: item.productName,
-            productSeName: item.productSeName,
-            sku: item.sku,
-            pictureUrl: item.pictureUrl,
-            unitPrice: item.unitPrice,
-            unitPriceValue: item.unitPriceValue,
-            subTotal: '${newSubTotalValue.toStringAsFixed(3)} KD',
-            subTotalValue: newSubTotalValue,
-            quantity: newQty,
-            attributeInfo: item.attributeInfo,
-            allowItemEditing: item.allowItemEditing,
-            warnings: item.warnings,
-          );
-        }
-        return item;
-      }).toList();
-      
+      // Same product + same weight/attributes: increment quantity of that line only
+      final updatedItems =
+          currentCart.items.map((item) {
+            if (item.id == existingItem.id) {
+              final newQty = item.quantity + quantity;
+              final newSubTotalValue = item.unitPriceValue * newQty;
+              return CartItemModel(
+                id: item.id,
+                productId: item.productId,
+                productName: item.productName,
+                productSeName: item.productSeName,
+                sku: item.sku,
+                pictureUrl: item.pictureUrl,
+                unitPrice: item.unitPrice,
+                unitPriceValue: item.unitPriceValue,
+                subTotal: '${newSubTotalValue.toStringAsFixed(3)} KD',
+                subTotalValue: newSubTotalValue,
+                quantity: newQty,
+                attributeInfo: item.attributeInfo,
+                weight: item.weight,
+                allowItemEditing: item.allowItemEditing,
+                warnings: item.warnings,
+              );
+            }
+            return item;
+          }).toList();
+
       final newSubTotalValue = updatedItems.fold<double>(
-        0, (sum, item) => sum + item.subTotalValue);
+        0,
+        (sum, item) => sum + item.subTotalValue,
+      );
       final newTotalProducts = updatedItems.fold<int>(
-        0, (sum, item) => sum + item.quantity);
-      
+        0,
+        (sum, item) => sum + item.quantity,
+      );
+
       final optimisticCart = CartDto(
         items: updatedItems,
         subTotal: '${newSubTotalValue.toStringAsFixed(3)} KD',
@@ -191,7 +291,7 @@ class CartController extends ChangeNotifier {
         warnings: currentCart.warnings,
         minOrderSubtotalWarning: currentCart.minOrderSubtotalWarning,
       );
-      
+
       final optimisticSummary = CartSummaryDto(
         items: updatedItems,
         totalProducts: newTotalProducts,
@@ -200,35 +300,46 @@ class CartController extends ChangeNotifier {
         displayShoppingCartButton: _state.summary.displayShoppingCartButton,
         displayCheckoutButton: _state.summary.displayCheckoutButton,
       );
-      
-      _setState(_state.copyWith(
-        cart: optimisticCart,
-        summary: optimisticSummary,
-        updating: false,
-        errorMessage: null,
-      ));
+
+      _setState(
+        _state.copyWith(
+          cart: optimisticCart,
+          summary: optimisticSummary,
+          updating: false,
+          errorMessage: null,
+        ),
+      );
     } else {
-      // New item, add it
+      // New line (e.g. same product, different weight): add as separate cart line
       final tempItemId = DateTime.now().millisecondsSinceEpoch; // Temporary ID
       final newItem = CartItemModel(
         id: tempItemId,
         productId: product.id,
         productName: product.name,
+        productSeName: product.seName,
+        sku: product.sku,
+        pictureUrl: product.imageUrl,
         unitPrice: '${product.price.toStringAsFixed(3)} KD',
         unitPriceValue: product.price,
         subTotal: '${(product.price * quantity).toStringAsFixed(3)} KD',
         subTotalValue: product.price * quantity,
         quantity: quantity,
+        attributeInfo: attributeInfoForMatching,
+        weight: weightForMatching,
         allowItemEditing: true,
         warnings: const [],
       );
-      
+
       final updatedItems = [...currentCart.items, newItem];
       final newSubTotalValue = updatedItems.fold<double>(
-        0, (sum, item) => sum + item.subTotalValue);
+        0,
+        (sum, item) => sum + item.subTotalValue,
+      );
       final newTotalProducts = updatedItems.fold<int>(
-        0, (sum, item) => sum + item.quantity);
-      
+        0,
+        (sum, item) => sum + item.quantity,
+      );
+
       final optimisticCart = CartDto(
         items: updatedItems,
         subTotal: '${newSubTotalValue.toStringAsFixed(3)} KD',
@@ -240,7 +351,7 @@ class CartController extends ChangeNotifier {
         warnings: currentCart.warnings,
         minOrderSubtotalWarning: currentCart.minOrderSubtotalWarning,
       );
-      
+
       final optimisticSummary = CartSummaryDto(
         items: updatedItems,
         totalProducts: newTotalProducts,
@@ -249,16 +360,18 @@ class CartController extends ChangeNotifier {
         displayShoppingCartButton: _state.summary.displayShoppingCartButton,
         displayCheckoutButton: _state.summary.displayCheckoutButton,
       );
-      
-      _setState(_state.copyWith(
-        cart: optimisticCart,
-        summary: optimisticSummary,
-        updating: false,
-        errorMessage: null,
-      ));
+
+      _setState(
+        _state.copyWith(
+          cart: optimisticCart,
+          summary: optimisticSummary,
+          updating: false,
+          errorMessage: null,
+        ),
+      );
     }
   }
-  
+
   Future<void> _addProductToServer(
     CategoryProduct product,
     int quantity,
@@ -298,23 +411,25 @@ class CartController extends ChangeNotifier {
     BuildContext? context,
   }) async {
     if (!await _ensureAuthenticated(context)) return false;
-    
+
     final existing = itemForProduct(product.id);
     if (existing == null) {
       // Use addProduct which already has optimistic update
       return addProduct(product, quantity: 1, context: context);
     }
-    
+
     // Store previous state for rollback
     final previousState = _state;
     final newQuantity = existing.quantity + 1;
-    
+
     // Optimistic update: Immediately update UI
     _applyOptimisticQuantityUpdate(existing.id, newQuantity);
-    
+
     // Make API call in background (non-blocking)
-    Future.microtask(() => _updateQuantityOnServer(existing.id, newQuantity, previousState));
-    
+    Future.microtask(
+      () => _updateQuantityOnServer(existing.id, newQuantity, previousState),
+    );
+
     return true;
   }
 
@@ -323,66 +438,73 @@ class CartController extends ChangeNotifier {
     BuildContext? context,
   }) async {
     if (!await _ensureAuthenticated(context)) return false;
-    
+
     final existing = itemForProduct(product.id);
     if (existing == null) return false;
-    
+
     final nextQty = existing.quantity - 1;
     if (nextQty <= 0) {
       // Store previous state for rollback
       final previousState = _state;
-      
+
       // Optimistic update: Remove item immediately
       _applyOptimisticRemove(existing.id);
-      
+
       // Make API call in background (non-blocking)
       Future.microtask(() => _removeItemFromServer(existing.id, previousState));
-      
+
       return true;
     }
-    
+
     // Store previous state for rollback
     final previousState = _state;
-    
+
     // Optimistic update: Immediately update UI
     _applyOptimisticQuantityUpdate(existing.id, nextQty);
-    
+
     // Make API call in background (non-blocking)
-    Future.microtask(() => _updateQuantityOnServer(existing.id, nextQty, previousState));
-    
+    Future.microtask(
+      () => _updateQuantityOnServer(existing.id, nextQty, previousState),
+    );
+
     return true;
   }
 
   void _applyOptimisticQuantityUpdate(int cartItemId, int newQuantity) {
     final currentCart = _state.cart;
-    final updatedItems = currentCart.items.map((item) {
-      if (item.id == cartItemId) {
-        final newSubTotalValue = item.unitPriceValue * newQuantity;
-        return CartItemModel(
-          id: item.id,
-          productId: item.productId,
-          productName: item.productName,
-          productSeName: item.productSeName,
-          sku: item.sku,
-          pictureUrl: item.pictureUrl,
-          unitPrice: item.unitPrice,
-          unitPriceValue: item.unitPriceValue,
-          subTotal: '${newSubTotalValue.toStringAsFixed(3)} KD',
-          subTotalValue: newSubTotalValue,
-          quantity: newQuantity,
-          attributeInfo: item.attributeInfo,
-          allowItemEditing: item.allowItemEditing,
-          warnings: item.warnings,
-        );
-      }
-      return item;
-    }).toList();
-    
+    final updatedItems =
+        currentCart.items.map((item) {
+          if (item.id == cartItemId) {
+            final newSubTotalValue = item.unitPriceValue * newQuantity;
+            return CartItemModel(
+              id: item.id,
+              productId: item.productId,
+              productName: item.productName,
+              productSeName: item.productSeName,
+              sku: item.sku,
+              pictureUrl: item.pictureUrl,
+              unitPrice: item.unitPrice,
+              unitPriceValue: item.unitPriceValue,
+              subTotal: '${newSubTotalValue.toStringAsFixed(3)} KD',
+              subTotalValue: newSubTotalValue,
+              quantity: newQuantity,
+              attributeInfo: item.attributeInfo,
+              allowItemEditing: item.allowItemEditing,
+              warnings: item.warnings,
+            );
+          }
+          return item;
+        }).toList();
+
     final newSubTotalValue = updatedItems.fold<double>(
-      0, (sum, item) => sum + item.subTotalValue);
+      0,
+      (sum, item) => sum + item.subTotalValue,
+    );
     final newTotalProducts = updatedItems.fold<int>(
-      0, (sum, item) => sum + item.quantity);
-    
+      0,
+      (sum, item) => sum + item.quantity,
+    );
+
     final optimisticCart = CartDto(
       items: updatedItems,
       subTotal: '${newSubTotalValue.toStringAsFixed(3)} KD',
@@ -394,7 +516,7 @@ class CartController extends ChangeNotifier {
       warnings: currentCart.warnings,
       minOrderSubtotalWarning: currentCart.minOrderSubtotalWarning,
     );
-    
+
     final optimisticSummary = CartSummaryDto(
       items: updatedItems,
       totalProducts: newTotalProducts,
@@ -403,29 +525,37 @@ class CartController extends ChangeNotifier {
       displayShoppingCartButton: _state.summary.displayShoppingCartButton,
       displayCheckoutButton: _state.summary.displayCheckoutButton,
     );
-    
-    _setState(_state.copyWith(
-      cart: optimisticCart,
-      summary: optimisticSummary,
-      updating: false,
-      errorMessage: null,
-    ));
+
+    _setState(
+      _state.copyWith(
+        cart: optimisticCart,
+        summary: optimisticSummary,
+        updating: false,
+        errorMessage: null,
+      ),
+    );
   }
-  
+
   void _applyOptimisticRemove(int cartItemId) {
     final currentCart = _state.cart;
-    final updatedItems = currentCart.items
-        .where((item) => item.id != cartItemId)
-        .toList();
-    
+    final updatedItems =
+        currentCart.items.where((item) => item.id != cartItemId).toList();
+
     final newSubTotalValue = updatedItems.fold<double>(
-      0, (sum, item) => sum + item.subTotalValue);
+      0,
+      (sum, item) => sum + item.subTotalValue,
+    );
     final newTotalProducts = updatedItems.fold<int>(
-      0, (sum, item) => sum + item.quantity);
-    
+      0,
+      (sum, item) => sum + item.quantity,
+    );
+
     final optimisticCart = CartDto(
       items: updatedItems,
-      subTotal: updatedItems.isEmpty ? '' : '${newSubTotalValue.toStringAsFixed(3)} KD',
+      subTotal:
+          updatedItems.isEmpty
+              ? ''
+              : '${newSubTotalValue.toStringAsFixed(3)} KD',
       subTotalValue: newSubTotalValue,
       orderTotal: currentCart.orderTotal,
       orderTotalValue: currentCart.orderTotalValue,
@@ -434,24 +564,29 @@ class CartController extends ChangeNotifier {
       warnings: currentCart.warnings,
       minOrderSubtotalWarning: currentCart.minOrderSubtotalWarning,
     );
-    
+
     final optimisticSummary = CartSummaryDto(
       items: updatedItems,
       totalProducts: newTotalProducts,
-      subTotal: updatedItems.isEmpty ? '' : '${newSubTotalValue.toStringAsFixed(3)} KD',
+      subTotal:
+          updatedItems.isEmpty
+              ? ''
+              : '${newSubTotalValue.toStringAsFixed(3)} KD',
       subTotalValue: newSubTotalValue,
       displayShoppingCartButton: _state.summary.displayShoppingCartButton,
       displayCheckoutButton: _state.summary.displayCheckoutButton,
     );
-    
-    _setState(_state.copyWith(
-      cart: optimisticCart,
-      summary: optimisticSummary,
-      updating: false,
-      errorMessage: null,
-    ));
+
+    _setState(
+      _state.copyWith(
+        cart: optimisticCart,
+        summary: optimisticSummary,
+        updating: false,
+        errorMessage: null,
+      ),
+    );
   }
-  
+
   Future<void> _updateQuantityOnServer(
     int cartItemId,
     int quantity,
@@ -483,7 +618,7 @@ class CartController extends ChangeNotifier {
       );
     }
   }
-  
+
   Future<void> _removeItemFromServer(
     int cartItemId,
     CartState previousState,
@@ -518,32 +653,134 @@ class CartController extends ChangeNotifier {
     BuildContext? context,
   }) async {
     if (!await _ensureAuthenticated(context)) return false;
-    
+
     // Store previous state for rollback
     final previousState = _state;
-    
+
     // Optimistic update: Immediately update UI
     _applyOptimisticQuantityUpdate(cartItemId, quantity);
-    
+
     // Make API call in background (non-blocking)
-    Future.microtask(() => _updateQuantityOnServer(cartItemId, quantity, previousState));
-    
+    Future.microtask(
+      () => _updateQuantityOnServer(cartItemId, quantity, previousState),
+    );
+
     return true;
+  }
+
+  Future<bool> updateQuantityAndAwait(
+    int cartItemId,
+    int quantity, {
+    BuildContext? context,
+  }) async {
+    if (!await _ensureAuthenticated(context)) return false;
+    _setState(
+      _state.copyWith(updatingCartItemId: cartItemId, errorMessage: null),
+    );
+    try {
+      final repo = _ref.read(cartRepositoryProvider);
+      final cart = await repo.updateCartItem(
+        cartItemId: cartItemId,
+        quantity: quantity,
+      );
+      final summary = await repo.getCartSummary();
+      _setState(
+        _state.copyWith(
+          cart: cart,
+          summary: summary,
+          updatingCartItemId: null,
+          errorMessage: null,
+          initialized: true,
+        ),
+      );
+      return true;
+    } catch (e) {
+      _setState(
+        _state.copyWith(
+          updatingCartItemId: null,
+          errorMessage: _messageFromError(e),
+        ),
+      );
+      return false;
+    }
   }
 
   Future<bool> removeItem(int cartItemId, {BuildContext? context}) async {
     if (!await _ensureAuthenticated(context)) return false;
-    
+
     // Store previous state for rollback
     final previousState = _state;
-    
+
     // Optimistic update: Remove item immediately
     _applyOptimisticRemove(cartItemId);
-    
+
     // Make API call in background (non-blocking)
     Future.microtask(() => _removeItemFromServer(cartItemId, previousState));
-    
+
     return true;
+  }
+
+  Future<bool> removeItemAndAwait(
+    int cartItemId, {
+    BuildContext? context,
+  }) async {
+    if (!await _ensureAuthenticated(context)) return false;
+    _setState(
+      _state.copyWith(updatingCartItemId: cartItemId, errorMessage: null),
+    );
+    try {
+      final repo = _ref.read(cartRepositoryProvider);
+      final cart = await repo.removeCartItem(cartItemId);
+      final summary = await repo.getCartSummary();
+      _setState(
+        _state.copyWith(
+          cart: cart,
+          summary: summary,
+          updatingCartItemId: null,
+          errorMessage: null,
+          initialized: true,
+        ),
+      );
+      return true;
+    } catch (e) {
+      _setState(
+        _state.copyWith(
+          updatingCartItemId: null,
+          errorMessage: _messageFromError(e),
+        ),
+      );
+      return false;
+    }
+  }
+
+  Future<bool> incrementProductAndAwait(
+    CategoryProduct product, {
+    BuildContext? context,
+  }) async {
+    if (!await _ensureAuthenticated(context)) return false;
+    final existing = itemForProduct(product.id);
+    if (existing == null) {
+      return addProductAndAwait(product, quantity: 1, context: context);
+    }
+    return updateQuantityAndAwait(
+      existing.id,
+      existing.quantity + 1,
+      context: context,
+    );
+  }
+
+  Future<bool> decrementProductAndAwait(
+    CategoryProduct product, {
+    BuildContext? context,
+  }) async {
+    if (!await _ensureAuthenticated(context)) return false;
+    final existing = itemForProduct(product.id);
+    if (existing == null) return false;
+    final nextQty = existing.quantity - 1;
+    if (nextQty <= 0) {
+      return removeItemAndAwait(existing.id, context: context);
+    }
+    return updateQuantityAndAwait(existing.id, nextQty, context: context);
   }
 
   Future<bool> clearCart({BuildContext? context}) async {
@@ -565,10 +802,7 @@ class CartController extends ChangeNotifier {
       return true;
     } catch (e) {
       _setState(
-        _state.copyWith(
-          updating: false,
-          errorMessage: _messageFromError(e),
-        ),
+        _state.copyWith(updating: false, errorMessage: _messageFromError(e)),
       );
       return false;
     }

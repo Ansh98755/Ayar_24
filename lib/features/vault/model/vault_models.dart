@@ -54,34 +54,38 @@ class WalletTransactionDto {
     // Try multiple possible date field names
     final createdOn = _string(
       json['CreatedOn'] ??
-      json['createdOn'] ??
-      json['CreatedDate'] ??
-      json['createdDate'] ??
-      json['Date'] ??
-      json['date'] ??
-      json['TransactionDate'] ??
-      json['transactionDate'] ??
-      json['CreatedDateTime'] ??
-      json['createdDateTime'],
+          json['createdOn'] ??
+          json['CreatedDate'] ??
+          json['createdDate'] ??
+          json['Date'] ??
+          json['date'] ??
+          json['TransactionDate'] ??
+          json['transactionDate'] ??
+          json['CreatedDateTime'] ??
+          json['createdDateTime'],
     );
-    
+
     return WalletTransactionDto(
       id: _int(json['Id'] ?? json['id']),
-      transactionAmount: (json['TransactionAmount'] ?? json['transactionAmount']) != null
-          ? _double(json['TransactionAmount'] ?? json['transactionAmount'])
-          : null,
-      quantity: (json['Quantity'] ?? json['quantity']) != null
-          ? _double(json['Quantity'] ?? json['quantity'])
-          : null,
-      metalRate: (json['MetalRate'] ?? json['metalRate']) != null
-          ? _double(json['MetalRate'] ?? json['metalRate'])
-          : null,
+      transactionAmount:
+          (json['TransactionAmount'] ?? json['transactionAmount']) != null
+              ? _double(json['TransactionAmount'] ?? json['transactionAmount'])
+              : null,
+      quantity:
+          (json['Quantity'] ?? json['quantity']) != null
+              ? _double(json['Quantity'] ?? json['quantity'])
+              : null,
+      metalRate:
+          (json['MetalRate'] ?? json['metalRate']) != null
+              ? _double(json['MetalRate'] ?? json['metalRate'])
+              : null,
       description: _string(json['Description'] ?? json['description']),
       createdOn: createdOn,
       status: _string(json['Status'] ?? json['status']),
-      transactionTypeId: (json['TransactionTypeId'] ?? json['transactionTypeId']) != null
-          ? _int(json['TransactionTypeId'] ?? json['transactionTypeId'])
-          : null,
+      transactionTypeId:
+          (json['TransactionTypeId'] ?? json['transactionTypeId']) != null
+              ? _int(json['TransactionTypeId'] ?? json['transactionTypeId'])
+              : null,
     );
   }
 }
@@ -117,9 +121,13 @@ class WalletDto {
   final List<WalletTransactionDto>? transactions;
 
   factory WalletDto.fromJson(Map<String, dynamic> json) {
-    final buyPriceFormattedStr = _string(json['BuyPriceFormatted'] ?? json['buyPriceFormatted']);
-    final sellPriceFormattedStr = _string(json['SellPriceFormatted'] ?? json['sellPriceFormatted']);
-    
+    final buyPriceFormattedStr = _string(
+      json['BuyPriceFormatted'] ?? json['buyPriceFormatted'],
+    );
+    final sellPriceFormattedStr = _string(
+      json['SellPriceFormatted'] ?? json['sellPriceFormatted'],
+    );
+
     // Try to parse buyPrice as a number, if it fails, try to parse from formatted string
     double? buyPriceValue;
     final buyPriceRaw = json['BuyPrice'] ?? json['buyPrice'];
@@ -133,7 +141,7 @@ class WalletDto {
         }
       }
     }
-    
+
     // Try to parse sellPrice as a number, if it fails, try to parse from formatted string
     double? sellPriceValue;
     final sellPriceRaw = json['SellPrice'] ?? json['sellPrice'];
@@ -147,25 +155,38 @@ class WalletDto {
         }
       }
     }
-    
+
     return WalletDto(
       balance: _double(json['Balance'] ?? json['balance']),
-      balanceFormatted: _string(json['BalanceFormatted'] ?? json['balanceFormatted']),
+      balanceFormatted: _string(
+        json['BalanceFormatted'] ?? json['balanceFormatted'],
+      ),
       totalCredit: _double(json['TotalCredit'] ?? json['totalCredit']),
       totalDebit: _double(json['TotalDebit'] ?? json['totalDebit']),
       buyPrice: buyPriceValue,
       buyPriceFormatted: buyPriceFormattedStr,
       sellPrice: sellPriceValue,
       sellPriceFormatted: sellPriceFormattedStr,
-      hasPriceIncreased: (json['HasPriceIncreased'] ?? json['hasPriceIncreased']) != null
-          ? _bool(json['HasPriceIncreased'] ?? json['hasPriceIncreased'])
-          : null,
-      recentTransactionAmount: (json['RecentTransactionAmount'] ?? json['recentTransactionAmount']) != null
-          ? _double(json['RecentTransactionAmount'] ?? json['recentTransactionAmount'])
-          : null,
-      recentTransactionType: (json['RecentTransactionType'] ?? json['recentTransactionType']) != null
-          ? _int(json['RecentTransactionType'] ?? json['recentTransactionType'])
-          : null,
+      hasPriceIncreased:
+          (json['HasPriceIncreased'] ?? json['hasPriceIncreased']) != null
+              ? _bool(json['HasPriceIncreased'] ?? json['hasPriceIncreased'])
+              : null,
+      recentTransactionAmount:
+          (json['RecentTransactionAmount'] ??
+                      json['recentTransactionAmount']) !=
+                  null
+              ? _double(
+                json['RecentTransactionAmount'] ??
+                    json['recentTransactionAmount'],
+              )
+              : null,
+      recentTransactionType:
+          (json['RecentTransactionType'] ?? json['recentTransactionType']) !=
+                  null
+              ? _int(
+                json['RecentTransactionType'] ?? json['recentTransactionType'],
+              )
+              : null,
       transactions: () {
         final transactionsData = json['Transactions'] ?? json['transactions'];
         if (transactionsData == null) return null;
@@ -200,11 +221,23 @@ class VaultDto {
     required this.cashWallet,
     required this.goldWallet,
     required this.silverWallet,
+    this.enableAddFundOtp = true,
+    this.enableWithdrawFundOtp = true,
+    this.enableBuyGoldOtp = true,
+    this.enableSellGoldOtp = true,
+    this.enableBuySilverOtp = true,
+    this.enableSellSilverOtp = true,
   });
 
   final WalletDto cashWallet;
   final WalletDto goldWallet;
   final WalletDto silverWallet;
+  final bool enableAddFundOtp;
+  final bool enableWithdrawFundOtp;
+  final bool enableBuyGoldOtp;
+  final bool enableSellGoldOtp;
+  final bool enableBuySilverOtp;
+  final bool enableSellSilverOtp;
 
   factory VaultDto.fromJson(Map<String, dynamic> json) {
     return VaultDto(
@@ -216,6 +249,24 @@ class VaultDto {
       ),
       silverWallet: WalletDto.fromJson(
         json['SilverWallet'] ?? json['silverWallet'] as Map<String, dynamic>,
+      ),
+      enableAddFundOtp: _bool(
+        json['EnableAddFundOtp'] ?? json['enableAddFundOtp'] ?? true,
+      ),
+      enableWithdrawFundOtp: _bool(
+        json['EnableWithdrawFundOtp'] ?? json['enableWithdrawFundOtp'] ?? true,
+      ),
+      enableBuyGoldOtp: _bool(
+        json['EnableBuyGoldOtp'] ?? json['enableBuyGoldOtp'] ?? true,
+      ),
+      enableSellGoldOtp: _bool(
+        json['EnableSellGoldOtp'] ?? json['enableSellGoldOtp'] ?? true,
+      ),
+      enableBuySilverOtp: _bool(
+        json['EnableBuySilverOtp'] ?? json['enableBuySilverOtp'] ?? true,
+      ),
+      enableSellSilverOtp: _bool(
+        json['EnableSellSilverOtp'] ?? json['enableSellSilverOtp'] ?? true,
       ),
     );
   }
@@ -238,44 +289,50 @@ class MetalPriceInfoDto {
   final bool increased;
 
   factory MetalPriceInfoDto.fromJson(Map<String, dynamic> json) {
-    debugPrint('╔══════════════════════════════════════════════════════════════');
+    debugPrint(
+      '╔══════════════════════════════════════════════════════════════',
+    );
     debugPrint('║ [MetalPriceInfoDto] Parsing JSON');
     debugPrint('║ All keys: ${json.keys.toList()}');
     debugPrint('║ Full JSON: $json');
-    debugPrint('╚══════════════════════════════════════════════════════════════');
-    
+    debugPrint(
+      '╚══════════════════════════════════════════════════════════════',
+    );
+
     // Get formatted price strings (for display)
     final buyPriceStr = _string(
-      json['BuyPrice'] ?? 
-      json['buyPrice'] ?? 
-      json['BuyPriceFormatted'] ?? 
-      json['buyPriceFormatted']
+      json['BuyPrice'] ??
+          json['buyPrice'] ??
+          json['BuyPriceFormatted'] ??
+          json['buyPriceFormatted'],
     );
     final sellPriceStr = _string(
-      json['SellPrice'] ?? 
-      json['sellPrice'] ?? 
-      json['SellPriceFormatted'] ?? 
-      json['sellPriceFormatted']
+      json['SellPrice'] ??
+          json['sellPrice'] ??
+          json['SellPriceFormatted'] ??
+          json['sellPriceFormatted'],
     );
     debugPrint('[MetalPriceInfoDto] BuyPrice string: $buyPriceStr');
     debugPrint('[MetalPriceInfoDto] SellPrice string: $sellPriceStr');
-    
+
     // Parse numeric buy price value - try all possible field names
     double buyValue = 0.0;
-    final buyPriceValueRaw = 
-        json['BuyPriceValue'] ?? 
-        json['buyPriceValue'] ?? 
-        json['BuyPricePerGram'] ?? 
+    final buyPriceValueRaw =
+        json['BuyPriceValue'] ??
+        json['buyPriceValue'] ??
+        json['BuyPricePerGram'] ??
         json['buyPricePerGram'] ??
         json['BuyPricePerOunce'] ??
         json['buyPricePerOunce'] ??
-        json['Buy'] ?? 
+        json['Buy'] ??
         json['buy'] ??
-        json['BuyPrice'] ??  // Sometimes the numeric value is in BuyPrice
+        json['BuyPrice'] ?? // Sometimes the numeric value is in BuyPrice
         json['buyPrice'];
-    
-    debugPrint('[MetalPriceInfoDto] BuyPriceValue raw: $buyPriceValueRaw (type: ${buyPriceValueRaw?.runtimeType})');
-    
+
+    debugPrint(
+      '[MetalPriceInfoDto] BuyPriceValue raw: $buyPriceValueRaw (type: ${buyPriceValueRaw?.runtimeType})',
+    );
+
     if (buyPriceValueRaw != null) {
       if (buyPriceValueRaw is num) {
         buyValue = buyPriceValueRaw.toDouble();
@@ -285,32 +342,36 @@ class MetalPriceInfoDto {
         debugPrint('[MetalPriceInfoDto] BuyValue from string: $buyValue');
       }
     }
-    
+
     // If still 0, try parsing from formatted string
     if (buyValue == 0.0 && buyPriceStr != null && buyPriceStr.isNotEmpty) {
       final parsedFromString = _parsePrice(buyPriceStr);
       if (parsedFromString > 0) {
         buyValue = parsedFromString;
-        debugPrint('[MetalPriceInfoDto] BuyValue parsed from formatted string: $buyValue');
+        debugPrint(
+          '[MetalPriceInfoDto] BuyValue parsed from formatted string: $buyValue',
+        );
       }
     }
-    
+
     // Parse numeric sell price value - try all possible field names
     double sellValue = 0.0;
-    final sellPriceValueRaw = 
-        json['SellPriceValue'] ?? 
+    final sellPriceValueRaw =
+        json['SellPriceValue'] ??
         json['sellPriceValue'] ??
-        json['SellPricePerGram'] ?? 
+        json['SellPricePerGram'] ??
         json['sellPricePerGram'] ??
         json['SellPricePerOunce'] ??
         json['sellPricePerOunce'] ??
-        json['Sell'] ?? 
+        json['Sell'] ??
         json['sell'] ??
-        json['SellPrice'] ??  // Sometimes the numeric value is in SellPrice
+        json['SellPrice'] ?? // Sometimes the numeric value is in SellPrice
         json['sellPrice'];
-    
-    debugPrint('[MetalPriceInfoDto] SellPriceValue raw: $sellPriceValueRaw (type: ${sellPriceValueRaw?.runtimeType})');
-    
+
+    debugPrint(
+      '[MetalPriceInfoDto] SellPriceValue raw: $sellPriceValueRaw (type: ${sellPriceValueRaw?.runtimeType})',
+    );
+
     if (sellPriceValueRaw != null) {
       if (sellPriceValueRaw is num) {
         sellValue = sellPriceValueRaw.toDouble();
@@ -320,35 +381,41 @@ class MetalPriceInfoDto {
         debugPrint('[MetalPriceInfoDto] SellValue from string: $sellValue');
       }
     }
-    
+
     // If still 0, try parsing from formatted string
     if (sellValue == 0.0 && sellPriceStr != null && sellPriceStr.isNotEmpty) {
       final parsedFromString = _parsePrice(sellPriceStr);
       if (parsedFromString > 0) {
         sellValue = parsedFromString;
-        debugPrint('[MetalPriceInfoDto] SellValue parsed from formatted string: $sellValue');
+        debugPrint(
+          '[MetalPriceInfoDto] SellValue parsed from formatted string: $sellValue',
+        );
       }
     }
-    
+
     final increased = _bool(
-      json['Increased'] ?? 
-      json['increased'] ?? 
-      json['HasIncreased'] ?? 
-      json['hasIncreased'] ??
-      json['IsIncreased'] ??
-      json['isIncreased'] ??
-      false
+      json['Increased'] ??
+          json['increased'] ??
+          json['HasIncreased'] ??
+          json['hasIncreased'] ??
+          json['IsIncreased'] ??
+          json['isIncreased'] ??
+          false,
     );
-    
-    debugPrint('╔══════════════════════════════════════════════════════════════');
+
+    debugPrint(
+      '╔══════════════════════════════════════════════════════════════',
+    );
     debugPrint('║ [MetalPriceInfoDto] FINAL PARSED VALUES:');
     debugPrint('║ BuyPrice (string): $buyPriceStr');
     debugPrint('║ SellPrice (string): $sellPriceStr');
     debugPrint('║ BuyPriceValue (double): $buyValue');
     debugPrint('║ SellPriceValue (double): $sellValue');
     debugPrint('║ Increased: $increased');
-    debugPrint('╚══════════════════════════════════════════════════════════════');
-    
+    debugPrint(
+      '╚══════════════════════════════════════════════════════════════',
+    );
+
     return MetalPriceInfoDto(
       buyPrice: buyPriceStr,
       sellPrice: sellPriceStr,
@@ -375,22 +442,33 @@ class LiveMetalPricesResponse {
 
   factory LiveMetalPricesResponse.fromJson(Map<String, dynamic> json) {
     debugPrint('[LiveMetalPricesResponse] Parsing response...');
-    debugPrint('[LiveMetalPricesResponse] Top-level keys: ${json.keys.toList()}');
-    
-    final success = _bool(json['Success'] ?? json['success'] ?? json['IsSuccess'] ?? json['isSuccess']);
+    debugPrint(
+      '[LiveMetalPricesResponse] Top-level keys: ${json.keys.toList()}',
+    );
+
+    final success = _bool(
+      json['Success'] ??
+          json['success'] ??
+          json['IsSuccess'] ??
+          json['isSuccess'],
+    );
     final message = _string(json['Message'] ?? json['message']);
-    
+
     debugPrint('[LiveMetalPricesResponse] Success: $success');
     debugPrint('[LiveMetalPricesResponse] Message: $message');
-    
+
     // Parse Gold data
     final goldData = json['Gold'] ?? json['gold'];
-    debugPrint('[LiveMetalPricesResponse] Gold data type: ${goldData?.runtimeType}');
+    debugPrint(
+      '[LiveMetalPricesResponse] Gold data type: ${goldData?.runtimeType}',
+    );
     debugPrint('[LiveMetalPricesResponse] Gold data: $goldData');
-    
+
     MetalPriceInfoDto gold;
     if (goldData == null) {
-      debugPrint('[LiveMetalPricesResponse] ⚠️ Gold data is null, using defaults');
+      debugPrint(
+        '[LiveMetalPricesResponse] ⚠️ Gold data is null, using defaults',
+      );
       gold = const MetalPriceInfoDto(
         buyPriceValue: 0.0,
         sellPriceValue: 0.0,
@@ -399,22 +477,28 @@ class LiveMetalPricesResponse {
     } else if (goldData is Map<String, dynamic>) {
       gold = MetalPriceInfoDto.fromJson(goldData);
     } else {
-      debugPrint('[LiveMetalPricesResponse] ⚠️ Gold data is not a Map, using defaults');
+      debugPrint(
+        '[LiveMetalPricesResponse] ⚠️ Gold data is not a Map, using defaults',
+      );
       gold = const MetalPriceInfoDto(
         buyPriceValue: 0.0,
         sellPriceValue: 0.0,
         increased: false,
       );
     }
-    
+
     // Parse Silver data
     final silverData = json['Silver'] ?? json['silver'];
-    debugPrint('[LiveMetalPricesResponse] Silver data type: ${silverData?.runtimeType}');
+    debugPrint(
+      '[LiveMetalPricesResponse] Silver data type: ${silverData?.runtimeType}',
+    );
     debugPrint('[LiveMetalPricesResponse] Silver data: $silverData');
-    
+
     MetalPriceInfoDto silver;
     if (silverData == null) {
-      debugPrint('[LiveMetalPricesResponse] ⚠️ Silver data is null, using defaults');
+      debugPrint(
+        '[LiveMetalPricesResponse] ⚠️ Silver data is null, using defaults',
+      );
       silver = const MetalPriceInfoDto(
         buyPriceValue: 0.0,
         sellPriceValue: 0.0,
@@ -423,14 +507,16 @@ class LiveMetalPricesResponse {
     } else if (silverData is Map<String, dynamic>) {
       silver = MetalPriceInfoDto.fromJson(silverData);
     } else {
-      debugPrint('[LiveMetalPricesResponse] ⚠️ Silver data is not a Map, using defaults');
+      debugPrint(
+        '[LiveMetalPricesResponse] ⚠️ Silver data is not a Map, using defaults',
+      );
       silver = const MetalPriceInfoDto(
         buyPriceValue: 0.0,
         sellPriceValue: 0.0,
         increased: false,
       );
     }
-    
+
     return LiveMetalPricesResponse(
       success: success,
       gold: gold,
@@ -442,58 +528,41 @@ class LiveMetalPricesResponse {
 
 // Buy Metal Request
 class BuyMetalRequest {
-  const BuyMetalRequest({
-    required this.weight,
-    this.paymentMethod,
-    this.otp,
-  });
+  const BuyMetalRequest({required this.weight, this.paymentMethod, this.otp});
 
   final double weight;
   final String? paymentMethod;
   final String? otp;
 
   Map<String, dynamic> toJson() {
-    return {
-      'Weight': weight,
-      'PaymentMethod': paymentMethod,
-      'Otp': otp,
-    }..removeWhere((_, value) => value == null);
+    return {'Weight': weight, 'PaymentMethod': paymentMethod, 'Otp': otp}
+      ..removeWhere((_, value) => value == null);
   }
 }
 
 // Sell Metal Request
 class SellMetalRequest {
-  const SellMetalRequest({
-    required this.weight,
-    this.otp,
-  });
+  const SellMetalRequest({required this.weight, this.otp});
 
   final double weight;
   final String? otp;
 
   Map<String, dynamic> toJson() {
-    return {
-      'Weight': weight,
-      'Otp': otp,
-    }..removeWhere((_, value) => value == null);
+    return {'Weight': weight, 'Otp': otp}
+      ..removeWhere((_, value) => value == null);
   }
 }
 
 // Add Fund Request
 class AddFundRequest {
-  const AddFundRequest({
-    required this.amount,
-    this.otp,
-  });
+  const AddFundRequest({required this.amount, this.otp});
 
   final double amount;
   final String? otp;
 
   Map<String, dynamic> toJson() {
-    return {
-      'Amount': amount,
-      'Otp': otp,
-    }..removeWhere((_, value) => value == null);
+    return {'Amount': amount, 'Otp': otp}
+      ..removeWhere((_, value) => value == null);
   }
 }
 
@@ -510,11 +579,8 @@ class WithdrawFundRequest {
   final String? otp;
 
   Map<String, dynamic> toJson() {
-    return {
-      'Amount': amount,
-      'BankAccountId': bankAccountId,
-      'Otp': otp,
-    }..removeWhere((_, value) => value == null);
+    return {'Amount': amount, 'BankAccountId': bankAccountId, 'Otp': otp}
+      ..removeWhere((_, value) => value == null);
   }
 }
 
@@ -525,9 +591,7 @@ class CheckPaymentStatusRequest {
   final String? trackId;
 
   Map<String, dynamic> toJson() {
-    return {
-      'TrackId': trackId,
-    }..removeWhere((_, value) => value == null);
+    return {'TrackId': trackId}..removeWhere((_, value) => value == null);
   }
 }
 
@@ -554,16 +618,19 @@ class VaultApiResponse {
   factory VaultApiResponse.fromJson(Map<String, dynamic> json) {
     return VaultApiResponse(
       success: _bool(json['Success'] ?? json['success']),
-      paymentStatus: (json['PaymentStatus'] ?? json['paymentStatus']) != null
-          ? _bool(json['PaymentStatus'] ?? json['paymentStatus'])
-          : null,
+      paymentStatus:
+          (json['PaymentStatus'] ?? json['paymentStatus']) != null
+              ? _bool(json['PaymentStatus'] ?? json['paymentStatus'])
+              : null,
       message: _string(json['Message'] ?? json['message']),
-      transactionId: (json['TransactionId'] ?? json['transactionId']) != null
-          ? _int(json['TransactionId'] ?? json['transactionId'])
-          : null,
-      updatedBalance: (json['UpdatedBalance'] ?? json['updatedBalance']) != null
-          ? _double(json['UpdatedBalance'] ?? json['updatedBalance'])
-          : null,
+      transactionId:
+          (json['TransactionId'] ?? json['transactionId']) != null
+              ? _int(json['TransactionId'] ?? json['transactionId'])
+              : null,
+      updatedBalance:
+          (json['UpdatedBalance'] ?? json['updatedBalance']) != null
+              ? _double(json['UpdatedBalance'] ?? json['updatedBalance'])
+              : null,
       paymentUrl: _string(json['PaymentUrl'] ?? json['paymentUrl']),
       trackId: _string(json['TrackId'] ?? json['trackId']),
     );
@@ -593,14 +660,17 @@ class PaymentOptionDto {
       paymentMethod: _string(json['PaymentMethod'] ?? json['paymentMethod']),
       name: _string(json['Name'] ?? json['name']),
       description: _string(json['Description'] ?? json['description']),
-      isAvailable: (json['IsAvailable'] ?? json['isAvailable']) != null
-          ? _bool(json['IsAvailable'] ?? json['isAvailable'])
-          : false,
-      walletBalance: (json['WalletBalance'] ?? json['walletBalance']) != null
-          ? _double(json['WalletBalance'] ?? json['walletBalance'])
-          : null,
-      walletBalanceFormatted:
-          _string(json['WalletBalanceFormatted'] ?? json['walletBalanceFormatted']),
+      isAvailable:
+          (json['IsAvailable'] ?? json['isAvailable']) != null
+              ? _bool(json['IsAvailable'] ?? json['isAvailable'])
+              : false,
+      walletBalance:
+          (json['WalletBalance'] ?? json['walletBalance']) != null
+              ? _double(json['WalletBalance'] ?? json['walletBalance'])
+              : null,
+      walletBalanceFormatted: _string(
+        json['WalletBalanceFormatted'] ?? json['walletBalanceFormatted'],
+      ),
     );
   }
 }
@@ -620,27 +690,28 @@ class PaymentOptionsResponse {
   factory PaymentOptionsResponse.fromJson(Map<String, dynamic> json) {
     List<PaymentOptionDto>? paymentOptionsList;
     final paymentOptionsData = json['PaymentOptions'] ?? json['paymentOptions'];
-    
+
     if (paymentOptionsData != null && paymentOptionsData is List) {
       try {
-        paymentOptionsList = paymentOptionsData
-            .map((item) {
-              // Convert Map<dynamic, dynamic> to Map<String, dynamic>
-              if (item is Map) {
-                return Map<String, dynamic>.from(item);
-              }
-              return null;
-            })
-            .whereType<Map<String, dynamic>>()
-            .map(PaymentOptionDto.fromJson)
-            .toList();
+        paymentOptionsList =
+            paymentOptionsData
+                .map((item) {
+                  // Convert Map<dynamic, dynamic> to Map<String, dynamic>
+                  if (item is Map) {
+                    return Map<String, dynamic>.from(item);
+                  }
+                  return null;
+                })
+                .whereType<Map<String, dynamic>>()
+                .map(PaymentOptionDto.fromJson)
+                .toList();
       } catch (e) {
         debugPrint('Error parsing PaymentOptions: $e');
         debugPrint('PaymentOptions data: $paymentOptionsData');
         paymentOptionsList = null;
       }
     }
-    
+
     return PaymentOptionsResponse(
       success: _bool(json['Success'] ?? json['success']),
       message: _string(json['Message'] ?? json['message']),
@@ -689,21 +760,24 @@ class TransactionsResponse {
     try {
       final transactionsData = json['Transactions'] ?? json['transactions'];
       if (transactionsData is List) {
-        transactionsList = transactionsData
-            .whereType<Map<String, dynamic>>()
-            .map<WalletTransactionDto>((item) {
-              try {
-                return WalletTransactionDto.fromJson(item);
-              } catch (e, stackTrace) {
-                debugPrint('Error parsing individual transaction: $e');
-                debugPrint('Transaction data: $item');
-                debugPrint('Stack trace: $stackTrace');
-                rethrow;
-              }
-            })
-            .toList();
+        transactionsList =
+            transactionsData
+                .whereType<Map<String, dynamic>>()
+                .map<WalletTransactionDto>((item) {
+                  try {
+                    return WalletTransactionDto.fromJson(item);
+                  } catch (e, stackTrace) {
+                    debugPrint('Error parsing individual transaction: $e');
+                    debugPrint('Transaction data: $item');
+                    debugPrint('Stack trace: $stackTrace');
+                    rethrow;
+                  }
+                })
+                .toList();
       } else {
-        debugPrint('Transactions data is not a List. Type: ${transactionsData.runtimeType}, Value: $transactionsData');
+        debugPrint(
+          'Transactions data is not a List. Type: ${transactionsData.runtimeType}, Value: $transactionsData',
+        );
       }
     } catch (e, stackTrace) {
       debugPrint('Error parsing transactions list: $e');
@@ -714,15 +788,18 @@ class TransactionsResponse {
 
     return TransactionsResponse(
       transactions: transactionsList,
-      totalCount: (json['TotalCount'] ?? json['totalCount']) != null
-          ? _int(json['TotalCount'] ?? json['totalCount'])
-          : 0,
-      pageIndex: (json['PageIndex'] ?? json['pageIndex']) != null
-          ? _int(json['PageIndex'] ?? json['pageIndex'])
-          : 0,
-      pageSize: (json['PageSize'] ?? json['pageSize']) != null
-          ? _int(json['PageSize'] ?? json['pageSize'])
-          : 0,
+      totalCount:
+          (json['TotalCount'] ?? json['totalCount']) != null
+              ? _int(json['TotalCount'] ?? json['totalCount'])
+              : 0,
+      pageIndex:
+          (json['PageIndex'] ?? json['pageIndex']) != null
+              ? _int(json['PageIndex'] ?? json['pageIndex'])
+              : 0,
+      pageSize:
+          (json['PageSize'] ?? json['pageSize']) != null
+              ? _int(json['PageSize'] ?? json['pageSize'])
+              : 0,
     );
   }
 }
@@ -733,4 +810,3 @@ class SendVaultOtpRequest {
 
   Map<String, dynamic> toJson() => {};
 }
-

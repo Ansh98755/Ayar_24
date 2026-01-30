@@ -33,7 +33,10 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (kDebugMode) debugPrint('[MyProfileScreen] initState postFrameCallback load(force: true)');
+      if (kDebugMode)
+        debugPrint(
+          '[MyProfileScreen] initState postFrameCallback load(force: true)',
+        );
       ref.read(customerInfoControllerProvider.notifier).load(force: true);
     });
   }
@@ -111,7 +114,9 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
           email: '—',
         );
     if (kDebugMode) {
-      debugPrint('[MyProfileScreen] build resolvedInfo.fullName=${resolvedInfo.fullName} pictureUrl=${resolvedInfo.pictureUrl}');
+      debugPrint(
+        '[MyProfileScreen] build resolvedInfo.fullName=${resolvedInfo.fullName} pictureUrl=${resolvedInfo.pictureUrl}',
+      );
     }
 
     return SingleChildScrollView(
@@ -126,7 +131,9 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
             infoState: infoState,
             resolvedInfo: resolvedInfo,
             onTap: () {
-              ref.read(customerInfoControllerProvider.notifier).clearProfilePictureError();
+              ref
+                  .read(customerInfoControllerProvider.notifier)
+                  .clearProfilePictureError();
               _showProfilePictureSourceSheet(context, resolvedInfo);
             },
           ),
@@ -214,7 +221,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    resolvedInfo.phone ?? '—',
+                    _phoneWithoutCountryCode(resolvedInfo.phone, country),
                     style: AyarTheme.body.copyWith(
                       color: Colors.white,
                       fontSize: 22,
@@ -345,10 +352,7 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
     if (!mounted) return;
     if (err != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(err),
-          backgroundColor: AyarTheme.danger,
-        ),
+        SnackBar(content: Text(err), backgroundColor: AyarTheme.danger),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -414,6 +418,22 @@ class _MyProfileScreenState extends ConsumerState<MyProfileScreen> {
   }
 }
 
+String _phoneWithoutCountryCode(String? phone, Country country) {
+  if (phone == null || phone.trim().isEmpty) return '—';
+  String s = phone.trim();
+  final dialCode = country.displayDialCode;
+  final normalized = country.normalizedDialCode;
+  if (s.startsWith(dialCode)) {
+    s = s.substring(dialCode.length).trim();
+  } else if (s.startsWith(normalized)) {
+    s = s.substring(normalized.length).trim();
+  }
+  if (s.startsWith(':')) {
+    s = s.substring(1).trim();
+  }
+  return s.isEmpty ? '—' : s;
+}
+
 String _isoToFlagEmoji(String iso) {
   if (iso.length != 2) return '🏳️';
   final upper = iso.toUpperCase();
@@ -436,7 +456,8 @@ class _ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pendingPath = infoState.pendingProfilePicturePath;
-    final hasError = infoState.profilePictureError != null &&
+    final hasError =
+        infoState.profilePictureError != null &&
         !infoState.uploadingProfilePicture;
     final uploading = infoState.uploadingProfilePicture;
 
@@ -463,10 +484,7 @@ class _ProfileAvatar extends StatelessWidget {
                   children: [
                     // Image: picked file first, then server URL, then placeholder
                     if (pendingPath != null && File(pendingPath).existsSync())
-                      Image.file(
-                        File(pendingPath),
-                        fit: BoxFit.cover,
-                      )
+                      Image.file(File(pendingPath), fit: BoxFit.cover)
                     else if (resolvedInfo.pictureUrl?.isNotEmpty == true)
                       Image.network(
                         UrlHelper.buildFullUrl(resolvedInfo.pictureUrl!),
@@ -870,10 +888,7 @@ class _EditableFullNameFieldState extends State<_EditableFullNameField> {
           child: TextField(
             controller: _controller,
             enabled: !_saving,
-            style: AyarTheme.body.copyWith(
-              color: Colors.white,
-              fontSize: 22,
-            ),
+            style: AyarTheme.body.copyWith(color: Colors.white, fontSize: 22),
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
               isDense: true,
