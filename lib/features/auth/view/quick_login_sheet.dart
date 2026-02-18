@@ -204,7 +204,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                       'QUICK LOGIN',
                       style: AyarTheme.title.copyWith(
                         color: AyarTheme.gold,
-                        fontSize: 18,
+                        fontSize: 24,
                         letterSpacing: 0.72,
                       ),
                     ),
@@ -233,15 +233,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                         'We will share you a confirmation code.',
                         style: AyarTheme.body.copyWith(
                           color: Colors.white.withOpacity(0.85),
-                          fontSize: 18,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ] else ...[
-                      Text(
-                        'Please enter the OTP we shared with you.',
-                        style: AyarTheme.body.copyWith(
-                          color: AyarTheme.textPrimary,
+                          fontSize: 20,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -263,14 +255,15 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                         },
                         errorText: authState.errorMessage,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 15),
                     ] else ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 2),
                       Text(
                         "We've shared an OTP via WhatsApp\non ${country.displayDialCode} ${authState.phoneNumber}.",
                         textAlign: TextAlign.center,
                         style: AyarTheme.body.copyWith(
                           color: AyarTheme.textPrimary,
+                          fontSize: 20,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -288,6 +281,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                           style: AyarTheme.body.copyWith(
                             color: AyarTheme.gold,
                             decoration: TextDecoration.underline,
+                            fontSize: 18,
                           ),
                         ),
                       ),

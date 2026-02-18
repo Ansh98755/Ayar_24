@@ -113,9 +113,11 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                                           fontFamily:
                                               AyarTheme.primaryFontFamily,
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 26.sp, // Increased from 24 to 26.sp for better visibility
+                                          fontSize:
+                                              26.sp, // Increased from 24 to 26.sp for better visibility
                                           letterSpacing:
-                                              26.sp * 0.17, // 17% letter spacing
+                                              26.sp *
+                                              0.17, // 17% letter spacing
                                           height: 1.0, // 100% line-height
                                           color: Colors.white,
                                         ),
@@ -127,34 +129,38 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                                       Text(
                                         'In what language would like to experience the',
                                         textAlign: TextAlign.center,
+                                        maxLines: 1,
                                         style: TextStyle(
                                           fontFamily:
                                               AyarTheme.primaryFontFamily,
                                           fontWeight: FontWeight.w400,
-                                          fontSize: 24.sp, // Increased from 22 to 24.sp for better visibility
+                                          fontSize:
+                                              24.sp, // Increased from 22 to 24.sp for better visibility
                                           letterSpacing:
-                                              24.sp * 0.04, // 4% letter spacing
+                                              24.sp * 0.02, // 4% letter spacing
                                           height: 1.0, // 100% line-height
                                           color: Colors.white,
                                         ),
                                       ),
-                                      SizedBox(height: textSpacing),
+                                      SizedBox(height: 12.h),
                                       // "WORLD OF GOLD?" - Sakkal Majalla, 700, 22px, 4% letter-spacing
                                       Text(
                                         'WORLD OF GOLD?',
                                         textAlign: TextAlign.center,
+                                        maxLines: 1,
                                         style: TextStyle(
                                           fontFamily:
                                               AyarTheme.primaryFontFamily,
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 24.sp, // Increased from 22 to 24.sp for better visibility
+                                          fontSize:
+                                              24.sp, // Increased from 22 to 24.sp for better visibility
                                           letterSpacing:
                                               24.sp * 0.04, // 4% letter spacing
                                           height: 1.0, // 100% line-height
                                           color: AyarTheme.gold,
                                         ),
                                       ),
-                                      SizedBox(height: textSpacing),
+                                      SizedBox(height: 25.h),
                                       // Arabic text - Swissra-Normal/Bold, 18px, 30px line-height
                                       Text.rich(
                                         TextSpan(
@@ -163,12 +169,9 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                                             fontFamily:
                                                 null, // Use system font for Arabic
                                             fontWeight: FontWeight.w400,
-                                            fontSize: 20.sp, // Increased from 18 to 20.sp for better visibility
-                                            height:
-                                                30 /
-                                                20, // Adjusted line-height
+                                            fontSize: 24.sp,
+                                            height: 30 / 20,
                                             letterSpacing: 0,
-                                            color: AyarTheme.gold,
                                           ),
                                           children: [
                                             TextSpan(
@@ -177,14 +180,8 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                                                 fontWeight:
                                                     FontWeight
                                                         .w400, // Swissra-Normal
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text: 'عالم الذهب؟',
-                                              style: TextStyle(
-                                                fontWeight:
-                                                    FontWeight
-                                                        .w700, // Swissra-Bold
+                                                fontSize: 24.sp,
+                                                color: Colors.white,
                                               ),
                                             ),
                                           ],
@@ -192,7 +189,22 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                                         textAlign: TextAlign.center,
                                         translate: false,
                                       ),
-                                      SizedBox(height: arabicSpacing),
+                                      SizedBox(
+                                        height: 2,
+                                      ), // Give some space between the two lines
+                                      Text(
+                                        'عالم الذهب؟',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          // Swissra-Bold, but fallback to default bold system Arabic font
+                                          fontFamily: null,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 24.sp,
+                                          height: 30 / 20,
+                                          letterSpacing: 0,
+                                          color: AyarTheme.gold,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -241,7 +253,8 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                               fontFamily:
                                   AyarTheme.primaryFontFamily, // Sakkal Majalla
                               fontWeight: FontWeight.w700,
-                              fontSize: 26.sp, // Increased from 24 to 26.sp for better visibility
+                              fontSize:
+                                  26.sp, // Increased from 24 to 26.sp for better visibility
                               height: 1.0, // 100% line-height
                               letterSpacing: 0,
                             ),
@@ -294,7 +307,10 @@ class _LanguageOption extends StatelessWidget {
                   selected
                       ? AyarTheme.gold
                       : AyarTheme.surface.withOpacity(0.3),
-              border: Border.all(color: borderColor, width: selected ? 2.w : 1.2.w), // Responsive border width
+              border: Border.all(
+                color: borderColor,
+                width: selected ? 3.w : 3.w,
+              ), // Responsive border width
               boxShadow:
                   selected
                       ? [
@@ -312,15 +328,13 @@ class _LanguageOption extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
+
             style: TextStyle(
               fontFamily:
-                  label == 'English'
-                      ? AyarTheme
-                          .primaryFontFamily // Sakkal Majalla for English
-                      : null, // System font for Arabic (Swissra-Bold fallback)
-              fontWeight:
-                  label == 'English' ? FontWeight.w700 : FontWeight.w400,
-              fontSize: label == 'English' ? 26.sp : 18.sp, // Increased font sizes for better visibility
+                  AyarTheme
+                      .primaryFontFamily, // System font for Arabic (Swissra-Bold fallback)
+              fontWeight: FontWeight.w700,
+              fontSize: 26.sp, // Increased font sizes for better visibility
               height: 1.0, // 100% line-height
               letterSpacing: 0,
               color: AyarTheme.textPrimary,

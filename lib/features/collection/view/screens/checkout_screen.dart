@@ -10,7 +10,7 @@ import 'package:ayar_app/features/collection/view/widgets/checkout_stepper.dart'
 import 'package:ayar_app/features/main_screen/controller/main_navigation_controller.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
+import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
@@ -146,7 +146,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 // MainScreenAppBar - matches collection tab positioning exactly
                 MainScreenAppBar(
                   onGoldTap: () => GoldGptBottomSheet.show(context),
-                  onBellTap: () => NotificationLauncher.open(context),
+                  onCartTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const CartScreen()),
+                  ),
                 ),
                 // SubAppBar
                 Padding(

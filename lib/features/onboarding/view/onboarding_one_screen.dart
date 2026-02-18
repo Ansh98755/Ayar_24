@@ -119,9 +119,11 @@ class OnboardingOneScreen extends StatelessWidget {
                   child: Container(
                     width: width,
                     height: height,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 22.w, // Responsive padding
-                      vertical: 28.h, // Responsive padding
+                    padding: EdgeInsets.only(
+                      left: 22.w,
+                      right: 22.w,
+                      top: 28.h,
+                      bottom: 14.h,
                     ),
                     decoration: BoxDecoration(
                       color: Colors.transparent,
@@ -206,15 +208,15 @@ class _OnboardingHeroCarousel extends StatelessWidget {
   const _OnboardingHeroCarousel();
 
   static const _backgroundGif = 'assets/gif/onboarding1.gif';
-  static const _horizontalOvershoot = 44.0;
 
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
+    final horizontalPadding = 22.w * 2; // Match container's left + right padding
     return LayoutBuilder(
       builder: (context, constraints) {
         final heroHeight = math.min(420.0, screenHeight * 0.45);
-        final heroWidth = constraints.maxWidth + _horizontalOvershoot;
+        final heroWidth = constraints.maxWidth + horizontalPadding;
         return SizedBox(
           height: heroHeight,
           width: double.infinity,

@@ -1,9 +1,9 @@
 import 'package:ayar_app/core/providers/refresh_countdown_provider.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
+import 'package:ayar_app/features/collection/controller/cart_controller.dart';
+import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -11,20 +11,20 @@ class AyarAppBar extends ConsumerWidget {
   const AyarAppBar({
     super.key,
     this.onRefresh,
-    this.onBellTap,
+    this.onCartTap,
     this.onGoldTap,
     this.refreshLabel = 'Refreshed Prices in 15 Secs',
     this.countdownSeconds,
-    this.showBellIcon = true,
+    this.showCartIcon = true,
     this.showGoldGptIcon = true,
   });
 
   final VoidCallback? onRefresh;
-  final VoidCallback? onBellTap;
+  final VoidCallback? onCartTap;
   final VoidCallback? onGoldTap;
   final String refreshLabel;
   final int? countdownSeconds;
-  final bool showBellIcon;
+  final bool showCartIcon;
   final bool showGoldGptIcon;
 
   @override
@@ -36,6 +36,9 @@ class AyarAppBar extends ConsumerWidget {
     if (pillLabel == refreshLabel) {
       pillLabel = 'Refreshed Prices in $padded Secs';
     }
+
+    final cart = ref.watch(cartControllerProvider);
+    final cartBadgeCount = cart.isEmpty ? null : cart.totalItems;
 
     // Get status bar height to add padding inside content
     final statusBarHeight = MediaQuery.of(context).viewPadding.top;
@@ -52,12 +55,11 @@ class AyarAppBar extends ConsumerWidget {
             _LogoLockup(),
             const SizedBox(width: 10),
             Expanded(child: _RefreshPill(label: pillLabel, onTap: onRefresh)),
-            if (showBellIcon) ...[
+            if (showCartIcon) ...[
               const SizedBox(width: 5),
-              _AppBarIconButton(
-                asset: 'assets/icons/notification_icon.svg',
-                semanticLabel: 'Notifications',
-                onTap: onBellTap ?? () => NotificationLauncher.open(context),
+              _AppBarCartButton(
+                badgeCount: cartBadgeCount,
+                onTap: onCartTap ?? () => _openCart(context),
               ),
             ],
             if (showGoldGptIcon)
@@ -68,6 +70,12 @@ class AyarAppBar extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  static void _openCart(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const CartScreen()));
   }
 }
 
@@ -177,29 +185,61 @@ class _LabelParts {
   final String highlight;
 }
 
-class _AppBarIconButton extends StatelessWidget {
-  const _AppBarIconButton({
-    required this.asset,
-    required this.semanticLabel,
-    this.onTap,
-  });
+class _AppBarCartButton extends StatelessWidget {
+  const _AppBarCartButton({required this.onTap, this.badgeCount});
 
-  final String asset;
-  final String semanticLabel;
   final VoidCallback? onTap;
+  final int? badgeCount;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: semanticLabel,
+      label: 'Cart',
       child: InkResponse(
         onTap: onTap,
         radius: 28,
         customBorder: const CircleBorder(),
         child: SizedBox(
           width: 35,
-          child: Center(child: SvgPicture.asset(asset, width: 28, height: 28)),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Center(
+                child: Image.asset(
+                  'assets/icons/cart.png',
+                  width: 28,
+                  height: 28,
+                  color: AyarTheme.gold,
+                ),
+              ),
+              if ((badgeCount ?? 0) > 0)
+                Positioned(
+                  right: -1,
+                  top: -14,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: AyarTheme.gold,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 18,
+                      minHeight: 18,
+                    ),
+                    child: Text(
+                      badgeCount! > 99 ? '99+' : '$badgeCount',
+                      textAlign: TextAlign.center,
+                      style: AyarTheme.hint.copyWith(
+                        fontSize: 16,
+                        color: AyarTheme.charcoal,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -238,10 +278,7 @@ class _GoldGptButton extends StatelessWidget {
 }
 
 class _AppBarSurface extends StatelessWidget {
-  const _AppBarSurface({
-    required this.child,
-    required this.statusBarHeight,
-  });
+  const _AppBarSurface({required this.child, required this.statusBarHeight});
   final Widget child;
   final double statusBarHeight;
 
@@ -250,7 +287,9 @@ class _AppBarSurface extends StatelessWidget {
     return Container(
       // Extend to top of screen - no top margin/padding
       padding: EdgeInsetsDirectional.only(
-        top: statusBarHeight + AyarSpacing.sm, // Status bar + original top spacing
+        top:
+            statusBarHeight +
+            AyarSpacing.sm, // Status bar + original top spacing
         bottom: AyarSpacing.md,
         start: AyarSpacing.lg,
         end: AyarSpacing.lg,

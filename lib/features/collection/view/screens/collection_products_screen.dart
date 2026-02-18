@@ -3,13 +3,12 @@ import 'package:ayar_app/features/collection/controller/cart_controller.dart';
 import 'package:ayar_app/features/collection/model/category_models.dart';
 import 'package:ayar_app/features/collection/providers/category_providers.dart';
 import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
-import 'package:ayar_app/features/collection/view/screens/product_details_screen.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_product_card.dart';
 import 'package:ayar_app/features/collection/view/widgets/collection_section_scaffold.dart';
 import 'package:ayar_app/features/collection/view/widgets/product_filter_bottom_sheet.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
+import 'package:ayar_app/features/collection/view/screens/product_details_screen.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/theme/ayar_tokens.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
@@ -156,18 +155,20 @@ class _CollectionProductsScreenState
           MainScreenAppBar(
             countdownSeconds: ref.read(refreshCountdownProvider),
             onGoldTap: () => GoldGptBottomSheet.show(context),
-            onBellTap: () => NotificationLauncher.open(context),
+            onCartTap:
+                () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const CartScreen())),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
             child: SubAppBar(
               searchPlaceholder: 'Search ${widget.category.name}',
               showFilter: true,
               showCart: true,
               cartBadgeCount: cartBadgeCount,
               onBack: () {
-                ref.read(selectedCollectionCategoryProvider.notifier).state =
-                    null;
+                null;
               },
               onFilter: () async {
                 final productsAsync = ref.read(

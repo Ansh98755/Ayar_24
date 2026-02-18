@@ -1,9 +1,12 @@
+import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/features/vault/controller/vault_controller.dart';
 import 'package:ayar_app/features/vault/view/screens/screens.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/utils/currency_formatter.dart';
+import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/price_trend_icon.dart';
 import 'package:flutter/foundation.dart';
@@ -34,8 +37,18 @@ class _VaultTabState extends ConsumerState<VaultTab> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(vaultControllerProvider.notifier).load();
+      final session = ref.read(appSessionControllerProvider).valueOrNull;
+      if (session?.loggedIn == true) {
+        ref.read(vaultControllerProvider.notifier).load();
+      }
     });
+  }
+
+  Future<void> _openLoginSheet() async {
+    final router = ref.read(appRouterProvider);
+    final result = await router.openLoginSheet(context: context);
+    if (!mounted || result == null) return;
+    ref.read(vaultControllerProvider.notifier).load(force: true);
   }
 
   @override
@@ -64,6 +77,8 @@ class _VaultTabState extends ConsumerState<VaultTab> {
       print('═══════════════════════════════════════════════════════════');
     }
 
+    final session = ref.watch(appSessionControllerProvider).valueOrNull;
+    final isLoggedIn = session?.loggedIn ?? false;
     final vaultState = ref.watch(vaultControllerProvider);
     final vault = vaultState.vault;
     final livePrices = vaultState.livePrices;
@@ -158,6 +173,15 @@ class _VaultTabState extends ConsumerState<VaultTab> {
         silverWallet?.hasPriceIncreased ??
         livePrices?.silver.increased ??
         false;
+
+    if (!isLoggedIn) {
+      return Column(
+        children: [
+          const MainScreenAppBar(),
+          Expanded(child: _VaultLoginPrompt(onLogin: _openLoginSheet)),
+        ],
+      );
+    }
 
     return Column(
       children: [
@@ -297,6 +321,41 @@ class _VaultTabState extends ConsumerState<VaultTab> {
 
   void _openVaultScreen(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+  }
+}
+
+class _VaultLoginPrompt extends StatelessWidget {
+  const _VaultLoginPrompt({required this.onLogin});
+
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.lock_outline, color: AyarTheme.gold.withOpacity(0.8)),
+            const SizedBox(height: 12),
+            Text(
+              'Please sign in to access your Vault',
+              style: AyarTheme.title.copyWith(fontSize: 24),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Manage your gold, silver, and cash wallets after signing in.',
+              style: AyarTheme.body.copyWith(fontSize: 21),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            AyarButton(label: 'Sign in', expanded: false, onPressed: onLogin),
+          ],
+        ),
+      ),
+    );
   }
 }
 

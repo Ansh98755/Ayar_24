@@ -7,22 +7,22 @@ class MainScreenAppBar extends StatelessWidget {
   const MainScreenAppBar({
     super.key,
     this.onRefresh,
-    this.onBellTap,
+    this.onCartTap,
     this.onGoldTap,
     this.countdownSeconds,
     this.topSpacing = AyarSpacing.md,
     this.bottomSpacing = 0,
-    this.showBellIcon = true,
+    this.showCartIcon = true,
     this.showGoldGptIcon = true,
   });
 
   final VoidCallback? onRefresh;
-  final VoidCallback? onBellTap;
+  final VoidCallback? onCartTap;
   final VoidCallback? onGoldTap;
   final int? countdownSeconds;
   final double topSpacing;
   final double bottomSpacing;
-  final bool showBellIcon;
+  final bool showCartIcon;
   final bool showGoldGptIcon;
 
   @override
@@ -35,10 +35,10 @@ class MainScreenAppBar extends StatelessWidget {
       ),
       child: AyarAppBar(
         onRefresh: onRefresh,
-        onBellTap: onBellTap,
+        onCartTap: onCartTap,
         onGoldTap: onGoldTap,
         countdownSeconds: countdownSeconds,
-        showBellIcon: showBellIcon,
+        showCartIcon: showCartIcon,
         showGoldGptIcon: showGoldGptIcon,
       ),
     );

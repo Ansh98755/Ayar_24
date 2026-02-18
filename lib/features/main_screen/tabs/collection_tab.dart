@@ -7,7 +7,6 @@ import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/features/collection/view/screens/collection_products_screen.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/theme/ayar_tokens.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
@@ -51,7 +50,9 @@ class CollectionTab extends ConsumerWidget {
         MainScreenAppBar(
           countdownSeconds: ref.watch(refreshCountdownProvider),
           onGoldTap: () => GoldGptBottomSheet.show(context),
-          onBellTap: () => NotificationLauncher.open(context),
+          onCartTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CartScreen()),
+          ),
         ),
         Expanded(
           child: RefreshIndicator(

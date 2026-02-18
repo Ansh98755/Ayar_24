@@ -8,7 +8,6 @@ import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/kyc/controller/kyc_status_provider.dart';
 import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/theme/ayar_tokens.dart';
 import 'package:ayar_app/ui/ayar_material.dart' hide Text;
@@ -195,7 +194,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           MainScreenAppBar(
             countdownSeconds: ref.watch(refreshCountdownProvider),
             onGoldTap: () => GoldGptBottomSheet.show(context),
-            onBellTap: () => NotificationLauncher.open(context),
+            showCartIcon: false,
           ),
           // SubAppBar
           Padding(

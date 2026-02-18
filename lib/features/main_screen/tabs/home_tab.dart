@@ -7,7 +7,7 @@ import 'package:ayar_app/features/home/view/widgets/metal_ticker_widgets.dart';
 import 'package:ayar_app/features/home/view/widgets/quick_buy_category_card.dart';
 import 'package:ayar_app/features/home/view/widgets/trading_view_quote_widget.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
+import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_line_chart.dart';
@@ -66,7 +66,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
     return Column(
       children: [
         MainScreenAppBar(
-          onBellTap: () => NotificationLauncher.open(context),
+          onCartTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CartScreen()),
+          ),
           onGoldTap: () => GoldGptBottomSheet.show(context),
           countdownSeconds: metalState.secondsLeft,
         ),

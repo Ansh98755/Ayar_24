@@ -1,6 +1,6 @@
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
+import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/foundation.dart';
@@ -213,7 +213,9 @@ class ProfileSectionScaffold extends StatelessWidget {
               MainScreenAppBar(
                 onRefresh: onRefresh,
                 countdownSeconds: countdownSeconds,
-                onBellTap: () => NotificationLauncher.open(context),
+                onCartTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const CartScreen()),
+                ),
                 onGoldTap: () => GoldGptBottomSheet.show(context),
               ),
               Padding(

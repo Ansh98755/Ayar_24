@@ -13,7 +13,6 @@ import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
 import 'package:ayar_app/widgets/sub_app_bar.dart';
 import 'package:ayar_app/widgets/api_error_dialog.dart';
 import 'package:flutter/services.dart';
@@ -174,7 +173,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
             MainScreenAppBar(
               countdownSeconds: ref.watch(refreshCountdownProvider),
               onGoldTap: () => GoldGptBottomSheet.show(context),
-              onBellTap: () => NotificationLauncher.open(context),
+              onCartTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CartScreen()),
+              ),
             ),
             Expanded(
               child: Center(
@@ -194,7 +195,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
             MainScreenAppBar(
               countdownSeconds: ref.watch(refreshCountdownProvider),
               onGoldTap: () => GoldGptBottomSheet.show(context),
-              onBellTap: () => NotificationLauncher.open(context),
+              onCartTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CartScreen()),
+              ),
             ),
             Expanded(
               child: Center(
@@ -256,7 +259,9 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
             MainScreenAppBar(
               countdownSeconds: ref.watch(refreshCountdownProvider),
               onGoldTap: () => GoldGptBottomSheet.show(context),
-              onBellTap: () => NotificationLauncher.open(context),
+              onCartTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CartScreen()),
+              ),
             ),
             // SubAppBar
             Padding(

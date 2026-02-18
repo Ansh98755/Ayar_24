@@ -1,4 +1,5 @@
 import 'package:ayar_app/core/network/api_exception.dart';
+import 'package:ayar_app/features/session/controller/app_session_controller.dart';
 import 'package:ayar_app/features/vault/model/vault_models.dart';
 import 'package:ayar_app/features/vault/repository/vault_repository.dart';
 import 'package:flutter/foundation.dart';
@@ -49,6 +50,11 @@ class VaultController extends StateNotifier<VaultState> {
   VaultRepository get _repo => _ref.read(vaultRepositoryProvider);
 
   Future<void> load({bool force = false}) async {
+    final session = _ref.read(appSessionControllerProvider).valueOrNull;
+    if (session?.loggedIn != true) {
+      debugPrint('[VAULT CONTROLLER] Skipping load - user not logged in');
+      return;
+    }
     if (state.loading || (state.hasLoaded && !force)) return;
 
     debugPrint(

@@ -4,7 +4,7 @@ import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
 import 'package:ayar_app/features/main_screen/controller/main_navigation_controller.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
+import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/features/profile/controller/customer_info_controller.dart';
 import 'package:ayar_app/features/profile/data/customer_info_models.dart';
 import 'package:ayar_app/features/profile/view/screens/screens.dart';
@@ -155,7 +155,9 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
       children: [
         MainScreenAppBar(
           onRefresh: () => _loadCustomerInfo(force: true),
-          onBellTap: () => NotificationLauncher.open(context),
+          onCartTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const CartScreen()),
+          ),
           onGoldTap: () => GoldGptBottomSheet.show(context),
         ),
         Expanded(

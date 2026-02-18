@@ -1,7 +1,7 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/features/main_screen/widgets/main_screen_app_bar.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
-import 'package:ayar_app/features/notifications/notification_launcher.dart';
+import 'package:ayar_app/features/collection/view/screens/cart_screen.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -35,7 +35,9 @@ class CollectionSectionScaffold extends StatelessWidget {
             MainScreenAppBar(
               onRefresh: onRefresh,
               onGoldTap: () => GoldGptBottomSheet.show(context),
-              onBellTap: () => NotificationLauncher.open(context),
+              onCartTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CartScreen()),
+              ),
             ),
             if (showBackButton || title != null)
               Padding(
