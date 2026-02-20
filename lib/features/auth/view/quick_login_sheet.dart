@@ -212,7 +212,7 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                     SizedBox(
                       height: height * 0.26,
                       child: Image.asset(
-                        'assets/images/quick_login_icon.png',
+                        'assets/images/Ayar-24 Logo.png',
                         fit: BoxFit.contain,
                       ),
                     ),

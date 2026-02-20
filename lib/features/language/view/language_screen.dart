@@ -374,7 +374,7 @@ class _AyarLogo extends StatelessWidget {
     return SizedBox(
       height: 100,
       child: Image.asset(
-        'assets/icons/ayar_logo.png',
+        'assets/images/Ayar-24 Logo.png',
         fit: BoxFit.contain,
         errorBuilder: (_, __, ___) {
           return Text(

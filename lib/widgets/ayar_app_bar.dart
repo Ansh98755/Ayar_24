@@ -83,7 +83,7 @@ class _LogoLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/icons/ayar_logo.png',
+      'assets/images/Ayar-24 Logo.png',
       height: 88,
       width: 64,
       fit: BoxFit.contain,

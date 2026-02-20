@@ -69,6 +69,8 @@ class ApiEndpoints {
       '/api/app/Customer/CompanyBankAccounts';
   static const String registerDevice = '/api/app/Customer/RegisterDevice';
   static const String getDevices = '/api/app/Customer/GetDevices';
+  static String logOut(String deviceId) =>
+      '/api/app/Customer/LogOut/${Uri.encodeComponent(deviceId)}';
   static String uploadCivilId(String civilId) =>
       '/api/app/Customer/UploadCivilId?civilId=${Uri.encodeComponent(civilId)}';
 

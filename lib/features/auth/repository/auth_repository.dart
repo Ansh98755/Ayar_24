@@ -97,6 +97,56 @@ class AuthRepository {
     }
   }
 
+  /// Calls the server LogOut endpoint to invalidate the session for this device.
+  ///
+  /// Uses the same deviceId as registration/startup. The API expects
+  /// `POST /api/app/Customer/LogOut/{deviceId}`. Proceed with local logout
+  /// regardless of API success (fire-and-forget).
+  Future<void> logOut(String deviceId) async {
+    const prefix = '[AuthRepository][LogOut]';
+    final endpoint = ApiEndpoints.logOut(deviceId);
+    final startTime = DateTime.now();
+
+    if (kDebugMode) {
+      debugPrint('$prefix ========== LogOut API Call ==========');
+      debugPrint('$prefix Endpoint: POST $endpoint');
+      debugPrint('$prefix DeviceId: $deviceId');
+      debugPrint('$prefix Request: No body (deviceId in path)');
+    }
+
+    try {
+      final response = await _dio.post(endpoint);
+      final elapsed = DateTime.now().difference(startTime).inMilliseconds;
+
+      if (kDebugMode) {
+        debugPrint('$prefix ---------- LogOut API Response ----------');
+        debugPrint('$prefix Status: ${response.statusCode}');
+        debugPrint('$prefix Elapsed: ${elapsed}ms');
+        debugPrint('$prefix Headers: ${response.headers.map}');
+        debugPrint('$prefix Data: ${response.data}');
+        debugPrint('$prefix ==========================================');
+      }
+    } on DioException catch (e) {
+      final elapsed = DateTime.now().difference(startTime).inMilliseconds;
+
+      if (kDebugMode) {
+        debugPrint('$prefix ---------- LogOut API Error ----------');
+        debugPrint('$prefix Type: ${e.type}');
+        debugPrint('$prefix Message: ${e.message}');
+        debugPrint('$prefix StatusCode: ${e.response?.statusCode}');
+        debugPrint('$prefix Elapsed: ${elapsed}ms');
+        if (e.response?.data != null) {
+          debugPrint('$prefix ResponseData: ${e.response!.data}');
+        }
+        if (e.response?.headers != null) {
+          debugPrint('$prefix ResponseHeaders: ${e.response!.headers.map}');
+        }
+        debugPrint('$prefix (Proceeding with local logout regardless)');
+        debugPrint('$prefix ==========================================');
+      }
+    }
+  }
+
   /// Validates an existing JWT token.
   ///
   /// The backend returns `{ "valid": bool, "customerId": int }`.

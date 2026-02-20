@@ -1,5 +1,7 @@
 import 'package:ayar_app/core/providers/app_router_provider.dart';
 import 'package:ayar_app/features/auth/controller/auth_flow_controller.dart';
+import 'package:ayar_app/features/auth/repository/auth_repository.dart';
+import 'package:ayar_app/features/device/service/device_info_service.dart';
 import 'package:ayar_app/features/chat/view/gold_gpt_bottom_sheet.dart';
 import 'package:ayar_app/features/kyc/controller/kyc_controller.dart';
 import 'package:ayar_app/features/main_screen/controller/main_navigation_controller.dart';
@@ -601,6 +603,14 @@ class _ProfileMenuGrid extends StatelessWidget {
 Future<void> _handleLogout(BuildContext context, WidgetRef ref) async {
   final confirm = await _showLogoutDialog(context);
   if (confirm != true) return;
+
+  // Call LogOut API with device ID (same as registration/startup)
+  try {
+    final deviceInfo = await ref.read(deviceInfoServiceProvider).getDeviceInfo();
+    await ref.read(authRepositoryProvider).logOut(deviceInfo.deviceId);
+  } catch (_) {
+    // Proceed with local logout regardless of API result
+  }
 
   final router = ref.read(appRouterProvider);
   ref.read(authFlowControllerProvider.notifier).reset();
