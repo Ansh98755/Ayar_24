@@ -94,6 +94,7 @@ flutter:
     - assets/gif/
     - 'assets/devider_below_order number.png'
     - assets/onboarding_screen_background.png
+    - assets/quick_login_illustration.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

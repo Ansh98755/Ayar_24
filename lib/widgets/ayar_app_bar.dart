@@ -41,20 +41,24 @@ class AyarAppBar extends ConsumerWidget {
     final cartBadgeCount = cart.isEmpty ? null : cart.totalItems;
 
     // Get status bar height to add padding inside content
-    final statusBarHeight = MediaQuery.of(context).viewPadding.top;
+    final statusBarHeight = MediaQuery.of(context).viewPadding.top - 20;
 
     return Padding(
       padding: const EdgeInsetsDirectional.only(
         top: 0, // No top padding - extends to top
-        bottom: AyarSpacing.md,
+        bottom: AyarSpacing.xs,
       ),
       child: _AppBarSurface(
         statusBarHeight: statusBarHeight,
         child: Row(
           children: [
             _LogoLockup(),
-            const SizedBox(width: 10),
-            Expanded(child: _RefreshPill(label: pillLabel, onTap: onRefresh)),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Center(
+                child: _RefreshPill(label: pillLabel, onTap: onRefresh),
+              ),
+            ),
             if (showCartIcon) ...[
               const SizedBox(width: 5),
               _AppBarCartButton(
@@ -62,6 +66,7 @@ class AyarAppBar extends ConsumerWidget {
                 onTap: onCartTap ?? () => _openCart(context),
               ),
             ],
+            const SizedBox(width: 5),
             if (showGoldGptIcon)
               _GoldGptButton(
                 onTap: onGoldTap ?? () => GoldGptBottomSheet.show(context),
@@ -84,8 +89,8 @@ class _LogoLockup extends StatelessWidget {
   Widget build(BuildContext context) {
     return Image.asset(
       'assets/images/Ayar-24 Logo.png',
-      height: 88,
-      width: 64,
+      height: 75,
+      width: 80,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
     );
@@ -122,44 +127,45 @@ class _RefreshPillState extends State<_RefreshPill> {
         },
         child: AnimatedContainer(
           duration: AyarDurations.fast,
-          height: 44,
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AyarSpacing.md,
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: 12.w,
+            vertical: 1.h,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(30.r),
             color: const Color(0xFF404040),
-            border: Border.all(color: _opacity(Colors.white, 0.28)),
+            border: Border.all(
+              color: Colors.white,
+              width: 0.5,
+            ), // Reduced stroke width
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Flexible(
-                child: Text.rich(
-                  TextSpan(
-                    style: AyarTheme.hint.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
-                      fontSize: 21.sp,
-                    ),
-                    children: [
-                      TextSpan(text: '${parts.prefix} '),
-                      if (parts.highlight.isNotEmpty)
-                        TextSpan(
-                          text: parts.highlight,
-                          style: AyarTheme.title.copyWith(
-                            fontSize: 21.sp,
-                            color: AyarTheme.gold,
-                          ),
-                        ),
-                    ],
+              Text.rich(
+                TextSpan(
+                  style: AyarTheme.hint.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: 0.2,
+                    fontSize: 22.sp,
                   ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  children: [
+                    TextSpan(text: '${parts.prefix} '),
+                    if (parts.highlight.isNotEmpty)
+                      TextSpan(
+                        text: parts.highlight,
+                        style: AyarTheme.title.copyWith(
+                          fontSize: 24.sp,
+                          color: AyarTheme.gold,
+                        ),
+                      ),
+                  ],
                 ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -198,40 +204,40 @@ class _AppBarCartButton extends StatelessWidget {
       label: 'Cart',
       child: InkResponse(
         onTap: onTap,
-        radius: 28,
+        radius: 18,
         customBorder: const CircleBorder(),
         child: SizedBox(
-          width: 35,
+          width: 22,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               Center(
                 child: Image.asset(
                   'assets/icons/cart.png',
-                  width: 28,
-                  height: 28,
+                  width: 18,
+                  height: 18,
                   color: AyarTheme.gold,
                 ),
               ),
               if ((badgeCount ?? 0) > 0)
                 Positioned(
                   right: -1,
-                  top: -14,
+                  top: -8,
                   child: Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(3),
                     decoration: const BoxDecoration(
                       color: AyarTheme.gold,
                       shape: BoxShape.circle,
                     ),
                     constraints: const BoxConstraints(
-                      minWidth: 18,
-                      minHeight: 18,
+                      minWidth: 14,
+                      minHeight: 14,
                     ),
                     child: Text(
                       badgeCount! > 99 ? '99+' : '$badgeCount',
                       textAlign: TextAlign.center,
                       style: AyarTheme.hint.copyWith(
-                        fontSize: 16,
+                        fontSize: 10,
                         color: AyarTheme.charcoal,
                         fontWeight: FontWeight.bold,
                       ),
@@ -258,11 +264,11 @@ class _GoldGptButton extends StatelessWidget {
       label: 'Gold GPT',
       child: InkResponse(
         onTap: onTap,
-        radius: 30,
+        radius: 26,
         customBorder: const CircleBorder(),
         child: SizedBox(
-          width: 35,
-          height: 35,
+          width: 38,
+          height: 38,
           child: Center(
             child: Image.asset(
               'assets/icons/gold_gpt_icon.png',
@@ -287,20 +293,17 @@ class _AppBarSurface extends StatelessWidget {
     return Container(
       // Extend to top of screen - no top margin/padding
       padding: EdgeInsetsDirectional.only(
-        top:
-            statusBarHeight +
-            AyarSpacing.sm, // Status bar + original top spacing
-        bottom: AyarSpacing.md,
+        top: statusBarHeight + AyarSpacing.xs,
+        bottom: AyarSpacing.xs,
         start: AyarSpacing.lg,
         end: AyarSpacing.lg,
       ),
       decoration: BoxDecoration(
         color: const Color(0xFF404040),
         borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(36),
-          bottomRight: Radius.circular(36),
+          bottomLeft: Radius.circular(24),
+          bottomRight: Radius.circular(24),
         ),
-        border: Border.all(color: _opacity(Colors.white, 0.06)),
       ),
       child: child,
     );

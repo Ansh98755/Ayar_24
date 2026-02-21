@@ -18,6 +18,8 @@ class QuickBuyCategoryCard extends ConsumerStatefulWidget {
 }
 
 class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
+  static const double _padding = 8;
+
   int _currentIndex = 0;
   bool _isUpdating = false;
   bool _isBuyNowLoading = false;
@@ -164,10 +166,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
         color: const Color(0xFF4A4A4A), // Dark grey background from Figma
         borderRadius: BorderRadius.circular(24.r), // Responsive radius
       ),
-      padding: EdgeInsets.symmetric(
-        vertical: 10.h,
-        horizontal: 5.w,
-      ), // Responsive padding
+      padding: const EdgeInsets.all(8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -188,7 +187,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                           }
                           : null,
                   child: Padding(
-                    padding: EdgeInsets.only(right: 4.w), // Responsive padding
+                    padding: const EdgeInsets.all(8),
                     child: Icon(
                       Icons.arrow_back_ios_rounded,
                       color:
@@ -200,73 +199,27 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
 
                 // Content
                 Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: 4.h,
-                    ), // Responsive padding
-                    child: Row(
+                  child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         // Text Info (Left side)
                         Expanded(
                           child: Align(
                             alignment: Alignment.center,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  widget.item.label,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AyarTheme.primaryFontFamily,
-                                    color: Colors.white,
-                                    fontSize: 24.sp,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.0, // 100% line-height
-                                    letterSpacing: 0,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                SizedBox(height: 10.h), // Responsive spacing
-                                Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 4.w, // Responsive padding
-                                  ),
-                                  child: Image.asset(
-                                    'assets/images/quick_buy_divider.png',
-                                    height: 1.h, // Responsive height
-                                    fit: BoxFit.fill,
-                                  ),
-                                ),
-                                SizedBox(height: 8.h), // Responsive spacing
-                                Text(
-                                  currentProduct?.name.isNotEmpty == true
-                                      ? currentProduct!.name
-                                      : widget.item.brand,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: AyarTheme.primaryFontFamily,
-                                    color: Colors.white70,
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.0, // 100% line-height
-                                    letterSpacing: 0,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                SizedBox(height: 5.h), // Responsive spacing
-                                if (currentProduct != null)
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
                                   Text(
-                                    '${currentProduct.price.toStringAsFixed(3)} KD',
+                                    widget.item.label,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontFamily: AyarTheme.primaryFontFamily,
                                       color: Colors.white,
-                                      fontSize: 19.sp,
+                                      fontSize: 26,
                                       fontWeight: FontWeight.w700,
                                       height: 1.0, // 100% line-height
                                       letterSpacing: 0,
@@ -274,7 +227,50 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                              ],
+                                  SizedBox(height: _padding),
+                                  Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Image.asset(
+                                      'assets/images/quick_buy_divider.png',
+                                      height: 1.h,
+                                      fit: BoxFit.fill,
+                                    ),
+                                  ),
+                                  SizedBox(height: _padding),
+                                  Text(
+                                    currentProduct?.name.isNotEmpty == true
+                                        ? currentProduct!.name
+                                        : widget.item.brand,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: AyarTheme.primaryFontFamily,
+                                      color: Colors.white70,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.0, // 100% line-height
+                                      letterSpacing: 0,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  SizedBox(height: _padding),
+                                  if (currentProduct != null)
+                                    Text(
+                                      '${currentProduct.price.toStringAsFixed(3)} KD',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AyarTheme.primaryFontFamily,
+                                        color: Colors.white,
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.0, // 100% line-height
+                                        letterSpacing: 0,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -282,23 +278,18 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                         if (products.isNotEmpty ||
                             widget.item.thumbnailUrl.isNotEmpty)
                           Container(
-                            width: 60.w, // Responsive width
-                            height: 80.h, // Responsive height
-                            margin: EdgeInsets.only(
-                              left: 4.w,
-                            ), // Responsive margin
+                            width: 60.w,
+                            height: 80.h,
+                            margin: const EdgeInsets.only(left: 8),
                             decoration: BoxDecoration(
                               color: const Color(0xFFFDF8E8),
-                              borderRadius: BorderRadius.circular(
-                                8.r,
-                              ), // Responsive radius
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                            padding: EdgeInsets.all(4.w), // Responsive padding
+                            padding: const EdgeInsets.all(8),
                             child: _buildImage(currentProduct),
                           ),
                       ],
                     ),
-                  ),
                 ),
 
                 // Right Arrow
@@ -313,7 +304,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                           }
                           : null,
                   child: Padding(
-                    padding: EdgeInsets.only(left: 4.w), // Responsive padding
+                    padding: const EdgeInsets.all(8),
                     child: Icon(
                       Icons.arrow_forward_ios_rounded,
                       color:
@@ -326,8 +317,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
             ),
           ),
 
-          SizedBox(height: 4.h), // Responsive spacing
-          // Dots Indicator - show all dots for better visibility and immediate feedback
+          SizedBox(height: _padding),
           if (products.length > 1)
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -337,9 +327,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                 children: List.generate(products.length, (index) {
                   final isActive = index == _currentIndex;
                   return Container(
-                    margin: EdgeInsets.symmetric(
-                      horizontal: 2.w,
-                    ), // Reduced margin to prevent overflow
+                    margin: const EdgeInsets.all(8),
                     width: isActive ? 8.w : 6.w, // Responsive width
                     height: isActive ? 8.h : 6.h, // Responsive height
                     decoration: BoxDecoration(
@@ -350,119 +338,130 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                 }),
               ),
             ),
-          SizedBox(height: 6.h), // Responsive spacing
+          SizedBox(height: _padding),
           // Action area: cart + buy-now or quantity stepper
           Row(
             children: [
               // Cart Button with optional tick
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: AyarTheme.gold,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: IconButton(
-                      onPressed:
-                          currentProduct != null && !_isUpdating
-                              ? () {
-                                final product =
-                                    products.isNotEmpty
-                                        ? products[_currentIndex %
-                                            products.length]
-                                        : null;
-                                if (product == null) return;
-                                _handleAddOrIncrement(product);
-                              }
-                              : null,
-                      icon: Icon(
-                        Icons.shopping_cart_outlined,
-                        color: AyarTheme.charcoal,
-                        size: 20.w,
+              SizedBox(
+                height: 40.h, // Reduced and consistent height
+                width: 40.w,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      height: 40.h,
+                      width: 40.w,
+                      decoration: BoxDecoration(
+                        color: AyarTheme.gold,
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
-                      constraints: BoxConstraints(
-                        minWidth: 40.w,
-                        minHeight: 40.h,
-                      ),
-                      padding: EdgeInsets.zero,
-                    ),
-                  ),
-                  if (currentQuantity > 0)
-                    Positioned(
-                      right: -2.w, // Responsive offset
-                      top: -2.h, // Responsive offset
-                      child: Container(
-                        width: 16.w, // Responsive width
-                        height: 16.h, // Responsive height
-                        decoration: const BoxDecoration(
+                      child: IconButton(
+                        onPressed:
+                            currentProduct != null && !_isUpdating
+                                ? () {
+                                  final product =
+                                      products.isNotEmpty
+                                          ? products[_currentIndex %
+                                              products.length]
+                                          : null;
+                                  if (product == null) return;
+                                  _handleAddOrIncrement(product);
+                                }
+                                : null,
+                        icon: Icon(
+                          Icons.shopping_cart_outlined,
                           color: AyarTheme.charcoal,
-                          shape: BoxShape.circle,
+                          size: 18.w,
                         ),
-                        child: Center(
-                          child: Icon(
-                            Icons.check,
-                            size: 10.w, // Responsive icon size
-                            color: AyarTheme.gold,
+                        constraints: BoxConstraints(
+                          minWidth: 40.h,
+                          minHeight: 40.h,
+                        ),
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
+                    if (currentQuantity > 0)
+                      Positioned(
+                        right: -2.w, // Responsive offset
+                        top: -2.h, // Responsive offset
+                        child: Container(
+                          width: 16.w, // Responsive width
+                          height: 16.h, // Responsive height
+                          decoration: const BoxDecoration(
+                            color: AyarTheme.charcoal,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Icon(
+                              Icons.check,
+                              size: 12.w, // Responsive icon size
+                              color: AyarTheme.gold,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-              SizedBox(width: 8.w), // Responsive spacing
+              SizedBox(width: _padding),
               // Right side: Buy Now (when empty) or quantity controls (when added)
               Expanded(
                 child:
                     currentQuantity == 0
-                        ? OutlinedButton(
-                          onPressed:
-                              currentProduct != null && !_isUpdating
-                                  ? () async {
-                                    final product =
-                                        products.isNotEmpty
-                                            ? products[_currentIndex %
-                                                products.length]
-                                            : null;
-                                    if (product == null) return;
-                                    await _handleBuyNow(product);
-                                  }
-                                  : null,
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
-                              color: Colors.white38,
-                              width: 1.5.w,
+                        ? SizedBox(
+                          height: 40.h,
+                          child: OutlinedButton(
+                            onPressed:
+                                currentProduct != null && !_isUpdating
+                                    ? () async {
+                                      final product =
+                                          products.isNotEmpty
+                                              ? products[_currentIndex %
+                                                  products.length]
+                                              : null;
+                                      if (product == null) return;
+                                      await _handleBuyNow(product);
+                                    }
+                                    : null,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: Size(0, 32.h),
+                              side: BorderSide(
+                                color: Colors.white38,
+                                width: 1.5.w,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              padding: EdgeInsets.symmetric(vertical: 0),
+                              foregroundColor: Colors.white,
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            padding: EdgeInsets.symmetric(vertical: 12.h),
-                            foregroundColor: Colors.white,
+                            child:
+                                _isBuyNowLoading
+                                    ? SizedBox(
+                                      width: 24.w,
+                                      height: 24.h,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AyarTheme.gold,
+                                      ),
+                                    )
+                                    : Text(
+                                      'Buy Now',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AyarTheme.primaryFontFamily,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.0,
+                                        letterSpacing: 0,
+                                      ),
+                                    ),
                           ),
-                          child:
-                              _isBuyNowLoading
-                                  ? SizedBox(
-                                    width: 24.w,
-                                    height: 24.h,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AyarTheme.gold,
-                                    ),
-                                  )
-                                  : Text(
-                                    'Buy Now',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontFamily: AyarTheme.primaryFontFamily,
-                                      fontSize: 20.sp,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.0,
-                                      letterSpacing: 0,
-                                    ),
-                                  ),
                         )
                         : Container(
-                          height: 40.h,
+                          height: 32.h,
                           decoration: BoxDecoration(
                             color: const Color(0xFF4A4A4A),
                             borderRadius: BorderRadius.circular(12.r),
@@ -471,7 +470,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                               width: 1.w,
                             ),
                           ),
-                          padding: EdgeInsets.symmetric(horizontal: 8.w),
+                          padding: const EdgeInsets.all(8),
                           child: Row(
                             children: [
                               _QuickQtyButton(
@@ -508,7 +507,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                                               fontFamily:
                                                   AyarTheme.primaryFontFamily,
                                               color: Colors.white,
-                                              fontSize: 18.sp,
+                                              fontSize: 20,
                                               fontWeight: FontWeight.w700,
                                               height: 1.0,
                                               letterSpacing: 0,
@@ -668,7 +667,7 @@ class _ItemAddedDialogState extends State<_ItemAddedDialog>
                         'Item added to cart.',
                         style: TextStyle(
                           fontFamily: AyarTheme.primaryFontFamily,
-                          fontSize: 24.sp,
+                          fontSize: 26,
                           fontWeight: FontWeight.w700,
                           color: Colors.black,
                         ),
@@ -695,8 +694,8 @@ class _QuickQtyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 32.w,
-      height: 32.h,
+      width: 24.w,
+      height: 24.h,
       child: Material(
         color: isMinus ? const Color(0xFF696969) : Colors.transparent,
         shape: const CircleBorder(),
@@ -717,7 +716,7 @@ class _QuickQtyButton extends StatelessWidget {
             child: Center(
               child: Icon(
                 icon,
-                size: 18.w, // Responsive icon size
+                size: 10.w, // Responsive icon size
                 color: isMinus ? Colors.white : AyarTheme.gold,
               ),
             ),

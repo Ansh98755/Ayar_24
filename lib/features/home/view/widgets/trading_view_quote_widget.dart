@@ -82,7 +82,7 @@ class _TradingViewQuoteWidgetState extends State<TradingViewQuoteWidget> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 85,
+      height: 65,
       child: Container(
         decoration: BoxDecoration(
           color: const Color(0xFFF7F8FA),

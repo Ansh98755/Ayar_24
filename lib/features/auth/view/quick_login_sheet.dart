@@ -208,11 +208,11 @@ class _QuickLoginSheetState extends ConsumerState<QuickLoginSheet> {
                         letterSpacing: 0.72,
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 10),
                     SizedBox(
                       height: height * 0.26,
                       child: Image.asset(
-                        'assets/images/Ayar-24 Logo.png',
+                        'assets/quick_login_illustration.png',
                         fit: BoxFit.contain,
                       ),
                     ),

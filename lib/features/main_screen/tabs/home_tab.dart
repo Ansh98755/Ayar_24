@@ -66,9 +66,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
     return Column(
       children: [
         MainScreenAppBar(
-          onCartTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const CartScreen()),
-          ),
+          onCartTap:
+              () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const CartScreen())),
           onGoldTap: () => GoldGptBottomSheet.show(context),
           countdownSeconds: metalState.secondsLeft,
         ),
@@ -77,11 +78,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             key: const PageStorageKey('home-tab'),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.symmetric(
-                  horizontal:
-                      10.w, // Responsive padding based on Figma design (440x956)
-                  vertical: AyarSpacing.xs.h,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 sliver: SliverToBoxAdapter(
                   child: Row(
                     children: [
@@ -94,7 +91,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                             metal: MetalType.gold,
                           ),
                         ),
-                        SizedBox(width: AyarSpacing.sm),
+                        const SizedBox(width: 8), // 16px between gold/silver
                         Expanded(
                           child: TradingViewQuoteWidget(
                             data: silverData!,
@@ -112,10 +109,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                   child:
                       error != null
                           ? Padding(
-                            padding: EdgeInsetsDirectional.symmetric(
-                              horizontal:
-                                  10.w, // Responsive padding based on Figma design
-                              vertical: AyarSpacing.sm.h,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 8,
                             ),
                             child: _ErrorBanner(
                               message: error,
@@ -133,12 +129,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  10.w, // Responsive padding based on Figma design (440x956)
-                  AyarSpacing.md.h,
-                  10.w,
-                  AyarSpacing.sm.h,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 sliver: SliverToBoxAdapter(
                   child:
                       isInitialLoading
@@ -147,19 +138,14 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               GoldTickerRow(data: goldData!),
-                              const SizedBox(height: AyarSpacing.md),
+                              const SizedBox(height: 16),
                               SilverTickerRow(data: silverData!),
                             ],
                           ),
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  10.w, // Responsive padding based on Figma design (440x956)
-                  AyarSpacing.md.h,
-                  10.w,
-                  AyarSpacing.lg.h,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 sliver: SliverToBoxAdapter(
                   child: AnimatedSwitcher(
                     duration: AyarDurations.fast,
@@ -182,12 +168,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  10.w, // Responsive padding based on Figma design (440x956)
-                  AyarSpacing.md.h,
-                  10.w,
-                  AyarSpacing.xl.h,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 sliver: Consumer(
                   builder: (context, ref, _) {
                     final quickBuyAsync = ref.watch(quickBuyItemsProvider);
@@ -214,9 +195,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 2,
-                                mainAxisSpacing: AyarSpacing.md,
-                                crossAxisSpacing: AyarSpacing.md,
-                                childAspectRatio: 0.9,
+                                mainAxisSpacing: 16,
+                                crossAxisSpacing: 16,
+                                childAspectRatio: 1.1,
                               ),
                           delegate: SliverChildBuilderDelegate((
                             context,
@@ -256,7 +237,7 @@ class _DualCardSkeleton extends StatelessWidget {
           height: 60.h,
           radius: BorderRadius.circular(12.r),
         ), // Responsive based on Figma design
-        SizedBox(height: AyarSpacing.md.h),
+        const SizedBox(height: 16), // 16px between ticker rows
         AyarShimmer.box(
           height: 60.h,
           radius: BorderRadius.circular(12.r),
@@ -276,16 +257,16 @@ class _QuoteCardSkeleton extends StatelessWidget {
         Expanded(
           child: AyarShimmer.box(
             width: double.infinity,
-            height: 116.h, // Responsive height based on Figma design
-            radius: BorderRadius.circular(18.r), // Responsive radius
+            height: 116.h,
+            radius: BorderRadius.circular(18),
           ),
         ),
-        SizedBox(width: AyarSpacing.sm.w),
+        const SizedBox(width: 16),
         Expanded(
           child: AyarShimmer.box(
             width: double.infinity,
-            height: 116.h, // Responsive height based on Figma design
-            radius: BorderRadius.circular(18.r), // Responsive radius
+            height: 116.h,
+            radius: BorderRadius.circular(18),
           ),
         ),
       ],
