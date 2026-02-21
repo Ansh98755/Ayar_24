@@ -245,7 +245,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                                     style: TextStyle(
                                       fontFamily: AyarTheme.primaryFontFamily,
                                       color: Colors.white70,
-                                      fontSize: 16,
+                                      fontSize: 21,
                                       fontWeight: FontWeight.w700,
                                       height: 1.0, // 100% line-height
                                       letterSpacing: 0,
@@ -261,7 +261,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                                       style: TextStyle(
                                         fontFamily: AyarTheme.primaryFontFamily,
                                         color: Colors.white,
-                                        fontSize: 21,
+                                        fontSize: 24,
                                         fontWeight: FontWeight.w700,
                                         height: 1.0, // 100% line-height
                                         letterSpacing: 0,
@@ -452,7 +452,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: AyarTheme.primaryFontFamily,
-                                        fontSize: 22,
+                                        fontSize: 24,
                                         fontWeight: FontWeight.w700,
                                         height: 1.0,
                                         letterSpacing: 0,
