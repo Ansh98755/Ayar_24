@@ -19,6 +19,8 @@ class TickerBadge extends StatelessWidget {
 
     return Container(
       height: 60.h, // Responsive height based on Figma design (440x956)
+      // Ensure Gold and Silver badges always have the same visual width
+      constraints: BoxConstraints(minWidth: 120.w),
       padding: EdgeInsets.symmetric(horizontal: 16.w), // Responsive padding
       decoration: BoxDecoration(
         color: const Color(0xFFFBE8A6), // Matching Figma Yellow
@@ -278,7 +280,8 @@ class _TickerColumn extends StatelessWidget {
             maxLines: 1,
             style: TextStyle(
               fontFamily: AyarTheme.primaryFontFamily,
-              color: Colors.white70,
+              // Match value styling: solid white, w700
+              color: Colors.white,
               fontSize: effectiveFontSize,
               fontWeight: FontWeight.w700,
               height:

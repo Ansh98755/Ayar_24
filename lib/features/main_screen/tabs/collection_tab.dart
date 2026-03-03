@@ -66,7 +66,7 @@ class CollectionTab extends ConsumerWidget {
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: AyarSpacing.md),
                     child: Row(
                       children: [
                         Expanded(
@@ -204,7 +204,7 @@ class CollectionTab extends ConsumerWidget {
     List<CategorySummary> categories,
   ) {
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AyarSpacing.md, vertical: AyarSpacing.md),
       sliver: SliverGrid(
         delegate: SliverChildBuilderDelegate((context, index) {
           final category = categories[index];

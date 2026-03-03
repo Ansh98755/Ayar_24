@@ -161,7 +161,7 @@ class _CollectionProductsScreenState
                 ).push(MaterialPageRoute(builder: (_) => const CartScreen())),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+            padding: const EdgeInsets.symmetric(horizontal: AyarSpacing.md, vertical: 0),
             child: SubAppBar(
               searchPlaceholder: 'Search ${widget.category.name}',
               showFilter: true,
@@ -224,8 +224,8 @@ class _CollectionProductsScreenState
                   }
                   return GridView.builder(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 16,
+                      horizontal: AyarSpacing.md,
+                      vertical: AyarSpacing.md,
                     ),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
@@ -255,8 +255,8 @@ class _CollectionProductsScreenState
                 }
                 return GridView.builder(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 16,
+                    horizontal: AyarSpacing.md,
+                    vertical: AyarSpacing.md,
                   ),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -299,8 +299,8 @@ class _CollectionProductsScreenState
                 }
                 return GridView.builder(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 16,
+                    horizontal: AyarSpacing.md,
+                    vertical: AyarSpacing.md,
                   ),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -395,8 +395,8 @@ class _CollectionProductsScreenState
                   }
                   return GridView.builder(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 16,
+                      horizontal: AyarSpacing.md,
+                      vertical: AyarSpacing.md,
                     ),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
@@ -426,8 +426,8 @@ class _CollectionProductsScreenState
                 }
                 return GridView.builder(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 16,
+                    horizontal: AyarSpacing.md,
+                    vertical: AyarSpacing.md,
                   ),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -470,8 +470,8 @@ class _CollectionProductsScreenState
                 }
                 return GridView.builder(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 16,
+                    horizontal: AyarSpacing.md,
+                    vertical: AyarSpacing.md,
                   ),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,

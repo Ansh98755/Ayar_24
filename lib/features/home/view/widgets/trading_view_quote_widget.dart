@@ -1,6 +1,7 @@
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/features/home/model/metal_price_models.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class TradingViewQuoteWidget extends StatefulWidget {
@@ -54,10 +55,12 @@ class _TradingViewQuoteWidgetState extends State<TradingViewQuoteWidget> {
 <!DOCTYPE html>
 <html>
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <style>
-    body { margin: 0; padding: 0; background-color: transparent; }
-    .tradingview-widget-container { width: 100%; height: 100%; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background-color: transparent; width: 100%; height: 100%; min-height: 100%; overflow: hidden; }
+    .tradingview-widget-container { width: 100%; height: 100%; min-height: 100%; overflow: hidden; display: flex; align-items: stretch; }
+    .tradingview-widget-container__widget { flex: 1; min-width: 0; overflow: hidden; }
   </style>
 </head>
 <body>
@@ -70,7 +73,7 @@ class _TradingViewQuoteWidgetState extends State<TradingViewQuoteWidget> {
       "isTransparent": false,
       "locale": "en",
       "width": "100%",
-      "height": "75%"
+      "height": "100%"
     }
     </script>
   </div>
@@ -81,34 +84,41 @@ class _TradingViewQuoteWidgetState extends State<TradingViewQuoteWidget> {
 
   @override
   Widget build(BuildContext context) {
+    const cardHeight = 95.0;
+    const contentHeight = 116.0;
     return SizedBox(
-      height: 65,
+      height: cardHeight,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF7F8FA),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE1E3E8)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18.r),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(18.r),
+          clipBehavior: Clip.hardEdge,
           child: Stack(
             children: [
-              WebViewWidget(controller: _controller),
+              Positioned.fill(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return FittedBox(
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        height: contentHeight,
+                        width: constraints.maxWidth,
+                        child: WebViewWidget(controller: _controller),
+                      ),
+                    );
+                  },
+                ),
+              ),
               if (_isLoading)
                 Positioned.fill(
                   child: AyarShimmer.box(
                     width: double.infinity,
                     height: double.infinity,
-                    radius: BorderRadius.circular(
-                      0,
-                    ), // ClipRRect handles radius
+                    radius: BorderRadius.circular(0),
                   ),
                 ),
             ],

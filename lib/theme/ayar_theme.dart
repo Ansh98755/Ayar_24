@@ -12,8 +12,8 @@ class AyarTheme {
   static const Color charcoal = Color(0xFF2B2B2B);
   static const Color surface = Color(0xFF353535);
   static const Color outline = Color(0xFF494949);
-  static const Color textPrimary = Colors.white;
-  static const Color textSecondary = Color(0xFFBEBEBE);
+  static const Color textPrimary = Color(0xFFFFFFFF);
+  static const Color textSecondary = Color(0xFFFFFFFF);
   static const Color success = Color(0xFF23C58F);
   static const Color warning = Color(0xFFF59E0B);
   static const Color danger = Color(0xFFE05B4C);

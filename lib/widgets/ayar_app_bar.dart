@@ -41,7 +41,14 @@ class AyarAppBar extends ConsumerWidget {
     final cartBadgeCount = cart.isEmpty ? null : cart.totalItems;
 
     // Get status bar height to add padding inside content
-    final statusBarHeight = MediaQuery.of(context).viewPadding.top - 20;
+    final statusBarHeight =
+        (MediaQuery.of(context).viewPadding.top - 20).clamp(0.0, double.infinity);
+
+    // Use shorter label on very small screens for better fit
+    final screenWidth = MediaQuery.of(context).size.width;
+    final displayLabel = screenWidth < 360
+        ? 'Refreshed in $padded Sec'
+        : pillLabel;
 
     return Padding(
       padding: const EdgeInsetsDirectional.only(
@@ -53,20 +60,20 @@ class AyarAppBar extends ConsumerWidget {
         child: Row(
           children: [
             _LogoLockup(),
-            const SizedBox(width: 5),
+            SizedBox(width: 12.w),
             Expanded(
               child: Center(
-                child: _RefreshPill(label: pillLabel, onTap: onRefresh),
+                child: _RefreshPill(label: displayLabel, onTap: onRefresh),
               ),
             ),
             if (showCartIcon) ...[
-              const SizedBox(width: 5),
+              SizedBox(width: 12.w),
               _AppBarCartButton(
                 badgeCount: cartBadgeCount,
                 onTap: onCartTap ?? () => _openCart(context),
               ),
             ],
-            const SizedBox(width: 5),
+            SizedBox(width: 12.w),
             if (showGoldGptIcon)
               _GoldGptButton(
                 onTap: onGoldTap ?? () => GoldGptBottomSheet.show(context),
@@ -89,8 +96,8 @@ class _LogoLockup extends StatelessWidget {
   Widget build(BuildContext context) {
     return Image.asset(
       'assets/images/Ayar-24 Logo.png',
-      height: 75,
-      width: 80,
+      height: 75.h,
+      width: 80.w,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
     );
@@ -128,8 +135,8 @@ class _RefreshPillState extends State<_RefreshPill> {
         child: AnimatedContainer(
           duration: AyarDurations.fast,
           padding: EdgeInsetsDirectional.symmetric(
-            horizontal: 12.w,
-            vertical: 1.h,
+            horizontal: 20.w,
+            vertical: 6.h,
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30.r),
@@ -141,31 +148,36 @@ class _RefreshPillState extends State<_RefreshPill> {
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: MainAxisSize.max,
             children: [
-              Text.rich(
-                TextSpan(
-                  style: AyarTheme.hint.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 0.2,
-                    fontSize: 22.sp,
-                  ),
-                  children: [
-                    TextSpan(text: '${parts.prefix} '),
-                    if (parts.highlight.isNotEmpty)
-                      TextSpan(
-                        text: parts.highlight,
-                        style: AyarTheme.title.copyWith(
-                          fontSize: 24.sp,
-                          color: AyarTheme.gold,
-                        ),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(
+                    TextSpan(
+                      style: AyarTheme.hint.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: 0.2,
+                        fontSize: 20.sp,
                       ),
-                  ],
+                      children: [
+                        TextSpan(text: '${parts.prefix} '),
+                        if (parts.highlight.isNotEmpty)
+                          TextSpan(
+                            text: parts.highlight,
+                            style: AyarTheme.title.copyWith(
+                              fontSize: 20.sp,
+                              color: AyarTheme.gold,
+                            ),
+                          ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -207,15 +219,16 @@ class _AppBarCartButton extends StatelessWidget {
         radius: 18,
         customBorder: const CircleBorder(),
         child: SizedBox(
-          width: 22,
+          // Slightly larger tap/visual area for the app bar cart
+          width: 26.w,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               Center(
                 child: Image.asset(
                   'assets/icons/cart.png',
-                  width: 18,
-                  height: 18,
+                  width: 22.w,
+                  height: 22.h,
                   color: AyarTheme.gold,
                 ),
               ),
@@ -267,12 +280,12 @@ class _GoldGptButton extends StatelessWidget {
         radius: 26,
         customBorder: const CircleBorder(),
         child: SizedBox(
-          width: 38,
-          height: 38,
+          width: 38.w,
+          height: 38.h,
           child: Center(
             child: Image.asset(
               'assets/icons/gold_gpt_icon.png',
-              height: 40,
+              height: 36.h,
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
             ),
@@ -295,8 +308,8 @@ class _AppBarSurface extends StatelessWidget {
       padding: EdgeInsetsDirectional.only(
         top: statusBarHeight + AyarSpacing.xs,
         bottom: AyarSpacing.xs,
-        start: AyarSpacing.lg,
-        end: AyarSpacing.lg,
+        start: 20.w,
+        end: 20.w,
       ),
       decoration: BoxDecoration(
         color: const Color(0xFF404040),

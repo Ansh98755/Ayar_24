@@ -18,6 +18,7 @@ import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/profile_header_card.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -167,9 +168,12 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
             key: const PageStorageKey('profile-tab'),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 6.w,
-                ), // Responsive padding
+                padding: EdgeInsets.fromLTRB(
+                  16.w, // left padding
+                  16.h, // top padding
+                  16.w, // right padding
+                  0, // bottom padding removed to avoid double spacing
+                ),
                 sliver: SliverToBoxAdapter(
                   child: _ProfileInfoHeader(
                     state: infoState,
@@ -182,22 +186,22 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
               ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
-                  6.w,
-                  AyarSpacing.md.h,
-                  6.w,
-                  0,
-                ), // Responsive padding
+                  16.w, // left padding
+                  16.h, // top padding
+                  16.w, // right padding
+                  16.h, // bottom padding
+                ),
                 sliver: SliverToBoxAdapter(
                   child: _ProfileMenuGrid(items: primaryItems),
                 ),
               ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
-                  6.w,
-                  AyarSpacing.md.h,
-                  6.w,
+                  16.w,
+                  0,
+                  16.w,
                   80.h,
-                ), // Responsive padding
+                ),
                 sliver: SliverToBoxAdapter(
                   child: Container(
                     padding: EdgeInsets.all(
@@ -470,7 +474,7 @@ class _ProfileMenuGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double spacing = AyarSpacing.md.w; // Responsive spacing
-    final double tileHeight = 112.h; // Responsive tile height
+    final double tileHeight = 100.h; // Slightly reduced tile height
     return LayoutBuilder(
       builder: (context, constraints) {
         // Card width inside container (accounting for container padding)
@@ -494,7 +498,7 @@ class _ProfileMenuGrid extends StatelessWidget {
                 padding: EdgeInsets.all(spacing),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1E1E1E),
-                  borderRadius: BorderRadius.circular(AyarRadii.lg),
+                  borderRadius: BorderRadius.circular(AyarRadii.md),
                 ),
                 child: Column(
                   children: [
@@ -542,7 +546,7 @@ class _ProfileMenuGrid extends StatelessWidget {
                 padding: EdgeInsets.all(spacing),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1E1E1E),
-                  borderRadius: BorderRadius.circular(AyarRadii.lg),
+                  borderRadius: BorderRadius.circular(AyarRadii.md),
                 ),
                 child: Column(
                   children: [
@@ -772,8 +776,8 @@ class _ProfileMenuTile extends StatelessWidget {
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFF2E2E2E),
-          borderRadius: BorderRadius.circular(AyarRadii.lg),
+          color: const Color(0xFF3F3F3F),
+          borderRadius: BorderRadius.circular(AyarRadii.md),
           border: Border.all(color: Colors.white.withOpacity(0.05)),
           boxShadow: [
             BoxShadow(
@@ -784,19 +788,20 @@ class _ProfileMenuTile extends StatelessWidget {
           ],
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(AyarRadii.lg),
+          borderRadius: BorderRadius.circular(AyarRadii.md),
           onTap: onTap,
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AyarSpacing.sm.w, // Responsive padding
-              vertical:
-                  height <= 80.h ? 5.h : AyarSpacing.sm.h, // Responsive padding
+            padding: EdgeInsets.fromLTRB(
+              24.w, // left padding
+              18.h, // top padding
+              16.w, // right padding
+              14.h, // bottom padding
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Row(
+                Row( 
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -824,10 +829,10 @@ class _ProfileMenuTile extends StatelessWidget {
                                 size: 24.w, // Max 24px icon
                               ),
                     ),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16.w, // Responsive arrow icon
-                      color: Colors.white.withOpacity(0.5),
+                    SvgPicture.asset(
+                      'assets/icons/profile_cards_icon.svg',
+                      width: 10.w,
+                      height: 20.h,
                     ),
                   ],
                 ),
@@ -878,8 +883,8 @@ class _TrailingMenuTile extends StatelessWidget {
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFF2E2E2E),
-          borderRadius: BorderRadius.circular(AyarRadii.lg),
+          color: const Color(0xFF3F3F3F),
+          borderRadius: BorderRadius.circular(AyarRadii.md),
           border: Border.all(color: Colors.white.withOpacity(0.05)),
           boxShadow: [
             BoxShadow(
@@ -890,7 +895,7 @@ class _TrailingMenuTile extends StatelessWidget {
           ],
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(AyarRadii.lg),
+          borderRadius: BorderRadius.circular(AyarRadii.md),
           onTap: onTap,
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -930,10 +935,10 @@ class _TrailingMenuTile extends StatelessWidget {
                                 size: 24.w, // Max 24px icon
                               ),
                     ),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16.w, // Responsive arrow icon
-                      color: Colors.white.withOpacity(0.5),
+                    SvgPicture.asset(
+                      'assets/icons/profile_cards_icon.svg',
+                      width: 16.w,
+                      height: 16.h,
                     ),
                   ],
                 ),

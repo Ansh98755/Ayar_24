@@ -1,5 +1,6 @@
 import 'package:ayar_app/theme/ayar_theme.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProfileHeaderCard extends StatelessWidget {
   const ProfileHeaderCard({
@@ -26,7 +27,10 @@ class ProfileHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(
+        horizontal: 30.w, // left & right padding
+        vertical: 16.h, // top & bottom padding
+      ),
       decoration: BoxDecoration(
         color: AyarTheme.surface,
         borderRadius: BorderRadius.circular(24),
@@ -58,7 +62,7 @@ class ProfileHeaderCard extends StatelessWidget {
                   name,
                   style: TextStyle(
                     fontFamily: AyarTheme.primaryFontFamily,
-                    fontSize: 28,
+                    fontSize: 28.h,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
@@ -148,7 +152,7 @@ class _VerificationStatus extends StatelessWidget {
           _verificationText,
           style: TextStyle(
             fontFamily: AyarTheme.primaryFontFamily,
-            fontSize: 20,
+            fontSize: 20.h,
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -157,9 +161,9 @@ class _VerificationStatus extends StatelessWidget {
         const SizedBox(width: 8),
         Image.asset(
           iconPath,
-          width: 24,
-          height: 24,
-          errorBuilder: (_, __, ___) => const SizedBox(width: 24, height: 24),
+          width: 12.w,
+          height: 12.h,
+          errorBuilder: (_, __, ___) => SizedBox(width: 12.w, height: 12.h),
         ),
       ],
     );

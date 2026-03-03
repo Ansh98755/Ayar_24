@@ -19,8 +19,10 @@ const String _defaultBaseUrl = String.fromEnvironment(
 final dioProvider = Provider<Dio>((ref) {
   final options = BaseOptions(
     baseUrl: _defaultBaseUrl,
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
+    // Increased timeouts from 60s → 120s to further reduce receiveTimeout
+    // errors when the backend is slow to respond (e.g. GetQuickBuyCategories).
+    connectTimeout: const Duration(seconds: 120),
+    receiveTimeout: const Duration(seconds: 120),
     headers: const {'Content-Type': 'application/json'},
   );
   final dio = Dio(options);

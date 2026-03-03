@@ -37,7 +37,7 @@ class CollectionProductCard extends StatelessWidget {
                       bottom: Radius.circular(16),
                     ),
                   ),
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                  padding: const EdgeInsets.fromLTRB(AyarSpacing.md, 8, AyarSpacing.md, 8),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [

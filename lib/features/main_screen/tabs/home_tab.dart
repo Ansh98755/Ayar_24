@@ -78,7 +78,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             key: const PageStorageKey('home-tab'),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 sliver: SliverToBoxAdapter(
                   child: Row(
                     children: [
@@ -91,7 +91,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                             metal: MetalType.gold,
                           ),
                         ),
-                        const SizedBox(width: 8), // 16px between gold/silver
+                        const SizedBox(width: 6),
                         Expanded(
                           child: TradingViewQuoteWidget(
                             data: silverData!,
@@ -109,9 +109,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                   child:
                       error != null
                           ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 8,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 16.h,
                             ),
                             child: _ErrorBanner(
                               message: error,
@@ -129,7 +129,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 sliver: SliverToBoxAdapter(
                   child:
                       isInitialLoading
@@ -138,14 +138,14 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               GoldTickerRow(data: goldData!),
-                              const SizedBox(height: 16),
+                              SizedBox(height: 16.h),
                               SilverTickerRow(data: silverData!),
                             ],
                           ),
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 sliver: SliverToBoxAdapter(
                   child: AnimatedSwitcher(
                     duration: AyarDurations.fast,
@@ -168,7 +168,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                 sliver: Consumer(
                   builder: (context, ref, _) {
                     final quickBuyAsync = ref.watch(quickBuyItemsProvider);
@@ -197,7 +197,9 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                                 crossAxisCount: 2,
                                 mainAxisSpacing: 16,
                                 crossAxisSpacing: 16,
-                                childAspectRatio: 1.1,
+                                // Figma card size ~196x172px → aspect ratio ≈ 1.14 (width / height)
+                                // Using 1.14 here to match the design and slightly reduce card height.
+                                childAspectRatio: 1.05,
                               ),
                           delegate: SliverChildBuilderDelegate((
                             context,
@@ -237,7 +239,7 @@ class _DualCardSkeleton extends StatelessWidget {
           height: 60.h,
           radius: BorderRadius.circular(12.r),
         ), // Responsive based on Figma design
-        const SizedBox(height: 16), // 16px between ticker rows
+        SizedBox(height: 16.h), // 16px between ticker rows
         AyarShimmer.box(
           height: 60.h,
           radius: BorderRadius.circular(12.r),
@@ -257,15 +259,15 @@ class _QuoteCardSkeleton extends StatelessWidget {
         Expanded(
           child: AyarShimmer.box(
             width: double.infinity,
-            height: 116.h,
+            height: 95,
             radius: BorderRadius.circular(18),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 8),
         Expanded(
           child: AyarShimmer.box(
             width: double.infinity,
-            height: 116.h,
+            height: 95,
             radius: BorderRadius.circular(18),
           ),
         ),
