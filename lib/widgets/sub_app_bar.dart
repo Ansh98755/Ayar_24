@@ -97,7 +97,7 @@ class _SearchField extends StatelessWidget {
       decoration: BoxDecoration(
         color: AyarTheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        // border: Border.all(color: Colors.white.withOpacity(0.08)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
@@ -216,16 +216,24 @@ class _CircleIconButton extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
+// ... inside your _CircleIconButton build method
           Container(
-            width: 40,
-            height: 40,
+            width: 40.w,
+            height: 56.h,
             decoration: BoxDecoration(
               color: AyarTheme.surface,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withOpacity(0.08)),
+              borderRadius: BorderRadius.circular(25.r),
             ),
             padding: const EdgeInsets.all(10),
-            child: Image.asset(icon, color: Colors.white),
+            // Wrap in Center so the Image can actually be the small size you requested
+            child: Center(
+              child: Image.asset(
+                icon,
+                color: Colors.white,
+                height: 14.h,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
           if ((badge ?? 0) > 0)
             Positioned(

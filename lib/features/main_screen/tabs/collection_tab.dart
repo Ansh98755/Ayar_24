@@ -13,6 +13,8 @@ import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 
 class CollectionTab extends ConsumerWidget {
   const CollectionTab({super.key});
@@ -91,7 +93,7 @@ class CollectionTab extends ConsumerWidget {
                         Text(
                           'COLLECTION',
                           style: AyarTheme.title.copyWith(
-                            fontSize: 32,
+                            fontSize: 32.h,
                             letterSpacing: 1.6,
                             fontWeight: FontWeight.w400,
                           ),
@@ -237,49 +239,55 @@ class _TrailingCartButton extends ConsumerWidget {
     final cart = ref.watch(cartControllerProvider);
     final badgeCount = cart.isEmpty ? null : cart.totalItems;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Ink(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.08),
-          shape: BoxShape.circle,
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            const Icon(
-              Icons.shopping_cart_outlined,
-              color: Colors.white70,
-              size: 24, // Increased from 18 to 24 for better visibility
-            ),
-            if ((badgeCount ?? 0) > 0)
-              Positioned(
-                right: -4,
-                top: -15,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: AyarTheme.gold,
-                    shape: BoxShape.circle,
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 16,
-                    minHeight: 16,
-                  ),
-                  child: Text(
-                    '$badgeCount',
-                    textAlign: TextAlign.center,
-                    style: AyarTheme.hint.copyWith(
-                      fontSize: 18,
-                      color: AyarTheme.charcoal,
-                      fontWeight: FontWeight.bold,
+    return SizedBox(
+      height: 56.h,
+      width: 48.w,
+      child: InkWell(
+        onTap: onTap,
+        // 1. Matches the ripple shape to the background shape
+        borderRadius: BorderRadius.circular(25.r),
+        child: Ink(
+          padding: EdgeInsets.all(15.w), // Increased padding to match the visual scale
+          decoration: BoxDecoration(
+            color: const Color(0xFF404040),
+            // 2. This is the missing piece that shapes the background
+            borderRadius: BorderRadius.circular(25.r),
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              SvgPicture.asset(
+                "assets/icons/collection_cart.svg",
+                height: 20.h, // Adjusted slightly for the design's proportions
+                fit: BoxFit.contain,
+              ),
+              if ((badgeCount ?? 0) > 0)
+                Positioned(
+                  right: -8, // Adjusted to sit better on the curved edge
+                  top: -12,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: AyarTheme.gold,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 18,
+                      minHeight: 18,
+                    ),
+                    child: Text(
+                      '$badgeCount',
+                      textAlign: TextAlign.center,
+                      style: AyarTheme.hint.copyWith(
+                        fontSize: 12, // Reduced from 18 to fit standard badge sizes
+                        color: AyarTheme.charcoal,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -294,80 +302,83 @@ class _CollectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const double radius = 16;
+    double radius = 16.r;
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(radius),
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(
-                0xFFE7D27A,
-              ).withOpacity(0.102), // #E7D27A1A = 26/255 ≈ 0.102
-              blurRadius: 10,
-              spreadRadius: 2,
-              offset: Offset.zero,
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Category Image
-              if (category.thumbnailUrl.isNotEmpty)
-                Image.network(
-                  category.thumbnailUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) {
-                    return _fallbackCategoryBackground();
-                  },
-                )
-              else
-                _fallbackCategoryBackground(),
-
-              // Gradient overlay at bottom
-              Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.4712, 0.7019, 1.0],
-                    colors: [
-                      Color(0x00000000), // rgba(0, 0, 0, 0) at 47.12%
-                      Color(0x00000000), // rgba(0, 0, 0, 0) at 70.19%
-                      Color(0xFF312F30), // #312F30 at 100%
-                    ],
-                  ),
-                ),
+    return SizedBox(
+      height: 146.h,
+      width: 192.w,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(radius),
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFE7D27A).withOpacity(0.10), // Exact 10% from Figma
+                blurRadius: 10,
+                spreadRadius: 2,
+                offset: Offset.zero, // X: 0, Y: 0
               ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Category Image
+                if (category.thumbnailUrl.isNotEmpty)
+                  Image.network(
+                    category.thumbnailUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) {
+                      return _fallbackCategoryBackground();
+                    },
+                  )
+                else
+                  _fallbackCategoryBackground(),
 
-              // Category name at bottom center
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(
-                    category.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: AyarTheme.primaryFontFamily,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w400,
-                      height: 1.0, // line-height: 100%
-                      letterSpacing: 0,
-                      color: Colors.white,
+                // Gradient overlay at bottom
+                Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      // Updated stops to match the 0%, 0%, 100% in the image
+                      stops: [0.0, 0.0, 1.9],
+                      colors: [
+                        Color(0x00000000), // First #000000 at 0% (Transparent)
+                        Color(0x00000000), // Second #000000 at 0% (Transparent)
+                        Color(0xFF312F30), // #312F30 at 100% (Opaque)
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
+
+                // Category name at bottom center
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: 8.h),
+                    child: Text(
+                      category.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: AyarTheme.primaryFontFamily,
+                        fontSize: 24.h,
+                        fontWeight: FontWeight.w400,
+                        height: 1.0, // line-height: 100%
+                        letterSpacing: 0,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -393,6 +404,6 @@ class _CollectionShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const double radius = 20;
-    return AyarShimmer.box(radius: BorderRadius.circular(radius));
+    return AyarShimmer.box(radius: BorderRadius.circular(16.r));
   }
 }

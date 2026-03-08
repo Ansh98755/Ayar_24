@@ -12,6 +12,7 @@ import 'package:ayar_app/utils/currency_formatter.dart';
 import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FundWalletScreen extends ConsumerStatefulWidget {
   const FundWalletScreen({super.key});
@@ -281,7 +282,15 @@ class _FundWalletScreenState extends ConsumerState<FundWalletScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        Divider(
+          color: Color(0xFF4D4D4D),
+          height: 1,      // The vertical space the divider takes
+          thickness: 1,   // The actual line thickness
+          indent: 0,      // Start at the very edge
+          endIndent: 0,   // End at the very edge
+        ),
+        SizedBox(height: 8),
         _SectionTitle('Transactions'),
         const SizedBox(height: 12),
         // Show shimmer while loading initially
@@ -358,10 +367,11 @@ class _FundBalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      // Matches Gold/Silver padding
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
         color: const Color(0xFF404040),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16.r), // Matched to 16.r
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,10 +383,10 @@ class _FundBalanceCard extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AyarTheme.primaryFontFamily,
                   fontWeight: FontWeight.w700,
-                  fontSize: 20,
+                  fontSize: 20.h,
                   height: 18 / 20,
                   letterSpacing: 0,
-                  color: Colors.white,
+                  color: const Color(0xFF9C9C9C), // Matched muted title color
                 ),
               ),
               const Spacer(),
@@ -385,7 +395,7 @@ class _FundBalanceCard extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AyarTheme.primaryFontFamily,
                   fontWeight: FontWeight.w700,
-                  fontSize: 20,
+                  fontSize: 28.h, // Matched to 28.h
                   height: 18 / 20,
                   letterSpacing: 0,
                   color: Colors.white,
@@ -393,12 +403,13 @@ class _FundBalanceCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Container(
+            height: 58.h, // Matched fixed container height
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: const Color(0xFF312F30),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8.r), // Matched to 8.r
             ),
             child: Row(
               children: [
@@ -413,10 +424,10 @@ class _FundBalanceCard extends StatelessWidget {
                       hintStyle: TextStyle(
                         fontFamily: AyarTheme.primaryFontFamily,
                         fontWeight: FontWeight.w700,
-                        fontSize: 24,
+                        fontSize: 24.h,
                         height: 18 / 24,
                         letterSpacing: 0,
-                        color: Colors.white70,
+                        color: const Color(0xFF9C9C9C),
                       ),
                       border: InputBorder.none,
                       isDense: true,
@@ -425,22 +436,22 @@ class _FundBalanceCard extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AyarTheme.primaryFontFamily,
                       fontWeight: FontWeight.w700,
-                      fontSize: 24,
+                      fontSize: 24.h,
                       height: 18 / 24,
                       letterSpacing: 0,
-                      color: Colors.white,
+                      color: const Color(0xFF9C9C9C), // Matched input color
                     ),
                   ),
                 ),
                 Text(
-                  'KD',
+                  'KD', // Kept currency as KD
                   style: TextStyle(
                     fontFamily: AyarTheme.primaryFontFamily,
                     fontWeight: FontWeight.w700,
-                    fontSize: 24,
+                    fontSize: 24.h,
                     height: 18 / 24,
                     letterSpacing: 0,
-                    color: Colors.white,
+                    color: const Color(0xFF9C9C9C),
                   ),
                 ),
               ],
@@ -451,7 +462,6 @@ class _FundBalanceCard extends StatelessWidget {
     );
   }
 }
-
 class _WalletActionButton extends StatelessWidget {
   const _WalletActionButton({
     required this.label,
@@ -465,7 +475,7 @@ class _WalletActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(16);
 
     return SizedBox(
       height: 48,
@@ -496,7 +506,7 @@ class _WalletActionButton extends StatelessWidget {
                     : [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.35),
-                        blurRadius: 16,
+                        blurRadius: 16.r,
                         offset: const Offset(0, 10),
                       ),
                     ],
@@ -508,7 +518,7 @@ class _WalletActionButton extends StatelessWidget {
               style: TextStyle(
                 fontFamily: AyarTheme.primaryFontFamily,
                 fontWeight: FontWeight.w700,
-                fontSize: 24,
+                fontSize: 24.h,
                 height: 18 / 24,
                 letterSpacing: 0,
                 color: filled ? AyarTheme.charcoal : Colors.white,
@@ -651,96 +661,92 @@ class _FundTransactionCard extends StatelessWidget {
   final IconData statusIcon;
 
   @override
+  @override
   Widget build(BuildContext context) {
+    // Synchronized Styles to match TradeTransactionCard
     final labelStyle = AyarTheme.hint.copyWith(
-      color: Colors.white.withOpacity(0.7),
-      fontSize: 18,
-      letterSpacing: 0.2,
-      height: 1,
+      color: const Color(0xFFC1C1C1), // Matched grey hex
+      fontSize: 16.h,
+      fontWeight: FontWeight.w400,
     );
     final valueStyle = AyarTheme.body.copyWith(
-      fontSize: 15,
+      fontSize: 20.h, // Matched size
       color: Colors.white,
-      fontWeight: FontWeight.w500,
-      height: 1.35,
+      fontWeight: FontWeight.w400,
     );
 
+    // Reference logic: Split dateTime string for the column layout
+    // Assuming format: "DD/MM/YYYY HH:MM:SS AM/PM"
+    List<String> dateTimeParts = dateTime.split(' ');
+    String dateOnly = dateTimeParts.isNotEmpty ? dateTimeParts[0] : '';
+    String timeOnly = dateTimeParts.length > 1 ? "${dateTimeParts[1]} ${dateTimeParts[2]}" : '';
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF3D3B3F),
+        color: const Color(0xFF404040), // Matched background color
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Stack(
+      child: Column(
         children: [
-          Column(
+          // Row 1: Amount, Description, (Empty/Spacer), and Icon
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Amount',
-                      topValue: amount,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Description',
-                      topValue: description,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: _SimpleInfo(label: 'Amount', value: amount, lStyle: labelStyle, vStyle: valueStyle),
               ),
-              const SizedBox(height: 10),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Date & Time',
-                      topValue: dateTime,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Status',
-                      topValue: status,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                ],
+              // Fund transactions often have longer descriptions, so we give it more room
+              Expanded(
+                flex: 2,
+                child: _SimpleInfo(label: 'Description', value: description, lStyle: labelStyle, vStyle: valueStyle),
               ),
+              _StatusIndicator(color: statusColor, icon: statusIcon),
             ],
           ),
-          Positioned(
-            top: 0,
-            right: 0,
-            child: _StatusIndicator(color: statusColor, icon: statusIcon),
+          SizedBox(height: 16.h),
+          // Row 2: Time, Date, Status
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _SimpleInfo(label: 'Time', value: timeOnly, lStyle: labelStyle, vStyle: valueStyle),
+              ),
+              Expanded(
+                child: _SimpleInfo(label: 'Date', value: dateOnly, lStyle: labelStyle, vStyle: valueStyle),
+              ),
+              Expanded(
+                child: _SimpleInfo(label: 'Status', value: status, lStyle: labelStyle, vStyle: valueStyle),
+              ),
+              const SizedBox(width: 40), // Matches the width of the StatusIndicator above
+            ],
           ),
         ],
       ),
     );
   }
 }
+
+class _SimpleInfo extends StatelessWidget {
+  final String label;
+  final String value;
+  final TextStyle lStyle;
+  final TextStyle vStyle;
+
+  const _SimpleInfo({required this.label, required this.value, required this.lStyle, required this.vStyle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: lStyle.copyWith(height: 1.0)),
+        Text(value, style: vStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
+    );
+  }
+}
+
 
 class _InfoColumn extends StatelessWidget {
   const _InfoColumn({

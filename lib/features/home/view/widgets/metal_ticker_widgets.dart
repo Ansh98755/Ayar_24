@@ -267,50 +267,52 @@ class _TickerColumn extends StatelessWidget {
     // Increased by 1% from 20.sp to 20.2.sp (20 * 1.01 = 20.2)
     final effectiveFontSize = fontSize ?? 20.2.sp;
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            style: TextStyle(
-              fontFamily: AyarTheme.primaryFontFamily,
-              // Match value styling: solid white, w700
-              color: Colors.white,
-              fontSize: effectiveFontSize,
-              fontWeight: FontWeight.w700,
-              height:
-                  1.125, // 18px line-height / 16px font-size (maintains ratio for all sizes)
-              letterSpacing: 0,
+    return SingleChildScrollView( 
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: AyarTheme.primaryFontFamily,
+                // Match value styling: solid white, w700
+                color: Colors.white,
+                fontSize: effectiveFontSize,
+                fontWeight: FontWeight.w700,
+                height:
+                    1.125, // 18px line-height / 16px font-size (maintains ratio for all sizes)
+                letterSpacing: 0,
+              ),
             ),
           ),
-        ),
-        SizedBox(
-          height: effectiveFontSize < 14.sp ? 1.h : 2.h,
-        ), // Responsive spacing
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            style: TextStyle(
-              fontFamily: AyarTheme.primaryFontFamily,
-              color: Colors.white,
-              fontSize: effectiveFontSize,
-              fontWeight: FontWeight.w700,
-              height:
-                  1.125, // 18px line-height / 16px font-size (maintains ratio for all sizes)
-              letterSpacing: 0,
+          SizedBox(
+            height: effectiveFontSize < 14.sp ? 1.h : 2.h,
+          ), // Responsive spacing
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: AyarTheme.primaryFontFamily,
+                color: Colors.white,
+                fontSize: effectiveFontSize,
+                fontWeight: FontWeight.w700,
+                height:
+                    1.125, // 18px line-height / 16px font-size (maintains ratio for all sizes)
+                letterSpacing: 0,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

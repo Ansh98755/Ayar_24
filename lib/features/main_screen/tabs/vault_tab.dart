@@ -11,6 +11,7 @@ import 'package:ayar_app/widgets/ayar_shimmer.dart';
 import 'package:ayar_app/widgets/price_trend_icon.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 // Shared label style for all vault card bottom row labels (Add Funds, Total Credit, Total Debit, Total Withdraw, Add Gold, Add Silver, Buy Price, Sell Price)
 TextStyle _getVaultLabelStyle(Color color, {double? fontSize}) {
@@ -211,7 +212,7 @@ class _VaultTabState extends ConsumerState<VaultTab> {
 
               return Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
+                  horizontal: 16,
                   vertical: 8,
                 ),
                 child: Column(
@@ -483,7 +484,7 @@ class _FundCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: AyarTheme.primaryFontFamily,
-                            fontSize: 24.0,
+                            fontSize: 24.h,
                             fontWeight: FontWeight.w400,
                             color: Colors.white,
                             height: 0.75, // 18px / 24px = 0.75
@@ -503,7 +504,7 @@ class _FundCard extends StatelessWidget {
                               textAlign: TextAlign.right,
                               style: TextStyle(
                                 fontFamily: AyarTheme.primaryFontFamily,
-                                fontSize: 28.0,
+                                fontSize: 28.h,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                                 height: 0.642857, // 18px / 28px = 0.642857
@@ -517,7 +518,7 @@ class _FundCard extends StatelessWidget {
                             textAlign: TextAlign.right,
                             style: TextStyle(
                               fontFamily: AyarTheme.primaryFontFamily,
-                              fontSize: 16.0,
+                              fontSize: 16.h,
                               fontWeight: FontWeight.w400,
                               color: Colors.white70,
                               height: 1.125, // 18px / 16px = 1.125
@@ -543,7 +544,7 @@ class _FundCard extends StatelessWidget {
                             'Recent Transaction',
                             style: TextStyle(
                               fontFamily: AyarTheme.primaryFontFamily,
-                              fontSize: 20.0,
+                              fontSize: 20.h,
                               fontWeight: FontWeight.w400,
                               color: Colors.white70,
                               height: 0.9, // 18px / 20px = 0.9
@@ -557,7 +558,7 @@ class _FundCard extends StatelessWidget {
                             movement,
                             style: TextStyle(
                               fontFamily: AyarTheme.primaryFontFamily,
-                              fontSize: 20.0,
+                              fontSize: 20.h,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
                               height: 0.9, // 18px / 20px = 0.9
@@ -602,7 +603,7 @@ class _FundCard extends StatelessWidget {
                                       56.0, // Increased icon size for Add Funds button
                                   labelStyle: _getVaultLabelStyle(
                                     Colors.white70,
-                                    fontSize: 28.0,
+                                    fontSize: 28.h,
                                   ), // Increased font size for better visibility
                                   onTap: onDetails,
                                 ),
@@ -616,7 +617,7 @@ class _FundCard extends StatelessWidget {
                                       88.0, // Further increased size to fill space
                                   labelStyle: _getVaultLabelStyle(
                                     Colors.white70,
-                                    fontSize: 28.0,
+                                    fontSize: 28.h,
                                   ), // Increased font size for better visibility
                                 ),
                               ),
@@ -629,7 +630,7 @@ class _FundCard extends StatelessWidget {
                                       88.0, // Further increased size to fill space
                                   labelStyle: _getVaultLabelStyle(
                                     Colors.white70,
-                                    fontSize: 28.0,
+                                    fontSize: 28.h,
                                   ), // Increased font size for better visibility
                                 ),
                               ),
@@ -642,7 +643,7 @@ class _FundCard extends StatelessWidget {
                                       88.0, // Further increased size to fill space
                                   labelStyle: _getVaultLabelStyle(
                                     Colors.white70,
-                                    fontSize: 28.0,
+                                    fontSize: 28.h,
                                   ), // Increased font size for better visibility
                                 ),
                               ),
@@ -666,7 +667,7 @@ class _FundCard extends StatelessWidget {
                             customTextStyle: TextStyle(
                               fontFamily: AyarTheme.primaryFontFamily,
                               fontSize:
-                                  15.0, // Figma: 15px (keeping current size)
+                                  15.h, // Figma: 15px (keeping current size)
                               fontWeight: FontWeight.w700,
                               height: 1.2, // 18px / 15px = 1.2
                               letterSpacing: 0.0,
@@ -827,7 +828,7 @@ class _PreciousCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: AyarTheme.primaryFontFamily,
-                            fontSize: 24.0, // Match Fund Wallet: 24px
+                            fontSize: 24.h, // Match Fund Wallet: 24px
                             fontWeight: FontWeight.w400,
                             color: textColor,
                             height: 0.75, // 18px / 24px = 0.75
@@ -847,7 +848,7 @@ class _PreciousCard extends StatelessWidget {
                               textAlign: TextAlign.right,
                               style: TextStyle(
                                 fontFamily: AyarTheme.primaryFontFamily,
-                                fontSize: 28.0, // Match Fund Wallet: 28px
+                                fontSize: 28.h, // Match Fund Wallet: 28px
                                 fontWeight: FontWeight.w700,
                                 color: textColor,
                                 height: 0.642857, // 18px / 28px = 0.642857
@@ -862,7 +863,7 @@ class _PreciousCard extends StatelessWidget {
                               textAlign: TextAlign.right,
                               style: TextStyle(
                                 fontFamily: AyarTheme.primaryFontFamily,
-                                fontSize: 16.0, // Match Fund Wallet: 16px
+                                fontSize: 16.h, // Match Fund Wallet: 16px
                                 fontWeight: FontWeight.w400,
                                 color: (labelColor ?? Colors.white70),
                                 height: 1.125, // 18px / 16px = 1.125
@@ -890,7 +891,7 @@ class _PreciousCard extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: AyarTheme.primaryFontFamily,
                                 fontSize:
-                                    20.0, // Match Fund Wallet "Recent Transaction": 20px
+                                    20.h, // Match Fund Wallet "Recent Transaction": 20px
                                 fontWeight: FontWeight.w400,
                                 color: labelColor ?? Colors.white70,
                                 height: 0.9, // 18px / 20px = 0.9
@@ -905,7 +906,7 @@ class _PreciousCard extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: AyarTheme.primaryFontFamily,
                                 fontSize:
-                                    20.0, // Match Fund Wallet transaction value: 20px
+                                    20.h, // Match Fund Wallet transaction value: 20px
                                 fontWeight: FontWeight.w700,
                                 color: textColor,
                                 height: 0.9, // 18px / 20px = 0.9
@@ -964,7 +965,7 @@ class _PreciousCard extends StatelessWidget {
                               priceIncreased: priceIncreased,
                               labelStyle: _getVaultLabelStyle(
                                 labelColor ?? Colors.white70,
-                                fontSize: 28.0, // Match Total Credit font size
+                                fontSize: 28.h, // Match Total Credit font size
                               ),
                             ),
                             const SizedBox(
@@ -983,7 +984,7 @@ class _PreciousCard extends StatelessWidget {
                               priceIncreased: priceIncreased,
                               labelStyle: _getVaultLabelStyle(
                                 labelColor ?? Colors.white70,
-                                fontSize: 28.0, // Match Total Credit font size
+                                fontSize: 28.h, // Match Total Credit font size
                               ),
                             ),
                           ],
@@ -1005,7 +1006,7 @@ class _PreciousCard extends StatelessWidget {
                                 Colors.black.withOpacity(0.6),
                             customTextStyle: TextStyle(
                               fontFamily: AyarTheme.primaryFontFamily,
-                              fontSize: 15.0, // Match Fund Wallet: 15px
+                              fontSize: 15.h, // Match Fund Wallet: 15px
                               fontWeight: FontWeight.w700,
                               height: 1.2, // 18px / 15px = 1.2
                               letterSpacing: 0.0,
@@ -1121,7 +1122,18 @@ class _VaultActionCircle extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: circleBackground ?? Colors.white.withOpacity(0.15),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.topRight,
+          colors: [
+            const Color(0xFFD9D9D9),             // #D9D9D9 (100% opacity)
+            const Color(0xFFC9C9C9).withOpacity(0.50), // #C9C9C9 at 50%
+            const Color(0xFFE7E7E7).withOpacity(0.40), // #E7E7E7 at 40%
+            const Color(0xFFFFE8E8).withOpacity(0.60), // #FFE8E8 at 60%
+          ],
+          // Optional: Adjust stops if Figma indicates specific positions
+          stops: const [0.0, 0.33, 0.66, 1.0],
+        ),
         shape: BoxShape.circle,
         border: Border.all(
           color: borderColor ?? Colors.white.withOpacity(0.2),
@@ -1213,8 +1225,8 @@ class _VaultActionCircle extends StatelessWidget {
                   color: Colors.white70,
                   fontSize:
                       isVeryCompactCircle
-                          ? 30.0
-                          : (isCompactCircle ? 32.0 : 34.0),
+                          ? 30.h
+                          : (isCompactCircle ? 32.h : 34.h),
                   height:
                       isVeryCompactCircle
                           ? 0.85
@@ -1264,9 +1276,9 @@ class _VaultStatCircle extends StatelessWidget {
 
     // Calculate compact spacing based on circle size
     // Updated thresholds to accommodate larger circles
-    final isVeryCompactCircle = size <= 52.0;
-    final isCompactCircle = size <= 56.0;
-    final isLargeCircle = size > 68.0;
+    final isVeryCompactCircle = size <= 52.h;
+    final isCompactCircle = size <= 56.h;
+    final isLargeCircle = size > 68.h;
     // Spacing between circle and label - increased for better visibility
     final spacing = isVeryCompactCircle ? 8.0 : (isCompactCircle ? 10.0 : 12.0);
 
@@ -1279,8 +1291,8 @@ class _VaultStatCircle extends StatelessWidget {
     // Base font size based on circle size - ensure readability (at least 24px for values)
     double baseValueFontSize =
         isVeryCompactCircle
-            ? 40.0
-            : (isCompactCircle ? 44.0 : (isLargeCircle ? 52.0 : 48.0));
+            ? 40.h
+            : (isCompactCircle ? 44.h : (isLargeCircle ? 52.h : 48.h));
 
     // Reduce font size for longer numbers to prevent overflow
     final valueFontSize =
@@ -1338,7 +1350,18 @@ class _VaultStatCircle extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.topRight,
+          colors: [
+            const Color(0xFFD9D9D9),             // #D9D9D9 (100% opacity)
+            const Color(0xFFC9C9C9).withOpacity(0.50), // #C9C9C9 at 50%
+            const Color(0xFFE7E7E7).withOpacity(0.40), // #E7E7E7 at 40%
+            const Color(0xFFFFE8E8).withOpacity(0.60), // #FFE8E8 at 60%
+          ],
+          // Optional: Adjust stops if Figma indicates specific positions
+          stops: const [0.0, 0.33, 0.66, 1.0],
+        ),
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white.withOpacity(0.2)),
       ),
@@ -1438,7 +1461,7 @@ class _VaultStatCircle extends StatelessWidget {
                     labelStyle ??
                     TextStyle(
                       fontFamily: AyarTheme.primaryFontFamily,
-                      fontSize: 12.0, // Figma: 12px
+                      fontSize: 12.h, // Figma: 12px
                       fontWeight: FontWeight.w400, // Figma: Regular
                       height: 1.5, // 18px / 12px = 1.5 (Figma line-height)
                       letterSpacing: 0.0, // Figma: 0px
@@ -1472,45 +1495,61 @@ class _VaultDetailButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Match the fill color of Buy/Sell Price circles: semi-transparent white (no border)
-    final button = TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        backgroundColor:
-            backgroundColor ??
-            Colors.white.withOpacity(0.5), // Match stat circle fill color
-        foregroundColor: textColor ?? Colors.white,
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 12.0 : 18.0,
-          vertical: compact ? 8.0 : 10.0,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12.0),
-        ),
+    final button = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.0),
+        // FIX: Only apply 'color' if 'gradient' is null, and vice versa.
+        // color: backgroundColor,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFFD9D9D9),
+            const Color(0xFFC9C9C9).withOpacity(0.50),
+            const Color(0xFFE7E7E7).withOpacity(0.40),
+            const Color(0xFFFFE8E8).withOpacity(0.60),
+          ],
+        )
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            'View Details',
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            style:
-                customTextStyle ??
-                AyarTheme.body.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 18.0,
-                  color: textColor ?? Colors.white,
-                ),
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          // Ensure this is transparent to see the Container underneath
+          backgroundColor: Colors.transparent,
+          foregroundColor: textColor ?? Colors.white,
+          elevation: 0,
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 12.0 : 18.0,
+            vertical: compact ? 8.0 : 10.0,
           ),
-        ],
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              'View Details',
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: customTextStyle ??
+                  AyarTheme.body.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18.0,
+                    color: textColor ?? Colors.white,
+                  ),
+            ),
+          ],
+        ),
       ),
     );
+
     if (compact) {
       return ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 90.0), // Reduced from 118.0
+        constraints: const BoxConstraints(minWidth: 90.0),
         child: button,
       );
     }

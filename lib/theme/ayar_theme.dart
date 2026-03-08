@@ -9,8 +9,8 @@ class AyarTheme {
   static const String primaryFontFamily = 'SakkalMajalla';
   static const Color gold = Color(0xFFF3DF8A);
   static const Color goldDim = Color(0xFFE6CF6E);
-  static const Color charcoal = Color(0xFF2B2B2B);
-  static const Color surface = Color(0xFF353535);
+  static const Color charcoal = Color(0xFF312F30);
+  static const Color surface = Color(0xFF404040);
   static const Color outline = Color(0xFF494949);
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xFFFFFFFF);

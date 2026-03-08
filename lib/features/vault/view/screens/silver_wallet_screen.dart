@@ -338,6 +338,14 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
           ),
         ),
         const SizedBox(height: 16),
+        Divider(
+          color: Color(0xFF4D4D4D),
+          height: 1,      // The vertical space the divider takes
+          thickness: 1,   // The actual line thickness
+          indent: 0,      // Start at the very edge
+          endIndent: 0,   // End at the very edge
+        ),
+        const SizedBox(height: 8),
         _SectionTitle('Transactions'),
         const SizedBox(height: 8),
         // Show shimmer while loading initially
@@ -417,10 +425,11 @@ class _SilverBalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      // Updated to match gold card padding
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
         color: const Color(0xFF404040),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16.r), // Matches 16.r
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,10 +441,10 @@ class _SilverBalanceCard extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AyarTheme.primaryFontFamily,
                   fontWeight: FontWeight.w700,
-                  fontSize: 20,
+                  fontSize: 20.h,
                   height: 18 / 20,
                   letterSpacing: 0,
-                  color: Colors.white,
+                  color: const Color(0xFF9C9C9C), // Matches grey title color
                 ),
               ),
               const Spacer(),
@@ -444,7 +453,7 @@ class _SilverBalanceCard extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AyarTheme.primaryFontFamily,
                   fontWeight: FontWeight.w700,
-                  fontSize: 20,
+                  fontSize: 28.h, // Matches 28.h
                   height: 18 / 20,
                   letterSpacing: 0,
                   color: Colors.white,
@@ -452,29 +461,32 @@ class _SilverBalanceCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Container(
+            height: 58.h, // Matches fixed height
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: const Color(0xFF312F30),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8.r), // Matches 8.r
             ),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: weightController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     onChanged: (_) => onWeightChanged(),
                     decoration: InputDecoration(
                       hintText: '0.000',
                       hintStyle: TextStyle(
                         fontFamily: AyarTheme.primaryFontFamily,
                         fontWeight: FontWeight.w700,
-                        fontSize: 24,
+                        fontSize: 24.h,
                         height: 18 / 24,
                         letterSpacing: 0,
-                        color: Colors.white70,
+                        color: const Color(0xFF9C9C9C),
                       ),
                       border: InputBorder.none,
                       isDense: true,
@@ -483,10 +495,10 @@ class _SilverBalanceCard extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AyarTheme.primaryFontFamily,
                       fontWeight: FontWeight.w700,
-                      fontSize: 24,
+                      fontSize: 24.h,
                       height: 18 / 24,
                       letterSpacing: 0,
-                      color: Colors.white,
+                      color: const Color(0xFF9C9C9C), // Matches input color
                     ),
                   ),
                 ),
@@ -495,10 +507,10 @@ class _SilverBalanceCard extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AyarTheme.primaryFontFamily,
                     fontWeight: FontWeight.w700,
-                    fontSize: 24,
+                    fontSize: 24.h,
                     height: 18 / 24,
                     letterSpacing: 0,
-                    color: Colors.white,
+                    color: const Color(0xFF9C9C9C),
                   ),
                 ),
               ],
@@ -509,7 +521,6 @@ class _SilverBalanceCard extends StatelessWidget {
     );
   }
 }
-
 class _PriceActionCard extends StatelessWidget {
   const _PriceActionCard({
     required this.label,
@@ -529,78 +540,84 @@ class _PriceActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF312F30),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          // Label and Price
-          Expanded(
-            child: Row(
-              children: [
-                Text(
-                  label,
-                  style: AyarTheme.body.copyWith(
-                    color: Colors.white.withOpacity(0.7),
-                    fontSize: 15.sp, // Increased from 13 to 15.sp for better visibility
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  priceFormatted,
-                  style: AyarTheme.body.copyWith(
-                    fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
-                    fontWeight: FontWeight.w700,
-                    color: AyarTheme.gold,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                Icon(
-                  priceIncreased ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                  size: 22,
-                  color: priceIncreased 
-                      ? const Color(0xFF22C55E)  // Green for increase
-                      : const Color(0xFFEF4444), // Red for decrease
-                ),
-              ],
-            ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        // The Price Info Container
+        Container(
+          width: 220.w,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFF312F30),
+            borderRadius: BorderRadius.circular(10),
           ),
-          // Buy/Sell Button
-          SizedBox(
-            height: 34,
-            width: 80,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(8),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: buttonFilled ? AyarTheme.gold : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AyarTheme.gold, width: 1.2),
-                ),
-                child: Center(
-                  child: Text(
-                    buttonLabel,
-                    style: AyarTheme.body.copyWith(
-                      color: buttonFilled ? AyarTheme.charcoal : Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
+          child: Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Text(
+                      label,
+                      style: AyarTheme.body.copyWith(
+                        color: const Color(0xFF9C9C9C), // Matched grey color
+                        fontSize: 20.h, // Matched 20.h
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
+                    SizedBox(width: 10.w),
+                    Text(
+                      priceFormatted,
+                      style: AyarTheme.body.copyWith(
+                        fontSize: 22.h, // Matched 22.h
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFFBE896), // Matched gold hex
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    Icon(
+                      priceIncreased ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                      size: 22,
+                      color: priceIncreased
+                          ? const Color(0xFF22C55E)
+                          : const Color(0xFFEF4444),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // The Action Button
+        SizedBox(
+          height: 50.h, // Matched 50.h
+          width: 120.w, // Matched 120.w
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(8),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: buttonFilled ? AyarTheme.gold : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AyarTheme.gold, width: 1.2),
+              ),
+              child: Center(
+                child: Text(
+                  buttonLabel,
+                  style: AyarTheme.body.copyWith(
+                    color: buttonFilled ? AyarTheme.charcoal : Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20.h, // Matched 20.h
                   ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
-
 class _TradeTransactionCard extends StatelessWidget {
   const _TradeTransactionCard({
     required this.weight,
@@ -613,22 +630,17 @@ class _TradeTransactionCard extends StatelessWidget {
   });
 
   factory _TradeTransactionCard.fromTransaction(WalletTransactionDto tx) {
-    // Parse date/time and combine them like fund transactions
     String dateTimeStr = 'N/A';
     if (tx.createdOn != null && tx.createdOn!.isNotEmpty) {
       try {
         DateTime? txDate;
         final dateString = tx.createdOn!.trim();
-
-        // Try parsing with different formats
         try {
           txDate = DateTime.parse(dateString);
         } catch (e) {
-          // Try ISO 8601 with timezone
           try {
             txDate = DateTime.parse(dateString.replaceAll('Z', '+00:00'));
           } catch (e2) {
-            // Try parsing as timestamp (Unix timestamp)
             if (dateString.contains(RegExp(r'^\d+$'))) {
               final timestamp = int.tryParse(dateString);
               if (timestamp != null) {
@@ -647,33 +659,27 @@ class _TradeTransactionCard extends StatelessWidget {
           final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
           final amPm = hour >= 12 ? 'PM' : 'AM';
           dateTimeStr =
-              '${txDate.day.toString().padLeft(2, '0')}/${txDate.month.toString().padLeft(2, '0')}/${txDate.year} ${hour12.toString().padLeft(2, '0')}:${txDate.minute.toString().padLeft(2, '0')}:${txDate.second.toString().padLeft(2, '0')} $amPm';
+          '${txDate.day.toString().padLeft(2, '0')}/${txDate.month.toString().padLeft(2, '0')}/${txDate.year} ${hour12.toString().padLeft(2, '0')}:${txDate.minute.toString().padLeft(2, '0')}:${txDate.second.toString().padLeft(2, '0')} $amPm';
         } else {
-          debugPrint('Failed to parse date: $dateString');
           dateTimeStr = dateString;
         }
       } catch (e) {
-        debugPrint('Error parsing date ${tx.createdOn}: $e');
         dateTimeStr = tx.createdOn ?? 'N/A';
       }
     }
 
-    // Weight (quantity)
     final weight = tx.quantity != null
         ? '${tx.quantity! >= 0 ? '+' : ''}${tx.quantity!.toStringAsFixed(2)} Grams'
         : '0.00 Grams';
 
-    // Value (transaction amount)
     final value = tx.transactionAmount != null
         ? '${tx.transactionAmount!.toStringAsFixed(3)} KD'
         : '0.000 KD';
 
-    // Rate (metal rate)
     final rate = tx.metalRate != null
         ? '${tx.metalRate!.toStringAsFixed(3)} KD'
         : '0.000 KD';
 
-    // Status
     final status = tx.status ?? 'Pending';
     Color statusColor;
     IconData statusIcon;
@@ -712,109 +718,53 @@ class _TradeTransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Synchronized Styles
     final labelStyle = AyarTheme.hint.copyWith(
-      color: Colors.white.withOpacity(0.7),
-      fontSize: 15.sp, // Increased from 13 to 15.sp for better visibility
-      letterSpacing: 0.2,
-      height: 1.3,
+      color: const Color(0xFFC1C1C1), // Matched reference hex
+      fontSize: 16.h,
+      fontWeight: FontWeight.w400,
     );
     final valueStyle = AyarTheme.body.copyWith(
-      fontSize: 15,
+      fontSize: 20.h, // Matched reference size
       color: Colors.white,
-      fontWeight: FontWeight.w500,
-      height: 1.35,
+      fontWeight: FontWeight.w400,
     );
 
+    // Split dateTime string for the layout (Reference logic)
+    List<String> dateTimeParts = dateTime.split(' ');
+    String dateOnly = dateTimeParts.isNotEmpty ? dateTimeParts[0] : '';
+    String timeOnly = dateTimeParts.length > 1 ? "${dateTimeParts[1]} ${dateTimeParts[2]}" : '';
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF3D3B3F),
+        color: const Color(0xFF404040), // Matched reference card color
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Stack(
+      child: Column(
         children: [
-          Column(
+          // Row 1: Weight, Value, Rate + Icon
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Row 1: Weight | Value
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Weight',
-                      topValue: weight,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Value',
-                      topValue: value,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              // Row 2: Date & Time | Rate
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Date & Time',
-                      topValue: dateTime,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Rate',
-                      topValue: rate,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              // Row 3: Status
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _InfoColumn(
-                      topLabel: 'Status',
-                      topValue: status,
-                      bottomLabel: '',
-                      bottomValue: '',
-                      labelStyle: labelStyle,
-                      valueStyle: valueStyle,
-                    ),
-                  ),
-                ],
-              ),
+              Expanded(child: _SimpleInfo(label: 'Weight', value: weight, lStyle: labelStyle, vStyle: valueStyle)),
+              Expanded(child: _SimpleInfo(label: 'Value', value: value, lStyle: labelStyle, vStyle: valueStyle)),
+              Expanded(child: _SimpleInfo(label: 'Rate', value: rate, lStyle: labelStyle, vStyle: valueStyle)),
+              _StatusIndicator(color: statusColor, icon: statusIcon),
             ],
           ),
-          // Status indicator in top-right corner
-          Positioned(
-            top: 0,
-            right: 0,
-            child: _StatusIndicator(color: statusColor, icon: statusIcon),
+          SizedBox(height: 16.h),
+          // Row 2: Time, Date, Status
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _SimpleInfo(label: 'Time', value: timeOnly, lStyle: labelStyle, vStyle: valueStyle)),
+              Expanded(child: _SimpleInfo(label: 'Date', value: dateOnly, lStyle: labelStyle, vStyle: valueStyle)),
+              Expanded(
+                child: _SimpleInfo(label: 'Status', value: status, lStyle: labelStyle, vStyle: valueStyle),
+              ),
+              const SizedBox(width: 40), // Matches icon alignment
+            ],
           ),
         ],
       ),
@@ -822,6 +772,30 @@ class _TradeTransactionCard extends StatelessWidget {
   }
 }
 
+class _SimpleInfo extends StatelessWidget {
+  final String label;
+  final String value;
+  final TextStyle lStyle;
+  final TextStyle vStyle;
+
+  const _SimpleInfo({
+    required this.label,
+    required this.value,
+    required this.lStyle,
+    required this.vStyle
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: lStyle.copyWith(height: 1.0)),
+        Text(value, style: vStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
+    );
+  }
+}
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);
   final String text;

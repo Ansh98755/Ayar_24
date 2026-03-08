@@ -89,7 +89,7 @@ class MainScreen extends ConsumerWidget {
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: 10.w,
+              horizontal: 16.w,
             ), // Responsive padding
             child: Material(
               color: AyarTheme.surface,
