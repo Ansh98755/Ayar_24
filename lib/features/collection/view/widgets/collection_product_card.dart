@@ -12,90 +12,93 @@ class CollectionProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Ink(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Product Image - Full size background
-              _ProductImage(image: product.imageUrl),
-              // Dark gray overlay bar at bottom - positioned over the image
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF4D4D4D), // Dark gray overlay
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(16),
-                      bottom: Radius.circular(16),
+    return AspectRatio(
+      aspectRatio: 0.2,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8.r),
+        child: Ink(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8.r),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Product Image - Full size background
+                _ProductImage(image: product.imageUrl),
+                // Dark gray overlay bar at bottom - positioned over the image
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Color(0xFF4D4D4D), // Dark gray overlay
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(8.r),
+                        bottom: Radius.circular(8.r),
+                      ),
+                    ),
+                    padding: EdgeInsets.fromLTRB(12.w, 8, AyarSpacing.md, 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Price - First line with big text
+                              Text(
+                                '${product.price.toStringAsFixed(3)} KWD',
+                                style: TextStyle(
+                                  fontFamily: AyarTheme.primaryFontFamily,
+                                  fontSize:
+                                      20.sp, // Increased from 18 to 20.sp for better visibility
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.0, // line-height: 100%
+                                  letterSpacing: 0,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(height: 8),
+                              // Product details - Below price (without product name)
+                              Text(
+                                _formatProductDetails(product),
+                                style: TextStyle(
+                                  fontFamily: AyarTheme.primaryFontFamily,
+                                  fontSize:
+                                      18.sp, // Increased from 16 to 18.sp for better visibility
+                                  fontWeight: FontWeight.w400,
+                                  height:
+                                      8 /
+                                      18, // Updated line-height ratio for new font size
+                                  letterSpacing: 0,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        // Forward arrow icon - vertically centered, using asset image
+                        Image.asset(
+                          'assets/images/product_card_forward_icon.png',
+                          width: 12,
+                          height: 20,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) {
+                            // Fallback if asset not found
+                            return const SizedBox(width: 12, height: 20);
+                          },
+                        ),
+                      ],
                     ),
                   ),
-                  padding: const EdgeInsets.fromLTRB(AyarSpacing.md, 8, AyarSpacing.md, 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // Price - First line with big text
-                            Text(
-                              '${product.price.toStringAsFixed(3)} KWD',
-                              style: TextStyle(
-                                fontFamily: AyarTheme.primaryFontFamily,
-                                fontSize:
-                                    20.sp, // Increased from 18 to 20.sp for better visibility
-                                fontWeight: FontWeight.w700,
-                                height: 1.0, // line-height: 100%
-                                letterSpacing: 0,
-                                color: Colors.white,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            // Product details - Below price (without product name)
-                            Text(
-                              _formatProductDetails(product),
-                              style: TextStyle(
-                                fontFamily: AyarTheme.primaryFontFamily,
-                                fontSize:
-                                    18.sp, // Increased from 16 to 18.sp for better visibility
-                                fontWeight: FontWeight.w400,
-                                height:
-                                    8 /
-                                    18, // Updated line-height ratio for new font size
-                                letterSpacing: 0,
-                                color: Colors.white,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      // Forward arrow icon - vertically centered, using asset image
-                      Image.asset(
-                        'assets/images/product_card_forward_icon.png',
-                        width: 12,
-                        height: 20,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) {
-                          // Fallback if asset not found
-                          return const SizedBox(width: 12, height: 20);
-                        },
-                      ),
-                    ],
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -141,7 +141,7 @@ class _AnimatedLabel extends StatelessWidget {
                 style:
                     textStyle?.copyWith(color: color) ??
                     AyarTheme.title.copyWith(
-                      fontSize: 24.sp, // Responsive font size
+                      fontSize: 24.h, // Responsive font size
                       fontWeight: FontWeight.w700,
                       height: 18 / 24,
                       color: color,

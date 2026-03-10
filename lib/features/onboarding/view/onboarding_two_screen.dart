@@ -7,6 +7,7 @@ import 'package:ayar_app/widgets/ayar_button.dart';
 import 'package:ayar_app/ui/ayar_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' hide Text; // Added for CustomPainter
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class OnboardingTwoScreen extends ConsumerWidget {
@@ -18,7 +19,7 @@ class OnboardingTwoScreen extends ConsumerWidget {
     await ref
         .read(appSessionControllerProvider.notifier)
         .markOnboardingComplete();
-    final currentPhone = '';
+    const currentPhone = '';
     final result = await router.openLoginSheet(
       context: context,
       initialPhone: currentPhone.isEmpty ? null : currentPhone,
@@ -49,24 +50,16 @@ class OnboardingTwoScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor:
-          AyarTheme.charcoal, // Always charcoal to match other screens
+      backgroundColor: AyarTheme.charcoal,
       body: Stack(
         children: [
-          // Background image covering full screen width and height (from SafeArea start)
+          // Background structure (unaffected)
           SafeArea(
             child: Builder(
               builder: (context) {
                 final screenWidth = MediaQuery.of(context).size.width;
                 final screenHeight = MediaQuery.of(context).size.height;
                 final safeAreaTop = MediaQuery.of(context).padding.top;
-
-                if (kDebugMode) {
-                  print('[OnboardingTwoScreen] Rendering background image');
-                  print(
-                    '[OnboardingTwoScreen] Screen size: ${screenWidth}x${screenHeight}, SafeArea top: $safeAreaTop',
-                  );
-                }
 
                 return Stack(
                   children: [
@@ -78,47 +71,7 @@ class OnboardingTwoScreen extends ConsumerWidget {
                         fit: BoxFit.cover,
                         width: screenWidth,
                         height: screenHeight - safeAreaTop,
-                        frameBuilder: (
-                          context,
-                          child,
-                          frame,
-                          wasSynchronouslyLoaded,
-                        ) {
-                          if (kDebugMode) {
-                            if (wasSynchronouslyLoaded) {
-                              print(
-                                '[OnboardingTwoScreen] Image loaded synchronously',
-                              );
-                            } else if (frame != null) {
-                              print(
-                                '[OnboardingTwoScreen] Image frame loaded successfully',
-                              );
-                            } else {
-                              print(
-                                '[OnboardingTwoScreen] Image frame is null (still loading)',
-                              );
-                            }
-                          }
-                          if (frame == null && !wasSynchronouslyLoaded) {
-                            return Container(
-                              color: AyarTheme.charcoal.withOpacity(0.5),
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: AyarTheme.gold,
-                                ),
-                              ),
-                            );
-                          }
-                          return child;
-                        },
-                        errorBuilder: (context, error, stackTrace) {
-                          if (kDebugMode) {
-                            print(
-                              '[OnboardingTwoScreen] ERROR loading image: $error',
-                            );
-                          }
-                          return Container(color: AyarTheme.charcoal);
-                        },
+                        errorBuilder: (context, error, stackTrace) => Container(color: AyarTheme.charcoal),
                       ),
                     ),
                     Positioned.fill(
@@ -127,11 +80,7 @@ class OnboardingTwoScreen extends ConsumerWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0xFF2B2929),
-                              Color(0xFF262424),
-                              Color(0xFF1D1B1B),
-                            ],
+                            colors: [Color(0xFF2B2929), Color(0xFF262424), Color(0xFF1D1B1B)],
                             stops: [0.0, 0.55, 1.0],
                           ),
                         ),
@@ -162,162 +111,136 @@ class OnboardingTwoScreen extends ConsumerWidget {
               },
             ),
           ),
-          // Content above background - with gold border around content area
+          // Updated Content Panel with Gradient Border and 20.w Padding
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final minWidth = math.min(340.0, constraints.maxWidth);
                 final maxWidth = math.min(620.0, constraints.maxWidth);
-                final width =
-                    (constraints.maxWidth * 0.96)
-                        .clamp(minWidth, maxWidth)
-                        .toDouble();
+                final width = (constraints.maxWidth * 0.96).clamp(minWidth, maxWidth).toDouble();
                 final minHeight = math.min(520.0, constraints.maxHeight);
                 final maxHeight = math.min(880.0, constraints.maxHeight);
-                final height =
-                    (constraints.maxHeight * 0.94)
-                        .clamp(minHeight, maxHeight)
-                        .toDouble();
-                final borderRadius =
-                    (width * 0.12).clamp(36.0, 60.0).toDouble();
+                final height = (constraints.maxHeight * 0.94).clamp(minHeight, maxHeight).toDouble();
+                final borderRadius = (width * 0.12).clamp(36.0, 60.0).toDouble();
 
-                return Center(
-                  child: Container(
-                    width: width,
-                    height: height,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 22.w, // Responsive padding
-                      vertical: 28.h, // Responsive padding
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(borderRadius),
-                      border: Border.all(
-                        color: AyarTheme.gold.withOpacity(0.55),
-                        width: 1.4,
+                return Padding(
+                  padding: EdgeInsets.all(20),
+                  child: CustomPaint(
+                    // Added 1px Gradient Border
+                    painter: GradientBorderPainter(
+                      strokeWidth: 1.0,
+                      borderRadius: borderRadius,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFFFFFFFF), // White
+                          Color(0xFFFBE896), // Gold
+                        ],
                       ),
                     ),
-                    child: LayoutBuilder(
-                      builder: (context, innerConstraints) {
-                        final heightScale = innerConstraints.maxHeight / 640.0;
-                        final widthScale = innerConstraints.maxWidth / 360.0;
-                        final scale = math
-                            .min(1.0, math.min(heightScale, widthScale))
-                            .clamp(0.72, 1.0);
-                        final titleFontSize =
-                            (20 * scale).clamp(16.0, 20.0).toDouble();
-                        final bodyFontSize =
-                            (20 * scale).clamp(15.0, 20.0).toDouble();
-                        final titleLetterSpacing = titleFontSize * 0.04;
-                        final bodyLetterSpacing = bodyFontSize * 0.04;
-                        final topSpacing =
-                            (8 * scale).clamp(4.0, 8.0).toDouble();
-                        final sectionSpacing =
-                            (24 * scale).clamp(12.0, 24.0).toDouble();
-                        final headerSpacing =
-                            (12 * scale).clamp(6.0, 12.0).toDouble();
-                        final itemSpacing =
-                            (8 * scale).clamp(4.0, 8.0).toDouble();
-                        final buttonSpacing =
-                            (32 * scale).clamp(16.0, 40.0).toDouble();
-                        final bottomSpacing =
-                            (8 * scale).clamp(6.0, 8.0).toDouble();
-                        final numberWidth =
-                            (28 * scale).clamp(22.0, 28.0).toDouble();
-                        final availableTopHeight = math.max(
-                          0.0,
-                          innerConstraints.maxHeight -
-                              topSpacing -
-                              buttonSpacing -
-                              56.0 -
-                              bottomSpacing,
-                        );
-                        final gifHeight = math.min(
-                          400.0,
-                          availableTopHeight * 0.6,
-                        );
-                        final titleStyle = TextStyle(
-                          fontFamily: AyarTheme.primaryFontFamily,
-                          fontWeight: FontWeight.w700,
-                          fontSize: titleFontSize,
-                          // 4% letter-spacing of font size
-                          letterSpacing: titleLetterSpacing,
-                          // 100% line-height
-                          height: 1.0,
-                          color: AyarTheme.textPrimary,
-                        );
+                    child: Container(
+                      width: width,
+                      height: height,
+                      padding: EdgeInsets.only(
+                        left: 38.w,   // Updated Padding
+                        right: 38.w,  // Updated Padding
+                        top: 72.h,
+                        bottom: 80.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(borderRadius),
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, innerConstraints) {
+                          // ... Rest of your internal layout scaling (unaffected)
+                          final heightScale = innerConstraints.maxHeight / 640.0;
+                          final widthScale = innerConstraints.maxWidth / 360.0;
+                          final scale = math.min(1.0, math.min(heightScale, widthScale)).clamp(0.72, 1.0);
+                          final titleFontSize = (20 * scale).clamp(16.0, 20.0).toDouble();
+                          final bodyFontSize = (20 * scale).clamp(15.0, 20.0).toDouble();
+                          final bodyLetterSpacing = bodyFontSize * 0.04;
+                          final topSpacing = (8 * scale).clamp(4.0, 8.0).toDouble();
+                          final sectionSpacing = (24 * scale).clamp(12.0, 24.0).toDouble();
+                          final headerSpacing = (12 * scale).clamp(6.0, 12.0).toDouble();
+                          final itemSpacing = (8 * scale).clamp(4.0, 8.0).toDouble();
+                          final buttonSpacing = (32 * scale).clamp(16.0, 40.0).toDouble();
+                          final bottomSpacing = (8 * scale).clamp(6.0, 8.0).toDouble();
+                          final numberWidth = (28 * scale).clamp(22.0, 28.0).toDouble();
+                          final gifHeight = math.min(400.0, innerConstraints.maxHeight * 0.45);
 
-                        return Column(
-                          children: [
-                            SizedBox(height: topSpacing),
-                            Expanded(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  SizedBox(
-                                    height: gifHeight,
-                                    width: double.infinity,
-                                    child: _OnboardingGifCarousel(
+                          return Column(
+                            children: [
+                              SizedBox(height: topSpacing),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SizedBox(
                                       height: gifHeight,
+                                      width: double.infinity,
+                                      child: _OnboardingGifCarousel(height: gifHeight),
                                     ),
-                                  ),
-                                  SizedBox(height: sectionSpacing),
-                                  Text(
-                                    'WHAT MAKES US DIFFERENT?',
-                                    textAlign: TextAlign.center,
-                                    style: titleStyle,
-                                  ),
-                                  SizedBox(height: headerSpacing),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 420,
+                                    SizedBox(height: sectionSpacing),
+                                    Text(
+                                      'WHAT MAKES US DIFFERENT?',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: AyarTheme.primaryFontFamily,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: titleFontSize,
+                                        letterSpacing: titleFontSize * 0.04,
+                                        height: 1.0,
+                                        color: AyarTheme.textPrimary,
+                                      ),
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        _NumberedText(
-                                          index: 1,
-                                          text:
-                                              'Real time gold prices every 15 seconds,',
-                                          fontSize: bodyFontSize,
-                                          letterSpacing: bodyLetterSpacing,
-                                          numberWidth: numberWidth,
-                                        ),
-                                        SizedBox(height: itemSpacing),
-                                        _NumberedText(
-                                          index: 2,
-                                          text:
-                                              'Easy & Instant Gold & Silver Trading,',
-                                          fontSize: bodyFontSize,
-                                          letterSpacing: bodyLetterSpacing,
-                                          numberWidth: numberWidth,
-                                        ),
-                                        SizedBox(height: itemSpacing),
-                                        _NumberedText(
-                                          index: 3,
-                                          text:
-                                              'GoldGPT, your personal gold advisor.',
-                                          fontSize: bodyFontSize,
-                                          letterSpacing: bodyLetterSpacing,
-                                          numberWidth: numberWidth,
-                                        ),
-                                      ],
+                                    SizedBox(height: headerSpacing),
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 420),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          _NumberedText(
+                                            index: 1,
+                                            text: 'Real time gold prices every 15 seconds,',
+                                            fontSize: bodyFontSize,
+                                            letterSpacing: bodyLetterSpacing,
+                                            numberWidth: numberWidth,
+                                          ),
+                                          SizedBox(height: itemSpacing),
+                                          _NumberedText(
+                                            index: 2,
+                                            text: 'Easy & Instant Gold & Silver Trading,',
+                                            fontSize: bodyFontSize,
+                                            letterSpacing: bodyLetterSpacing,
+                                            numberWidth: numberWidth,
+                                          ),
+                                          SizedBox(height: itemSpacing),
+                                          _NumberedText(
+                                            index: 3,
+                                            text: 'GoldGPT, your personal gold advisor.',
+                                            fontSize: bodyFontSize,
+                                            letterSpacing: bodyLetterSpacing,
+                                            numberWidth: numberWidth,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            SizedBox(height: buttonSpacing),
-                            AyarButton(
-                              label: 'Next',
-                              variant: AyarButtonVariant.outline,
-                              onPressed: () => _openLoginSheet(context, ref),
-                            ),
-                            SizedBox(height: bottomSpacing),
-                          ],
-                        );
-                      },
+                              SizedBox(height: buttonSpacing),
+                              AyarButton(
+                                label: 'Next',
+                                variant: AyarButtonVariant.outline,
+                                onPressed: () => _openLoginSheet(context, ref),
+                              ),
+                              SizedBox(height: bottomSpacing),
+                            ],
+                          );
+                        },
+                      ),
                     ),
                   ),
                 );
@@ -330,6 +253,39 @@ class OnboardingTwoScreen extends ConsumerWidget {
   }
 }
 
+/// Helper Painter for the 1px Gradient Border
+class GradientBorderPainter extends CustomPainter {
+  final double strokeWidth;
+  final double borderRadius;
+  final Gradient gradient;
+
+  GradientBorderPainter({
+    required this.strokeWidth,
+    required this.borderRadius,
+    required this.gradient,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect rect = Offset.zero & size;
+    final Paint paint = Paint()
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke
+      ..shader = gradient.createShader(rect);
+
+    final RRect rRect = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(borderRadius),
+    );
+
+    canvas.drawRRect(rRect, paint);
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
+}
+
+// ... _NumberedText and _OnboardingGifCarousel classes remain the same
 class _NumberedText extends StatelessWidget {
   const _NumberedText({
     required this.index,
@@ -352,7 +308,6 @@ class _NumberedText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Number with fixed width for symmetric alignment
         SizedBox(
           width: numberWidth,
           child: Text(
@@ -362,16 +317,13 @@ class _NumberedText extends StatelessWidget {
               fontFamily: AyarTheme.primaryFontFamily,
               fontWeight: FontWeight.w700,
               fontSize: fontSize,
-              // 4% letter-spacing of font size
               letterSpacing: letterSpacing,
-              // 100% line-height
               height: 1.0,
               color: AyarTheme.gold,
             ),
           ),
         ),
-        SizedBox(width: 10.w), // Responsive spacing
-        // Text content with flexible width
+        SizedBox(width: 10.w),
         Flexible(
           child: Text(
             text,
@@ -380,9 +332,7 @@ class _NumberedText extends StatelessWidget {
               fontFamily: AyarTheme.primaryFontFamily,
               fontWeight: FontWeight.w400,
               fontSize: fontSize,
-              // 4% letter-spacing of font size
               letterSpacing: letterSpacing,
-              // 100% line-height
               height: 1.0,
               color: AyarTheme.textPrimary.withOpacity(0.92),
             ),
@@ -395,9 +345,7 @@ class _NumberedText extends StatelessWidget {
 
 class _OnboardingGifCarousel extends StatefulWidget {
   const _OnboardingGifCarousel({required this.height});
-
   final double height;
-
   @override
   State<_OnboardingGifCarousel> createState() => _OnboardingGifCarouselState();
 }
@@ -408,34 +356,16 @@ class _OnboardingGifCarouselState extends State<_OnboardingGifCarousel> {
   Timer? _timer;
   int _currentIndex = 0;
 
-  static const _slideDuration = Duration(milliseconds: 600);
-  static const _displayDuration = Duration(seconds: 4);
-
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
-    _gifAssets = const [
-      'assets/gif/first.gif',
-      'assets/gif/second.gif',
-      'assets/gif/third.gif',
-    ];
-    _startAutoPlay();
-  }
-
-  void _startAutoPlay() {
-    _timer?.cancel();
-    _timer = Timer.periodic(_displayDuration, (timer) {
-      if (!mounted || _gifAssets.isEmpty) return;
+    _gifAssets = const ['assets/gif/first.gif', 'assets/gif/second.gif', 'assets/gif/third.gif'];
+    _timer = Timer.periodic(const Duration(seconds: 4), (timer) {
+      if (!mounted) return;
       final next = (_currentIndex + 1) % _gifAssets.length;
-      setState(() {
-        _currentIndex = next;
-      });
-      _pageController.animateToPage(
-        next,
-        duration: _slideDuration,
-        curve: Curves.easeInOut,
-      );
+      setState(() => _currentIndex = next);
+      _pageController.animateToPage(next, duration: const Duration(milliseconds: 600), curve: Curves.easeInOut);
     });
   }
 
@@ -448,24 +378,13 @@ class _OnboardingGifCarouselState extends State<_OnboardingGifCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.height,
-      width: double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: PageView.builder(
-          controller: _pageController,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: _gifAssets.length,
-          itemBuilder: (context, index) {
-            final asset = _gifAssets[index];
-            return Image.asset(
-              asset,
-              fit: BoxFit.contain,
-              alignment: Alignment.center,
-            );
-          },
-        ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: PageView.builder(
+        controller: _pageController,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: _gifAssets.length,
+        itemBuilder: (context, index) => Image.asset(_gifAssets[index], fit: BoxFit.contain),
       ),
     );
   }
