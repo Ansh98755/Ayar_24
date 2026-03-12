@@ -237,20 +237,26 @@ class _AppBarCartButton extends StatelessWidget {
                   right: -1,
                   top: -8,
                   child: Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: const BoxDecoration(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
                       color: AyarTheme.gold,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(999.r),
                     ),
-                    constraints: const BoxConstraints(
-                      minWidth: 14,
-                      minHeight: 14,
+                    constraints: BoxConstraints(
+                      minWidth: 15.w,
+                      minHeight: 15.w,
                     ),
                     child: Text(
                       badgeCount! > 99 ? '99+' : '$badgeCount',
                       textAlign: TextAlign.center,
+                      translate: false,
+                      textHeightBehavior: const TextHeightBehavior(
+                        applyHeightToFirstAscent: false,
+                        applyHeightToLastDescent: false,
+                      ),
                       style: AyarTheme.hint.copyWith(
-                        fontSize: 10,
+                        fontSize: 16.h,
+                        // height: 1.0,
                         color: AyarTheme.charcoal,
                         fontWeight: FontWeight.bold,
                       ),

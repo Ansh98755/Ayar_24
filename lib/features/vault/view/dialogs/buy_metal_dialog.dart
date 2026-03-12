@@ -1,4 +1,4 @@
-import 'package:ayar_app/features/vault/controller/vault_controller.dart';
+﻿import 'package:ayar_app/features/vault/controller/vault_controller.dart';
 import 'package:ayar_app/features/vault/model/vault_models.dart';
 import 'package:ayar_app/features/vault/repository/vault_repository.dart';
 import 'package:ayar_app/features/vault/view/screens/payment_webview_screen.dart';
@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class BuyMetalDialog extends ConsumerStatefulWidget {
   const BuyMetalDialog({
@@ -137,15 +138,18 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        width: double.infinity,
+        constraints: BoxConstraints(minHeight: 70.h),
+        padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 20.w),
         decoration: BoxDecoration(
-          color: const Color(0xFF2F2C31),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+          color: const Color(0xFF312F30),
+          borderRadius: BorderRadius.circular(8),
+          // border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Radio Button
             Container(
@@ -153,7 +157,7 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
               height: 20,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white70, width: 1.5),
+                border: Border.all(color: Color(0xFFFBE896), width: 1),
               ),
               child:
                   isSelected
@@ -198,42 +202,52 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
               child:
                   title.toLowerCase().contains('wallet') || balance != null
                       ? Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text(
-                            title,
-                            style: AyarTheme.body.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
+                          Expanded(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AyarTheme.body.copyWith(
+                                fontSize: 20.h,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
-                          if (balance != null)
+                          if (balance != null) ...[
+                            const SizedBox(width: 12),
                             Column(
+                              mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  balance,
+                                  balance!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: AyarTheme.body.copyWith(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 20.h,
+                                    fontWeight: FontWeight.w700,
                                     color: Colors.white,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                // const SizedBox(height: 2),
                                 Text(
                                   isInsufficient
                                       ? 'Insufficient Funds'
                                       : 'Available Funds',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: AyarTheme.body.copyWith(
-                                    fontSize:
-                                        16.sp, // Increased from 12 to 16.sp for better visibility
-                                    color: Colors.white70,
+                                    fontSize: 16.h,
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xFFFFFFFF),
                                   ),
                                 ),
                               ],
                             ),
+                          ],
                         ],
                       )
                       : Text(
@@ -406,10 +420,15 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AyarTheme.charcoal,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        color: Color(0xFF404040),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+      padding: EdgeInsets.only(
+        bottom: 96.h,
+        left: 16.w,
+        top: 10.h,
+        right: 16.w,
+      ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -417,35 +436,35 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white70, width: 1.2),
-                      ),
-                      padding: const EdgeInsets.all(6),
-                      child: const Icon(
-                        Icons.close,
-                        color: Colors.white70,
-                        size: 16,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                'Payment Options',
-                style: AyarTheme.title.copyWith(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: AyarTheme.gold,
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.end,
+              //   children: [
+              //     IconButton(
+              //       onPressed: () => Navigator.of(context).maybePop(),
+              //       icon: Container(
+              //         decoration: BoxDecoration(
+              //           shape: BoxShape.circle,
+              //           border: Border.all(color: Colors.white70, width: 1.2),
+              //         ),
+              //         padding: const EdgeInsets.all(6),
+              //         child: const Icon(
+              //           Icons.close,
+              //           color: Colors.white70,
+              //           size: 16,
+              //         ),
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              Center(
+                child: SvgPicture.asset(
+                  'assets/icons/model_bar.svg',
+                  width: 160.w,
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 14.h),
+              Text('Payment Options', style: AyarTheme.title),
+              SizedBox(height: 16.h),
               if (_loadingPaymentOptions)
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 32),
@@ -552,31 +571,33 @@ class _BuyMetalDialogState extends ConsumerState<BuyMetalDialog> {
                       ).toList(),
                 ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _loading ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AyarTheme.gold,
-                    foregroundColor: AyarTheme.charcoal,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+              Center(
+                child: SizedBox(
+                  width: 160.w,
+                  height: 40.h,
+                  child: ElevatedButton(
+                    onPressed: _loading ? null : _submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AyarTheme.gold,
+                      foregroundColor: AyarTheme.charcoal,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                  ),
-                  child:
-                      _loading
-                          ? const CircularProgressIndicator(
-                            color: AyarTheme.charcoal,
-                          )
-                          : Text(
-                            'Proceed',
-                            style: AyarTheme.body.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
+                    child:
+                        _loading
+                            ? const CircularProgressIndicator(
                               color: AyarTheme.charcoal,
+                            )
+                            : Text(
+                              'Proceed',
+                              style: AyarTheme.body.copyWith(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 22.h,
+                                color: Color(0xFF404040),
+                              ),
                             ),
-                          ),
+                  ),
                 ),
               ),
             ],

@@ -461,7 +461,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                                 width: 1.w,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r),
+                                borderRadius: BorderRadius.circular(8.r),
                               ),
                               padding: EdgeInsets.symmetric(vertical: 0),
                               foregroundColor: Colors.white,
@@ -491,7 +491,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                           ),
                         )
                         : Container(
-                          height: 32.h,
+                          height: 40.h,
                           decoration: BoxDecoration(
                             color: const Color(0xFF4A4A4A),
                             borderRadius: BorderRadius.circular(12.r),
@@ -500,7 +500,10 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                               width: 1.w,
                             ),
                           ),
-                          padding: const EdgeInsets.all(8),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 4.h,
+                          ),
                           child: Row(
                             children: [
                               _QuickQtyButton(
@@ -724,8 +727,8 @@ class _QuickQtyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 24.w,
-      height: 24.h,
+      width: 28.w,
+      height: 28.h,
       child: Material(
         color: isMinus ? const Color(0xFF696969) : Colors.transparent,
         shape: const CircleBorder(),
@@ -746,7 +749,7 @@ class _QuickQtyButton extends StatelessWidget {
             child: Center(
               child: Icon(
                 icon,
-                size: 10.w, // Responsive icon size
+                size: 16.w, // Responsive icon size
                 color: isMinus ? Colors.white : AyarTheme.gold,
               ),
             ),

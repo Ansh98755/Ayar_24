@@ -1,4 +1,4 @@
-import 'package:ayar_app/features/vault/controller/vault_controller.dart';
+﻿import 'package:ayar_app/features/vault/controller/vault_controller.dart';
 import 'package:ayar_app/features/vault/model/vault_models.dart';
 import 'package:ayar_app/features/vault/utils/vault_kyc_validator.dart';
 import 'package:ayar_app/features/vault/view/dialogs/buy_metal_dialog.dart';
@@ -127,7 +127,8 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
                 'To buy or sell gold/silver in the vault, you need to complete Tier 3 verification.',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white70,
-                  fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
+                  fontSize:
+                      16.sp, // Increased from 14 to 16.sp for better visibility
                 ),
               ),
               const SizedBox(height: 12),
@@ -135,7 +136,8 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
                 'Please complete your Tier 3 verification in the Profile section to continue.',
                 style: AyarTheme.body.copyWith(
                   color: Colors.white70,
-                  fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
+                  fontSize:
+                      16.sp, // Increased from 14 to 16.sp for better visibility
                 ),
               ),
             ],
@@ -248,32 +250,48 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
     final silverWallet = vaultState.vault?.silverWallet;
     final livePrices = vaultState.livePrices;
 
-    final balance = silverWallet?.balanceFormatted != null
-        ? formatCurrencyForLanguage(context, silverWallet?.balanceFormatted)
-        : '0.000 gm';
+    final balance =
+        silverWallet?.balanceFormatted != null
+            ? formatCurrencyForLanguage(context, silverWallet?.balanceFormatted)
+            : '0.000 gm';
 
     // Get metal prices per gram - prioritize live prices for real-time updates
-    final buyPricePerGram = livePrices?.silver.buyPriceValue ?? silverWallet?.buyPrice ?? 0.0;
-    final sellPricePerGram = livePrices?.silver.sellPriceValue ?? silverWallet?.sellPrice ?? 0.0;
-    final priceIncreased = livePrices?.silver.increased ?? silverWallet?.hasPriceIncreased ?? false;
+    final buyPricePerGram =
+        livePrices?.silver.buyPriceValue ?? silverWallet?.buyPrice ?? 0.0;
+    final sellPricePerGram =
+        livePrices?.silver.sellPriceValue ?? silverWallet?.sellPrice ?? 0.0;
+    final priceIncreased =
+        livePrices?.silver.increased ??
+        silverWallet?.hasPriceIncreased ??
+        false;
 
     // Get weight from user input
     final weight = _getWeight();
-    
+
     // Calculate total prices based on weight input and metal prices from API
-    final totalBuyPrice = weight > 0 ? weight * buyPricePerGram : buyPricePerGram;
-    final totalSellPrice = weight > 0 ? weight * sellPricePerGram : sellPricePerGram;
-    
+    final totalBuyPrice =
+        weight > 0 ? weight * buyPricePerGram : buyPricePerGram;
+    final totalSellPrice =
+        weight > 0 ? weight * sellPricePerGram : sellPricePerGram;
+
     // Format the calculated prices for display
-    final buyPriceFormatted = weight > 0 
-        ? '${totalBuyPrice.toStringAsFixed(3)} KD'
-        : (livePrices?.silver.buyPrice ?? silverWallet?.buyPriceFormatted ?? '0.000 KD');
-    final sellPriceFormatted = weight > 0
-        ? '${totalSellPrice.toStringAsFixed(3)} KD'
-        : (livePrices?.silver.sellPrice ?? silverWallet?.sellPriceFormatted ?? '0.000 KD');
-    
+    final buyPriceFormatted =
+        weight > 0
+            ? '${totalBuyPrice.toStringAsFixed(3)} KD'
+            : (livePrices?.silver.buyPrice ??
+                silverWallet?.buyPriceFormatted ??
+                '0.000 KD');
+    final sellPriceFormatted =
+        weight > 0
+            ? '${totalSellPrice.toStringAsFixed(3)} KD'
+            : (livePrices?.silver.sellPrice ??
+                silverWallet?.sellPriceFormatted ??
+                '0.000 KD');
+
     // Debug logging for prices
-    debugPrint('[SILVER WALLET] ═══════════════════════════════════════');
+    debugPrint(
+      '[SILVER WALLET] â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•',
+    );
     debugPrint('[SILVER WALLET] Buy Price Per Gram: $buyPricePerGram');
     debugPrint('[SILVER WALLET] Sell Price Per Gram: $sellPricePerGram');
     debugPrint('[SILVER WALLET] Weight Input: $weight');
@@ -282,7 +300,9 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
     debugPrint('[SILVER WALLET] Buy Price Formatted: $buyPriceFormatted');
     debugPrint('[SILVER WALLET] Sell Price Formatted: $sellPriceFormatted');
     debugPrint('[SILVER WALLET] Price Increased: $priceIncreased');
-    debugPrint('[SILVER WALLET] ═══════════════════════════════════════');
+    debugPrint(
+      '[SILVER WALLET] â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•',
+    );
 
     final transactions = _transactions?.transactions ?? [];
 
@@ -313,11 +333,12 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
                 priceIncreased: priceIncreased,
                 buttonLabel: 'Buy',
                 buttonFilled: true,
-                onTap: () => _onBuyTap(
-                  weight: weight,
-                  buyPricePerGram: buyPricePerGram,
-                  buyPriceFormatted: buyPriceFormatted,
-                ),
+                onTap:
+                    () => _onBuyTap(
+                      weight: weight,
+                      buyPricePerGram: buyPricePerGram,
+                      buyPriceFormatted: buyPriceFormatted,
+                    ),
               ),
               const SizedBox(height: 8),
               // Sell Price Row
@@ -327,12 +348,13 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
                 priceIncreased: priceIncreased,
                 buttonLabel: 'Sell',
                 buttonFilled: false,
-                onTap: () => _onSellTap(
-                  weight: weight,
-                  sellPricePerGram: sellPricePerGram,
-                  sellPriceFormatted: sellPriceFormatted,
-                  availableBalance: silverWallet?.balance,
-                ),
+                onTap:
+                    () => _onSellTap(
+                      weight: weight,
+                      sellPricePerGram: sellPricePerGram,
+                      sellPriceFormatted: sellPriceFormatted,
+                      availableBalance: silverWallet?.balance,
+                    ),
               ),
             ],
           ),
@@ -340,10 +362,10 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
         const SizedBox(height: 16),
         Divider(
           color: Color(0xFF4D4D4D),
-          height: 1,      // The vertical space the divider takes
-          thickness: 1,   // The actual line thickness
-          indent: 0,      // Start at the very edge
-          endIndent: 0,   // End at the very edge
+          height: 1, // The vertical space the divider takes
+          thickness: 1, // The actual line thickness
+          indent: 0, // Start at the very edge
+          endIndent: 0, // End at the very edge
         ),
         const SizedBox(height: 8),
         _SectionTitle('Transactions'),
@@ -354,10 +376,12 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
         else if (transactions.isEmpty)
           _buildEmptyState(context)
         else
-          ...transactions.map((tx) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: _TradeTransactionCard.fromTransaction(tx),
-              )),
+          ...transactions.map(
+            (tx) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _TradeTransactionCard.fromTransaction(tx),
+            ),
+          ),
       ],
     );
   }
@@ -367,10 +391,7 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
       3,
       (index) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: AyarShimmer.box(
-          height: 140,
-          radius: BorderRadius.circular(18),
-        ),
+        child: AyarShimmer.box(height: 140, radius: BorderRadius.circular(18)),
       ),
     );
   }
@@ -399,7 +420,8 @@ class _SilverWalletScreenState extends ConsumerState<SilverWalletScreen> {
             'Your silver transaction history will appear here',
             style: AyarTheme.body.copyWith(
               color: Colors.white.withOpacity(0.4),
-              fontSize: 16.sp, // Increased from 14 to 16.sp for better visibility
+              fontSize:
+                  16.sp, // Increased from 14 to 16.sp for better visibility
             ),
             textAlign: TextAlign.center,
           ),
@@ -521,6 +543,7 @@ class _SilverBalanceCard extends StatelessWidget {
     );
   }
 }
+
 class _PriceActionCard extends StatelessWidget {
   const _PriceActionCard({
     required this.label,
@@ -541,52 +564,75 @@ class _PriceActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         // The Price Info Container
-        Container(
-          width: 220.w,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: const Color(0xFF312F30),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Text(
-                      label,
-                      style: AyarTheme.body.copyWith(
-                        color: const Color(0xFF9C9C9C), // Matched grey color
-                        fontSize: 20.h, // Matched 20.h
-                        fontWeight: FontWeight.w400,
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF312F30),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AyarTheme.body.copyWith(
+                            color: const Color(0xFF9C9C9C),
+                            fontSize: 20.h,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Text(
-                      priceFormatted,
-                      style: AyarTheme.body.copyWith(
-                        fontSize: 22.h, // Matched 22.h
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFFFBE896), // Matched gold hex
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                priceFormatted,
+                                style: AyarTheme.body.copyWith(
+                                  fontSize: 22.h,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFFFBE896),
+                                ),
+                              ),
+                              Icon(
+                                priceIncreased
+                                    ? Icons.arrow_drop_up
+                                    : Icons.arrow_drop_down,
+                                size: 16,
+                                color:
+                                    priceIncreased
+                                        ? const Color(
+                                          0xFF22C55E,
+                                        ) // Green for increase
+                                        : const Color(
+                                          0xFFEF4444,
+                                        ), // Red for decrease
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 2),
-                    Icon(
-                      priceIncreased ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                      size: 22,
-                      color: priceIncreased
-                          ? const Color(0xFF22C55E)
-                          : const Color(0xFFEF4444),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                // Buy/Sell Button
+              ],
+            ),
           ),
         ),
+        SizedBox(width: 12.w),
 
         // The Action Button
         SizedBox(
@@ -618,6 +664,7 @@ class _PriceActionCard extends StatelessWidget {
     );
   }
 }
+
 class _TradeTransactionCard extends StatelessWidget {
   const _TradeTransactionCard({
     required this.weight,
@@ -647,7 +694,9 @@ class _TradeTransactionCard extends StatelessWidget {
                 if (timestamp > 1000000000000) {
                   txDate = DateTime.fromMillisecondsSinceEpoch(timestamp);
                 } else {
-                  txDate = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
+                  txDate = DateTime.fromMillisecondsSinceEpoch(
+                    timestamp * 1000,
+                  );
                 }
               }
             }
@@ -659,7 +708,7 @@ class _TradeTransactionCard extends StatelessWidget {
           final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
           final amPm = hour >= 12 ? 'PM' : 'AM';
           dateTimeStr =
-          '${txDate.day.toString().padLeft(2, '0')}/${txDate.month.toString().padLeft(2, '0')}/${txDate.year} ${hour12.toString().padLeft(2, '0')}:${txDate.minute.toString().padLeft(2, '0')}:${txDate.second.toString().padLeft(2, '0')} $amPm';
+              '${txDate.day.toString().padLeft(2, '0')}/${txDate.month.toString().padLeft(2, '0')}/${txDate.year} ${hour12.toString().padLeft(2, '0')}:${txDate.minute.toString().padLeft(2, '0')}:${txDate.second.toString().padLeft(2, '0')} $amPm';
         } else {
           dateTimeStr = dateString;
         }
@@ -668,17 +717,20 @@ class _TradeTransactionCard extends StatelessWidget {
       }
     }
 
-    final weight = tx.quantity != null
-        ? '${tx.quantity! >= 0 ? '+' : ''}${tx.quantity!.toStringAsFixed(2)} Grams'
-        : '0.00 Grams';
+    final weight =
+        tx.quantity != null
+            ? '${tx.quantity! >= 0 ? '+' : ''}${tx.quantity!.toStringAsFixed(2)} Grams'
+            : '0.00 Grams';
 
-    final value = tx.transactionAmount != null
-        ? '${tx.transactionAmount!.toStringAsFixed(3)} KD'
-        : '0.000 KD';
+    final value =
+        tx.transactionAmount != null
+            ? '${tx.transactionAmount!.toStringAsFixed(3)} KD'
+            : '0.000 KD';
 
-    final rate = tx.metalRate != null
-        ? '${tx.metalRate!.toStringAsFixed(3)} KD'
-        : '0.000 KD';
+    final rate =
+        tx.metalRate != null
+            ? '${tx.metalRate!.toStringAsFixed(3)} KD'
+            : '0.000 KD';
 
     final status = tx.status ?? 'Pending';
     Color statusColor;
@@ -733,7 +785,10 @@ class _TradeTransactionCard extends StatelessWidget {
     // Split dateTime string for the layout (Reference logic)
     List<String> dateTimeParts = dateTime.split(' ');
     String dateOnly = dateTimeParts.isNotEmpty ? dateTimeParts[0] : '';
-    String timeOnly = dateTimeParts.length > 1 ? "${dateTimeParts[1]} ${dateTimeParts[2]}" : '';
+    String timeOnly =
+        dateTimeParts.length > 1
+            ? "${dateTimeParts[1]} ${dateTimeParts[2]}"
+            : '';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -742,15 +797,43 @@ class _TradeTransactionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           // Row 1: Weight, Value, Rate + Icon
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _SimpleInfo(label: 'Weight', value: weight, lStyle: labelStyle, vStyle: valueStyle)),
-              Expanded(child: _SimpleInfo(label: 'Value', value: value, lStyle: labelStyle, vStyle: valueStyle)),
-              Expanded(child: _SimpleInfo(label: 'Rate', value: rate, lStyle: labelStyle, vStyle: valueStyle)),
-              _StatusIndicator(color: statusColor, icon: statusIcon),
+              Expanded(
+                child: _SimpleInfo(
+                  label: 'Weight',
+                  value: weight,
+                  lStyle: labelStyle,
+                  vStyle: valueStyle,
+                ),
+              ),
+              Expanded(
+                child: _SimpleInfo(
+                  label: 'Value',
+                  value: value,
+                  lStyle: labelStyle,
+                  vStyle: valueStyle,
+                ),
+              ),
+              Expanded(
+                child: _SimpleInfo(
+                  label: 'Rate',
+                  value: rate,
+                  lStyle: labelStyle,
+                  vStyle: valueStyle,
+                ),
+              ),
+              SizedBox(
+                width: 40,
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: _StatusIndicator(color: statusColor, icon: statusIcon),
+                ),
+              ),
             ],
           ),
           SizedBox(height: 16.h),
@@ -758,10 +841,29 @@ class _TradeTransactionCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _SimpleInfo(label: 'Time', value: timeOnly, lStyle: labelStyle, vStyle: valueStyle)),
-              Expanded(child: _SimpleInfo(label: 'Date', value: dateOnly, lStyle: labelStyle, vStyle: valueStyle)),
               Expanded(
-                child: _SimpleInfo(label: 'Status', value: status, lStyle: labelStyle, vStyle: valueStyle),
+                child: _SimpleInfo(
+                  label: 'Time',
+                  value: timeOnly,
+                  lStyle: labelStyle,
+                  vStyle: valueStyle,
+                ),
+              ),
+              Expanded(
+                child: _SimpleInfo(
+                  label: 'Date',
+                  value: dateOnly,
+                  lStyle: labelStyle,
+                  vStyle: valueStyle,
+                ),
+              ),
+              Expanded(
+                child: _SimpleInfo(
+                  label: 'Status',
+                  value: status,
+                  lStyle: labelStyle,
+                  vStyle: valueStyle,
+                ),
               ),
               const SizedBox(width: 40), // Matches icon alignment
             ],
@@ -782,20 +884,27 @@ class _SimpleInfo extends StatelessWidget {
     required this.label,
     required this.value,
     required this.lStyle,
-    required this.vStyle
+    required this.vStyle,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: lStyle.copyWith(height: 1.0)),
-        Text(value, style: vStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(
+          value,
+          style: vStyle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ],
     );
   }
 }
+
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);
   final String text;

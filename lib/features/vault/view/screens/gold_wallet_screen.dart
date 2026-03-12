@@ -1,4 +1,4 @@
-import 'package:ayar_app/features/vault/controller/vault_controller.dart';
+﻿import 'package:ayar_app/features/vault/controller/vault_controller.dart';
 import 'package:ayar_app/features/vault/model/vault_models.dart';
 import 'package:ayar_app/features/vault/utils/vault_kyc_validator.dart';
 import 'package:ayar_app/features/vault/view/dialogs/buy_metal_dialog.dart';
@@ -287,7 +287,7 @@ class _GoldWalletScreenState extends ConsumerState<GoldWalletScreen> {
                 '0.000 KD');
 
     // Debug logging for prices
-    debugPrint('[GOLD WALLET] ═══════════════════════════════════════');
+    debugPrint('[GOLD WALLET] â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
     debugPrint('[GOLD WALLET] Buy Price Per Gram: $buyPricePerGram');
     debugPrint('[GOLD WALLET] Sell Price Per Gram: $sellPricePerGram');
     debugPrint('[GOLD WALLET] Weight Input: $weight');
@@ -296,7 +296,7 @@ class _GoldWalletScreenState extends ConsumerState<GoldWalletScreen> {
     debugPrint('[GOLD WALLET] Buy Price Formatted: $buyPriceFormatted');
     debugPrint('[GOLD WALLET] Sell Price Formatted: $sellPriceFormatted');
     debugPrint('[GOLD WALLET] Price Increased: $priceIncreased');
-    debugPrint('[GOLD WALLET] ═══════════════════════════════════════');
+    debugPrint('[GOLD WALLET] â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•');
 
     final transactions = _transactions?.transactions ?? [];
 
@@ -558,56 +558,71 @@ class _PriceActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Container(
-          width: 220.w,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: const Color(0xFF312F30),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              // Label and Price
-              Expanded(
-                child: Row(
-                  children: [
-                    Text(
-                      label,
-                      style: AyarTheme.body.copyWith(
-                        color: Color(0xFF9C9C9C),
-                        fontSize:
-                            20.h, // Increased from 13 to 15.sp for better visibility
-                        fontWeight: FontWeight.w400,
+        // The Price Info Container
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF312F30),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AyarTheme.body.copyWith(
+                            color: const Color(0xFF9C9C9C),
+                            fontSize: 20.h,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 10.w),
-                    Text(
-                      priceFormatted,
-                      style: AyarTheme.body.copyWith(
-                        fontSize:
-                            22.h, // Increased from 14 to 16.sp for better visibility
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFFBE896),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                priceFormatted,
+                                style: AyarTheme.body.copyWith(
+                                  fontSize: 22.h,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFFFBE896),
+                                ),
+                              ),
+                              Icon(
+                                priceIncreased
+                                    ? Icons.arrow_drop_up
+                                    : Icons.arrow_drop_down,
+                                size: 16,
+                                color: priceIncreased
+                                    ? const Color(0xFF22C55E) // Green for increase
+                                    : const Color(0xFFEF4444), // Red for decrease
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 2),
-                    Icon(
-                      priceIncreased ? Icons.arrow_drop_up : Icons.arrow_drop_down,
-                      size: 22,
-                      color:
-                          priceIncreased
-                              ? const Color(0xFF22C55E) // Green for increase
-                              : const Color(0xFFEF4444), // Red for decrease
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              // Buy/Sell Button
-            ],
+              ],
+            ),
           ),
         ),
+        SizedBox(width: 12.w),
+
+        // The Action Button
         SizedBox(
           height: 50.h,
           width: 120.w,
@@ -626,8 +641,7 @@ class _PriceActionCard extends StatelessWidget {
                   style: AyarTheme.body.copyWith(
                     color: buttonFilled ? AyarTheme.charcoal : Colors.white,
                     fontWeight: FontWeight.w600,
-                    fontSize:
-                    20.h, // Increased from 14 to 16.sp for better visibility
+                    fontSize: 20.h,
                   ),
                 ),
               ),
@@ -638,7 +652,6 @@ class _PriceActionCard extends StatelessWidget {
     );
   }
 }
-
 class _TradeTransactionCard extends StatelessWidget {
   const _TradeTransactionCard({
     required this.weight,
@@ -780,6 +793,7 @@ class _TradeTransactionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           // Row 1: Weight, Value, Rate + Icon
           Row(
@@ -788,7 +802,13 @@ class _TradeTransactionCard extends StatelessWidget {
               Expanded(child: _SimpleInfo(label: 'Weight', value: weight, lStyle: labelStyle, vStyle: valueStyle)),
               Expanded(child: _SimpleInfo(label: 'Value', value: value, lStyle: labelStyle, vStyle: valueStyle)),
               Expanded(child: _SimpleInfo(label: 'Rate', value: rate, lStyle: labelStyle, vStyle: valueStyle)),
-              _StatusIndicator(color: statusColor, icon: statusIcon),
+              SizedBox(
+                width: 40,
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: _StatusIndicator(color: statusColor, icon: statusIcon),
+                ),
+              ),
             ],
           ),
           SizedBox(height: 16.h),
