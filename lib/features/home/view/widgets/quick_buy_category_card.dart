@@ -356,7 +356,7 @@ class _QuickBuyCategoryCardState extends ConsumerState<QuickBuyCategoryCard> {
                 children: List.generate(products.length, (index) {
                   final isActive = index == _currentIndex;
                   return Container(
-                    margin: const EdgeInsets.all(8),
+                    margin: EdgeInsets.symmetric(horizontal: 3.w, vertical: 8),
                     width: isActive ? 8.w : 6.w, // Responsive width
                     height: isActive ? 8.h : 6.h, // Responsive height
                     decoration: BoxDecoration(

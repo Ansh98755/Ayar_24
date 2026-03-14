@@ -78,7 +78,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             key: const PageStorageKey('home-tab'),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 sliver: SliverToBoxAdapter(
                   child: Row(
                     children: [
@@ -111,7 +111,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                           ? Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: 16.w,
-                              vertical: 16.h,
+                              vertical: 8.h,
                             ),
                             child: _ErrorBanner(
                               message: error,
@@ -129,7 +129,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 sliver: SliverToBoxAdapter(
                   child:
                       isInitialLoading
@@ -138,14 +138,14 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               GoldTickerRow(data: goldData!),
-                              SizedBox(height: 16.h),
+                              SizedBox(height: 8.h),
                               SilverTickerRow(data: silverData!),
                             ],
                           ),
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 sliver: SliverToBoxAdapter(
                   child: AnimatedSwitcher(
                     duration: AyarDurations.fast,
@@ -168,7 +168,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 sliver: Consumer(
                   builder: (context, ref, _) {
                     final quickBuyAsync = ref.watch(quickBuyItemsProvider);
@@ -239,7 +239,7 @@ class _DualCardSkeleton extends StatelessWidget {
           height: 60.h,
           radius: BorderRadius.circular(12.r),
         ), // Responsive based on Figma design
-        SizedBox(height: 16.h), // 16px between ticker rows
+        SizedBox(height: 8.h), // 8px between ticker rows
         AyarShimmer.box(
           height: 60.h,
           radius: BorderRadius.circular(12.r),

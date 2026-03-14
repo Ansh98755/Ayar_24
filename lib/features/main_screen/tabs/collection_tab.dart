@@ -239,19 +239,17 @@ class _TrailingCartButton extends ConsumerWidget {
     final cart = ref.watch(cartControllerProvider);
     final badgeCount = cart.isEmpty ? null : cart.totalItems;
 
-    return SizedBox(
-      height: 56.h,
-      width: 48.w,
+    final size = 56.r;
+    return SizedBox.square(
+      dimension: size,
       child: InkWell(
         onTap: onTap,
-        // 1. Matches the ripple shape to the background shape
-        borderRadius: BorderRadius.circular(25.r),
+        customBorder: const CircleBorder(),
         child: Ink(
           padding: EdgeInsets.all(15.w), // Increased padding to match the visual scale
-          decoration: BoxDecoration(
-            color: const Color(0xFF404040),
-            // 2. This is the missing piece that shapes the background
-            borderRadius: BorderRadius.circular(25.r),
+          decoration: const ShapeDecoration(
+            color: Color(0xFF404040),
+            shape: CircleBorder(),
           ),
           child: Stack(
             clipBehavior: Clip.none,

@@ -569,6 +569,7 @@ class _PriceActionCard extends StatelessWidget {
         Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            constraints: BoxConstraints(minHeight: 64.h),
             decoration: BoxDecoration(
               color: const Color(0xFF312F30),
               borderRadius: BorderRadius.circular(10),
@@ -579,6 +580,7 @@ class _PriceActionCard extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
+                        flex: 2,
                         child: Text(
                           label,
                           maxLines: 1,
@@ -591,36 +593,40 @@ class _PriceActionCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
+                      Expanded(
+                        flex: 3,
+                        child: Align(
                           alignment: Alignment.centerRight,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                priceFormatted,
-                                style: AyarTheme.body.copyWith(
-                                  fontSize: 22.h,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFFBE896),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  priceFormatted,
+                                  style: AyarTheme.body.copyWith(
+                                    fontSize: 34.h,
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFFFBE896),
+                                  ),
                                 ),
-                              ),
-                              Icon(
-                                priceIncreased
-                                    ? Icons.arrow_drop_up
-                                    : Icons.arrow_drop_down,
-                                size: 16,
-                                color:
-                                    priceIncreased
-                                        ? const Color(
-                                          0xFF22C55E,
-                                        ) // Green for increase
-                                        : const Color(
-                                          0xFFEF4444,
-                                        ), // Red for decrease
-                              ),
-                            ],
+                                Icon(
+                                  priceIncreased
+                                      ? Icons.arrow_drop_up
+                                      : Icons.arrow_drop_down,
+                                  size: 16,
+                                  color:
+                                      priceIncreased
+                                          ? const Color(
+                                            0xFF22C55E,
+                                          ) // Green for increase
+                                          : const Color(
+                                            0xFFEF4444,
+                                          ), // Red for decrease
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
